@@ -5,32 +5,17 @@
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="3_frame"]
 [ext_resource type="Script" path="res://scripts/ui/menu_cursor.gd" id="4_cursor"]
 [ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="5_gradient"]
-[ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
 
 [sub_resource type="StyleBoxFlat" id="Panel_box"]
-bg_color = Color(0.012, 0.012, 0.01, 0.93)
+bg_color = Color(0, 0, 0, 0)
 
 [sub_resource type="ShaderMaterial" id="Title_gradient"]
 shader = ExtResource("5_gradient")
-shader_parameter/top_color = Color(1, 0.22, 0.18, 1)
-shader_parameter/bottom_color = Color(1, 0.93, 0.9, 1)
-shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 40.0
-
-[sub_resource type="FontVariation" id="Title_font"]
-base_font = ExtResource("9_font")
-spacing_top = 8
-spacing_bottom = 8
-
-[sub_resource type="LabelSettings" id="Title_text"]
-font = SubResource("Title_font")
-font_size = 32
-shadow_size = 0
-shadow_color = Color(0.07, 0.01, 0.02, 1)
-shadow_offset = Vector2(2, 2)
-stacked_shadow_count = 1
-stacked_shadow_0/offset = Vector2(5, 4)
-stacked_shadow_0/color = Color(0.5, 0.04, 0.08, 1)
+shader_parameter/top_color = Color(1, 1, 1, 1)
+shader_parameter/bottom_color = Color(1, 0.72, 0.62, 1)
+shader_parameter/top_y = 12.0
+shader_parameter/bottom_y = 38.0
 
 [node name="GameOverMenu" type="CanvasLayer"]
 layer = 20
@@ -70,6 +55,12 @@ custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("Panel_box")
 
+[node name="Frame" type="Control" parent="Root/Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_frame")
+divider_position = 0.36
+
 [node name="CursorLayer" type="Control" parent="Root/Center/Panel"]
 layout_mode = 2
 mouse_filter = 2
@@ -85,12 +76,6 @@ offset_bottom = 38.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("4_cursor")
-
-[node name="Frame" type="Control" parent="Root/Center/Panel"]
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("3_frame")
-sheen_position = 0.36
 
 [node name="Margin" type="MarginContainer" parent="Root/Center/Panel"]
 layout_mode = 2
@@ -109,11 +94,13 @@ theme_override_constants/margin_left = 52
 theme_override_constants/margin_right = 52
 theme_override_constants/margin_bottom = 10
 
-[node name="TitleLabel" type="Label" parent="Root/Center/Panel/Margin/Rows/Title"]
+[node name="TitleLabel" parent="Root/Center/Panel/Margin/Rows/Title" instance=ExtResource("sign")]
 material = SubResource("Title_gradient")
 layout_mode = 2
 text = "Game Over"
-label_settings = SubResource("Title_text")
+
+[node name="Board" parent="Root/Center/Panel/Margin/Rows/Title/TitleLabel" index="0"]
+tag_color = Color(0.8, 0.2, 0.22, 1)
 
 [node name="Buttons" type="VBoxContainer" parent="Root/Center/Panel/Margin/Rows"]
 layout_mode = 2
@@ -142,7 +129,9 @@ theme_override_constants/margin_right = 28
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 autowrap_mode = 3
+
+[editable path="Root/Center/Panel/Margin/Rows/Title/TitleLabel"]

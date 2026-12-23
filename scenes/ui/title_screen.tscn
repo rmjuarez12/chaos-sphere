@@ -5,7 +5,7 @@
 [ext_resource type="Shader" path="res://shaders/title_backdrop.gdshader" id="3_backdrop"]
 [ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="4_gradient"]
 [ext_resource type="Script" path="res://scripts/ui/menu_cursor.gd" id="6_cursor"]
-[ext_resource type="Script" path="res://scripts/ui/glass_frame.gd" id="7_frame"]
+[ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="7_frame"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
 [ext_resource type="PackedScene" path="res://scenes/ui/options_menu.tscn" id="8_options"]
 
@@ -108,10 +108,10 @@ script = ExtResource("7_frame")
 [node name="Margin" type="MarginContainer" parent="Panel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 15
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 15
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 26
 
 [node name="Rows" type="VBoxContainer" parent="Panel/Margin"]
 layout_mode = 2
@@ -136,7 +136,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("6_cursor")
-bar_color = Color(0.04, 0.33, 0.72, 1)
 marker_position = Vector2(33, 19)
 marker_radius = 9.0
 
@@ -158,7 +157,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("6_cursor")
-bar_color = Color(0.04, 0.33, 0.72, 1)
 marker_position = Vector2(33, 19)
 marker_radius = 9.0
 
@@ -180,7 +178,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("6_cursor")
-bar_color = Color(0.04, 0.33, 0.72, 1)
 marker_position = Vector2(33, 19)
 marker_radius = 9.0
 
@@ -202,7 +199,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("6_cursor")
-bar_color = Color(0.04, 0.33, 0.72, 1)
 marker_position = Vector2(33, 19)
 marker_radius = 9.0
 

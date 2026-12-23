@@ -28,7 +28,7 @@ const SCENE_PATH := "res://scenes/ui/stage_select.tscn"
 @export var row_height: float = 48.0
 @export var time_color: Color = Color(1.0, 1.0, 1.0)
 @export var shard_color: Color = Color(0.4, 0.75, 1.0)
-@export var missing_color: Color = Color(0.62, 0.67, 0.75)
+@export var missing_color: Color = Color(0.57, 0.67, 0.86)
 
 var _shown: int = -1
 var _is_leaving: bool = false
@@ -120,6 +120,9 @@ func _add_cell(row: Button, header: Label, text: String, color: Color) -> void:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_font_size_override("font_size", 26)
+	# The same outline as the row's own text, to stand out on the highlight too.
+	label.add_theme_color_override("font_outline_color", row.get_theme_color("font_outline_color"))
+	label.add_theme_constant_override("outline_size", row.get_theme_constant("outline_size"))
 	row.add_child(label)
 	label.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
 	label.offset_left = header.offset_left

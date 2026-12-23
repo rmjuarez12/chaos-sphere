@@ -1,15 +1,15 @@
 @tool
 class_name MenuCursor
 extends Control
-## Highlight behind the selected menu row: a glowing bar across the panel and a
-## round marker. The menu moves it to the selected button.
+## Highlight behind the selected menu row: a bright bar across the panel and a
+## gold coin. The menu moves it to the selected button.
 
-@export var bar_color: Color = Color("1f7a41"):
+@export var bar_color: Color = Color("f08a24"):
 	set(value):
 		bar_color = value
 		queue_redraw()
 ## For options that can be selected but not used.
-@export var disabled_bar_color: Color = Color("4a4f52"):
+@export var disabled_bar_color: Color = Color("4a5f92"):
 	set(value):
 		disabled_bar_color = value
 		queue_redraw()
@@ -22,17 +22,17 @@ extends Control
 	set(value):
 		marker_radius = value
 		queue_redraw()
-## How far the bar fades out at both ends.
-@export_range(0.0, 100.0, 1.0) var end_fade: float = 16.0:
+## Space left free at both ends of the bar.
+@export_range(0.0, 100.0, 1.0) var end_margin: float = 8.0:
 	set(value):
-		end_fade = value
+		end_margin = value
 		queue_redraw()
 
-@export var marker_color: Color = Color("2f86e0"):
+@export var marker_color: Color = Color("ffe05a"):
 	set(value):
 		marker_color = value
 		queue_redraw()
-@export var marker_border_color: Color = Color.WHITE:
+@export var marker_border_color: Color = Color("0d1229"):
 	set(value):
 		marker_border_color = value
 		queue_redraw()
@@ -40,11 +40,6 @@ extends Control
 	set(value):
 		marker_border_width = value
 		queue_redraw()
-
-## Strength of the bar down its height (0 top, 1 bottom): builds up, then cuts off.
-const BAR_STOPS: Array[Vector2] = [
-	Vector2(0.0, 0.0), Vector2(0.22, 0.2), Vector2(0.65, 0.82), Vector2(0.92, 1.0), Vector2(1.0, 0.0),
-]
 
 var is_disabled: bool = false
 
@@ -65,19 +60,9 @@ func _draw() -> void:
 
 
 func _draw_bar(color: Color) -> void:
-	var columns: Array[Vector2] = [
-		Vector2(0.0, 0.0), Vector2(end_fade, 1.0), Vector2(size.x - end_fade, 1.0), Vector2(size.x, 0.0),
-	]
-	for row in BAR_STOPS.size() - 1:
-		for column in columns.size() - 1:
-			var points := PackedVector2Array()
-			var colors := PackedColorArray()
-			for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
-				var x: Vector2 = columns[column + offset.x]
-				var y: Vector2 = BAR_STOPS[row + offset.y]
-				points.append(Vector2(x.x, y.x * size.y))
-				colors.append(Color(color, x.y * y.y))
-			draw_polygon(points, colors)
+	var bar: Rect2 = Rect2(Vector2.ZERO, size).grow_individual(-end_margin, -1.0, -end_margin, -1.0)
+	MenuFrame.draw_box(self, bar, color.darkened(0.25), 10.0)
+	MenuFrame.draw_box(self, bar.grow_individual(0.0, 0.0, 0.0, -3.0), color, 10.0)
 
 
 func _draw_marker() -> void:

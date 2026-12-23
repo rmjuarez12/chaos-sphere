@@ -5,15 +5,16 @@
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="3_frame"]
 [ext_resource type="Script" path="res://scripts/ui/menu_cursor.gd" id="4_cursor"]
 [ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="5_gradient"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
 
 [sub_resource type="StyleBoxFlat" id="Panel_box"]
-bg_color = Color(0.012, 0.012, 0.01, 0.93)
+bg_color = Color(0, 0, 0, 0)
 
 [sub_resource type="ShaderMaterial" id="Title_gradient"]
 shader = ExtResource("5_gradient")
-shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
-shader_parameter/bottom_color = Color(1, 1, 1, 1)
+shader_parameter/top_color = Color(1, 0.9, 0.3, 1)
+shader_parameter/bottom_color = Color(1, 0.42, 0.08, 1)
 shader_parameter/top_y = 7.0
 shader_parameter/bottom_y = 29.0
 
@@ -25,12 +26,11 @@ spacing_bottom = 5
 [sub_resource type="LabelSettings" id="Title_text"]
 font = SubResource("Title_font")
 font_size = 24
-shadow_size = 0
-shadow_color = Color(0.02, 0.06, 0.06, 1)
-shadow_offset = Vector2(2, 1)
-stacked_shadow_count = 1
-stacked_shadow_0/offset = Vector2(4, 3)
-stacked_shadow_0/color = Color(0, 0.5, 0.48, 1)
+outline_size = 10
+outline_color = Color(0.05, 0.07, 0.16, 1)
+shadow_size = 6
+shadow_color = Color(0.05, 0.07, 0.16, 1)
+shadow_offset = Vector2(2, 3)
 
 [node name="DialogueBox" type="CanvasLayer"]
 layer = 10
@@ -66,8 +66,7 @@ theme_override_styles/panel = SubResource("Panel_box")
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3_frame")
-sheen_strength = 0.08
-sheen_position = 0.75
+divider_position = 0.75
 
 [node name="Margin" type="MarginContainer" parent="Root/Panel"]
 layout_mode = 2
@@ -82,7 +81,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="TitleLabel" type="Label" parent="Root/Panel/Margin/Rows"]
+[node name="TitleLabel" parent="Root/Panel/Margin/Rows" instance=ExtResource("sign")]
 unique_name_in_owner = true
 material = SubResource("Title_gradient")
 layout_mode = 2
@@ -94,7 +93,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_colors/default_color = Color(0.93, 0.95, 0.96, 1)
+theme_override_colors/default_color = Color(0.95, 0.97, 1, 1)
 theme_override_font_sizes/normal_font_size = 26
 theme_override_font_sizes/bold_font_size = 26
 bbcode_enabled = true

@@ -27,7 +27,7 @@ enum Choice { NEXT_STAGE, REPLAY, BACK_TO_TITLE }
 @export var normal_color: Color = Color(1.0, 1.0, 1.0)
 @export var highlight_color: Color = Color(0.45, 1.0, 0.5)
 @export var total_color: Color = Color(1.0, 0.85, 0.3)
-@export var missed_color: Color = Color(0.55, 0.6, 0.7)
+@export var missed_color: Color = Color(0.57, 0.67, 0.86)
 @export var shard_color: Color = Color(0.4, 0.75, 1.0)
 
 @export_group("Rank")
@@ -75,11 +75,11 @@ func _stamp_rank() -> void:
 	tween.parallel().tween_property(_rank_label, "modulate:a", 1.0, rank_stamp_duration * 0.5)
 
 
-## The frame's bright line separates the results from the buttons, however many
+## The frame's divider separates the results from the buttons, however many
 ## results there are.
 func _place_divider() -> void:
 	if _frame.size.y > 0.0:
-		_frame.sheen_position = (_buttons.global_position.y - _frame.global_position.y - 6.0) / _frame.size.y
+		_frame.divider_position = (_buttons.global_position.y - _frame.global_position.y - 6.0) / _frame.size.y
 
 
 func _fill_in(results: StageResults) -> void:
