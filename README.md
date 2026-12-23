@@ -19,7 +19,7 @@ Collect every coin to unlock the portal, then roll into it before the time runs 
 - **Health:** you start with 100 HP. Falls, running out of time, bumpers and scythes cost some. Checkpoints, health items and clearing a stage give some back. What's left carries over to the next stage, each world starts at full health, and at 0 it's game over.
 - **Worlds:** clearing a stage opens the next one, and clearing a world's last stage opens the next world. Left and right switch worlds on the stage select.
 - **Ranks:** each clear is graded S, A, B or C by its time and the HP lost on the way.
-- **Star Shards:** some stages hide one (stages 3 to 5 in World 1). To keep it, carry it to the portal without falling.
+- **Star Shards:** some stages hide one (stages 3 to 5 in World 1, every stage in World 2). To keep it, carry it to the portal without falling.
 - **Time Attack:** finding every shard of a world unlocks it there. All of its stages in a row, with no coins or checkpoints and the clock counting up.
 
 ### Characters

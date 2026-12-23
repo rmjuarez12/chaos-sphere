@@ -130,6 +130,8 @@ var _pending_reset: Variant = null  # Transform3D or null
 var _on_ground: bool = false
 ## What the ball is rolling on. Null = plain floor, or in the air.
 var _surface: FloorSurface
+## Patches the ball is near; it may still be next to them.
+var _patches: Array[SurfacePatch] = []
 ## Velocity this ball handed to the solver at the end of the last step; the
 ## difference at the next step is what collisions did to it.
 var _velocity_after_forces: Vector3 = Vector3.ZERO
@@ -193,6 +195,15 @@ func take_cut(contact_position: Vector3, normal: Vector3, strength: float) -> vo
 	impacted.emit(contact_position, normal, strength)
 
 
+## Called by a patch when the ball gets near, and when it's gone again.
+func add_patch(patch: SurfacePatch) -> void:
+	_patches.append(patch)
+
+
+func remove_patch(patch: SurfacePatch) -> void:
+	_patches.erase(patch)
+
+
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	_read_ground(state)
 	if _pending_reset != null:
@@ -208,6 +219,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	_detect_impact(state)
 	state.linear_velocity += (gravity_direction * gravity_strength + _handling_push(state.linear_velocity)) * state.step
 	_apply_flat_ground_braking(state)
+	_apply_surface_resistance(state)
 	if state.linear_velocity.length() > max_speed:
 		state.linear_velocity = state.linear_velocity.limit_length(max_speed)
 	_velocity_after_forces = state.linear_velocity
@@ -317,6 +329,9 @@ func _read_ground(state: PhysicsDirectBodyState3D) -> void:
 			_on_ground = true
 			var piece := state.get_contact_collider_object(i) as StagePiece
 			_surface = piece.floor_surface if piece != null else null
+			for patch: SurfacePatch in _patches:
+				if patch.covers(state.get_contact_local_position(i)):
+					_surface = patch.floor_surface
 			return
 
 
@@ -351,6 +366,15 @@ func _apply_flat_ground_braking(state: PhysicsDirectBodyState3D) -> void:
 		state.linear_velocity -= along_ground * (1.0 - new_speed / speed)
 		state.angular_velocity *= new_speed / speed
 		return
+
+
+## Spin slows down along with the ball, like in _apply_flat_ground_braking().
+func _apply_surface_resistance(state: PhysicsDirectBodyState3D) -> void:
+	if _surface == null or _surface.resistance <= 0.0:
+		return
+	var kept: float = exp(-_surface.resistance * state.step)
+	state.linear_velocity *= kept
+	state.angular_velocity *= kept
 
 
 ## Resizes every sphere of the ball to ball_radius. Each ball gets its own

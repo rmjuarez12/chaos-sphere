@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FloorSurface" format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/floor_surface.gd" id="1_surface"]
+[ext_resource type="Material" path="res://materials/stages/snow.tres" id="2_snow"]
+
+[resource]
+script = ExtResource("1_surface")
+material = ExtResource("2_snow")
+push = 0.8
+braking = 1.3
+drag = 1.2
+resistance = 1.4
