@@ -8,14 +8,15 @@
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
 [ext_resource type="Shader" path="res://shaders/cel.gdshader" id="cel"]
 [ext_resource type="PackedScene" path="res://scenes/camera/ink_outline.tscn" id="ink"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
 
 [sub_resource type="StyleBoxFlat" id="Panel_box"]
-bg_color = Color(0.012, 0.012, 0.01, 0.93)
+bg_color = Color(0, 0, 0, 0)
 
 [sub_resource type="ShaderMaterial" id="Title_gradient"]
 shader = ExtResource("5_gradient")
-shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
-shader_parameter/bottom_color = Color(1, 1, 1, 1)
+shader_parameter/top_color = Color(1, 0.9, 0.3, 1)
+shader_parameter/bottom_color = Color(1, 0.55, 0.15, 1)
 shader_parameter/top_y = 10.0
 shader_parameter/bottom_y = 40.0
 
@@ -24,25 +25,14 @@ base_font = ExtResource("9_font")
 spacing_top = 8
 spacing_bottom = 8
 
-[sub_resource type="LabelSettings" id="Title_text"]
-font = SubResource("Title_font")
-font_size = 32
-shadow_size = 0
-shadow_color = Color(0.02, 0.06, 0.06, 1)
-shadow_offset = Vector2(2, 2)
-stacked_shadow_count = 1
-stacked_shadow_0/offset = Vector2(5, 4)
-stacked_shadow_0/color = Color(0, 0.5, 0.48, 1)
-
 [sub_resource type="LabelSettings" id="Name_text"]
 font = SubResource("Title_font")
 font_size = 24
-shadow_size = 0
-shadow_color = Color(0.02, 0.06, 0.06, 1)
-shadow_offset = Vector2(2, 1)
-stacked_shadow_count = 1
-stacked_shadow_0/offset = Vector2(4, 3)
-stacked_shadow_0/color = Color(0, 0.5, 0.48, 1)
+outline_size = 10
+outline_color = Color(0.05, 0.07, 0.16, 1)
+shadow_size = 6
+shadow_color = Color(0.05, 0.07, 0.16, 1)
+shadow_offset = Vector2(2, 3)
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 sky_top_color = Color(0.03, 0.05, 0.1, 1)
@@ -127,15 +117,16 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("2_theme")
 
-[node name="TitleLabel" type="Label" parent="Ui/Root"]
-material = SubResource("Title_gradient")
+[node name="TitleLabel" parent="Ui/Root" instance=ExtResource("sign")]
 layout_mode = 0
 offset_left = 44.0
 offset_top = 26.0
 offset_right = 600.0
 offset_bottom = 90.0
 text = "Choose a Character"
-label_settings = SubResource("Title_text")
+offset_transform_position = Vector2(8, -4)
+offset_transform_rotation = -0.01
+
 
 [node name="InfoPanel" type="PanelContainer" parent="Ui/Root"]
 unique_name_in_owner = true
@@ -159,8 +150,6 @@ theme_override_styles/panel = SubResource("Panel_box")
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3_frame")
-sheen_strength = 0.08
-sheen_position = 0.5
 
 [node name="Margin" type="MarginContainer" parent="Ui/Root/InfoPanel"]
 layout_mode = 2
@@ -186,7 +175,7 @@ label_settings = SubResource("Name_text")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.95, 0.96, 1)
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
 
@@ -201,7 +190,7 @@ columns = 2
 [node name="SpeedName" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 custom_minimum_size = Vector2(74, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Speed"
 
@@ -217,7 +206,7 @@ script = ExtResource("4_pips")
 [node name="BrakeName" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 custom_minimum_size = Vector2(74, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Brake"
 
@@ -233,7 +222,7 @@ script = ExtResource("4_pips")
 [node name="WeightName" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 custom_minimum_size = Vector2(74, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Weight"
 
@@ -249,7 +238,7 @@ script = ExtResource("4_pips")
 [node name="AirName" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 custom_minimum_size = Vector2(74, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Air"
 
@@ -266,7 +255,7 @@ script = ExtResource("4_pips")
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.95, 0.96, 1)
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
 
@@ -283,7 +272,7 @@ theme_override_constants/separation = 0
 
 [node name="Caption" type="Label" parent="Ui/Root/BestRun"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Time Attack"
 horizontal_alignment = 1
@@ -291,7 +280,7 @@ horizontal_alignment = 1
 [node name="RunRankLabel" type="Label" parent="Ui/Root/BestRun"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0.02, 0.06, 0.06, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.07, 0.16, 1)
 theme_override_constants/shadow_offset_x = 5
 theme_override_constants/shadow_offset_y = 5
 theme_override_fonts/font = ExtResource("9_font")

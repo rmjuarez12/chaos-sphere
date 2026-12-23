@@ -27,10 +27,10 @@ const SCENE_PATH := "res://scenes/ui/ending_screen.tscn"
 @export var no_rank_text: String = "-"
 
 @export_group("Colours")
-@export var name_color: Color = Color(0.68, 0.72, 0.74)
+@export var name_color: Color = Color(0.7, 0.8, 0.96)
 @export var value_color: Color = Color(1.0, 1.0, 1.0)
 @export var shard_color: Color = Color(0.4, 0.75, 1.0)
-@export var missing_color: Color = Color(0.55, 0.6, 0.7)
+@export var missing_color: Color = Color(0.57, 0.67, 0.86)
 @export var total_color: Color = Color(1.0, 0.85, 0.3)
 
 var _accepts_input: bool = false

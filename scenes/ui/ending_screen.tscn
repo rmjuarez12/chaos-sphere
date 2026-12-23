@@ -6,10 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/narrow_bridge.tscn" id="4_pad"]
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="3_frame"]
 [ext_resource type="Script" path="res://scripts/ui/menu_cursor.gd" id="4_cursor"]
-[ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="5_gradient"]
-[ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
 [ext_resource type="PackedScene" path="res://scenes/camera/ink_outline.tscn" id="ink"]
 [ext_resource type="Environment" path="res://resources/skies/stage_01.tres" id="sky"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
 
 [sub_resource type="StandardMaterial3D" id="Material_confetti"]
 shading_mode = 0
@@ -27,29 +26,7 @@ offsets = PackedFloat32Array(0, 0.25, 0.5, 0.75)
 colors = PackedColorArray(1, 0.85, 0.3, 1, 0.3, 0.65, 1, 1, 1, 0.35, 0.5, 1, 0.45, 1, 0.5, 1)
 
 [sub_resource type="StyleBoxFlat" id="Panel_box"]
-bg_color = Color(0.012, 0.012, 0.01, 0.93)
-
-[sub_resource type="ShaderMaterial" id="Title_gradient"]
-shader = ExtResource("5_gradient")
-shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
-shader_parameter/bottom_color = Color(1, 1, 1, 1)
-shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 40.0
-
-[sub_resource type="FontVariation" id="Title_font"]
-base_font = ExtResource("9_font")
-spacing_top = 8
-spacing_bottom = 8
-
-[sub_resource type="LabelSettings" id="Title_text"]
-font = SubResource("Title_font")
-font_size = 32
-shadow_size = 0
-shadow_color = Color(0.02, 0.06, 0.06, 1)
-shadow_offset = Vector2(2, 2)
-stacked_shadow_count = 1
-stacked_shadow_0/offset = Vector2(5, 4)
-stacked_shadow_0/color = Color(0, 0.5, 0.48, 1)
+bg_color = Color(0, 0, 0, 0)
 
 [node name="EndingScreen" type="Node3D"]
 script = ExtResource("1_ending")
@@ -137,7 +114,7 @@ theme_override_styles/panel = SubResource("Panel_box")
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3_frame")
-sheen_position = 0.84
+divider_position = 0.84
 
 [node name="Margin" type="MarginContainer" parent="Ui/Root/Margin/Panel"]
 layout_mode = 2
@@ -160,18 +137,16 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="TitleLabel" type="Label" parent="Ui/Root/Margin/Panel/Margin/Rows/Results/Lines"]
+[node name="TitleLabel" parent="Ui/Root/Margin/Panel/Margin/Rows/Results/Lines" instance=ExtResource("sign")]
 unique_name_in_owner = true
-material = SubResource("Title_gradient")
 layout_mode = 2
 text = "Congratulations!"
-label_settings = SubResource("Title_text")
 
 [node name="MessageLabel" type="Label" parent="Ui/Root/Margin/Panel/Margin/Rows/Results/Lines"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.95, 0.96, 1)
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 

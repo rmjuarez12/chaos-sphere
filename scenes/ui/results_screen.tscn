@@ -4,33 +4,11 @@
 [ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="3_frame"]
 [ext_resource type="Script" path="res://scripts/ui/menu_cursor.gd" id="4_cursor"]
-[ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="5_gradient"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
 
 [sub_resource type="StyleBoxFlat" id="Panel_box"]
-bg_color = Color(0.012, 0.012, 0.01, 0.93)
-
-[sub_resource type="ShaderMaterial" id="Title_gradient"]
-shader = ExtResource("5_gradient")
-shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
-shader_parameter/bottom_color = Color(1, 1, 1, 1)
-shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 40.0
-
-[sub_resource type="FontVariation" id="Title_font"]
-base_font = ExtResource("9_font")
-spacing_top = 8
-spacing_bottom = 8
-
-[sub_resource type="LabelSettings" id="Title_text"]
-font = SubResource("Title_font")
-font_size = 32
-shadow_size = 0
-shadow_color = Color(0.02, 0.06, 0.06, 1)
-shadow_offset = Vector2(2, 2)
-stacked_shadow_count = 1
-stacked_shadow_0/offset = Vector2(5, 4)
-stacked_shadow_0/color = Color(0, 0.5, 0.48, 1)
+bg_color = Color(0, 0, 0, 0)
 
 [node name="ResultsScreen" type="CanvasLayer"]
 layer = 20
@@ -70,6 +48,12 @@ custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("Panel_box")
 
+[node name="Frame" type="Control" parent="Root/Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_frame")
+
 [node name="CursorLayer" type="Control" parent="Root/Center/Panel"]
 layout_mode = 2
 mouse_filter = 2
@@ -85,12 +69,6 @@ offset_bottom = 38.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("4_cursor")
-
-[node name="Frame" type="Control" parent="Root/Center/Panel"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("3_frame")
 
 [node name="Margin" type="MarginContainer" parent="Root/Center/Panel"]
 layout_mode = 2
@@ -118,11 +96,9 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="TitleLabel" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines"]
-material = SubResource("Title_gradient")
+[node name="TitleLabel" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines" instance=ExtResource("sign")]
 layout_mode = 2
 text = "Stage Clear!"
-label_settings = SubResource("Title_text")
 
 [node name="Stats" type="GridContainer" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines"]
 unique_name_in_owner = true
@@ -134,7 +110,7 @@ columns = 3
 [node name="TimeName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Time"
 
@@ -156,7 +132,7 @@ horizontal_alignment = 1
 [node name="BestName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Best"
 
@@ -178,7 +154,7 @@ horizontal_alignment = 1
 [node name="TotalName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Total"
 
@@ -200,7 +176,7 @@ horizontal_alignment = 1
 [node name="DamageName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Damage"
 
@@ -222,7 +198,7 @@ horizontal_alignment = 1
 [node name="HealthName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "HP"
 
@@ -244,7 +220,7 @@ horizontal_alignment = 1
 [node name="ShardName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Star Shard"
 
@@ -280,7 +256,7 @@ alignment = 1
 
 [node name="RankCaption" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/RankBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Rank"
 horizontal_alignment = 1
@@ -288,7 +264,7 @@ horizontal_alignment = 1
 [node name="RankLabel" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/RankBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0.02, 0.06, 0.06, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.07, 0.16, 1)
 theme_override_constants/shadow_offset_x = 5
 theme_override_constants/shadow_offset_y = 5
 theme_override_fonts/font = ExtResource("9_font")
@@ -337,7 +313,7 @@ theme_override_constants/margin_right = 28
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 autowrap_mode = 3

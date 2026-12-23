@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_sign.gd" id="1_sign"]
+[ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="2_gradient"]
+[ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="3_font"]
+
+[sub_resource type="ShaderMaterial" id="Title_gradient"]
+shader = ExtResource("2_gradient")
+shader_parameter/top_color = Color(1, 0.9, 0.3, 1)
+shader_parameter/bottom_color = Color(1, 0.42, 0.08, 1)
+shader_parameter/top_y = 12.0
+shader_parameter/bottom_y = 38.0
+
+[sub_resource type="FontVariation" id="Title_font"]
+base_font = ExtResource("3_font")
+spacing_top = 8
+spacing_bottom = 8
+
+[sub_resource type="LabelSettings" id="Title_text"]
+font = SubResource("Title_font")
+font_size = 32
+outline_size = 12
+outline_color = Color(0.05, 0.07, 0.16, 1)
+shadow_size = 8
+shadow_color = Color(0.05, 0.07, 0.16, 1)
+shadow_offset = Vector2(3, 4)
+
+[node name="TitleLabel" type="Label"]
+material = SubResource("Title_gradient")
+offset_transform_enabled = true
+offset_transform_position = Vector2(-16, -18)
+offset_transform_pivot_ratio = Vector2(0, 0.5)
+offset_transform_rotation = -0.035
+text = "Title"
+label_settings = SubResource("Title_text")
+
+[node name="Board" type="Control" parent="."]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_sign")

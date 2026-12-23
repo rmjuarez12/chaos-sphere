@@ -18,7 +18,7 @@ alignment = 1
 
 [node name="RankCaption" type="Label" parent="Ui/Root/Margin/Panel/Margin/Rows/Results/Lines/Columns/RankBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Rank"
 horizontal_alignment = 1
@@ -26,7 +26,7 @@ horizontal_alignment = 1
 [node name="RankLabel" type="Label" parent="Ui/Root/Margin/Panel/Margin/Rows/Results/Lines/Columns/RankBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0.02, 0.06, 0.06, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.07, 0.16, 1)
 theme_override_constants/shadow_offset_x = 5
 theme_override_constants/shadow_offset_y = 5
 theme_override_fonts/font = ExtResource("3_font")

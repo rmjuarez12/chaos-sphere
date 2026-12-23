@@ -21,7 +21,8 @@ signal value_changed(value: int)
 @export var arrow_gap: float = 14.0
 @export var arrow_color: Color = Color(1.0, 0.85, 0.3)
 ## At either end of the range.
-@export var idle_arrow_color: Color = Color(0.4, 0.43, 0.45)
+@export var idle_arrow_color: Color = Color(0.31, 0.42, 0.66)
+@export var ink_color: Color = Color("0d1229")
 
 var value: int = 0:
 	set(new_value):
@@ -77,7 +78,7 @@ func _draw_arrow(x: float, direction: float, is_usable: bool) -> void:
 		Vector2(x, y + arrow_size.y * 0.5)])
 	draw_colored_polygon(points, color)
 	points.append(points[0])
-	draw_polyline(points, color.darkened(0.4), 1.5, true)
+	draw_polyline(points, ink_color, 2.0, true)
 
 
 ## Returns whether the click hit an arrow or the bar.
