@@ -1,8 +1,17 @@
 [gd_resource type="Resource" script_class="WorldData" format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/world_data.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/systems/stage_data.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="stage_1"]
+script = ExtResource("2_stage")
+id = "ice_01"
+display_name = "Stage 1"
+scene_path = "res://scenes/levels/ice_01.tscn"
 
 [resource]
 script = ExtResource("1_world")
 id = "world_2"
 number = 2
+display_name = "Frozen Peaks"
+stages = Array[ExtResource("2_stage")]([SubResource("stage_1")])

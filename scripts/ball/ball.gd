@@ -80,6 +80,8 @@ signal boosted
 @export_range(0.0, 3.0, 0.01) var air_control: float = 1.0
 ## Speed that bumpers and wall crashes throw the ball back with.
 @export_range(0.0, 3.0, 0.01) var knockback: float = 1.0
+## Slower than this, the steering of a FloorSurface doesn't fully count yet.
+@export_range(0.1, 10.0, 0.1, "suffix:m/s") var turning_speed: float = 2.0
 
 @export_group("Impacts")
 ## Weakest hit that counts as an impact. Rolling over seams and onto gentle
@@ -126,6 +128,8 @@ var gravity_direction: Vector3 = Vector3.DOWN
 
 var _pending_reset: Variant = null  # Transform3D or null
 var _on_ground: bool = false
+## What the ball is rolling on. Null = plain floor, or in the air.
+var _surface: FloorSurface
 ## Velocity this ball handed to the solver at the end of the last step; the
 ## difference at the next step is what collisions did to it.
 var _velocity_after_forces: Vector3 = Vector3.ZERO
@@ -190,7 +194,7 @@ func take_cut(contact_position: Vector3, normal: Vector3, strength: float) -> vo
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
-	_on_ground = _has_ground_contact(state)
+	_read_ground(state)
 	if _pending_reset != null:
 		state.transform = _pending_reset
 		state.linear_velocity = Vector3.ZERO
@@ -210,15 +214,22 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	_spin_after_forces = state.angular_velocity
 
 
-## What the Handling settings add to (or take from) the sideways pull of the
-## tilt. The downward pull is left alone, so slopes and jumps stay the same.
+## What the Handling settings and the floor's surface add to (or take from) the
+## sideways pull of the tilt. The downward pull is left alone, so slopes and jumps stay the same.
 func _handling_push(velocity: Vector3) -> Vector3:
 	var pull: Vector3 = gravity_direction * gravity_strength * Vector3(1.0, 0.0, 1.0)
 	if not _on_ground:
 		return pull * (air_control - 1.0)
 	var heading: Vector3 = (velocity * Vector3(1.0, 0.0, 1.0)).normalized()
 	var braking: Vector3 = heading * minf(pull.dot(heading), 0.0)
-	return (pull - braking) * (ground_control - 1.0) + braking * (brake_control - 1.0)
+	if _surface == null:
+		return (pull - braking) * (ground_control - 1.0) + braking * (brake_control - 1.0)
+	var pushing: Vector3 = heading * maxf(pull.dot(heading), 0.0)
+	var turning: Vector3 = pull - pushing - braking
+	# A ball at rest has no heading to turn away from: setting off is a push.
+	var steering: float = lerpf(_surface.push, _surface.steering, clampf(velocity.length() / turning_speed, 0.0, 1.0))
+	return pushing * (ground_control * _surface.push - 1.0) + turning * (ground_control * steering - 1.0) \
+			+ braking * (brake_control * _surface.braking - 1.0)
 
 
 ## A collision shows up as a sudden velocity change made by the solver between
@@ -295,13 +306,18 @@ func _is_crash(state: PhysicsDirectBodyState3D, contact: int) -> bool:
 	return collider == null or crash_ignore_group.is_empty() or not collider.is_in_group(crash_ignore_group)
 
 
-func _has_ground_contact(state: PhysicsDirectBodyState3D) -> bool:
+## Sets _on_ground and _surface.
+func _read_ground(state: PhysicsDirectBodyState3D) -> void:
+	_on_ground = false
+	_surface = null
 	var up: Vector3 = -gravity_direction
 	var min_ground_dot: float = cos(deg_to_rad(ground_max_angle))
 	for i in state.get_contact_count():
 		if state.get_contact_local_normal(i).dot(up) >= min_ground_dot:
-			return true
-	return false
+			_on_ground = true
+			var piece := state.get_contact_collider_object(i) as StagePiece
+			_surface = piece.floor_surface if piece != null else null
+			return
 
 
 func _finish_teleport() -> void:
@@ -313,6 +329,8 @@ func _finish_teleport() -> void:
 ## ball keeps rolling cleanly instead of friction fighting leftover spin.
 func _apply_flat_ground_braking(state: PhysicsDirectBodyState3D) -> void:
 	var deceleration: float = flat_ground_deceleration * brake_control
+	if _surface != null:
+		deceleration *= _surface.drag
 	if deceleration <= 0.0:
 		return
 	var up: Vector3 = -gravity_direction

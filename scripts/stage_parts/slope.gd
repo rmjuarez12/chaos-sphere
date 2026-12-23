@@ -35,7 +35,7 @@ func get_end_position() -> Vector3:
 func _build() -> void:
 	var incline: Basis = _incline_basis()
 	var center: Vector3 = incline * Vector3(0.0, -thickness * 0.5, -length * 0.5)
-	_add_box(Vector3(width, thickness, length), Transform3D(incline, center))
+	_add_floor_box(Vector3(width, thickness, length), Transform3D(incline, center))
 
 
 func _incline_basis() -> Basis:

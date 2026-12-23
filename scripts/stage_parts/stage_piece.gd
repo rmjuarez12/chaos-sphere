@@ -21,6 +21,12 @@ const STAGE_LAYER: int = 2
 		surface_material = value
 		queue_rebuild()
 
+## How the piece feels to the ball, e.g. slick ice. Empty = plain stone.
+@export var floor_surface: FloorSurface:
+	set(value):
+		floor_surface = value
+		queue_rebuild()
+
 var _generated_nodes: Array[Node] = []
 var _rebuild_queued: bool = false
 
@@ -64,7 +70,11 @@ func _default_material() -> Material:
 
 
 func _material() -> Material:
-	return surface_material if surface_material != null else _default_material()
+	if surface_material != null:
+		return surface_material
+	if floor_surface != null and floor_surface.material != null:
+		return floor_surface.material
+	return _default_material()
 
 
 ## Adds a solid box (collision + mesh) centred at local_transform.
@@ -78,6 +88,16 @@ func _add_box(size: Vector3, local_transform: Transform3D, material: Material = 
 	var mesh_instance: MeshInstance3D = _add_shape_and_mesh(shape, mesh, local_transform)
 	mesh_instance.set_instance_shader_parameter(&"half_size", size * 0.5)
 	return mesh_instance
+
+
+## Adds a box that belongs to a floor: with icicles, if the stage's look has them.
+func _add_floor_box(size: Vector3, local_transform: Transform3D) -> MeshInstance3D:
+	var look := StageLook.of(self)
+	if look != null and look.icicle_material != null:
+		var fringe: MultiMeshInstance3D = IcicleFringe.create(size, look.icicle_material)
+		fringe.transform = local_transform
+		_add_generated(fringe)
+	return _add_box(size, local_transform)
 
 
 ## Adds a solid upright cylinder (collision + mesh) centred at local_transform.

@@ -12,6 +12,7 @@ var _progress: PlayerProgress
 func _initialize() -> void:
 	await process_frame  # nothing is in the tree before the first frame
 	_progress = root.get_node("GameProgress")
+	WorldCatalog.folder = "res://tests/one_world"  # however many the game has
 	_progress.clear()
 	_progress.record_time("stage_01", 50.0)
 

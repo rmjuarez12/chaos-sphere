@@ -1,7 +1,7 @@
 shader_type sky;
 // Cartoon sky for the stages: flat bands of colour, a sun or moon with hard
 // halos, drifting clouds, and a sea of clouds below, since the stages float.
-// There can also be giant gears turning in the distance.
+// There can also be giant gears turning in the distance, or snowy mountains.
 // Every stage has its own colours in resources/skies.
 
 group_uniforms sky;
@@ -43,6 +43,12 @@ uniform float gear_strength : hint_range(0.0, 1.0) = 0.0;
 uniform float gear_speed : hint_range(-2.0, 2.0) = 0.3;
 // Where their middle is, in degrees to the right of forward.
 uniform float gear_turn : hint_range(-180.0, 180.0) = 0.0;
+
+group_uniforms mountains;
+uniform vec3 mountain_color : source_color = vec3(0.45, 0.55, 0.8);
+uniform vec3 mountain_snow : source_color = vec3(1.0);
+// How high they reach above the horizon, in degrees; 0 = none.
+uniform float mountain_height : hint_range(0.0, 60.0) = 0.0;
 
 group_uniforms fog;
 // Lies over the whole sky, so that the platforms stand out in front of it: keep
@@ -127,6 +133,20 @@ float gear(vec2 p, float radius, float teeth, float angle, float pixel) {
 	return shape * (1.0 - over(radius * 0.14 - away, pixel));
 }
 
+// Height of a jagged ridge, 0 to 1. `x` counts peaks along it; it closes on
+// itself after `count` of them.
+float ridge(float x, float count, float seed) {
+	float height = 0.0;
+	float cell = floor(x);
+	for (float i = -1.0; i <= 1.0; i++) {
+		float number = mod(cell + i, count);
+		float top = mix(0.5, 1.0, hash(vec2(number, seed)));
+		float away = abs(x - (cell + i + 0.5) - (hash(vec2(number, seed + 3.0)) - 0.5) * 0.5);
+		height = max(height, top - away * mix(0.75, 1.1, hash(vec2(number, seed + 7.0))));
+	}
+	return height;
+}
+
 void sky() {
 	float elevation = asin(clamp(EYEDIR.y, -1.0, 1.0));
 	float turn = atan(EYEDIR.x, -EYEDIR.z) / TAU + 0.5;
@@ -193,6 +213,24 @@ void sky() {
 			float lit = over(cloud(p + vec2(0.05, -0.09), chance), pixel * scale * 1.5);
 			color = mix(color, mix(cloud_shade, cloud_color, lit),
 				over(d, pixel * scale * 1.5) * step(chance, cloud_amount));
+		}
+
+		if (mountain_height > 0.0) {
+			// Two ranges, the far one paler.
+			for (float row = 0.0; row < 2.0; row++) {
+				float count = 15.0 - row * 4.0;
+				float x = turn * count + row * 0.4;
+				float tall = radians(mountain_height) * (1.0 - row * 0.3);
+				float top = ridge(x, count, 61.0 + row * 17.0) * tall;
+				float into = top - elevation;
+				float zigzag = abs(fract(x * 5.0) - 0.5) * 0.16 + abs(fract(x * 11.0 + 0.3) - 0.5) * 0.07;
+				float snow = over(tall * (0.2 + zigzag) - into, pixel) * step(tall * 0.4, top);
+				// The side away from the light is darker.
+				float is_shaded = step(ridge(x + 0.02, count, 61.0 + row * 17.0), ridge(x, count, 61.0 + row * 17.0));
+				vec3 rock = mix(mountain_color, horizon_color, 0.45 - row * 0.45) * (1.0 - is_shaded * 0.14);
+				vec3 cap = mountain_snow * (1.0 - is_shaded * 0.1);
+				color = mix(color, mix(rock, cap, snow), over(into, pixel));
+			}
 		}
 
 		// The sea of clouds: rows of puffs, larger the further down they are.

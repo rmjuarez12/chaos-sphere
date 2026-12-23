@@ -28,6 +28,7 @@ func _initialize() -> void:
 			level.free()
 
 	# 2. Clear stage 5 for real, up to the ending.
+	WorldCatalog.folder = "res://tests/one_world"  # however many the game has
 	for i in 4:
 		_progress.record_time("stage_0%d" % (i + 1), 10.0 * (i + 1))
 	_progress.record_rank("stage_01", StageRank.Grade.B)

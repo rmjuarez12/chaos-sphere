@@ -48,12 +48,28 @@ float magic_circle(vec2 p, float size) {
 	return min(min(rings, tick), min(eye, r - size * 0.08));
 }
 
-// 0 compass star, 1 gear, 2 rose window, 3 gothic cross, 4 magic circle
+// Six arms with a pair of twigs each.
+float snowflake(vec2 p, float size) {
+	float line = size * 0.075;
+	float turn = TAU / 6.0;
+	float angle = mod(atan(p.y, p.x) + turn * 0.5, turn) - turn * 0.5;
+	vec2 arm = length(p) * vec2(cos(angle), abs(sin(angle)));
+	float shape = max(arm.y - line, arm.x - size);
+	for (float at = 0.4; at < 0.8; at += 0.3) {
+		vec2 twig = arm - vec2(size * at, 0.0);
+		vec2 q = vec2(twig.x * 0.5 + twig.y * 0.866, abs(twig.x * 0.866 - twig.y * 0.5));
+		shape = min(shape, max(q.y - line * 0.85, max(q.x - size * 0.3, -q.x)));
+	}
+	return shape;
+}
+
+// 0 compass star, 1 gear, 2 rose window, 3 gothic cross, 4 magic circle, 5 snowflake
 float motif_shape(int motif, vec2 p, float size) {
 	if (motif == 1) return gear(p, size);
 	if (motif == 2) return rose_window(p, size);
 	if (motif == 3) return gothic_cross(p, size);
 	if (motif == 4) return magic_circle(p, size);
+	if (motif == 5) return snowflake(p, size);
 	return compass_star(p, size);
 }
 
