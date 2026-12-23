@@ -11,7 +11,7 @@ shader = ExtResource("5_gradient")
 shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
 shader_parameter/bottom_color = Color(1, 1, 1, 1)
 shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 45.0
+shader_parameter/bottom_y = 40.0
 
 [node name="OptionsMenu" type="CanvasLayer"]
 process_mode = 3

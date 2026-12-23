@@ -12,7 +12,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
 billboard = 1
 modulate = Color(1, 0.35, 0.3, 1)
 text = "COINS LEFT"
-font_size = 96
+font_size = 124
 outline_size = 18
 
 [node name="OpenSound" type="AudioStreamPlayer3D" parent="."]

@@ -119,7 +119,7 @@ func _add_cell(row: Button, header: Label, text: String, color: Color) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_font_size_override("font_size", 26)
 	row.add_child(label)
 	label.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
 	label.offset_left = header.offset_left

@@ -148,5 +148,5 @@ mesh = SubResource("BoxMesh_ribbon")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, 0)
 billboard = 1
 text = "GOAL"
-font_size = 96
+font_size = 124
 outline_size = 18

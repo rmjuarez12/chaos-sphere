@@ -51,7 +51,7 @@ Progress is saved to `progress.json` in Godot's user data folder (**Project > Op
 |---|---|
 | `scenes/`, `scripts/` | The game, in matching subfolders: `ball`, `camera`, `characters`, `items`, `levels`, `platforms`, `stage_parts`, `systems`, `ui` |
 | `resources/` | Data files, such as each character's stats and sounds, and the skies |
-| `assets/`, `fonts/` | Sounds, music, portraits and the title font |
+| `assets/`, `fonts/` | Sounds, music, portraits and the two retro fonts |
 | `materials/`, `shaders/`, `themes/` | The cel-shaded look and the menu style |
 | `tests/` | Automated checks, left out of the build |
 | `docs/` | Pictures for this page |

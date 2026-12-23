@@ -12,7 +12,7 @@ shader = ExtResource("5_gradient")
 shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
 shader_parameter/bottom_color = Color(1, 1, 1, 1)
 shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 45.0
+shader_parameter/bottom_y = 40.0
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -172,7 +172,7 @@ offset_top = 316.0
 offset_right = 580.0
 offset_bottom = 364.0
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 autowrap_mode = 3
 

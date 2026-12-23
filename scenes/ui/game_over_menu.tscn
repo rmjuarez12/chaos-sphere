@@ -15,15 +15,16 @@ shader = ExtResource("5_gradient")
 shader_parameter/top_color = Color(1, 0.22, 0.18, 1)
 shader_parameter/bottom_color = Color(1, 0.93, 0.9, 1)
 shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 45.0
+shader_parameter/bottom_y = 40.0
 
 [sub_resource type="FontVariation" id="Title_font"]
 base_font = ExtResource("9_font")
-spacing_glyph = 2
+spacing_top = 8
+spacing_bottom = 8
 
 [sub_resource type="LabelSettings" id="Title_text"]
 font = SubResource("Title_font")
-font_size = 46
+font_size = 32
 shadow_size = 0
 shadow_color = Color(0.07, 0.01, 0.02, 1)
 shadow_offset = Vector2(2, 2)
@@ -142,6 +143,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 autowrap_mode = 3

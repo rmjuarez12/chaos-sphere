@@ -23,9 +23,9 @@ shader_parameter/top_y = 90.0
 shader_parameter/bottom_y = 390.0
 
 [sub_resource type="LabelSettings" id="Name_text"]
-line_spacing = -20.0
+line_spacing = 24.0
 font = ExtResource("9_font")
-font_size = 130
+font_size = 112
 outline_size = 28
 outline_color = Color(0.03, 0.07, 0.28, 1)
 

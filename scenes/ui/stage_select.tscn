@@ -15,15 +15,16 @@ shader = ExtResource("5_gradient")
 shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
 shader_parameter/bottom_color = Color(1, 1, 1, 1)
 shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 45.0
+shader_parameter/bottom_y = 40.0
 
 [sub_resource type="FontVariation" id="Title_font"]
 base_font = ExtResource("9_font")
-spacing_glyph = 2
+spacing_top = 8
+spacing_bottom = 8
 
 [sub_resource type="LabelSettings" id="Title_text"]
 font = SubResource("Title_font")
-font_size = 46
+font_size = 32
 shadow_size = 0
 shadow_color = Color(0.02, 0.06, 0.06, 1)
 shadow_offset = Vector2(2, 2)
@@ -114,7 +115,7 @@ anchor_bottom = 1.0
 offset_left = -330.0
 offset_right = -216.0
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 22
 text = "Best time"
 horizontal_alignment = 2
 
@@ -128,7 +129,7 @@ anchor_bottom = 1.0
 offset_left = -200.0
 offset_right = -146.0
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 22
 text = "Rank"
 horizontal_alignment = 2
 
@@ -142,7 +143,7 @@ anchor_bottom = 1.0
 offset_left = -130.0
 offset_right = -28.0
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 22
 text = "Shard"
 horizontal_alignment = 2
 
