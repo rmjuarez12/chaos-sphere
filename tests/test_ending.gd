@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless check for the ending: stage 5 leads to it, it adds up times and
 ## shards, has its own message for finding them all, and goes back to the
-## title. Also checks the stage catalog against the real stages.
+## title. Also checks the worlds against the real stages.
 ## Run: godot --headless --path . --script res://tests/test_ending.gd
 
 const ENDING_PATH := "res://scenes/ui/ending_screen.tscn"
@@ -16,15 +16,16 @@ func _initialize() -> void:
 	_progress = root.get_node("GameProgress")
 	_progress.clear()
 
-	# 1. The catalog matches the stages, and each one leads to the next.
-	for i in StageCatalog.STAGES.size():
-		var stage: Dictionary = StageCatalog.STAGES[i]
-		var level: Level = load(stage["path"]).instantiate()
-		var is_last: bool = i == StageCatalog.STAGES.size() - 1
-		var has_shard: bool = level.find_children("*", "Area3D", true, false).any(func(n: Node) -> bool: return n is StarShard)
-		_check(level.get_stage_id() == stage["id"] and has_shard == stage["has_shard"], "%s matches the catalog" % stage["id"])
-		_check(level.next_level_path == (ENDING_PATH if is_last else StageCatalog.STAGES[i + 1]["path"]), "and leads on")
-		level.free()
+	# 1. The worlds match their stages, and each stage leads to the next.
+	for world: WorldData in WorldCatalog.get_playable():
+		for i in world.stages.size():
+			var stage: StageData = world.stages[i]
+			var level: Level = load(stage.scene_path).instantiate()
+			var is_last: bool = i == world.stages.size() - 1
+			var has_shard: bool = level.find_children("*", "Area3D", true, false).any(func(n: Node) -> bool: return n is StarShard)
+			_check(level.get_stage_id() == stage.id and has_shard == stage.has_shard, "%s matches its world" % stage.id)
+			_check(level.next_level_path == (ENDING_PATH if is_last else world.stages[i + 1].scene_path), "and leads on")
+			level.free()
 
 	# 2. Clear stage 5 for real, up to the ending.
 	for i in 4:
@@ -68,7 +69,7 @@ func _initialize() -> void:
 	await _press(KEY_ENTER)
 	_check(current_scene == ending, "a stray press while it fades in does nothing")
 	await _until(func() -> bool: return ending._accepts_input)
-	_check((ending.get_node("%TitleButton") as Button).has_focus(), "Back to title is selected")
+	_check((ending.get_node("%TitleButton") as Button).has_focus() and not (ending.get_node("%NextButton") as Button).visible, "Back to title is selected, the only button")
 	await _press(KEY_ENTER)
 	_check(await _until(func() -> bool: return current_scene is TitleScreen), "and goes there")
 	_check((root.get_node("Transition/Circle") as Control).visible, "with the circle")

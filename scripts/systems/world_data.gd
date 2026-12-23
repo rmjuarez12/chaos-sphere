@@ -1,0 +1,40 @@
+class_name WorldData
+extends Resource
+## A world: a themed set of stages. To add one, put a new WorldData file in
+## res://resources/worlds/ (see WorldCatalog); no code needed. Its last stage's
+## next_level_path should be the ending screen.
+
+## Names the world in GameProgress. Must be unique; keep it once players have saves.
+@export var id: String = ""
+## Shown as "World 1", and the worlds' order.
+@export_range(1, 99, 1) var number: int = 1
+@export var display_name: String = ""
+## In the order they are played. None yet = coming soon.
+@export var stages: Array[StageData] = []
+## Plays in its stages. Empty = the usual stage music.
+@export var music: AudioStream
+## Time Attack ranks: the characters' run times (see CharacterData) are meant for
+## the first world. 1.5 = this world allows half as much time again.
+@export_range(0.1, 10.0, 0.05) var run_time_factor: float = 1.0
+
+
+func get_title() -> String:
+	var title: String = "World %d" % number
+	return title if display_name.is_empty() else "%s: %s" % [title, display_name]
+
+
+func has_stages() -> bool:
+	return not stages.is_empty()
+
+
+func get_shard_total() -> int:
+	return stages.filter(func(stage: StageData) -> bool: return stage.has_shard).size()
+
+
+func get_shards_missing(progress: PlayerProgress) -> int:
+	return stages.filter(func(stage: StageData) -> bool:
+		return stage.has_shard and (progress == null or not progress.has_shard(stage.id))).size()
+
+
+func get_run_rank(character: CharacterData, run_time: float) -> StageRank.Grade:
+	return character.get_run_rank(run_time / run_time_factor)

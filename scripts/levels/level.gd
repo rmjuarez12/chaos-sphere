@@ -180,6 +180,9 @@ func _ready() -> void:
 	tilt_controller.tilt_changed.connect(_on_tilt_changed)
 	ball.set_gravity_direction(tilt_controller.get_gravity_direction())
 
+	var world: WorldData = get_world()
+	if world != null and _progress() != null:
+		_progress().current_world = world.id
 	if is_time_attack():
 		_strip_for_time_attack()
 
@@ -335,6 +338,11 @@ func get_stage_id() -> String:
 	return stage_id if not stage_id.is_empty() else scene_file_path
 
 
+## The world this stage is part of, or null.
+func get_world() -> WorldData:
+	return WorldCatalog.find_with_stage(get_stage_id())
+
+
 func has_shard() -> bool:
 	return _shard != null
 
@@ -470,9 +478,9 @@ func _record_clear() -> StageResults:
 	results.has_next_stage = not next_level_path.is_empty()
 	results.next_text = next_button_text
 	var had_shard: bool = is_shard_obtained()
-	var had_time_attack: bool = StageCatalog.is_time_attack_unlocked(_progress())
+	var had_time_attack: bool = _is_time_attack_unlocked()
 	_secure_shard()
-	results.has_unlocked_time_attack = not had_time_attack and StageCatalog.is_time_attack_unlocked(_progress())
+	results.has_unlocked_time_attack = not had_time_attack and _is_time_attack_unlocked()
 	if has_shard():
 		if is_shard_obtained():
 			results.shard = StageResults.Shard.OBTAINED if had_shard else StageResults.Shard.NEW
@@ -500,6 +508,11 @@ func _record_clear() -> StageResults:
 			results.best_time = progress.get_best_time(get_stage_id())
 	_grade(results)
 	return results
+
+
+func _is_time_attack_unlocked() -> bool:
+	var world: WorldData = get_world()
+	return world != null and WorldCatalog.is_time_attack_unlocked(world, _progress())
 
 
 func _grade(results: StageResults) -> void:
@@ -566,12 +579,12 @@ func restart_from_menu() -> void:
 	restart_stage(entry_health)
 
 
-## Time Attack: back to the first stage, with full health and the clock at zero.
+## Time Attack: back to the world's first stage, with full health and the clock at zero.
 ## Starting just this stage over would be a way to undo lost time.
 func restart_run() -> void:
 	_progress().start_new_run()
 	_progress().is_run_restarted = true
-	ScreenTransition.go_to(self, StageCatalog.STAGES[0]["path"])
+	ScreenTransition.go_to(self, WorldCatalog.find(_progress().current_world).stages[0].scene_path)
 
 
 ## Leaves the stage; the run ends here.

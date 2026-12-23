@@ -2,7 +2,7 @@ class_name StageSounds
 extends Node
 ## Plays the sounds of stage events that don't come from a place in the stage
 ## (those bring their own, e.g. coins), and starts the stage music, which then
-## carries on through every stage. Listens only; never changes the game.
+## carries on through every stage of the world. Listens only; never changes the game.
 
 @export_group("References")
 @export var level: Level
@@ -41,7 +41,8 @@ var _last_number: int = 0
 
 
 func _ready() -> void:
-	GameMusic.play(self, GameMusic.Track.STAGE)
+	var world: WorldData = level.get_world() if level != null else null
+	GameMusic.play(self, GameMusic.Track.STAGE, world.music if world != null else null)
 	if level != null:
 		level.level_completed.connect(func() -> void: _play(goal_sound, goal_volume_db))
 		level.time_over.connect(func() -> void: _play(time_over_sound, time_over_volume_db))

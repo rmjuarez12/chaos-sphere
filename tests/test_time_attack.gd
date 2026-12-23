@@ -17,10 +17,10 @@ func _initialize() -> void:
 
 	print("  -- locked until every shard is found")
 	_progress.mark_shard_obtained("stage_06")  # from a stage that's gone
-	for stage: Dictionary in StageCatalog.STAGES:
+	for stage: StageData in WorldCatalog.get_stages():
 		await _check_lock(true)
-		if stage["has_shard"]:
-			_progress.mark_shard_obtained(stage["id"])
+		if stage.has_shard:
+			_progress.mark_shard_obtained(stage.id)
 	await _check_lock(false)
 	var shards: int = _progress.get_shard_count()
 
@@ -32,12 +32,12 @@ func _initialize() -> void:
 	_check((current_scene as Level).get_stage_id() == "stage_01", "stage 1, even with more unlocked")
 
 	print("  -- every stage in a row")
-	for stage: Dictionary in StageCatalog.STAGES:
+	for stage: StageData in WorldCatalog.get_stages():
 		await _clear_stage(current_scene as Level, stage)
 	_check_ending(1000.0, "C", "Run Complete!")
 	_check(_progress.get_best_run_time(_progress.selected_character) > 1000.0, "the run is remembered")
 	_check(_progress.get_best_time("stage_01") == 50.0 and not _progress.is_cleared("stage_02") and not _progress.is_cleared("stage_05"), "best times and unlocked stages as before")
-	_check(StageCatalog.STAGES.all(func(stage: Dictionary) -> bool: return _progress.get_best_rank(stage["id"]) == StageRank.Grade.NONE), "no ranks")
+	_check(WorldCatalog.get_stages().all(func(stage: StageData) -> bool: return _progress.get_best_rank(stage.id) == StageRank.Grade.NONE), "no ranks")
 	_check(_progress.get_shard_count() == shards, "no more shards")
 
 	await _test_unlock_message()
@@ -64,8 +64,8 @@ func _initialize() -> void:
 
 
 ## Drops the ball into the goal at once, then goes on to the next scene.
-func _clear_stage(level: Level, stage: Dictionary) -> void:
-	_check(level != null and level.get_stage_id() == stage["id"], stage["name"])
+func _clear_stage(level: Level, stage: StageData) -> void:
+	_check(level != null and level.get_stage_id() == stage.id, stage.display_name)
 	var boxes: Array[Node] = level.find_children("*", "DialogueBox", true, false)
 	level.goal_sequence.orbit_duration = 0.1
 	level.goal_sequence.float_duration = 0.1
@@ -139,8 +139,8 @@ func _test_unlock_message() -> void:
 	_progress.is_time_attack = true
 
 
-func _stage_number(stage: Dictionary) -> int:
-	return StageCatalog.STAGES.find(stage)
+func _stage_number(stage: StageData) -> int:
+	return WorldCatalog.get_stages().find_custom(func(other: StageData) -> bool: return other.id == stage.id)
 
 
 ## A fall and a retry cost HP and time, and go back to the start of the stage.
@@ -217,8 +217,8 @@ func _test_ending() -> void:
 	_progress.clear()
 	for run: Array in [[30.0, "A", "Run Complete!"], [24.0, "S", "New Record!"], [40.0, "B", "Run Complete!"]]:
 		_progress.start_new_run()
-		for stage: Dictionary in StageCatalog.STAGES:
-			_progress.record_run_time(stage["id"], run[0])
+		for stage: StageData in WorldCatalog.get_stages():
+			_progress.record_run_time(stage.id, run[0])
 		_progress.finish_run()
 		change_scene_to_file(TimeAttackEnding.RUN_SCENE_PATH)
 		await _until(func() -> bool: return current_scene is TimeAttackEnding)
@@ -231,8 +231,8 @@ func _test_ending() -> void:
 	for run: Array in [["bolt", 24.0, "S"], ["pip", 24.0, "A"], ["pip", 18.0, "S"]]:
 		_progress.selected_character = run[0]
 		_progress.start_new_run()
-		for stage: Dictionary in StageCatalog.STAGES:
-			_progress.record_run_time(stage["id"], run[1])
+		for stage: StageData in WorldCatalog.get_stages():
+			_progress.record_run_time(stage.id, run[1])
 		_progress.finish_run()
 		_check(_progress.is_new_best_run == (run[1] == 18.0), "a record only against the same character")
 		_check(StageRank.get_letter(CharacterCatalog.find(run[0]).get_run_rank(_progress.get_run_time())) == run[2], "%s: %.0f s is %s" % [run[0], run[1] * 5.0, run[2]])

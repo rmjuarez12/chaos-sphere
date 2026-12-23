@@ -1,9 +1,11 @@
 class_name StageSelect
 extends Node3D
 ## Comes after the character select once more than the first stage is unlocked:
-## every stage in StageCatalog with its best time, rank and shard, and the selected
-## one behind the menu, under its own sky. The chosen stage starts a new run
-## with full health.
+## the stages of a world with their best time, rank and shard, and the selected
+## one behind the menu, under its own sky. Left and right switch worlds. The
+## chosen stage starts a new run with full health.
+## In Time Attack, once there's more than one world to run: the best run of each
+## world instead of its stages.
 
 const SCENE_PATH := "res://scenes/ui/stage_select.tscn"
 
@@ -23,6 +25,11 @@ const SCENE_PATH := "res://scenes/ui/stage_select.tscn"
 @export var no_rank_text: String = "-"
 @export var shard_found_text: String = "Found"
 @export var shard_missing_text: String = "Missing"
+## In place of the stages of a world that has none yet.
+@export var coming_soon_text: String = "Coming soon!"
+@export var run_title_text: String = "Choose a World"
+@export var run_text: String = "Start Run"
+@export_multiline var run_locked_text: String = "Find every Star Shard in this world to unlock its Time Attack."
 
 @export_group("Rows")
 @export var row_height: float = 48.0
@@ -30,7 +37,11 @@ const SCENE_PATH := "res://scenes/ui/stage_select.tscn"
 @export var shard_color: Color = Color(0.4, 0.75, 1.0)
 @export var missing_color: Color = Color(0.57, 0.67, 0.86)
 
-var _shown: int = -1
+var _worlds: Array[WorldData] = []
+## Place of the shown world in _worlds.
+var _world_index: int = 0
+## The stage behind the menu.
+var _shown: StageData
 var _is_leaving: bool = false
 var _backdrop: Node3D
 var _center: Vector3
@@ -39,26 +50,40 @@ var _angle: float = 0.0
 
 @onready var _camera: Camera3D = %Camera3D
 @onready var _rows: VBoxContainer = %Rows
+@onready var _switcher: WorldSwitcher = %WorldSwitcher
+@onready var _message_label: Label = %MessageLabel
 
 
 func _ready() -> void:
 	GameMusic.play(self, GameMusic.Track.CHARACTER_SELECT)
 	%BackButton.pressed.connect(_go_back)
 	_angle = deg_to_rad(start_angle)
-	var progress: PlayerProgress = _progress()
-	var first: Button
-	for index: int in StageCatalog.STAGES.size():
-		var button: Button = _add_row(index, progress)
-		# The stage to go on with, or the first one if all are cleared.
-		var is_cleared: bool = progress != null and progress.is_cleared(StageCatalog.STAGES[index]["id"])
-		if first == null or (not button.disabled and not is_cleared):
-			first = button
-	first.grab_focus()
+	_switcher.switched.connect(_switch_world)
+	if _is_time_attack():
+		(%TitleLabel as Label).text = run_title_text
+	_worlds = WorldCatalog.get_all()
+	# A world without rows is as tall as one with five stages.
+	var gap: int = _rows.get_theme_constant("separation")
+	_message_label.custom_minimum_size.y = (%Header as Control).custom_minimum_size.y + 5.0 * (row_height + gap)
+	_world_index = _find_first_world()
+	_show_world()
 
 
 func _process(delta: float) -> void:
 	_angle = wrapf(_angle + deg_to_rad(orbit_speed) * delta, -PI, PI)
 	_place_camera()
+
+
+## Not _unhandled_input(): the selected row would use left and right up.
+func _input(event: InputEvent) -> void:
+	for step: int in [-1, 1]:
+		var action: StringName = &"ui_left" if step < 0 else &"ui_right"
+		if event.is_action_pressed(action):
+			get_viewport().set_input_as_handled()
+			# A stick keeps sending events while it's held.
+			if not event is InputEventJoypadMotion or Input.is_action_just_pressed_by_event(action, event):
+				_switch_world(step)
+			return
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -74,19 +99,112 @@ func _place_camera() -> void:
 	_camera.h_offset = -_distance * view_shift
 
 
-func _add_row(index: int, progress: PlayerProgress) -> Button:
-	var stage: Dictionary = StageCatalog.STAGES[index]
+## The world to go on with: the furthest one that's unlocked. In Time Attack, the
+## one last played.
+func _find_first_world() -> int:
+	var progress: PlayerProgress = _progress()
+	var first: int = 0
+	for index: int in _worlds.size():
+		var world: WorldData = _worlds[index]
+		if not world.has_stages():
+			continue
+		if _is_time_attack():
+			if world.id == progress.current_world:
+				first = index
+		elif WorldCatalog.is_unlocked(world.stages[0].id, progress):
+			first = index
+	return first
+
+
+func _switch_world(step: int) -> void:
+	var index: int = _world_index + step
+	if _is_leaving or index < 0 or index >= _worlds.size():
+		return
+	_world_index = index
+	MenuSounds.move(self)
+	_show_world()
+
+
+func _show_world() -> void:
+	var world: WorldData = _worlds[_world_index]
+	var progress: PlayerProgress = _progress()
+	_switcher.show_world(world, _world_index > 0, _world_index < _worlds.size() - 1)
+	for row: Node in _rows.get_children():
+		if row != %Header:
+			_rows.remove_child(row)
+			row.queue_free()
+
+	var message: String = ""
+	if not world.has_stages():
+		message = coming_soon_text
+	elif _is_time_attack() and not WorldCatalog.is_time_attack_unlocked(world, progress):
+		message = run_locked_text
+	_message_label.text = message
+	_message_label.visible = not message.is_empty()
+	_rows.visible = message.is_empty()
+	(%ShardHeader as Control).visible = not _is_time_attack()
+	if not message.is_empty():
+		if world.has_stages():
+			_show_stage(world.stages[0])
+		return
+	if _is_time_attack():
+		_add_run_row(world, progress).grab_focus()
+		return
+
+	var first: Button
+	for stage: StageData in world.stages:
+		var button: Button = _add_stage_row(stage, progress)
+		# The stage to go on with, or the first one if all are cleared.
+		var is_cleared: bool = progress != null and progress.is_cleared(stage.id)
+		if not button.disabled and (first == null or not is_cleared):
+			first = button
+	if first != null:
+		first.grab_focus()
+	else:  # a locked world: a look at what's to come
+		_show_stage(world.stages[0])
+
+
+func _add_stage_row(stage: StageData, progress: PlayerProgress) -> Button:
+	if not WorldCatalog.is_unlocked(stage.id, progress):
+		var locked: Button = _add_row(stage.display_name)
+		locked.disabled = true
+		locked.focus_mode = Control.FOCUS_NONE
+		_add_cell(locked, %TimeHeader, locked_text, missing_color)
+		return locked
+
+	var button: Button = _add_open_row(stage.display_name, stage)
+	_add_result(button, progress.get_best_time(stage.id) if progress != null else -1.0,
+		progress.get_best_rank(stage.id) if progress != null else StageRank.Grade.NONE)
+	if stage.has_shard:
+		var is_found: bool = progress != null and progress.has_shard(stage.id)
+		_add_cell(button, %ShardHeader, shard_found_text if is_found else shard_missing_text,
+			shard_color if is_found else missing_color)
+	return button
+
+
+## Time Attack: the chosen character's best run through the world.
+func _add_run_row(world: WorldData, progress: PlayerProgress) -> Button:
+	var button: Button = _add_open_row(run_text, world.stages[0])
+	var time: float = progress.get_best_run_time(progress.selected_character, world.id)
+	var character: CharacterData = CharacterCatalog.get_selected(self)
+	if character == null:
+		character = CharacterData.new()  # the plain capsule: standard times
+	_add_result(button, time, world.get_run_rank(character, time) if time >= 0.0 else StageRank.Grade.NONE)
+	return button
+
+
+func _add_row(text: String) -> Button:
 	var button := Button.new()
-	button.text = stage["name"]
+	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.custom_minimum_size.y = row_height
 	_rows.add_child(button)
-	if not StageCatalog.is_unlocked(index, progress):
-		button.disabled = true
-		button.focus_mode = Control.FOCUS_NONE
-		_add_cell(button, %TimeHeader, locked_text, missing_color)
-		return button
+	return button
 
+
+## A row that can be selected, showing the stage it starts.
+func _add_open_row(text: String, stage: StageData) -> Button:
+	var button: Button = _add_row(text)
 	var cursor := MenuCursor.new()
 	cursor.show_behind_parent = true
 	cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -95,21 +213,17 @@ func _add_row(index: int, progress: PlayerProgress) -> Button:
 	cursor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	button.focus_entered.connect(cursor.show)
 	button.focus_exited.connect(cursor.hide)
-	button.focus_entered.connect(_show_stage.bind(index))
-	button.pressed.connect(_choose.bind(index))
+	button.focus_entered.connect(_show_stage.bind(stage))
+	button.pressed.connect(_choose.bind(stage))
 	MouseFocus.follow(button)
 	MenuSounds.watch(button)
-
-	var best: float = progress.get_best_time(stage["id"]) if progress != null else -1.0
-	_add_cell(button, %TimeHeader, Hud.format_time(best) if best >= 0.0 else no_time_text, time_color)
-	var rank: StageRank.Grade = progress.get_best_rank(stage["id"]) if progress != null else StageRank.Grade.NONE
-	_add_cell(button, %RankHeader, no_rank_text if rank == StageRank.Grade.NONE else StageRank.get_letter(rank),
-		missing_color if rank == StageRank.Grade.NONE else StageRank.get_color(rank))
-	if stage["has_shard"]:
-		var is_found: bool = progress != null and progress.has_shard(stage["id"])
-		_add_cell(button, %ShardHeader, shard_found_text if is_found else shard_missing_text,
-			shard_color if is_found else missing_color)
 	return button
+
+
+func _add_result(row: Button, time: float, rank: StageRank.Grade) -> void:
+	_add_cell(row, %TimeHeader, Hud.format_time(time) if time >= 0.0 else no_time_text, time_color)
+	_add_cell(row, %RankHeader, no_rank_text if rank == StageRank.Grade.NONE else StageRank.get_letter(rank),
+		missing_color if rank == StageRank.Grade.NONE else StageRank.get_color(rank))
 
 
 ## Lines up with the header above it, which hangs from the panel's right edge too.
@@ -131,14 +245,14 @@ func _add_cell(row: Button, header: Label, text: String, color: Color) -> void:
 	label.offset_bottom = 0.0
 
 
-func _show_stage(index: int) -> void:
-	if _is_leaving or index == _shown:
+func _show_stage(stage: StageData) -> void:
+	if _is_leaving or stage == _shown:
 		return
-	_shown = index
+	_shown = stage
 	if _backdrop != null:
 		remove_child(_backdrop)
 		_backdrop.queue_free()
-	_backdrop = StageBackdrop.create(load(StageCatalog.STAGES[index]["path"]))
+	_backdrop = StageBackdrop.create(load(stage.scene_path))
 	add_child(_backdrop)
 	var bounds: AABB = StageBackdrop.get_bounds(_backdrop)
 	_center = bounds.get_center()
@@ -146,7 +260,7 @@ func _show_stage(index: int) -> void:
 	_place_camera()
 
 
-func _choose(index: int) -> void:
+func _choose(stage: StageData) -> void:
 	if _is_leaving:
 		return
 	_is_leaving = true
@@ -154,7 +268,7 @@ func _choose(index: int) -> void:
 	var progress: PlayerProgress = _progress()
 	if progress != null:
 		progress.start_new_run()
-	ScreenTransition.go_to(self, StageCatalog.STAGES[index]["path"])
+	ScreenTransition.go_to(self, stage.scene_path)
 
 
 func _go_back() -> void:
@@ -163,6 +277,11 @@ func _go_back() -> void:
 	_is_leaving = true
 	MenuSounds.cancel(self)
 	ScreenTransition.go_to(self, CharacterSelect.SCENE_PATH)
+
+
+func _is_time_attack() -> bool:
+	var progress: PlayerProgress = _progress()
+	return progress != null and progress.is_time_attack
 
 
 func _progress() -> PlayerProgress:

@@ -29,6 +29,8 @@ enum Track { NONE, TITLE, STAGE, ENDING, CHARACTER_SELECT }
 @export_range(0.0, 5.0, 0.05, "suffix:s") var quiet_fade_duration: float = 0.25
 
 var current_track: Track = Track.NONE
+## Plays instead of the track's usual music. Null = none.
+var _replacement: AudioStream
 
 var _is_quiet: bool = false
 var _is_switching: bool = false
@@ -37,10 +39,11 @@ var _tween: Tween
 @onready var _player: AudioStreamPlayer = $Player
 
 
-static func play(from: Node, track: Track) -> void:
+## `replacement` plays instead of the track's usual music, e.g. a world's own.
+static func play(from: Node, track: Track, replacement: AudioStream = null) -> void:
 	var music: GameMusic = _find(from)
 	if music != null:
-		music._switch_to(track)
+		music._switch_to(track, replacement)
 
 
 static func set_quiet(from: Node, quiet: bool) -> void:
@@ -62,10 +65,11 @@ static func _find(from: Node) -> GameMusic:
 	return from.get_node_or_null(^"/root/MusicAudio") as GameMusic
 
 
-func _switch_to(track: Track) -> void:
-	if track == current_track:
+func _switch_to(track: Track, replacement: AudioStream = null) -> void:
+	if track == current_track and replacement == _replacement:
 		return
 	current_track = track
+	_replacement = replacement
 	_is_quiet = false
 	if _tween != null:
 		_tween.kill()
@@ -100,6 +104,8 @@ func _fade_to_level() -> void:
 
 
 func _get_stream() -> AudioStream:
+	if _replacement != null:
+		return _replacement
 	match current_track:
 		Track.TITLE:
 			return title_music
