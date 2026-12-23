@@ -9,4 +9,5 @@ material = ExtResource("2_ice")
 push = 0.9
 steering = 0.5
 braking = 0.6
+climb = 0.4
 drag = 0.08

@@ -10,11 +10,15 @@ static var pace: float = 1.0
 var falls: int = 0
 var completed: int = 0
 var speed: float = 5.0
+## How many tries the last attempt() took.
+var tries: int = 0
 
 var _level: Level
 var _ball: Ball
 var _tree: SceneTree
 var _stuck: bool = false
+## While attempting something, a step that takes this long has failed.
+var _patience: float = 0.0
 
 
 func _init(level: Level, tree: SceneTree) -> void:
@@ -57,9 +61,28 @@ func dash(point: Vector3, at_speed: float) -> void:
 	speed = normal_speed
 
 
+## Repeats a few steps until they've worked, like a player who slides back down
+## a slope and tries again. The steps have to start from wherever that leaves it.
+func attempt(steps: Callable, has_worked: Callable, max_tries: int = 5) -> void:
+	tries = 0
+	while tries < max_tries and not _stuck and not has_worked.call():
+		tries += 1
+		_patience = 5.0
+		await steps.call()
+		_patience = 0.0
+	if not has_worked.call():
+		_stuck = true
+		release()
+
+
 ## Stays around a fixed point until the condition holds.
 func wait_at(point: Vector3, until: Callable) -> void:
 	await _drive(func() -> Vector3: return point, until, null)
+
+
+## Comes to a rest at a point, to set off straight from there.
+func settle(point: Vector3) -> void:
+	await wait_at(point, func() -> bool: return _distance_to(point) < 0.6 and _ball.linear_velocity.length() < 0.6)
 
 
 ## Stays at an offset from a moving platform's centre until the condition holds.
@@ -83,7 +106,7 @@ func _drive(target: Callable, done: Callable, carrier: Node3D) -> void:
 	if _stuck or completed > 0:
 		return
 	var last_carrier: Vector3 = carrier.global_position if carrier != null else Vector3.ZERO
-	for _i in 60 * 15:
+	for _i in int(60 * (_patience if _patience > 0.0 else 15.0)):
 		if completed > 0 or done.call():
 			return
 		if _level.state != Level.State.PLAYING:
@@ -100,6 +123,8 @@ func _drive(target: Callable, done: Callable, carrier: Node3D) -> void:
 		_set_axis("tilt_left", "tilt_right", push.dot(view.x))
 		_set_axis("tilt_back", "tilt_forward", push.dot(-view.z))
 		await _tree.physics_frame
+	if _patience > 0.0 and _level.state == Level.State.PLAYING:
+		return
 	_stuck = true
 	release()
 	print("       stuck at %s going to %s" % [_ball.global_position, target.call()])

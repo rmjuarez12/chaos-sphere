@@ -130,6 +130,7 @@ var _pending_reset: Variant = null  # Transform3D or null
 var _on_ground: bool = false
 ## What the ball is rolling on. Null = plain floor, or in the air.
 var _surface: FloorSurface
+var _ground_normal: Vector3 = Vector3.UP
 ## Patches the ball is near; it may still be next to them.
 var _patches: Array[SurfacePatch] = []
 ## Velocity this ball handed to the solver at the end of the last step; the
@@ -240,8 +241,17 @@ func _handling_push(velocity: Vector3) -> Vector3:
 	var turning: Vector3 = pull - pushing - braking
 	# A ball at rest has no heading to turn away from: setting off is a push.
 	var steering: float = lerpf(_surface.push, _surface.steering, clampf(velocity.length() / turning_speed, 0.0, 1.0))
-	return pushing * (ground_control * _surface.push - 1.0) + turning * (ground_control * steering - 1.0) \
-			+ braking * (brake_control * _surface.braking - 1.0)
+	var sideways: Vector3 = ground_control * (pushing * _surface.push + turning * steering) \
+			+ braking * brake_control * _surface.braking
+	return _without_grip_uphill(sideways) - pull
+
+
+## Takes away the part of an uphill push that a slippery slope doesn't let through.
+func _without_grip_uphill(push: Vector3) -> Vector3:
+	if _ground_normal.y > cos(deg_to_rad(flat_surface_max_angle)):
+		return push
+	var uphill: Vector3 = -(_ground_normal * Vector3(1.0, 0.0, 1.0)).normalized()
+	return push - uphill * maxf(push.dot(uphill), 0.0) * (1.0 - _surface.climb)
 
 
 ## A collision shows up as a sudden velocity change made by the solver between
@@ -327,6 +337,7 @@ func _read_ground(state: PhysicsDirectBodyState3D) -> void:
 	for i in state.get_contact_count():
 		if state.get_contact_local_normal(i).dot(up) >= min_ground_dot:
 			_on_ground = true
+			_ground_normal = state.get_contact_local_normal(i)
 			var piece := state.get_contact_collider_object(i) as StagePiece
 			_surface = piece.floor_surface if piece != null else null
 			for patch: SurfacePatch in _patches:
