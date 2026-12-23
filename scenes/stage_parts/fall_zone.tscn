@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/fall_zone.gd" id="1_fall"]
+
+[node name="FallZone" type="Area3D"]
+collision_layer = 4
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_fall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]

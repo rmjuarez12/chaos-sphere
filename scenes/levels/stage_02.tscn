@@ -1,0 +1,225 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="2_ball"]
+[ext_resource type="PackedScene" path="res://scenes/systems/tilt_controller.tscn" id="3_tilt"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/goal.tscn" id="6_goal"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="7_fall"]
+[ext_resource type="PackedScene" path="res://scenes/systems/goal_sequence.tscn" id="8_sequence"]
+[ext_resource type="PackedScene" path="res://scenes/systems/level_timer.tscn" id="9_timer"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/slope.tscn" id="11_slope"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/guard_rail.tscn" id="12_rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/narrow_bridge.tscn" id="14_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/items/coin.tscn" id="15_coin"]
+[ext_resource type="PackedScene" path="res://scenes/platforms/oscillating_platform.tscn" id="42_oscillating_platform"]
+[ext_resource type="PackedScene" path="res://scenes/platforms/rotating_platform.tscn" id="43_rotating_platform"]
+[ext_resource type="PackedScene" path="res://scenes/systems/start_sequence.tscn" id="70_start"]
+[ext_resource type="PackedScene" path="res://scenes/systems/respawn_sequence.tscn" id="71_respawn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="72_pause"]
+[ext_resource type="PackedScene" path="res://scenes/systems/stage_sounds.tscn" id="75_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="73_results"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_menu.tscn" id="74_gameover"]
+[ext_resource type="Environment" path="res://resources/skies/stage_02.tres" id="sky"]
+[ext_resource type="Script" path="res://scripts/stage_parts/stage_look.gd" id="look"]
+[ext_resource type="Material" path="res://materials/stages/floor_02.tres" id="floor"]
+[ext_resource type="Material" path="res://materials/stages/rail_02.tres" id="rail"]
+
+[node name="Stage02" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer")]
+script = ExtResource("1_level")
+ball = NodePath("Ball")
+tilt_controller = NodePath("TiltController")
+camera_rig = NodePath("CameraRig")
+spawn_point = NodePath("SpawnPoint")
+start_sequence = NodePath("StartSequence")
+respawn_sequence = NodePath("RespawnSequence")
+goal_sequence = NodePath("GoalSequence")
+results_screen = NodePath("ResultsScreen")
+game_over_menu = NodePath("GameOverMenu")
+level_timer = NodePath("LevelTimer")
+s_rank_time = 26.0
+stage_id = "stage_02"
+next_level_path = "res://scenes/levels/stage_03.tscn"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("sky")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5736, 0.8192, 0, -0.8192, 0.5736, 0, 10, 0)
+light_color = Color(1.000, 0.973, 0.902, 1)
+shadow_enabled = true
+
+[node name="TiltController" parent="." node_paths=PackedStringArray("reference_camera") instance=ExtResource("3_tilt")]
+reference_camera = NodePath("../CameraRig")
+
+[node name="Ball" parent="." instance=ExtResource("2_ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 2.5)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target", "tilt_controller") instance=ExtResource("5_camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 2.5)
+target = NodePath("../Ball")
+tilt_controller = NodePath("../TiltController")
+
+[node name="StartSequence" parent="." instance=ExtResource("70_start")]
+
+[node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
+
+[node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
+
+[node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
+time_limit = 75.0
+
+[node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
+
+[node name="GameOverMenu" parent="." instance=ExtResource("74_gameover")]
+
+[node name="StageSounds" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("75_sounds")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="PauseMenu" parent="." node_paths=PackedStringArray("level") instance=ExtResource("72_pause")]
+level = NodePath("..")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 2.5)
+
+[node name="Goal" parent="." instance=ExtResource("6_goal")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19, 3, -29.2)
+
+[node name="FallZone" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -15, -15)
+
+[node name="Coins" type="Node3D" parent="."]
+
+[node name="Coin1" parent="Coins" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -1.5)
+
+[node name="Coin2" parent="Coins" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -10)
+
+[node name="Coin3" parent="Coins" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.8, -18.5)
+
+[node name="Coin4" parent="Coins" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.8, -23.1)
+
+[node name="Coin5" parent="Coins" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -32.2)
+
+[node name="Coin6" parent="Coins" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 2.4, -29.2)
+
+[node name="Coin7" parent="Coins" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 3.8, -32.8)
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("look")
+floor_material = ExtResource("floor")
+rail_material = ExtResource("rail")
+
+[node name="StartPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+length = 10.0
+width = 10.0
+thickness = 1.0
+
+[node name="StartBack" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 0, 5.1)
+length = 10.0
+
+[node name="StartLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0, 5)
+length = 10.0
+
+[node name="StartRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 0, 5)
+length = 10.0
+
+[node name="StartFrontLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 0, -5.1)
+length = 3.0
+
+[node name="StartFrontRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, -5.1)
+length = 3.0
+
+[node name="Ferry" parent="Stage" instance=ExtResource("42_oscillating_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -7.1)
+travel_offset = Vector3(0, 0, -5.8)
+cycle_duration = 8.0
+pause_duration = 1.3
+
+[node name="RestPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)
+length = 6.0
+width = 8.0
+thickness = 1.0
+
+[node name="RestLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0, -15)
+length = 6.0
+
+[node name="RestRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, -15)
+length = 6.0
+
+[node name="SideSlider" parent="Stage" instance=ExtResource("42_oscillating_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.25, -23.1)
+travel_offset = Vector3(4, 0, 0)
+cycle_duration = 6.5
+pause_duration = 0.8
+
+[node name="Turntable" parent="Stage" instance=ExtResource("43_rotating_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -29.2)
+degrees_per_second = 35.0
+
+[node name="LiftPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.1, 0, -29.2)
+length = 6.0
+width = 6.0
+thickness = 1.0
+
+[node name="LiftPadNear" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.6, 0, -26.1)
+length = 5.5
+
+[node name="LiftPadFar" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.6, 0, -32.3)
+length = 5.5
+
+[node name="Elevator" parent="Stage" instance=ExtResource("42_oscillating_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, -0.25, -29.2)
+travel_offset = Vector3(0, 3, 0)
+cycle_duration = 7.0
+pause_duration = 1.5
+
+[node name="GoalPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.3, 3, -29.2)
+length = 10.0
+width = 10.0
+thickness = 1.0
+
+[node name="GoalNear" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.3, 3, -24.1)
+length = 10.0
+
+[node name="GoalFar" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.3, 3, -34.3)
+length = 10.0
+
+[node name="GoalBack" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.4, 3, -24.2)
+length = 10.0
+
+[node name="GoalFrontNear" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 3, -24.2)
+length = 2.9
+
+[node name="GoalFrontFar" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 3, -31.3)
+length = 2.9

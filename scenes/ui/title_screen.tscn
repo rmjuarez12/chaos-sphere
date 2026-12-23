@@ -1,0 +1,210 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
+[ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://shaders/title_backdrop.gdshader" id="3_backdrop"]
+[ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="4_gradient"]
+[ext_resource type="Script" path="res://scripts/ui/menu_cursor.gd" id="6_cursor"]
+[ext_resource type="Script" path="res://scripts/ui/glass_frame.gd" id="7_frame"]
+[ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
+[ext_resource type="PackedScene" path="res://scenes/ui/options_menu.tscn" id="8_options"]
+
+[sub_resource type="ShaderMaterial" id="Backdrop_material"]
+shader = ExtResource("3_backdrop")
+
+[sub_resource type="StyleBoxFlat" id="Panel_box"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="Name_material"]
+shader = ExtResource("4_gradient")
+shader_parameter/top_color = Color(1, 1, 1, 1)
+shader_parameter/bottom_color = Color(0.35, 0.8, 1, 1)
+shader_parameter/top_y = 90.0
+shader_parameter/bottom_y = 390.0
+
+[sub_resource type="LabelSettings" id="Name_text"]
+line_spacing = -20.0
+font = ExtResource("9_font")
+font_size = 130
+outline_size = 28
+outline_color = Color(0.03, 0.07, 0.28, 1)
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_title")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("Backdrop_material")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Center" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.4
+anchor_right = 0.5
+anchor_bottom = 0.4
+offset_left = -450.0
+offset_top = -240.0
+offset_right = 450.0
+offset_bottom = 240.0
+mouse_filter = 2
+
+[node name="Name" type="Control" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 900.0
+offset_bottom = 480.0
+mouse_filter = 2
+
+[node name="NameLabel" type="Label" parent="Center/Name"]
+unique_name_in_owner = true
+material = SubResource("Name_material")
+layout_mode = 0
+offset_right = 900.0
+offset_bottom = 480.0
+text = "CHAOS SPHERE"
+label_settings = SubResource("Name_text")
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -200.0
+offset_right = 250.0
+offset_bottom = -52.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Panel_box")
+
+[node name="Frame" type="Control" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7_frame")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 15
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="StartButton" type="Button" parent="Panel/Margin/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Start Game"
+alignment = 0
+
+[node name="Highlight" type="Control" parent="Panel/Margin/Rows/StartButton"]
+visible = false
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_cursor")
+bar_color = Color(0.04, 0.33, 0.72, 1)
+marker_position = Vector2(33, 19)
+marker_radius = 9.0
+
+[node name="TimeAttackButton" type="Button" parent="Panel/Margin/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Time Attack"
+alignment = 0
+
+[node name="Highlight" type="Control" parent="Panel/Margin/Rows/TimeAttackButton"]
+visible = false
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_cursor")
+bar_color = Color(0.04, 0.33, 0.72, 1)
+marker_position = Vector2(33, 19)
+marker_radius = 9.0
+
+[node name="OptionsButton" type="Button" parent="Panel/Margin/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Options"
+alignment = 0
+
+[node name="Highlight" type="Control" parent="Panel/Margin/Rows/OptionsButton"]
+visible = false
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_cursor")
+bar_color = Color(0.04, 0.33, 0.72, 1)
+marker_position = Vector2(33, 19)
+marker_radius = 9.0
+
+[node name="QuitButton" type="Button" parent="Panel/Margin/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Quit Game"
+alignment = 0
+
+[node name="Highlight" type="Control" parent="Panel/Margin/Rows/QuitButton"]
+visible = false
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_cursor")
+bar_color = Color(0.04, 0.33, 0.72, 1)
+marker_position = Vector2(33, 19)
+marker_radius = 9.0
+
+[node name="OptionsMenu" parent="." instance=ExtResource("8_options")]
+unique_name_in_owner = true

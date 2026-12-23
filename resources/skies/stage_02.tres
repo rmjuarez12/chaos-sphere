@@ -1,0 +1,38 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stage_sky.gdshader" id="1_sky"]
+
+[sub_resource type="ShaderMaterial" id="Sky_material"]
+resource_name = "Clockwork afternoon"
+shader = ExtResource("1_sky")
+shader_parameter/top_color = Color(0.071, 0.565, 0.561, 1)
+shader_parameter/horizon_color = Color(1.000, 0.894, 0.576, 1)
+shader_parameter/cloud_color = Color(1.000, 0.984, 0.902, 1)
+shader_parameter/cloud_shade = Color(0.941, 0.784, 0.471, 1)
+shader_parameter/sea_far_color = Color(0.435, 0.812, 0.706, 1)
+shader_parameter/sea_near_color = Color(0.082, 0.435, 0.455, 1)
+shader_parameter/disc_color = Color(1.000, 0.992, 0.941, 1)
+shader_parameter/halo_color = Color(1.000, 0.953, 0.722, 1)
+shader_parameter/cloud_amount = 0.35
+shader_parameter/disc_size = 6.0
+shader_parameter/disc_turn = -28.0
+shader_parameter/disc_height = 24.0
+shader_parameter/halo_strength = 0.5
+shader_parameter/sea_rim = 0.5
+shader_parameter/fog_color = Color(0.137, 0.361, 0.376, 1)
+shader_parameter/fog_low = 0.76
+shader_parameter/fog_high = 0.5
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Sky_material")
+radiance_size = 0
+process_mode = 1
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.776, 0.863, 0.878, 1)
+ambient_light_energy = 0.33
+reflected_light_source = 1
+tonemap_mode = 2

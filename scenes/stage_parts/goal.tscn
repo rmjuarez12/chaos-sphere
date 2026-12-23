@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/goal.gd" id="1_goal"]
+[ext_resource type="Material" path="res://materials/goal_stone.tres" id="2_stone"]
+[ext_resource type="Material" path="res://materials/goal_gold.tres" id="3_gold"]
+[ext_resource type="Material" path="res://materials/portal.tres" id="4_portal"]
+[ext_resource type="Shader" path="res://shaders/cel.gdshader" id="5_cel"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger"]
+size = Vector3(2.6, 2.2, 0.6)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_post"]
+height = 2.6
+radius = 0.15
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shaft"]
+material = ExtResource("2_stone")
+top_radius = 0.13
+bottom_radius = 0.15
+height = 2.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_base"]
+material = ExtResource("3_gold")
+top_radius = 0.18
+bottom_radius = 0.28
+height = 0.24
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_capital"]
+material = ExtResource("3_gold")
+top_radius = 0.27
+bottom_radius = 0.16
+height = 0.22
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_spire"]
+material = ExtResource("3_gold")
+top_radius = 0.0
+bottom_radius = 0.2
+height = 0.85
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_lintel"]
+material = ExtResource("2_stone")
+size = Vector3(3.5, 0.3, 0.34)
+
+[sub_resource type="PrismMesh" id="PrismMesh_gable"]
+material = ExtResource("3_gold")
+size = Vector3(2.7, 1.15, 0.26)
+
+[sub_resource type="PrismMesh" id="PrismMesh_gable_front"]
+material = ExtResource("2_stone")
+size = Vector3(2.0, 0.82, 0.34)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gem"]
+render_priority = 0
+shader = ExtResource("5_cel")
+shader_parameter/color = Color(0.15, 0.6, 1, 1)
+shader_parameter/glow_color = Color(0.15, 0.6, 1, 1)
+shader_parameter/glow = 0.4
+shader_parameter/highlight_size = 0.3
+shader_parameter/highlight_strength = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_gem"]
+material = SubResource("ShaderMaterial_gem")
+radius = 0.22
+height = 0.44
+
+[sub_resource type="BoxMesh" id="BoxMesh_ribbon"]
+material = ExtResource("4_portal")
+size = Vector3(2.7, 2.42, 0.05)
+
+[node name="Goal" type="Area3D"]
+collision_layer = 4
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_goal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_trigger")
+
+[node name="Posts" type="StaticBody3D" parent="." groups=["camera_ignore"]]
+collision_layer = 2
+collision_mask = 0
+
+[node name="LeftPostShape" type="CollisionShape3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, 0)
+shape = SubResource("CylinderShape3D_post")
+
+[node name="RightPostShape" type="CollisionShape3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.3, 0)
+shape = SubResource("CylinderShape3D_post")
+
+[node name="LeftPost" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.3, 0)
+mesh = SubResource("CylinderMesh_shaft")
+
+[node name="LeftBase" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.12, 0)
+mesh = SubResource("CylinderMesh_base")
+
+[node name="LeftCapital" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.31, 0)
+mesh = SubResource("CylinderMesh_capital")
+
+[node name="LeftSpire" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.14, 0)
+mesh = SubResource("CylinderMesh_spire")
+
+[node name="RightPost" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.3, 0)
+mesh = SubResource("CylinderMesh_shaft")
+
+[node name="RightBase" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.12, 0)
+mesh = SubResource("CylinderMesh_base")
+
+[node name="RightCapital" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.31, 0)
+mesh = SubResource("CylinderMesh_capital")
+
+[node name="RightSpire" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.14, 0)
+mesh = SubResource("CylinderMesh_spire")
+
+[node name="Crossbar" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.57, 0)
+mesh = SubResource("BoxMesh_lintel")
+
+[node name="Gable" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.29, 0)
+mesh = SubResource("PrismMesh_gable")
+
+[node name="GableFront" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.13, 0)
+mesh = SubResource("PrismMesh_gable_front")
+
+[node name="Gem" type="MeshInstance3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.03, 0)
+mesh = SubResource("SphereMesh_gem")
+
+[node name="Ribbon" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.21, 0)
+instance_shader_parameters/half_size = Vector3(1.35, 1.21, 0.025)
+mesh = SubResource("BoxMesh_ribbon")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, 0)
+billboard = 1
+text = "GOAL"
+font_size = 96
+outline_size = 18

@@ -1,0 +1,37 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stage_sky.gdshader" id="1_sky"]
+
+[sub_resource type="ShaderMaterial" id="Sky_material"]
+resource_name = "Sunset"
+shader = ExtResource("1_sky")
+shader_parameter/top_color = Color(0.478, 0.184, 0.494, 1)
+shader_parameter/horizon_color = Color(1.000, 0.702, 0.278, 1)
+shader_parameter/cloud_color = Color(1.000, 0.851, 0.627, 1)
+shader_parameter/cloud_shade = Color(0.910, 0.412, 0.478, 1)
+shader_parameter/sea_far_color = Color(1.000, 0.604, 0.353, 1)
+shader_parameter/sea_near_color = Color(0.353, 0.145, 0.388, 1)
+shader_parameter/disc_color = Color(1.000, 0.945, 0.722, 1)
+shader_parameter/halo_color = Color(1.000, 0.827, 0.416, 1)
+shader_parameter/cloud_amount = 0.55
+shader_parameter/disc_size = 9.0
+shader_parameter/disc_turn = 0.0
+shader_parameter/disc_height = 9.0
+shader_parameter/halo_strength = 0.55
+shader_parameter/fog_color = Color(0.392, 0.196, 0.345, 1)
+shader_parameter/fog_low = 0.72
+shader_parameter/fog_high = 0.42
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Sky_material")
+radiance_size = 0
+process_mode = 1
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.816, 0.749, 0.878, 1)
+ambient_light_energy = 0.33
+reflected_light_source = 1
+tonemap_mode = 2

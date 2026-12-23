@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/ink_outline.gdshader" id="1_ink"]
+
+[sub_resource type="ShaderMaterial" id="M_ink"]
+render_priority = -128
+shader = ExtResource("1_ink")
+
+[sub_resource type="QuadMesh" id="Quad"]
+material = SubResource("M_ink")
+size = Vector2(2, 2)
+
+[node name="InkOutline" type="MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("Quad")

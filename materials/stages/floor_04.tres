@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/ornate_floor.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/tile_color_a = Color(0.863, 0.839, 0.933, 1)
+shader_parameter/tile_color_b = Color(0.643, 0.592, 0.831, 1)
+shader_parameter/accent_color = Color(0.341, 0.251, 0.604, 1)
+shader_parameter/trim_color = Color(0.788, 0.808, 0.871, 1)
+shader_parameter/side_color = Color(0.329, 0.271, 0.549, 1)
+shader_parameter/motif = 1

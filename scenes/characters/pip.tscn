@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="AnimationLibrary" path="res://scenes/characters/placeholder_animations.tres" id="1_animations"]
+[ext_resource type="Shader" path="res://shaders/cel_character.gdshader" id="2_cel"]
+
+[sub_resource type="ShaderMaterial" id="M_body"]
+shader = ExtResource("2_cel")
+shader_parameter/color = Color(0.2, 0.72, 0.68, 1)
+
+[sub_resource type="ShaderMaterial" id="M_belly"]
+shader = ExtResource("2_cel")
+shader_parameter/color = Color(0.85, 0.96, 0.88, 1)
+
+[sub_resource type="ShaderMaterial" id="M_leaf"]
+shader = ExtResource("2_cel")
+shader_parameter/color = Color(0.45, 0.8, 0.25, 1)
+
+[sub_resource type="ShaderMaterial" id="M_dark"]
+shader = ExtResource("2_cel")
+shader_parameter/color = Color(0.08, 0.1, 0.14, 1)
+
+[sub_resource type="SphereMesh" id="Body"]
+radius = 0.2
+height = 0.42
+
+[sub_resource type="SphereMesh" id="Belly"]
+radius = 0.14
+height = 0.28
+
+[sub_resource type="SphereMesh" id="Eye"]
+radius = 0.028
+height = 0.056
+
+[sub_resource type="SphereMesh" id="Foot"]
+radius = 0.06
+height = 0.08
+
+[sub_resource type="SphereMesh" id="Hand"]
+radius = 0.045
+height = 0.09
+
+[sub_resource type="CylinderMesh" id="Stem"]
+top_radius = 0.012
+bottom_radius = 0.016
+height = 0.09
+
+[sub_resource type="SphereMesh" id="Leaf"]
+radius = 0.06
+height = 0.03
+
+[node name="Pip" type="Node3D"]
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, -0.06, 0)
+mesh = SubResource("Body")
+material_override = SubResource("M_body")
+
+[node name="Belly" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, -0.1, -0.075)
+mesh = SubResource("Belly")
+material_override = SubResource("M_belly")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.07, 0.03, -0.17)
+mesh = SubResource("Eye")
+material_override = SubResource("M_dark")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.07, 0.03, -0.17)
+mesh = SubResource("Eye")
+material_override = SubResource("M_dark")
+
+[node name="HandLeft" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.2, -0.07, -0.03)
+mesh = SubResource("Hand")
+material_override = SubResource("M_body")
+
+[node name="HandRight" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.2, -0.07, -0.03)
+mesh = SubResource("Hand")
+material_override = SubResource("M_body")
+
+[node name="FootLeft" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.08, -0.26, -0.03)
+mesh = SubResource("Foot")
+material_override = SubResource("M_leaf")
+
+[node name="FootRight" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.08, -0.26, -0.03)
+mesh = SubResource("Foot")
+material_override = SubResource("M_leaf")
+
+[node name="Stem" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("Stem")
+material_override = SubResource("M_leaf")
+
+[node name="LeafLeft" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.055, 0.235, 0)
+rotation_degrees = Vector3(0, 0, -25)
+mesh = SubResource("Leaf")
+material_override = SubResource("M_leaf")
+
+[node name="LeafRight" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.055, 0.235, 0)
+rotation_degrees = Vector3(0, 0, 25)
+mesh = SubResource("Leaf")
+material_override = SubResource("M_leaf")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = ExtResource("1_animations")

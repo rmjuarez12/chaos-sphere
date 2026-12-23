@@ -1,0 +1,108 @@
+# Chaos Sphere
+
+A 3D arcade platformer in the spirit of *Super Monkey Ball*. You don't steer the ball: you tilt the stage and let gravity do the rest.
+
+Made with [Godot 4.8](https://godotengine.org) and GDScript.
+
+> [!NOTE]
+> Early version: the characters, music and sounds are placeholders. [CREDITS.md](CREDITS.md) lists where every asset comes from.
+
+| | |
+|---|---|
+| ![Title screen](docs/images/title.jpg) | ![Character select](docs/images/character_select.jpg) |
+| ![Stage 1](docs/images/stage_1.jpg) | ![Stage 5](docs/images/stage_5.jpg) |
+
+## The game
+
+Collect every coin to unlock the portal, then roll into it before the time runs out. There are five stages, each harder than the last.
+
+- **Health:** you start with 100 HP. Falls, running out of time, bumpers and scythes cost some. Checkpoints, health items and clearing a stage give some back. What's left carries over to the next stage, and at 0 it's game over.
+- **Ranks:** each clear is graded S, A, B or C by its time and the HP lost on the way.
+- **Star Shards:** stages 3 to 5 each hide one. To keep it, carry it to the portal without falling.
+- **Time Attack:** finding all three shards unlocks it. All five stages in a row, with no coins or checkpoints and the clock counting up.
+
+### Characters
+
+| | Speed | Brake | Weight | Air | Ability |
+|---|---|---|---|---|---|
+| **Bolt** | 5 | 2 | 4 | 3 | **Charge:** a boost forward that also breaks a fall |
+| **Pip** | 3 | 4 | 1 | 5 | **Wind:** lifts the ball up while held, then has to recharge fully after landing |
+
+### Controls
+
+| | Keyboard | Controller |
+|---|---|---|
+| Tilt the stage | WASD or arrow keys | Left stick |
+| Use ability | Space | Bottom button (Xbox A, PlayStation Cross, Nintendo B) |
+| Pause | Esc or P | Start |
+
+## Running the project
+
+1. Install [Godot 4.8](https://godotengine.org/download) (the standard version, not .NET).
+2. Clone this repository.
+3. In Godot's project manager, choose **Import** and pick `project.godot`.
+4. Press **F5** to play from the title screen, or open a stage in `scenes/levels` and press **F6** to play just that one.
+
+Progress is saved to `progress.json` in Godot's user data folder (**Project > Open User Data Folder**). Delete that file and `progress.json.bak` to start fresh.
+
+## Project structure
+
+| Folder | What's in it |
+|---|---|
+| `scenes/`, `scripts/` | The game, in matching subfolders: `ball`, `camera`, `characters`, `items`, `levels`, `platforms`, `stage_parts`, `systems`, `ui` |
+| `resources/` | Data files, such as each character's stats and sounds, and the skies |
+| `assets/`, `fonts/` | Sounds, music, portraits and the title font |
+| `materials/`, `shaders/`, `themes/` | The cel-shaded look and the menu style |
+| `tests/` | Automated checks, left out of the build |
+| `docs/` | Pictures for this page |
+
+Good places to start reading:
+
+- [`scripts/levels/level.gd`](scripts/levels/level.gd): the rules of a stage, from the opening shot to the goal.
+- [`scripts/systems/tilt_controller.gd`](scripts/systems/tilt_controller.gd): turns input into the tilt. The stage itself never moves; the ball's gravity changes direction.
+- [`scripts/systems/player_progress.gd`](scripts/systems/player_progress.gd): what carries over between stages and gets saved.
+- [`scripts/systems/stage_catalog.gd`](scripts/systems/stage_catalog.gd): the list of stages, in order.
+
+Characters are found automatically: each `.tres` file in `resources/characters` is one, with its model, stats, ability and sounds.
+
+## Tests
+
+Each `tests/test_*.gd` file runs on its own, without a window, and ends with `RESULT: PASS` or `RESULT: FAIL`. They never touch your save.
+
+The commands below assume `godot` starts Godot 4.8; otherwise, use the full path to it. After a fresh clone, open the project in Godot once first, or run `godot --headless --path . --import`.
+
+One test:
+
+```bash
+godot --headless --fixed-fps 60 --path . --script res://tests/test_stage_01.gd
+```
+
+All of them, in Bash (Git Bash on Windows):
+
+```bash
+for test in tests/test_*.gd; do
+  echo "$test: $(godot --headless --fixed-fps 60 --path . --script "res://$test" 2>&1 | grep RESULT)"
+done
+```
+
+`test_stage_05` can occasionally fail because its automatic player runs out of time. Run it again before looking for a bug.
+
+## Making the Windows build
+
+1. In Godot, install the 4.8 export templates under **Editor > Manage Export Templates**.
+2. Create the output folder, which sits outside the project: `../../Builds/chaos-sphere`. To build somewhere else, change the path under **Project > Export**.
+3. Export from there, or run:
+
+   ```bash
+   godot --headless --path . --export-release "Windows"
+   ```
+
+4. Copy [`README.txt`](README.txt) next to the exe. It's the page for players, with the controls and the required credits.
+
+The result is a single `.exe` with everything inside.
+
+Leave the project setting `export/convert_text_resources_to_binary` off. With it on, the build loses the dialogue texts.
+
+## Credits
+
+See [CREDITS.md](CREDITS.md). The repository has no license, so its code and assets aren't cleared for reuse.

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/goal_sequence.gd" id="1_sequence"]
+
+[node name="GoalSequence" type="Node"]
+script = ExtResource("1_sequence")

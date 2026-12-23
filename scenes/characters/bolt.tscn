@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="AnimationLibrary" path="res://scenes/characters/placeholder_animations.tres" id="1_animations"]
+[ext_resource type="Shader" path="res://shaders/cel_character.gdshader" id="2_cel"]
+
+[sub_resource type="ShaderMaterial" id="M_body"]
+shader = ExtResource("2_cel")
+shader_parameter/color = Color(0.95, 0.5, 0.15, 1)
+
+[sub_resource type="ShaderMaterial" id="M_metal"]
+shader = ExtResource("2_cel")
+shader_parameter/color = Color(0.62, 0.66, 0.7, 1)
+
+[sub_resource type="ShaderMaterial" id="M_dark"]
+shader = ExtResource("2_cel")
+shader_parameter/color = Color(0.08, 0.1, 0.14, 1)
+
+[sub_resource type="ShaderMaterial" id="M_glow"]
+shader = ExtResource("2_cel")
+shader_parameter/color = Color(0.4, 1, 0.9, 1)
+
+[sub_resource type="BoxMesh" id="Head"]
+size = Vector3(0.3, 0.2, 0.24)
+
+[sub_resource type="BoxMesh" id="Visor"]
+size = Vector3(0.24, 0.09, 0.02)
+
+[sub_resource type="BoxMesh" id="Torso"]
+size = Vector3(0.22, 0.17, 0.17)
+
+[sub_resource type="BoxMesh" id="Arm"]
+size = Vector3(0.06, 0.16, 0.08)
+
+[sub_resource type="BoxMesh" id="Foot"]
+size = Vector3(0.09, 0.09, 0.13)
+
+[sub_resource type="SphereMesh" id="Eye"]
+radius = 0.022
+height = 0.044
+
+[sub_resource type="CylinderMesh" id="Rod"]
+top_radius = 0.01
+bottom_radius = 0.01
+height = 0.07
+
+[sub_resource type="SphereMesh" id="Tip"]
+radius = 0.025
+height = 0.05
+
+[node name="Bolt" type="Node3D"]
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Head" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Head")
+material_override = SubResource("M_body")
+
+[node name="Visor" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.1, -0.12)
+mesh = SubResource("Visor")
+material_override = SubResource("M_dark")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.055, 0.1, -0.13)
+mesh = SubResource("Eye")
+material_override = SubResource("M_glow")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.055, 0.1, -0.13)
+mesh = SubResource("Eye")
+material_override = SubResource("M_glow")
+
+[node name="Antenna" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.23, 0)
+mesh = SubResource("Rod")
+material_override = SubResource("M_metal")
+
+[node name="AntennaTip" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.275, 0)
+mesh = SubResource("Tip")
+material_override = SubResource("M_glow")
+
+[node name="Torso" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("Torso")
+material_override = SubResource("M_metal")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.15, -0.1, 0)
+rotation_degrees = Vector3(0, 0, -12)
+mesh = SubResource("Arm")
+material_override = SubResource("M_body")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.15, -0.1, 0)
+rotation_degrees = Vector3(0, 0, 12)
+mesh = SubResource("Arm")
+material_override = SubResource("M_body")
+
+[node name="FootLeft" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.06, -0.24, -0.015)
+mesh = SubResource("Foot")
+material_override = SubResource("M_body")
+
+[node name="FootRight" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.06, -0.24, -0.015)
+mesh = SubResource("Foot")
+material_override = SubResource("M_body")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = ExtResource("1_animations")

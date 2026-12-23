@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/character_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://scenes/characters/pip.tscn" id="2_model"]
+[ext_resource type="Texture2D" path="res://assets/characters/pip_portrait.png" id="3_portrait"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/hit_1.wav" id="hit_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/hit_2.wav" id="hit_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/hit_3.wav" id="hit_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/impact_1.wav" id="impact_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/impact_2.wav" id="impact_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/fall.wav" id="fall"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/lost_control_1.wav" id="lost_control_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/lost_control_2.wav" id="lost_control_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/goal.wav" id="goal"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/checkpoint.wav" id="checkpoint"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/shard.wav" id="shard"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/pip/game_over.wav" id="game_over"]
+[ext_resource type="PackedScene" path="res://scenes/characters/powers/wind_power.tscn" id="power"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pip"
+display_name = "Pip"
+description = "A light, springy sprout, at home in the air. Easy to knock around, though."
+order = 1
+portrait = ExtResource("3_portrait")
+model = ExtResource("2_model")
+floats = true
+hit_sounds = Array[AudioStream]([ExtResource("hit_1"), ExtResource("hit_2"), ExtResource("hit_3")])
+impact_sounds = Array[AudioStream]([ExtResource("impact_1"), ExtResource("impact_2")])
+fall_sound = ExtResource("fall")
+lost_control_sounds = Array[AudioStream]([ExtResource("lost_control_1"), ExtResource("lost_control_2")])
+goal_sound = ExtResource("goal")
+checkpoint_sound = ExtResource("checkpoint")
+shard_sound = ExtResource("shard")
+game_over_sound = ExtResource("game_over")
+speed = 3
+brake = 4
+weight = 1
+air = 5
+power = ExtResource("power")
+power_name = "Wind"
+power_description = "Lifts the ball up. After landing, it has to recharge fully.
+Hold Space / A"
+s_run_time = 90.0
+a_run_time = 130.0
+b_run_time = 190.0

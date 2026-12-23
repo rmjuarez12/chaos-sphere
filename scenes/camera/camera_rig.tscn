@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="1_rig"]
+[ext_resource type="PackedScene" path="res://scenes/camera/ink_outline.tscn" id="ink"]
+
+[node name="CameraRig" type="Node3D"]
+script = ExtResource("1_rig")
+
+[node name="TiltPivot" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="TiltPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.8944, 0.4472, 0, -0.4472, 0.8944, 0, 3, 6)
+current = true
+fov = 70.0
+
+[node name="InkOutline" parent="TiltPivot/Camera3D" instance=ExtResource("ink")]

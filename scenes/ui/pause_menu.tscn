@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
+[ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="3_frame"]
+[ext_resource type="Script" path="res://scripts/ui/menu_cursor.gd" id="4_cursor"]
+[ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="5_gradient"]
+[ext_resource type="PackedScene" path="res://scenes/ui/options_menu.tscn" id="6_options"]
+
+[sub_resource type="ShaderMaterial" id="Title_gradient"]
+shader = ExtResource("5_gradient")
+shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
+shader_parameter/bottom_color = Color(1, 1, 1, 1)
+shader_parameter/top_y = 10.0
+shader_parameter/bottom_y = 45.0
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+visible = false
+script = ExtResource("1_pause")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Control" parent="Root/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(620, 390)
+layout_mode = 2
+
+[node name="Background" type="ColorRect" parent="Root/Center/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012, 0.012, 0.01, 0.93)
+
+[node name="Cursor" type="Control" parent="Root/Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 82.0
+offset_right = 608.0
+offset_bottom = 120.0
+mouse_filter = 2
+script = ExtResource("4_cursor")
+
+[node name="Frame" type="Control" parent="Root/Center/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_frame")
+sheen_position = 0.7
+
+[node name="TitleShadow" type="Label" parent="Root/Center/Panel"]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 32.0
+offset_right = 565.0
+offset_bottom = 90.0
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0, 0.5, 0.48, 1)
+text = "Pause Menu"
+
+[node name="TitleGap" type="Label" parent="Root/Center/Panel"]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 30.0
+offset_right = 562.0
+offset_bottom = 88.0
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0.02, 0.06, 0.06, 1)
+text = "Pause Menu"
+
+[node name="TitleLabel" type="Label" parent="Root/Center/Panel"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 28.0
+offset_right = 560.0
+offset_bottom = 86.0
+material = SubResource("Title_gradient")
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Pause Menu"
+
+[node name="Rows" type="VBoxContainer" parent="Root/Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 82.0
+offset_right = 608.0
+offset_bottom = 310.0
+theme_override_constants/separation = 0
+
+[node name="ResumeButton" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Resume"
+alignment = 0
+
+[node name="RetryButton" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Retry"
+alignment = 0
+
+[node name="RestartButton" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Restart Stage"
+alignment = 0
+
+[node name="OptionsButton" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Options"
+alignment = 0
+
+[node name="TitleButton" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Back to Title"
+alignment = 0
+
+[node name="QuitButton" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Quit Game"
+alignment = 0
+
+[node name="HintLabel" type="Label" parent="Root/Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 64.0
+offset_top = 316.0
+offset_right = 580.0
+offset_bottom = 364.0
+theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_font_sizes/font_size = 16
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="OptionsMenu" parent="." instance=ExtResource("6_options")]
+unique_name_in_owner = true

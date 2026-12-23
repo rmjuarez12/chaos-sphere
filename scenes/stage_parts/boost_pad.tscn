@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/boost_pad.gd" id="1_script"]
+[ext_resource type="Shader" path="res://materials/boost_pad.gdshader" id="2_shader"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger"]
+size = Vector3(3, 1, 3)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_arrows"]
+render_priority = 0
+shader = ExtResource("2_shader")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_panel"]
+material = SubResource("ShaderMaterial_arrows")
+size = Vector2(3, 3)
+
+[node name="BoostPad" type="Area3D"]
+collision_layer = 4
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_trigger")
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_panel")
+
+[node name="BoostSound" type="AudioStreamPlayer3D" parent="."]
+bus = &"Sounds"

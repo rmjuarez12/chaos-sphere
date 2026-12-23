@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_over_menu.gd" id="1_menu"]
+[ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="3_frame"]
+[ext_resource type="Script" path="res://scripts/ui/menu_cursor.gd" id="4_cursor"]
+[ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="5_gradient"]
+[ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
+
+[sub_resource type="StyleBoxFlat" id="Panel_box"]
+bg_color = Color(0.012, 0.012, 0.01, 0.93)
+
+[sub_resource type="ShaderMaterial" id="Title_gradient"]
+shader = ExtResource("5_gradient")
+shader_parameter/top_color = Color(1, 0.22, 0.18, 1)
+shader_parameter/bottom_color = Color(1, 0.93, 0.9, 1)
+shader_parameter/top_y = 10.0
+shader_parameter/bottom_y = 45.0
+
+[sub_resource type="FontVariation" id="Title_font"]
+base_font = ExtResource("9_font")
+spacing_glyph = 2
+
+[sub_resource type="LabelSettings" id="Title_text"]
+font = SubResource("Title_font")
+font_size = 46
+shadow_size = 0
+shadow_color = Color(0.07, 0.01, 0.02, 1)
+shadow_offset = Vector2(2, 2)
+stacked_shadow_count = 1
+stacked_shadow_0/offset = Vector2(5, 4)
+stacked_shadow_0/color = Color(0.5, 0.04, 0.08, 1)
+
+[node name="GameOverMenu" type="CanvasLayer"]
+layer = 20
+visible = false
+script = ExtResource("1_menu")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Panel_box")
+
+[node name="CursorLayer" type="Control" parent="Root/Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cursor" type="Control" parent="Root/Center/Panel/CursorLayer"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 12.0
+offset_right = -12.0
+offset_bottom = 38.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("4_cursor")
+
+[node name="Frame" type="Control" parent="Root/Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_frame")
+sheen_position = 0.36
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 22
+
+[node name="Rows" type="VBoxContainer" parent="Root/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="MarginContainer" parent="Root/Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/margin_left = 52
+theme_override_constants/margin_right = 52
+theme_override_constants/margin_bottom = 10
+
+[node name="TitleLabel" type="Label" parent="Root/Center/Panel/Margin/Rows/Title"]
+material = SubResource("Title_gradient")
+layout_mode = 2
+text = "Game Over"
+label_settings = SubResource("Title_text")
+
+[node name="Buttons" type="VBoxContainer" parent="Root/Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="RetryButton" type="Button" parent="Root/Center/Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Retry Stage"
+alignment = 0
+
+[node name="TitleButton" type="Button" parent="Root/Center/Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Back to Title"
+alignment = 0
+
+[node name="Hint" type="MarginContainer" parent="Root/Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/margin_left = 52
+theme_override_constants/margin_right = 28
+
+[node name="HintLabel" type="Label" parent="Root/Center/Panel/Margin/Rows/Hint"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
+theme_override_font_sizes/font_size = 16
+vertical_alignment = 1
+autowrap_mode = 3

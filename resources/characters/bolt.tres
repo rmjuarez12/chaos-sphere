@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/character_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://scenes/characters/bolt.tscn" id="2_model"]
+[ext_resource type="Texture2D" path="res://assets/characters/bolt_portrait.png" id="3_portrait"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/hit_1.wav" id="hit_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/hit_2.wav" id="hit_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/hit_3.wav" id="hit_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/impact_1.wav" id="impact_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/impact_2.wav" id="impact_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/fall.wav" id="fall"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/lost_control_1.wav" id="lost_control_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/lost_control_2.wav" id="lost_control_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/goal.wav" id="goal"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/checkpoint.wav" id="checkpoint"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/shard.wav" id="shard"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/game_over.wav" id="game_over"]
+[ext_resource type="PackedScene" path="res://scenes/characters/powers/charge_power.tscn" id="power"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bolt"
+display_name = "Bolt"
+description = "A sturdy little robot. Fast and hard to push around, but slow to stop."
+order = 0
+portrait = ExtResource("3_portrait")
+model = ExtResource("2_model")
+hit_sounds = Array[AudioStream]([ExtResource("hit_1"), ExtResource("hit_2"), ExtResource("hit_3")])
+impact_sounds = Array[AudioStream]([ExtResource("impact_1"), ExtResource("impact_2")])
+fall_sound = ExtResource("fall")
+lost_control_sounds = Array[AudioStream]([ExtResource("lost_control_1"), ExtResource("lost_control_2")])
+goal_sound = ExtResource("goal")
+checkpoint_sound = ExtResource("checkpoint")
+shard_sound = ExtResource("shard")
+game_over_sound = ExtResource("game_over")
+speed = 5
+brake = 2
+weight = 4
+air = 3
+power = ExtResource("power")
+power_name = "Charge"
+power_description = "A boost forward that also breaks a fall.
+Press Space / A"

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/menu_sounds.gd" id="1_sounds"]
+
+[node name="MenuSounds" type="Node"]
+process_mode = 3
+script = ExtResource("1_sounds")
+
+[node name="Player" type="AudioStreamPlayer" parent="."]
+bus = &"Sounds"

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/platforms/seesaw_board.gd" id="1_script"]
+[ext_resource type="Material" path="res://materials/brass_platform.tres" id="2_mat"]
+[ext_resource type="Shader" path="res://shaders/cel.gdshader" id="cel"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_board"]
+size = Vector3(3, 0.4, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_board"]
+material = ExtResource("2_mat")
+size = Vector3(3, 0.4, 10)
+
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_pivot"]
+render_priority = 0
+shader = ExtResource("cel")
+shader_parameter/color = Color(0.25, 0.25, 0.3, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pivot"]
+material = SubResource("StandardMaterial3D_pivot")
+top_radius = 0.25
+bottom_radius = 0.25
+height = 3.4
+
+[node name="Seesaw" type="Node3D"]
+
+[node name="Board" type="RigidBody3D" parent="." node_paths=PackedStringArray("hinge")]
+collision_layer = 2
+collision_mask = 1
+mass = 3.0
+script = ExtResource("1_script")
+hinge = NodePath("../Hinge")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Board"]
+shape = SubResource("BoxShape3D_board")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Board"]
+instance_shader_parameters/half_size = Vector3(1.5, 0.2, 5)
+mesh = SubResource("BoxMesh_board")
+
+[node name="PivotBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("CylinderMesh_pivot")
+
+[node name="Hinge" type="HingeJoint3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+node_b = NodePath("../Board")
+angular_limit/enable = true
+angular_limit/upper = 0.2094
+angular_limit/lower = -0.2094

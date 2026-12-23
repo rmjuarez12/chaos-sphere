@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ball/impact_feedback.gd" id="1_feedback"]
+[ext_resource type="Shader" path="res://materials/impact_star.gdshader" id="2_star"]
+[ext_resource type="Shader" path="res://materials/impact_flash.gdshader" id="flash"]
+[ext_resource type="Shader" path="res://materials/cartoon_puff.gdshader" id="puff"]
+
+[sub_resource type="Gradient" id="Gradient_star"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 0.95, 0.4, 1, 1, 0.84, 0.18, 1, 1, 0.66, 0.1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_star"]
+gradient = SubResource("Gradient_star")
+
+[sub_resource type="Curve" id="Curve_star_scale"]
+_data = [Vector2(0, 0.6), 0.0, 6.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_star_scale"]
+curve = SubResource("Curve_star_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_star"]
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 2.5
+initial_velocity_max = 5.0
+gravity = Vector3(0, -7, 0)
+damping_min = 2.0
+damping_max = 3.0
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -540.0
+angular_velocity_max = 540.0
+scale_min = 0.22
+scale_max = 0.38
+scale_curve = SubResource("CurveTexture_star_scale")
+color_ramp = SubResource("GradientTexture1D_star")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_star"]
+render_priority = 1
+shader = ExtResource("2_star")
+
+[sub_resource type="QuadMesh" id="QuadMesh_star"]
+material = SubResource("ShaderMaterial_star")
+
+[sub_resource type="Curve" id="Curve_puff"]
+_data = [Vector2(0, 0.35), 0.0, 5.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_puff"]
+curve = SubResource("Curve_puff")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_puff"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.05
+emission_ring_radius = 0.3
+emission_ring_inner_radius = 0.15
+direction = Vector3(0, 1, 0)
+spread = 30.0
+initial_velocity_min = 0.3
+initial_velocity_max = 0.8
+radial_velocity_min = 1.5
+radial_velocity_max = 2.5
+gravity = Vector3(0, 0, 0)
+damping_min = 3.0
+damping_max = 5.0
+angle_min = -25.0
+angle_max = 25.0
+scale_min = 0.25
+scale_max = 0.45
+scale_curve = SubResource("CurveTexture_puff")
+
+[sub_resource type="ShaderMaterial" id="M_puff"]
+render_priority = 1
+shader = ExtResource("puff")
+
+[sub_resource type="QuadMesh" id="Mesh_puff"]
+material = SubResource("M_puff")
+
+[sub_resource type="Curve" id="Curve_flash"]
+_data = [Vector2(0, 0.5), 0.0, 4.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_flash"]
+curve = SubResource("Curve_flash")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_flash"]
+gravity = Vector3(0, 0, 0)
+angle_min = -180.0
+angle_max = 180.0
+scale_min = 1.1
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_flash")
+color = Color(1, 0.8, 0.15, 1)
+
+[sub_resource type="ShaderMaterial" id="M_flash"]
+shader = ExtResource("flash")
+render_priority = 1
+shader_parameter/ink_width = 0.05
+
+[sub_resource type="QuadMesh" id="Mesh_flash"]
+material = SubResource("M_flash")
+
+[node name="ImpactFeedback" type="Node3D"]
+script = ExtResource("1_feedback")
+
+[node name="StarBurst" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 10
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+local_coords = false
+process_material = SubResource("ParticleProcessMaterial_star")
+draw_pass_1 = SubResource("QuadMesh_star")
+
+[node name="Puffs" type="GPUParticles3D" parent="StarBurst"]
+emitting = false
+amount = 7
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+process_material = SubResource("Process_puff")
+draw_pass_1 = SubResource("Mesh_puff")
+
+[node name="Flash" type="GPUParticles3D" parent="StarBurst"]
+emitting = false
+amount = 1
+lifetime = 0.22
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+local_coords = true
+process_material = SubResource("Process_flash")
+draw_pass_1 = SubResource("Mesh_flash")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="."]
+bus = &"Sounds"
+max_polyphony = 4

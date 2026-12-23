@@ -1,0 +1,65 @@
+// Drawing shapes on the stage's surfaces. Each shape is a signed distance
+// (negative inside); fill() turns it into a hard edge with one soft pixel.
+
+// `pixel` is the size of a screen pixel in the shape's units. Pass it in rather
+// than using fwidth(shape), which breaks along the seams of repeating patterns.
+float fill(float shape, float pixel) {
+	return clamp(0.5 - shape / max(pixel, 0.00001), 0.0, 1.0);
+}
+
+float compass_star(vec2 p, float size) {
+	vec2 a = abs(p);
+	float longer = min(a.x + a.y * 3.5, a.y + a.x * 3.5) - size;
+	vec2 d = abs(vec2(p.x + p.y, p.x - p.y)) * 0.7071;
+	float shorter = min(d.x + d.y * 3.5, d.y + d.x * 3.5) - size * 0.62;
+	return min(longer, shorter) / 3.64;
+}
+
+float gear(vec2 p, float size) {
+	float r = length(p);
+	float teeth = clamp(cos(atan(p.y, p.x) * 8.0) * 3.0, -1.0, 1.0);
+	float ring = max(r - size * (0.88 + 0.12 * teeth), size * 0.5 - r);
+	return min(ring, r - size * 0.22);
+}
+
+float rose_window(vec2 p, float size) {
+	float r = length(p);
+	float petals = max(r - size * (0.72 + 0.28 * abs(cos(atan(p.y, p.x) * 4.0))), size * 0.36 - r);
+	float ribs = size * 0.05 - abs(sin(atan(p.y, p.x) * 4.0)) * r * 0.25;
+	return min(max(petals, ribs), r - size * 0.24);
+}
+
+float gothic_cross(vec2 p, float size) {
+	vec2 a = abs(p);
+	float along = max(a.x, a.y);
+	float across = min(a.x, a.y);
+	return max(across - size * (0.1 + 0.4 * pow(along / size, 2.0)), along - size);
+}
+
+// Magic circle: two rings, ticks between them, and an eye in the middle.
+float magic_circle(vec2 p, float size) {
+	float line = size * 0.055;
+	float r = length(p);
+	float rings = min(abs(r - size * 0.93), abs(r - size * 0.62)) - line;
+	float tick = abs(fract(atan(p.y, p.x) / TAU * 12.0) - 0.5) * TAU / 12.0 * r - line;
+	tick = max(tick, max(size * 0.62 - r, r - size * 0.93));
+	vec2 a = abs(p);
+	float eye = max(length(vec2(a.x, a.y + size * 0.36)) - size * 0.6, size * 0.14 - r);
+	return min(min(rings, tick), min(eye, r - size * 0.08));
+}
+
+// 0 compass star, 1 gear, 2 rose window, 3 gothic cross, 4 magic circle
+float motif_shape(int motif, vec2 p, float size) {
+	if (motif == 1) return gear(p, size);
+	if (motif == 2) return rose_window(p, size);
+	if (motif == 3) return gothic_cross(p, size);
+	if (motif == 4) return magic_circle(p, size);
+	return compass_star(p, size);
+}
+
+// Window with a pointed top. p.y runs up from where the point starts to close.
+float pointed_arch(vec2 p, float half_width, float below) {
+	float x = abs(p.x);
+	float arc = length(vec2(x + half_width * 0.7, max(p.y, 0.0))) - half_width * 1.7;
+	return max(arc, -p.y - below);
+}

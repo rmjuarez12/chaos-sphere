@@ -1,0 +1,42 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stage_sky.gdshader" id="1_sky"]
+
+[sub_resource type="ShaderMaterial" id="Sky_material"]
+resource_name = "Deep blue night"
+shader = ExtResource("1_sky")
+shader_parameter/top_color = Color(0.016, 0.027, 0.122, 1)
+shader_parameter/horizon_color = Color(0.082, 0.376, 0.784, 1)
+shader_parameter/cloud_color = Color(0.184, 0.545, 0.910, 1)
+shader_parameter/cloud_shade = Color(0.071, 0.247, 0.561, 1)
+shader_parameter/sea_far_color = Color(0.102, 0.373, 0.753, 1)
+shader_parameter/sea_near_color = Color(0.020, 0.039, 0.165, 1)
+shader_parameter/disc_color = Color(0.847, 0.957, 1.000, 1)
+shader_parameter/halo_color = Color(0.310, 0.706, 1.000, 1)
+shader_parameter/cloud_amount = 0.3
+shader_parameter/disc_size = 11.0
+shader_parameter/disc_turn = -16.0
+shader_parameter/disc_height = 20.0
+shader_parameter/halo_strength = 0.3
+shader_parameter/star_amount = 0.75
+shader_parameter/sea_rim = 0.3
+shader_parameter/gear_turn = -16.0
+shader_parameter/gear_color = Color(0.184, 0.498, 0.878, 1)
+shader_parameter/gear_strength = 0.35
+shader_parameter/fog_color = Color(0.063, 0.145, 0.310, 1)
+shader_parameter/fog_low = 0.76
+shader_parameter/fog_high = 0.52
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Sky_material")
+radiance_size = 0
+process_mode = 1
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.663, 0.753, 0.941, 1)
+ambient_light_energy = 0.33
+reflected_light_source = 1
+tonemap_mode = 2

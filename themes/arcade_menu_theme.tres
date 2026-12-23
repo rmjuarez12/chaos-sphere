@@ -1,0 +1,63 @@
+[gd_resource type="Theme" format=3 uid="uid://dlwo267dbkle0"]
+
+[ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="1_font"]
+
+[sub_resource type="FontVariation" id="Font_spaced"]
+base_font = ExtResource("1_font")
+spacing_glyph = 2
+
+[sub_resource type="StyleBoxEmpty" id="Row"]
+content_margin_left = 52.0
+content_margin_top = 9.0
+content_margin_right = 24.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="Portrait_focus"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.12, 0.48, 0.25, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.94, 0.96, 0.98, 1)
+
+[sub_resource type="StyleBoxFlat" id="Portrait_normal"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.05, 0.05, 0.06, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.48, 0.5, 1)
+
+[resource]
+Button/colors/font_color = Color(0.93, 0.95, 0.96, 1)
+Button/colors/font_disabled_color = Color(0.5, 0.52, 0.54, 1)
+Button/colors/font_focus_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+Button/colors/font_outline_color = Color(0, 0, 0, 0.75)
+Button/colors/font_pressed_color = Color(0.8, 1, 0.85, 1)
+Button/constants/outline_size = 5
+Button/font_sizes/font_size = 22
+Button/fonts/font = SubResource("Font_spaced")
+Button/styles/disabled = SubResource("Row")
+Button/styles/focus = SubResource("Row")
+Button/styles/hover = SubResource("Row")
+Button/styles/normal = SubResource("Row")
+Button/styles/pressed = SubResource("Row")
+PortraitButton/base_type = &"Button"
+PortraitButton/font_sizes/font_size = 44
+PortraitButton/styles/focus = SubResource("Portrait_focus")
+PortraitButton/styles/hover = SubResource("Portrait_normal")
+PortraitButton/styles/normal = SubResource("Portrait_normal")
+PortraitButton/styles/pressed = SubResource("Portrait_focus")
+TitleLabel/base_type = &"Label"
+TitleLabel/font_sizes/font_size = 46
+TitleLabel/fonts/font = SubResource("Font_spaced")

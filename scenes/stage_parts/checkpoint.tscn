@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/checkpoint.gd" id="1_checkpoint"]
+[ext_resource type="Material" path="res://materials/hazard_iron.tres" id="2_iron"]
+[ext_resource type="Shader" path="res://shaders/cel.gdshader" id="3_cel"]
+[ext_resource type="Shader" path="res://materials/checkpoint_line.gdshader" id="4_line"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger"]
+size = Vector3(4, 4, 0.8)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_line"]
+render_priority = 0
+shader = ExtResource("4_line")
+shader_parameter/half_depth = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_line"]
+material = SubResource("ShaderMaterial_line")
+size = Vector3(4, 0.04, 0.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crystal"]
+render_priority = 0
+shader = ExtResource("3_cel")
+shader_parameter/color = Color(1, 0.6, 0.15, 1)
+shader_parameter/glow_color = Color(1, 0.6, 0.15, 1)
+shader_parameter/glow = 0.45
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_post"]
+material = ExtResource("2_iron")
+top_radius = 0.07
+bottom_radius = 0.1
+height = 1.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_base"]
+material = ExtResource("2_iron")
+top_radius = 0.14
+bottom_radius = 0.26
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cup"]
+material = ExtResource("2_iron")
+top_radius = 0.2
+bottom_radius = 0.07
+height = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_crystal_top"]
+material = SubResource("ShaderMaterial_crystal")
+top_radius = 0.0
+bottom_radius = 0.2
+height = 0.42
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_crystal_bottom"]
+material = SubResource("ShaderMaterial_crystal")
+top_radius = 0.2
+bottom_radius = 0.0
+height = 0.26
+radial_segments = 6
+rings = 1
+
+[node name="Checkpoint" type="Area3D"]
+collision_layer = 4
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_checkpoint")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_trigger")
+
+[node name="Line" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_line")
+
+[node name="LeftPost" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
+
+[node name="Shaft" type="MeshInstance3D" parent="LeftPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CylinderMesh_post")
+
+[node name="Base" type="MeshInstance3D" parent="LeftPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("CylinderMesh_base")
+
+[node name="Cup" type="MeshInstance3D" parent="LeftPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("CylinderMesh_cup")
+
+[node name="Crystal" type="Node3D" parent="LeftPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+
+[node name="Top" type="MeshInstance3D" parent="LeftPost/Crystal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+mesh = SubResource("CylinderMesh_crystal_top")
+
+[node name="Bottom" type="MeshInstance3D" parent="LeftPost/Crystal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+mesh = SubResource("CylinderMesh_crystal_bottom")
+
+[node name="RightPost" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+
+[node name="Shaft" type="MeshInstance3D" parent="RightPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CylinderMesh_post")
+
+[node name="Base" type="MeshInstance3D" parent="RightPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("CylinderMesh_base")
+
+[node name="Cup" type="MeshInstance3D" parent="RightPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("CylinderMesh_cup")
+
+[node name="Crystal" type="Node3D" parent="RightPost"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+
+[node name="Top" type="MeshInstance3D" parent="RightPost/Crystal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+mesh = SubResource("CylinderMesh_crystal_top")
+
+[node name="Bottom" type="MeshInstance3D" parent="RightPost/Crystal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+mesh = SubResource("CylinderMesh_crystal_bottom")
+
+[node name="ActivateSound" type="AudioStreamPlayer3D" parent="."]
+bus = &"Sounds"

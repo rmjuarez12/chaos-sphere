@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://ujbktiw058y"]
+
+[ext_resource type="Script" uid="uid://x8ygl0i1sfst" path="res://scripts/ball/ball_character.gd" id="1_character"]
+[ext_resource type="AnimationLibrary" path="res://scenes/characters/placeholder_animations.tres" id="2_animations"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.95, 0.45, 0.4, 1)
+roughness = 0.6
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+material = SubResource("StandardMaterial3D_body")
+radius = 0.18
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye"]
+albedo_color = Color(0.08, 0.08, 0.1, 1)
+roughness = 0.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_eye"]
+material = SubResource("StandardMaterial3D_eye")
+radius = 0.035
+height = 0.07
+
+[node name="BallCharacter" type="Node3D" unique_id=508776232]
+script = ExtResource("1_character")
+model_scale = 1.5
+
+[node name="Model" type="Node3D" parent="." unique_id=140446224]
+
+[node name="Body" type="MeshInstance3D" parent="Model" unique_id=527309852]
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Model" unique_id=1417538553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.13, -0.165)
+mesh = SubResource("SphereMesh_eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Model" unique_id=907145045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.13, -0.165)
+mesh = SubResource("SphereMesh_eye")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1202267100]
+libraries/ = ExtResource("2_animations")

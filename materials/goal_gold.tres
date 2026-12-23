@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/cel.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/color = Color(1, 0.78, 0.2, 1)
+shader_parameter/highlight_size = 0.2
+shader_parameter/highlight_strength = 0.6

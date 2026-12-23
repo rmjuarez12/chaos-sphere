@@ -1,0 +1,38 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stage_sky.gdshader" id="1_sky"]
+
+[sub_resource type="ShaderMaterial" id="Sky_material"]
+resource_name = "Bright morning"
+shader = ExtResource("1_sky")
+shader_parameter/top_color = Color(0.122, 0.416, 0.839, 1)
+shader_parameter/horizon_color = Color(0.561, 0.831, 0.984, 1)
+shader_parameter/cloud_color = Color(1.000, 1.000, 1.000, 1)
+shader_parameter/cloud_shade = Color(0.663, 0.827, 0.969, 1)
+shader_parameter/sea_far_color = Color(0.486, 0.765, 0.961, 1)
+shader_parameter/sea_near_color = Color(0.122, 0.373, 0.706, 1)
+shader_parameter/disc_color = Color(1.000, 0.984, 0.878, 1)
+shader_parameter/halo_color = Color(1.000, 0.965, 0.784, 1)
+shader_parameter/cloud_amount = 0.5
+shader_parameter/disc_size = 4.5
+shader_parameter/disc_turn = 32.0
+shader_parameter/disc_height = 34.0
+shader_parameter/halo_strength = 0.35
+shader_parameter/sea_rim = 0.6
+shader_parameter/fog_color = Color(0.169, 0.337, 0.533, 1)
+shader_parameter/fog_low = 0.76
+shader_parameter/fog_high = 0.42
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Sky_material")
+radiance_size = 0
+process_mode = 1
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.765, 0.847, 0.961, 1)
+ambient_light_energy = 0.33
+reflected_light_source = 1
+tonemap_mode = 2

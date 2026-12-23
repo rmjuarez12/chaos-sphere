@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/health_item.gd" id="1_health"]
+[ext_resource type="AudioStream" path="res://assets/audio/extra_life.wav" id="2_sound"]
+[ext_resource type="Shader" path="res://shaders/cel.gdshader" id="cel"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_trigger"]
+radius = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shell"]
+transparency = 1
+albedo_color = Color(0.4, 1, 0.5, 0.35)
+roughness = 0.1
+emission_enabled = true
+emission = Color(0.2, 0.9, 0.35, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_shell"]
+material = SubResource("StandardMaterial3D_shell")
+radius = 0.45
+height = 0.9
+
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_body"]
+render_priority = 0
+shader = ExtResource("cel")
+shader_parameter/color = Color(0.15, 0.8, 0.35, 1)
+shader_parameter/glow_color = Color(0.1, 0.7, 0.3, 1)
+shader_parameter/glow = 0.4
+shader_parameter/highlight_size = 0.2
+shader_parameter/highlight_strength = 0.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+material = SubResource("StandardMaterial3D_body")
+radius = 0.14
+height = 0.5
+
+[node name="HealthItem" type="Area3D"]
+collision_layer = 4
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_health")
+pickup_duration = 0.4
+pickup_rise = 1.2
+pickup_sound = ExtResource("2_sound")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_trigger")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Shell" type="MeshInstance3D" parent="Visual"]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_shell")
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="Sign" type="Label3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+billboard = 1
+modulate = Color(0.5, 1, 0.55, 1)
+text = "HP"
+font_size = 72
+outline_size = 18
+
+[node name="PickupSound" type="AudioStreamPlayer3D" parent="."]
+bus = &"Sounds"

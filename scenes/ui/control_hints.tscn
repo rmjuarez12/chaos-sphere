@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/control_hints.gd" id="1_hints"]
+[ext_resource type="Script" path="res://scripts/ui/input_glyph.gd" id="2_glyph"]
+
+[sub_resource type="LabelSettings" id="Hint_text"]
+font_size = 28
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[node name="ControlHints" type="Control"]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -96.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("1_hints")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 56
+alignment = 1
+
+[node name="Move" type="HBoxContainer" parent="Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="MoveGlyph" type="Control" parent="Row/Move"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_glyph")
+actions = Array[StringName]([&"tilt_forward", &"tilt_left", &"tilt_back", &"tilt_right"])
+
+[node name="Label" type="Label" parent="Row/Move"]
+layout_mode = 2
+text = "Move"
+label_settings = SubResource("Hint_text")
+
+[node name="Ability" type="HBoxContainer" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="AbilityGlyph" type="Control" parent="Row/Ability"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_glyph")
+actions = Array[StringName]([&"power"])
+
+[node name="Label" type="Label" parent="Row/Ability"]
+layout_mode = 2
+text = "Use Ability"
+label_settings = SubResource("Hint_text")

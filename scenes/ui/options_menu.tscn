@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/options_menu.gd" id="1_options"]
+[ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="3_frame"]
+[ext_resource type="Script" path="res://scripts/ui/option_row.gd" id="4_row"]
+[ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="5_gradient"]
+
+[sub_resource type="ShaderMaterial" id="Title_gradient"]
+shader = ExtResource("5_gradient")
+shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
+shader_parameter/bottom_color = Color(1, 1, 1, 1)
+shader_parameter/top_y = 10.0
+shader_parameter/bottom_y = 45.0
+
+[node name="OptionsMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 21
+visible = false
+script = ExtResource("1_options")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Control" parent="Root/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(620, 316)
+layout_mode = 2
+
+[node name="Background" type="ColorRect" parent="Root/Center/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012, 0.012, 0.01, 0.93)
+
+[node name="Frame" type="Control" parent="Root/Center/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_frame")
+sheen_position = 0.67
+
+[node name="TitleShadow" type="Label" parent="Root/Center/Panel"]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 32.0
+offset_right = 565.0
+offset_bottom = 90.0
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0, 0.5, 0.48, 1)
+text = "Options"
+
+[node name="TitleGap" type="Label" parent="Root/Center/Panel"]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 30.0
+offset_right = 562.0
+offset_bottom = 88.0
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0.02, 0.06, 0.06, 1)
+text = "Options"
+
+[node name="TitleLabel" type="Label" parent="Root/Center/Panel"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 28.0
+offset_right = 560.0
+offset_bottom = 86.0
+material = SubResource("Title_gradient")
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Options"
+
+[node name="Rows" type="VBoxContainer" parent="Root/Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 82.0
+offset_right = 608.0
+offset_bottom = 278.0
+theme_override_constants/separation = 0
+
+[node name="MusicRow" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Music"
+alignment = 0
+script = ExtResource("4_row")
+
+[node name="SoundsRow" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Sounds"
+alignment = 0
+script = ExtResource("4_row")
+
+[node name="VoicesRow" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Voices"
+alignment = 0
+script = ExtResource("4_row")
+
+[node name="FullscreenRow" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Fullscreen"
+alignment = 0
+script = ExtResource("4_row")
+names = PackedStringArray("Off", "On")
+
+[node name="BackButton" type="Button" parent="Root/Center/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Back"
+alignment = 0
+
+[node name="VoicePlayer" type="AudioStreamPlayer" parent="."]
+bus = &"Voices"

@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://bdikb6a64pelq"]
+
+[ext_resource type="Script" uid="uid://uha4utvbvke3" path="res://scripts/ball/ball.gd" id="1_ball"]
+[ext_resource type="Shader" uid="uid://dlyhc2rjeacwh" path="res://materials/ball_shell.gdshader" id="2_shell"]
+[ext_resource type="PackedScene" uid="uid://ujbktiw058y" path="res://scenes/ball/ball_character.tscn" id="3_character"]
+[ext_resource type="PackedScene" path="res://scenes/ball/impact_feedback.tscn" id="4_impact"]
+[ext_resource type="Script" path="res://scripts/ball/character_voice.gd" id="5_voice"]
+[ext_resource type="Script" path="res://scripts/ball/character_handling.gd" id="6_handling"]
+[ext_resource type="Script" path="res://scripts/ball/roll_sound.gd" id="7_roll"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ball"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shell"]
+render_priority = 0
+shader = ExtResource("2_shell")
+shader_parameter/tint = Color(0.15, 0.5, 1, 1)
+shader_parameter/center_alpha = 0.16
+shader_parameter/edge_alpha = 0.75
+shader_parameter/fresnel_power = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_shell"]
+material = SubResource("ShaderMaterial_shell")
+radial_segments = 48
+rings = 24
+
+[sub_resource type="SphereMesh" id="SphereMesh_shadow"]
+
+[node name="Ball" type="RigidBody3D" unique_id=1260865825]
+collision_mask = 2
+script = ExtResource("1_ball")
+ball_radius = 0.75
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1007301171]
+shape = SubResource("SphereShape3D_ball")
+
+[node name="Shell" type="MeshInstance3D" parent="." unique_id=1649187775]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_shell")
+
+[node name="ShadowCaster" type="MeshInstance3D" parent="." unique_id=833019957]
+cast_shadow = 3
+mesh = SubResource("SphereMesh_shadow")
+
+[node name="Character" parent="." unique_id=281579558 node_paths=PackedStringArray("ball") instance=ExtResource("3_character")]
+ball = NodePath("..")
+
+[node name="ImpactFeedback" parent="." node_paths=PackedStringArray("ball") instance=ExtResource("4_impact")]
+ball = NodePath("..")
+
+[node name="Voice" type="AudioStreamPlayer" parent="." node_paths=PackedStringArray("ball", "ball_character")]
+bus = &"Voices"
+process_mode = 3
+script = ExtResource("5_voice")
+ball = NodePath("..")
+ball_character = NodePath("../Character")
+
+[node name="Handling" type="Node" parent="." node_paths=PackedStringArray("ball")]
+script = ExtResource("6_handling")
+ball = NodePath("..")
+
+[node name="RollSound" type="AudioStreamPlayer" parent="." node_paths=PackedStringArray("ball")]
+bus = &"Sounds"
+max_polyphony = 4
+script = ExtResource("7_roll")
+ball = NodePath("..")

@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/screen_transition.gd" id="1_transition"]
+[ext_resource type="Script" path="res://scripts/ui/transition_panels.gd" id="2_panels"]
+[ext_resource type="Script" path="res://scripts/ui/transition_circle.gd" id="3_circle"]
+[ext_resource type="Shader" path="res://shaders/circle_wipe.gdshader" id="4_wipe"]
+
+[sub_resource type="ShaderMaterial" id="M_circle"]
+shader = ExtResource("4_wipe")
+
+[node name="ScreenTransition" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("1_transition")
+
+[node name="Panels" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_panels")
+
+[node name="Circle" type="ColorRect" parent="."]
+visible = false
+material = SubResource("M_circle")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_circle")
+
+[node name="Player" type="AudioStreamPlayer" parent="."]
+bus = &"Sounds"
