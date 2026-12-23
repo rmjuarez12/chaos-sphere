@@ -2,23 +2,21 @@
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
 [ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="2_theme"]
-[ext_resource type="Shader" path="res://shaders/title_backdrop.gdshader" id="3_backdrop"]
+[ext_resource type="Script" path="res://scripts/ui/title_backdrop.gd" id="3_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/camera/ink_outline.tscn" id="ink"]
 [ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="4_gradient"]
 [ext_resource type="Script" path="res://scripts/ui/menu_cursor.gd" id="6_cursor"]
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="7_frame"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
 [ext_resource type="PackedScene" path="res://scenes/ui/options_menu.tscn" id="8_options"]
 
-[sub_resource type="ShaderMaterial" id="Backdrop_material"]
-shader = ExtResource("3_backdrop")
-
 [sub_resource type="StyleBoxFlat" id="Panel_box"]
 bg_color = Color(0, 0, 0, 0)
 
 [sub_resource type="ShaderMaterial" id="Name_material"]
 shader = ExtResource("4_gradient")
-shader_parameter/top_color = Color(1, 1, 1, 1)
-shader_parameter/bottom_color = Color(0.35, 0.8, 1, 1)
+shader_parameter/top_color = Color(1, 0.95, 0.4, 1)
+shader_parameter/bottom_color = Color(1, 0.45, 0.1, 1)
 shader_parameter/top_y = 90.0
 shader_parameter/bottom_y = 390.0
 
@@ -40,15 +38,15 @@ mouse_filter = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_title")
 
-[node name="Backdrop" type="ColorRect" parent="."]
-material = SubResource("Backdrop_material")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
+[node name="Backdrop" type="Node3D" parent="."]
+script = ExtResource("3_backdrop")
+
+[node name="Camera3D" type="Camera3D" parent="Backdrop"]
+physics_interpolation_mode = 2
+current = true
+fov = 60.0
+
+[node name="InkOutline" parent="Backdrop/Camera3D" instance=ExtResource("ink")]
 
 [node name="Center" type="Control" parent="."]
 layout_mode = 1
