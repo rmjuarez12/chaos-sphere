@@ -1,13 +1,10 @@
 class_name CharacterSelect
 extends Node3D
 ## Comes after Start on the title: pick who rides in the ball. The stage select
-## comes next, or the first stage right away while it's the only one unlocked and
-## in Time Attack.
+## comes next, or the first stage right away while there's nothing else to choose.
 ## Lists every character in CharacterCatalog.
 
 const SCENE_PATH := "res://scenes/ui/character_select.tscn"
-
-@export_file("*.tscn") var first_stage_path: String = "res://scenes/levels/stage_01.tscn"
 
 @export_group("Model")
 ## How fast the shown model turns.
@@ -106,15 +103,16 @@ func _show_character(character: CharacterData) -> void:
 
 
 ## Rank and time of the character's best Time Attack run; only shown in that
-## mode, and hidden without one.
+## mode, and hidden without one. With several worlds to choose from, the stage
+## select shows them.
 func _show_best_run(character: CharacterData) -> void:
 	var progress: PlayerProgress = _progress()
-	var is_time_attack: bool = progress != null and progress.is_time_attack
-	var time: float = progress.get_best_run_time(character.id) if is_time_attack else -1.0
+	var world: WorldData = _get_only_run()
+	var time: float = progress.get_best_run_time(character.id, world.id) if world != null else -1.0
 	(%BestRun as Control).visible = time >= 0.0
 	if time < 0.0:
 		return
-	var rank: StageRank.Grade = character.get_run_rank(time)
+	var rank: StageRank.Grade = world.get_run_rank(character, time)
 	(%RunRankLabel as Label).text = StageRank.get_letter(rank)
 	(%RunRankLabel as Label).add_theme_color_override("font_color", StageRank.get_color(rank))
 	(%RunTimeLabel as Label).text = Hud.format_time(time)
@@ -138,11 +136,27 @@ func _start() -> void:
 	var progress: PlayerProgress = _progress()
 	if progress != null:
 		progress.start_new_run()
-	var is_time_attack: bool = progress != null and progress.is_time_attack
-	if not is_time_attack and StageCatalog.is_unlocked(1, progress):
-		ScreenTransition.go_to(self, StageSelect.SCENE_PATH)
-		return
-	ScreenTransition.go_to(self, first_stage_path)
+	var stages: Array[StageData] = WorldCatalog.get_stages()
+	var first: StageData = stages[0]
+	var has_choice: bool = stages.size() > 1 and WorldCatalog.is_unlocked(stages[1].id, progress)
+	if progress != null and progress.is_time_attack:
+		var world: WorldData = _get_only_run()
+		has_choice = world == null
+		if world != null:
+			first = world.stages[0]
+	ScreenTransition.go_to(self, StageSelect.SCENE_PATH if has_choice else first.scene_path)
+
+
+## The world Time Attack starts in when there's no choice, or null if there is
+## (or in the normal game).
+func _get_only_run() -> WorldData:
+	var progress: PlayerProgress = _progress()
+	if progress == null or not progress.is_time_attack:
+		return null
+	var worlds: Array[WorldData] = WorldCatalog.get_time_attack_worlds(progress)
+	if worlds.size() > 1:
+		return null
+	return worlds[0] if worlds.size() == 1 else WorldCatalog.get_playable()[0]
 
 
 func _go_back() -> void:

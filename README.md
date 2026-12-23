@@ -14,12 +14,13 @@ Made with [Godot 4.8](https://godotengine.org) and GDScript.
 
 ## The game
 
-Collect every coin to unlock the portal, then roll into it before the time runs out. There are five stages, each harder than the last.
+Collect every coin to unlock the portal, then roll into it before the time runs out. Stages come in worlds of five, each with its own theme. World 1, Clockwork Skies, is ready; World 2 is on its way.
 
-- **Health:** you start with 100 HP. Falls, running out of time, bumpers and scythes cost some. Checkpoints, health items and clearing a stage give some back. What's left carries over to the next stage, and at 0 it's game over.
+- **Health:** you start with 100 HP. Falls, running out of time, bumpers and scythes cost some. Checkpoints, health items and clearing a stage give some back. What's left carries over to the next stage, each world starts at full health, and at 0 it's game over.
+- **Worlds:** clearing a stage opens the next one, and clearing a world's last stage opens the next world. Left and right switch worlds on the stage select.
 - **Ranks:** each clear is graded S, A, B or C by its time and the HP lost on the way.
-- **Star Shards:** stages 3 to 5 each hide one. To keep it, carry it to the portal without falling.
-- **Time Attack:** finding all three shards unlocks it. All five stages in a row, with no coins or checkpoints and the clock counting up.
+- **Star Shards:** some stages hide one (stages 3 to 5 in World 1). To keep it, carry it to the portal without falling.
+- **Time Attack:** finding every shard of a world unlocks it there. All of its stages in a row, with no coins or checkpoints and the clock counting up.
 
 ### Characters
 
@@ -50,7 +51,7 @@ Progress is saved to `progress.json` in Godot's user data folder (**Project > Op
 | Folder | What's in it |
 |---|---|
 | `scenes/`, `scripts/` | The game, in matching subfolders: `ball`, `camera`, `characters`, `items`, `levels`, `platforms`, `stage_parts`, `systems`, `ui` |
-| `resources/` | Data files, such as each character's stats and sounds, and the skies |
+| `resources/` | Data files, such as each character's stats and sounds, the worlds, and the skies |
 | `assets/`, `fonts/` | Sounds, music, portraits and the two retro fonts |
 | `materials/`, `shaders/`, `themes/` | The cel-shaded look and the menu style |
 | `tests/` | Automated checks, left out of the build |
@@ -61,9 +62,9 @@ Good places to start reading:
 - [`scripts/levels/level.gd`](scripts/levels/level.gd): the rules of a stage, from the opening shot to the goal.
 - [`scripts/systems/tilt_controller.gd`](scripts/systems/tilt_controller.gd): turns input into the tilt. The stage itself never moves; the ball's gravity changes direction.
 - [`scripts/systems/player_progress.gd`](scripts/systems/player_progress.gd): what carries over between stages and gets saved.
-- [`scripts/systems/stage_catalog.gd`](scripts/systems/stage_catalog.gd): the list of stages, in order.
+- [`scripts/systems/world_catalog.gd`](scripts/systems/world_catalog.gd): finds the worlds and decides what's unlocked.
 
-Characters are found automatically: each `.tres` file in `resources/characters` is one, with its model, stats, ability and sounds.
+Characters are found automatically: each `.tres` file in `resources/characters` is one, with its model, stats, ability and sounds. Worlds work the same way: each `.tres` file in `resources/worlds` is one, with its name, stages and music.
 
 ## Tests
 

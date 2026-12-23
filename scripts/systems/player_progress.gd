@@ -2,7 +2,7 @@ class_name PlayerProgress
 extends Node
 ## Progress that outlives a single stage, registered as the GameProgress
 ## autoload: which stages' Star Shards have been secured, the best time and
-## rank of each stage, the chosen character, and the health carried from one stage to the
+## rank of each stage, the best Time Attack runs, the chosen character, and the health carried from one stage to the
 ## next.
 ##
 ## Everything but the game mode, the carried health and the times of the current
@@ -19,7 +19,10 @@ signal shard_obtained(stage_id: String)
 const SAVE_PATH := "user://progress.json"
 ## Raise it when the saved data changes shape, and convert older saves in
 ## _apply(). Saves from a newer version of the game are left alone.
-const SAVE_VERSION := 1
+## 2: Time Attack records are kept per world.
+const SAVE_VERSION := 2
+## The only world there was in version 1.
+const FIRST_WORLD := "world_1"
 
 ## Id of the CharacterData chosen in the character select. Empty = none yet: the
 ## ball holds the plain capsule.
@@ -33,6 +36,9 @@ var selected_character: String = "":
 ## Time Attack: the stages without coins, other collectibles, gates or messages.
 ## Its clears aren't recorded with the normal ones. Set by the title's menu.
 var is_time_attack: bool = false
+
+## Id of the WorldData last played in. Each stage sets it.
+var current_world: String = FIRST_WORLD
 
 ## The current run was started by Restart Run, so its opening message was already
 ## shown.
@@ -49,7 +55,8 @@ var carried_health: int = 0
 var _best_times: Dictionary[String, float] = {}
 ## Best rank, by stage id.
 var _best_ranks: Dictionary[String, StageRank.Grade] = {}
-## Seconds the fastest complete Time Attack run took, by character id.
+## Seconds the fastest complete Time Attack run took, by world and
+## character id (see _get_run_key()).
 var _best_run_times: Dictionary[String, float] = {}
 ## Seconds each stage took in the current Time Attack run, by stage id.
 var _run_times: Dictionary[String, float] = {}
@@ -128,7 +135,7 @@ func record_rank(stage_id: String, rank: StageRank.Grade) -> void:
 	_queue_save()
 
 
-## Back to the first stage with full health. What was achieved stays.
+## Back to a world's first stage with full health. What was achieved stays.
 func start_new_run() -> void:
 	carried_health = 0
 	_run_times.clear()
@@ -154,19 +161,23 @@ func get_run_time() -> float:
 
 
 ## The last stage of the Time Attack run is cleared: keeps its time if it's the
-## chosen character's fastest yet.
+## chosen character's fastest yet in this world.
 func finish_run() -> void:
 	var time: float = get_run_time()
 	var earlier_best: float = get_best_run_time(selected_character)
 	is_new_best_run = earlier_best >= 0.0 and time < earlier_best
 	if earlier_best < 0.0 or is_new_best_run:
-		_best_run_times[selected_character] = time
+		_best_run_times[_get_run_key(current_world, selected_character)] = time
 		_queue_save()
 
 
-## Seconds the character's fastest complete Time Attack run took, or -1.
-func get_best_run_time(character_id: String) -> float:
-	return _best_run_times.get(character_id, -1.0)
+## Seconds the character's fastest complete Time Attack run of the world took, or -1.
+func get_best_run_time(character_id: String, world_id: String = current_world) -> float:
+	return _best_run_times.get(_get_run_key(world_id, character_id), -1.0)
+
+
+static func _get_run_key(world_id: String, character_id: String) -> String:
+	return "%s/%s" % [world_id, character_id]
 
 
 ## Forgets everything (new game, or tests).
@@ -175,6 +186,7 @@ func clear() -> void:
 	_best_times.clear()
 	_best_ranks.clear()
 	selected_character = ""
+	current_world = FIRST_WORLD
 	is_time_attack = false
 	_best_run_times.clear()
 	start_new_run()
@@ -225,9 +237,10 @@ func _apply(data: Dictionary) -> bool:
 				_best_times[stage_id] = times[stage_id]
 	var run_times: Variant = data.get("best_run_times")
 	if run_times is Dictionary:
-		for character_id: String in run_times:
-			if run_times[character_id] is float and run_times[character_id] > 0.0:
-				_best_run_times[character_id] = run_times[character_id]
+		var is_per_world: bool = version is float and int(version) >= 2
+		for key: String in run_times:
+			if run_times[key] is float and run_times[key] > 0.0:
+				_best_run_times[key if is_per_world else _get_run_key(FIRST_WORLD, key)] = run_times[key]
 	var ranks: Variant = data.get("ranks")
 	if ranks is Dictionary:
 		for stage_id: String in ranks:

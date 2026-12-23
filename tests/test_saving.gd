@@ -68,6 +68,18 @@ func _initialize() -> void:
 		and progress.get_best_run_time("bolt") < 0.0 and progress.get_best_run_time("pip") < 0.0
 		and progress.get_best_rank("stage_01") == StageRank.Grade.NONE and progress.get_best_rank("stage_02") == StageRank.Grade.B
 		and progress.get_best_rank("stage_03") == StageRank.Grade.NONE and progress.get_shard_count() == 1, "values that make no sense are skipped")
+
+	print("  -- a save from before there were worlds")
+	_write(JSON.stringify({"version": 1, "character": "pip", "best_times": {"stage_01": 11.0}, "ranks": {"stage_01": "A"},
+		"best_run_times": {"pip": 99.5}, "shards": ["stage_04"]}))
+	progress = _restart()
+	_check(progress.get_best_run_time("pip", "world_1") == 99.5 and progress.get_best_run_time("pip", "world_2") < 0.0, "its Time Attack record is World 1's")
+	_check(progress.is_cleared("stage_01") and progress.get_best_rank("stage_01") == StageRank.Grade.A and progress.has_shard("stage_04"), "times, ranks and shards stay")
+	progress.selected_character = "bolt"
+	await process_frame
+	progress = _restart()
+	_check(progress.get_best_run_time("pip", "world_1") == 99.5, "also once it's saved again")
+
 	var newer: String = JSON.stringify({"version": PlayerProgress.SAVE_VERSION + 1, "best_times": {"stage_01": 5.0}})
 	_write(newer)
 	progress = _restart()

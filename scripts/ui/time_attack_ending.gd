@@ -1,6 +1,6 @@
 class_name TimeAttackEnding
 extends EndingScreen
-## The ending of a Time Attack run: the time of each stage, the total, and the
+## The ending of a Time Attack run: the time of each stage of the world, the total, and the
 ## rank the total earns with the chosen character (see CharacterData).
 
 const RUN_SCENE_PATH := "res://scenes/ui/time_attack_ending.tscn"
@@ -13,10 +13,15 @@ const RUN_SCENE_PATH := "res://scenes/ui/time_attack_ending.tscn"
 @export var best_text: String = "Best"
 
 
+## A run ends with its world.
+func _get_next_world() -> WorldData:
+	return null
+
+
 func _fill_in(progress: PlayerProgress) -> void:
-	for stage: Dictionary in StageCatalog.STAGES:
-		var time: float = progress.get_stage_run_time(stage["id"]) if progress != null else -1.0
-		_add_time(stage["name"], time, name_color, value_color)
+	for stage: StageData in _world.stages:
+		var time: float = progress.get_stage_run_time(stage.id) if progress != null else -1.0
+		_add_time(stage.display_name, time, name_color, value_color)
 	var total: float = progress.get_run_time() if progress != null else 0.0
 	_add_time("Total", total, total_color, total_color)
 	_add_time(best_text, progress.get_best_run_time(progress.selected_character) if progress != null else -1.0, name_color, value_color)
@@ -27,7 +32,7 @@ func _fill_in(progress: PlayerProgress) -> void:
 	var character: CharacterData = CharacterCatalog.get_selected(self)
 	if character == null:
 		character = CharacterData.new()  # the plain capsule: standard times
-	var rank: StageRank.Grade = character.get_run_rank(total)
+	var rank: StageRank.Grade = _world.get_run_rank(character, total)
 	var rank_label: Label = %RankLabel
 	rank_label.text = StageRank.get_letter(rank)
 	rank_label.add_theme_color_override("font_color", StageRank.get_color(rank))

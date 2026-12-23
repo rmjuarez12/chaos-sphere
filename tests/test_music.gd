@@ -95,10 +95,10 @@ func _initialize() -> void:
 
 	# 9. No stage has silent bumpers. (The editor can save "no sound" into a stage
 	# that is open while a new sound is added to the bumper's script.)
-	for stage: Dictionary in StageCatalog.STAGES:
-		var scene: Node = load(stage["path"]).instantiate()
+	for stage: StageData in WorldCatalog.get_stages():
+		var scene: Node = load(stage.scene_path).instantiate()
 		var bumpers: Array[Node] = scene.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n is Bumper)
-		_check(bumpers.all(func(n: Node) -> bool: return (n as Bumper).bump_sound != null), "%s: %d bumpers, all with sound" % [stage["id"], bumpers.size()])
+		_check(bumpers.all(func(n: Node) -> bool: return (n as Bumper).bump_sound != null), "%s: %d bumpers, all with sound" % [stage.id, bumpers.size()])
 		scene.free()
 
 	for _i in 10:

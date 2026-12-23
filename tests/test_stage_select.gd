@@ -91,12 +91,12 @@ func _test_layout() -> void:
 		_check(outside.is_empty(), "fits at %s %s" % [size, outside])
 		var panel: Rect2 = (select.get_node("%Panel") as Control).get_global_rect()
 		_check(not panel.intersects((select.get_node("%BackButton") as Control).get_global_rect())
-			and not panel.intersects((select.get_node("Ui/Root/TitleLabel") as Control).get_global_rect()), "nothing overlaps")
+			and not panel.intersects((select.get_node("%TitleLabel") as Control).get_global_rect()), "nothing overlaps")
 		viewport.free()
 
 
 func _unlocked() -> Array:
-	return range(StageCatalog.STAGES.size()).map(func(i: int) -> bool: return StageCatalog.is_unlocked(i, _progress))
+	return Array(WorldCatalog.get_stages()).map(func(stage: StageData) -> bool: return WorldCatalog.is_unlocked(stage.id, _progress))
 
 
 ## Row 0 is the header.

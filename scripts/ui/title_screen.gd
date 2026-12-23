@@ -4,7 +4,7 @@ extends Control
 ## an animated backdrop, Start, Time Attack, Options and Quit.
 ## Start and Time Attack set the game mode and lead to the character select,
 ## which begins a new run: fresh health, but shards and best times stay.
-## Time Attack is a locked mystery until every shard has been found.
+## Time Attack is a locked mystery until every shard of a world has been found.
 
 ## Also the scene the level's menus come back to.
 const SCENE_PATH := "res://scenes/ui/title_screen.tscn"
@@ -39,7 +39,7 @@ func _ready() -> void:
 	_options_menu.closed.connect(_on_options_closed)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	var buttons: Array[Button] = [_start_button, _options_button, _quit_button]
-	if StageCatalog.is_time_attack_unlocked(_progress()):
+	if not WorldCatalog.get_time_attack_worlds(_progress()).is_empty():
 		buttons.append(_time_attack_button)
 	else:
 		_time_attack_button.text = locked_text
