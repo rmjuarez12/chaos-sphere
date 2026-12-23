@@ -1,0 +1,41 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stage_sky.gdshader" id="1_sky"]
+
+[sub_resource type="ShaderMaterial" id="Sky_material"]
+resource_name = "Pale sunrise"
+shader = ExtResource("1_sky")
+shader_parameter/top_color = Color(0.424, 0.478, 0.835, 1)
+shader_parameter/horizon_color = Color(1.000, 0.808, 0.690, 1)
+shader_parameter/cloud_color = Color(1.000, 0.925, 0.878, 1)
+shader_parameter/cloud_shade = Color(0.933, 0.710, 0.761, 1)
+shader_parameter/sea_far_color = Color(0.988, 0.784, 0.757, 1)
+shader_parameter/sea_near_color = Color(0.471, 0.408, 0.710, 1)
+shader_parameter/disc_color = Color(1.000, 0.957, 0.808, 1)
+shader_parameter/halo_color = Color(1.000, 0.824, 0.600, 1)
+shader_parameter/cloud_amount = 0.3
+shader_parameter/disc_size = 8.0
+shader_parameter/disc_turn = 32.0
+shader_parameter/disc_height = 12.0
+shader_parameter/halo_strength = 0.45
+shader_parameter/sea_rim = 0.6
+shader_parameter/mountain_color = Color(0.510, 0.420, 0.690, 1)
+shader_parameter/mountain_snow = Color(1, 0.94, 0.93, 1)
+shader_parameter/mountain_height = 26.0
+shader_parameter/fog_color = Color(0.478, 0.380, 0.639, 1)
+shader_parameter/fog_low = 0.5
+shader_parameter/fog_high = 0.3
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Sky_material")
+radiance_size = 0
+process_mode = 1
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.765, 0.847, 0.961, 1)
+ambient_light_energy = 0.33
+reflected_light_source = 1
+tonemap_mode = 2

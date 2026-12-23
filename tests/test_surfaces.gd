@@ -1,11 +1,11 @@
 extends SceneTree
 ## Headless check for floor surfaces: on slick ice the ball rolls on, brakes
 ## later and turns wider than on stone, but sets off just as easily, and plain
-## floors feel like they always did.
+## floors feel like they always did. A patch of snow on the ice slows it down.
 ## Run: godot --headless --path . --script res://tests/test_surfaces.gd
 
 const ICE := preload("res://resources/surfaces/ice.tres")
-const START := Vector3(0.0, 0.5, 0.0)
+const START := Vector3(0.0, 0.75, 0.0)
 
 var _failures: int = 0
 var _ball: Ball
@@ -41,6 +41,8 @@ func _initialize() -> void:
 	_check(ice["turn"].x < stone["turn"].x * 0.7 and ice["turn"].x > 1.0, "turning takes longer")
 	_check(ice["start"].z < stone["start"].z * 0.8, "setting off is nearly as quick")
 
+	await _test_snow()
+
 	_ball.reset_to(Transform3D(Basis.IDENTITY, START + Vector3.UP * 5.0))
 	await _ball.teleported
 	await _wait(5)
@@ -55,6 +57,34 @@ func _initialize() -> void:
 	await _wait(5)
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	quit(0 if _failures == 0 else 1)
+
+
+## A patch of snow on the ice, 10 m ahead.
+func _test_snow() -> void:
+	var patch: SurfacePatch = load("res://scenes/stage_parts/snow_patch.tscn").instantiate()
+	patch.size = Vector2(4.0, 4.0)
+	patch.position = Vector3(0.0, 0.0, -10.0)
+	root.add_child(patch)
+	await _wait(3)
+	var before: float = -(await _measure(12.0, Vector3.ZERO, 30)).z
+	_check(_ball._surface == ICE, "ice up to the snow")
+	var spray: CPUParticles3D = patch.get_node("Spray")
+	await _wait_to_pass(-10.0)
+	_check(_ball._surface == patch.floor_surface and spray.emitting, "then snow, which sprays")
+	await _wait_to_pass(-12.5)
+	var after: float = -_ball.linear_velocity.z
+	_check(_ball._surface == ICE and not spray.emitting and after > 1.0 and after < before - 4.0, "and ice again, much slower (%.1f to %.1f m/s)" % [before, after])
+
+	await _measure(0.0, Vector3.ZERO, 1)
+	_ball.reset_to(Transform3D(Basis.IDENTITY, patch.position + START))
+	await _ball.teleported
+	await _wait(10)
+	_ball.set_gravity_direction(Vector3.DOWN.rotated(Vector3.RIGHT, deg_to_rad(23.0)))
+	await _wait(90)
+	_check(_ball.position.z < -11.5, "it's possible to set off in it (%.1f m)" % (-10.0 - _ball.position.z))
+	_check(patch.covers(patch.position) and not patch.covers(patch.position + Vector3(2.05, 0.0, 0.0)) and not patch.covers(patch.position + Vector3.UP), "covers what it shows")
+	patch.free()
+	_ball._patches.clear()
 
 
 ## Velocity after rolling forward at a speed and tilting fully toward `lean`.
@@ -72,6 +102,13 @@ func _measure(speed: float, lean: Vector3, frames: int) -> Vector3:
 
 func _mesh() -> BoxMesh:
 	return (_floor.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh as BoxMesh
+
+
+func _wait_to_pass(z: float) -> void:
+	for _i in 200:
+		if _ball.position.z < z:
+			return
+		await physics_frame
 
 
 func _wait(frames: int) -> void:

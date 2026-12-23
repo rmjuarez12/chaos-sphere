@@ -8,10 +8,18 @@ script = ExtResource("2_stage")
 id = "ice_01"
 display_name = "Stage 1"
 scene_path = "res://scenes/levels/ice_01.tscn"
+has_shard = true
+
+[sub_resource type="Resource" id="stage_2"]
+script = ExtResource("2_stage")
+id = "ice_02"
+display_name = "Stage 2"
+scene_path = "res://scenes/levels/ice_02.tscn"
+has_shard = true
 
 [resource]
 script = ExtResource("1_world")
 id = "world_2"
 number = 2
 display_name = "Frozen Peaks"
-stages = Array[ExtResource("2_stage")]([SubResource("stage_1")])
+stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2")])

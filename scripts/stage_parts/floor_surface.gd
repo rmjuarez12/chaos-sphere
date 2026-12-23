@@ -1,7 +1,7 @@
 class_name FloorSurface
 extends Resource
-## How a floor feels to the ball, like slick ice. Goes on a piece's `floor_surface`;
-## without one a floor is plain stone, where everything below is 1.
+## How a floor feels to the ball, like slick ice. Goes on a StagePiece or a
+## SurfacePatch; without one a floor is plain stone, where nothing below changes.
 
 ## Look of the floors made of it. Empty = the stage's usual floor.
 @export var material: Material
@@ -13,3 +13,6 @@ extends Resource
 @export_range(0.0, 3.0, 0.01) var braking: float = 1.0
 ## Slowing down by itself while the stage is level.
 @export_range(0.0, 10.0, 0.01) var drag: float = 1.0
+## Holds the ball back all the time, the more the faster it rolls: about this
+## much speed lost per metre. Plain stone has none.
+@export_range(0.0, 10.0, 0.01, "suffix:m/s per m") var resistance: float = 0.0
