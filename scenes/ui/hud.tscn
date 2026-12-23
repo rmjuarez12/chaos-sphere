@@ -80,7 +80,8 @@ mouse_filter = 2
 
 [node name="NameLabel" type="Label" parent="Root/Health"]
 layout_mode = 0
-offset_right = 52.0
+offset_left = 54.0
+offset_right = 106.0
 offset_bottom = 50.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 10
@@ -92,26 +93,27 @@ vertical_alignment = 1
 [node name="HealthBar" type="Control" parent="Root/Health"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 52.0
-offset_top = 9.0
-offset_right = 262.0
-offset_bottom = 41.0
+offset_left = 112.0
+offset_top = 6.0
+offset_right = 340.0
+offset_bottom = 44.0
 mouse_filter = 2
 script = ExtResource("2_health_bar")
 
 [node name="HealthLabel" type="Label" parent="Root/Health"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 270.0
-offset_right = 344.0
-offset_bottom = 50.0
+offset_left = 112.0
+offset_top = 6.0
+offset_right = 340.0
+offset_bottom = 44.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 10
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 16
 text = "100"
-horizontal_alignment = 2
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Power" type="Control" parent="Root"]
@@ -130,8 +132,8 @@ mouse_filter = 2
 [node name="PowerLabel" type="Label" parent="Root/Power"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = -120.0
-offset_right = 114.0
+offset_left = -40.0
+offset_right = 192.0
 offset_bottom = 36.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
@@ -144,16 +146,17 @@ vertical_alignment = 1
 [node name="PowerBar" type="Control" parent="Root/Power"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 122.0
+offset_left = 200.0
 offset_top = 7.0
-offset_right = 262.0
+offset_right = 340.0
 offset_bottom = 29.0
 mouse_filter = 2
 script = ExtResource("2_health_bar")
-slant = 8.0
-full_color = Color(0.25, 0.65, 1, 1)
-half_color = Color(0.25, 0.65, 1, 1)
-low_color = Color(0.25, 0.65, 1, 1)
+trim_width = 3.0
+corner_radius = 9.0
+full_color = Color(0.3, 0.75, 1, 1)
+half_color = Color(0.3, 0.75, 1, 1)
+low_color = Color(0.3, 0.75, 1, 1)
 
 [node name="NoticeLabel" type="Label" parent="Root"]
 unique_name_in_owner = true
