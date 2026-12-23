@@ -114,7 +114,7 @@ func _add_cell(text: String, color: Color, alignment: HorizontalAlignment) -> vo
 	label.horizontal_alignment = alignment
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_font_size_override("font_size", 28)
 	_stats.add_child(label)
 
 

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/ui/input_glyph.gd" id="2_glyph"]
 
 [sub_resource type="LabelSettings" id="Hint_text"]
-font_size = 28
+font_size = 36
 outline_size = 10
 outline_color = Color(0, 0, 0, 1)
 

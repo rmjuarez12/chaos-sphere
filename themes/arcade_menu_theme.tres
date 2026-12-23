@@ -2,9 +2,10 @@
 
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="1_font"]
 
-[sub_resource type="FontVariation" id="Font_spaced"]
+[sub_resource type="FontVariation" id="Font_title"]
 base_font = ExtResource("1_font")
-spacing_glyph = 2
+spacing_top = 8
+spacing_bottom = 8
 
 [sub_resource type="StyleBoxEmpty" id="Row"]
 content_margin_left = 52.0
@@ -45,19 +46,19 @@ Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 Button/colors/font_outline_color = Color(0, 0, 0, 0.75)
 Button/colors/font_pressed_color = Color(0.8, 1, 0.85, 1)
 Button/constants/outline_size = 5
-Button/font_sizes/font_size = 22
-Button/fonts/font = SubResource("Font_spaced")
+Button/font_sizes/font_size = 16
+Button/fonts/font = ExtResource("1_font")
 Button/styles/disabled = SubResource("Row")
 Button/styles/focus = SubResource("Row")
 Button/styles/hover = SubResource("Row")
 Button/styles/normal = SubResource("Row")
 Button/styles/pressed = SubResource("Row")
 PortraitButton/base_type = &"Button"
-PortraitButton/font_sizes/font_size = 44
+PortraitButton/font_sizes/font_size = 32
 PortraitButton/styles/focus = SubResource("Portrait_focus")
 PortraitButton/styles/hover = SubResource("Portrait_normal")
 PortraitButton/styles/normal = SubResource("Portrait_normal")
 PortraitButton/styles/pressed = SubResource("Portrait_focus")
 TitleLabel/base_type = &"Label"
-TitleLabel/font_sizes/font_size = 46
-TitleLabel/fonts/font = SubResource("Font_spaced")
+TitleLabel/font_sizes/font_size = 32
+TitleLabel/fonts/font = SubResource("Font_title")

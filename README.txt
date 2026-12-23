@@ -24,8 +24,11 @@ Your progress is saved by itself.
 
 CREDITS
 
-"Russo One" font: Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with
-Reserved Font Name "Russo". SIL Open Font License 1.1: http://scripts.sil.org/OFL
+"Press Start 2P" font: Copyright 2012 The Press Start 2P Project Authors
+(cody@zone38.net), with Reserved Font Name "Press Start 2P".
+"Jersey 10" font: Copyright 2023 The Soft Type Project Authors
+(https://github.com/scfried/soft-type-jersey).
+Both: SIL Open Font License 1.1, https://openfontlicense.org
 
 This game uses Godot Engine, available under the following license:
 

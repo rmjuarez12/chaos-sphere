@@ -24,7 +24,7 @@ extends Control
 const OUTLINE := 3.0
 ## Height of the key's front edge.
 const KEY_SIDE := 4.0
-const FONT_SIZE := 19
+const FONT_SIZE := 26
 
 const FACE_BUTTONS: Array[JoyButton] = [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y]
 ## By position, in the order of FACE_BUTTONS: bottom, right, left, top.
@@ -139,7 +139,7 @@ func _draw_stick(center: Vector2) -> void:
 		draw_colored_polygon(PackedVector2Array([base + side, base + out * 4.5, base - side]), button_border_color)
 	_draw_disc(center, button_radius * 0.56, button_border_color)
 	_draw_disc(center, button_radius * 0.56 - 2.5, button_color.lightened(0.2))
-	_draw_text(center, "L", 17, button_border_color)
+	_draw_text(center, "L", 22, button_border_color)
 
 
 ## `face` = place in FACE_BUTTONS.
@@ -153,9 +153,9 @@ func _draw_button(center: Vector2, face: int) -> void:
 		ActiveInput.Device.PLAYSTATION:
 			_draw_playstation_symbol(center, face)
 		ActiveInput.Device.NINTENDO:
-			_draw_text(center, NINTENDO_LETTERS[face], 28, button_border_color)
+			_draw_text(center, NINTENDO_LETTERS[face], 36, button_border_color)
 		_:
-			_draw_text(center, XBOX_LETTERS[face], 28, XBOX_COLORS[face])
+			_draw_text(center, XBOX_LETTERS[face], 36, XBOX_COLORS[face])
 
 
 func _draw_playstation_symbol(center: Vector2, face: int) -> void:
@@ -179,8 +179,8 @@ func _draw_playstation_symbol(center: Vector2, face: int) -> void:
 func _draw_text(center: Vector2, text: String, font_size: int, color: Color) -> void:
 	var font: Font = _get_font()
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	# Capitals are about 0.7 of the font size tall.
-	draw_string(font, center + Vector2(-width * 0.5, font_size * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	# Capitals are about 0.6 of the font size tall.
+	draw_string(font, center + Vector2(-width * 0.5, font_size * 0.3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
 
 func _get_font() -> Font:

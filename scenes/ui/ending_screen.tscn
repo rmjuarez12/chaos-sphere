@@ -34,15 +34,16 @@ shader = ExtResource("5_gradient")
 shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
 shader_parameter/bottom_color = Color(1, 1, 1, 1)
 shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 45.0
+shader_parameter/bottom_y = 40.0
 
 [sub_resource type="FontVariation" id="Title_font"]
 base_font = ExtResource("9_font")
-spacing_glyph = 2
+spacing_top = 8
+spacing_bottom = 8
 
 [sub_resource type="LabelSettings" id="Title_text"]
 font = SubResource("Title_font")
-font_size = 46
+font_size = 32
 shadow_size = 0
 shadow_color = Color(0.02, 0.06, 0.06, 1)
 shadow_offset = Vector2(2, 2)
@@ -171,7 +172,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.93, 0.95, 0.96, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
 [node name="Columns" type="HBoxContainer" parent="Ui/Root/Margin/Panel/Margin/Rows/Results/Lines"]

@@ -15,15 +15,16 @@ shader = ExtResource("5_gradient")
 shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
 shader_parameter/bottom_color = Color(1, 1, 1, 1)
 shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 45.0
+shader_parameter/bottom_y = 40.0
 
 [sub_resource type="FontVariation" id="Title_font"]
 base_font = ExtResource("9_font")
-spacing_glyph = 2
+spacing_top = 8
+spacing_bottom = 8
 
 [sub_resource type="LabelSettings" id="Title_text"]
 font = SubResource("Title_font")
-font_size = 46
+font_size = 32
 shadow_size = 0
 shadow_color = Color(0.02, 0.06, 0.06, 1)
 shadow_offset = Vector2(2, 2)
@@ -134,14 +135,14 @@ columns = 3
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Time"
 
 [node name="TimeValue" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 2
 
 [node name="TimeGrade" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
@@ -149,21 +150,21 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 
 [node name="BestName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Best"
 
 [node name="BestValue" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 2
 
 [node name="BestGrade" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
@@ -171,21 +172,21 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 
 [node name="TotalName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Total"
 
 [node name="TotalValue" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 2
 
 [node name="TotalGrade" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
@@ -193,21 +194,21 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 
 [node name="DamageName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Damage"
 
 [node name="DamageValue" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 2
 
 [node name="DamageGrade" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
@@ -215,21 +216,21 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 
 [node name="HealthName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "HP"
 
 [node name="HealthValue" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 2
 
 [node name="HealthGrade" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
@@ -237,21 +238,21 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 
 [node name="ShardName" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Star Shard"
 
 [node name="ShardValue" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 2
 
 [node name="ShardGrade" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines/Stats"]
@@ -259,7 +260,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(22, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 
 [node name="UnlockLabel" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/Lines"]
@@ -267,7 +268,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 24
 text = "Something new awaits on the title screen..."
 
 [node name="RankBox" type="VBoxContainer" parent="Root/Center/Panel/Margin/Rows/Results/Columns"]
@@ -280,7 +281,7 @@ alignment = 1
 [node name="RankCaption" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/RankBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Rank"
 horizontal_alignment = 1
 
@@ -291,14 +292,14 @@ theme_override_colors/font_shadow_color = Color(0.02, 0.06, 0.06, 1)
 theme_override_constants/shadow_offset_x = 5
 theme_override_constants/shadow_offset_y = 5
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 128
+theme_override_font_sizes/font_size = 96
 text = "S"
 horizontal_alignment = 1
 
 [node name="BestRankLabel" type="Label" parent="Root/Center/Panel/Margin/Rows/Results/Columns/RankBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
 [node name="Buttons" type="VBoxContainer" parent="Root/Center/Panel/Margin/Rows"]
@@ -337,6 +338,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 autowrap_mode = 3

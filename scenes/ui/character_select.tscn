@@ -17,15 +17,16 @@ shader = ExtResource("5_gradient")
 shader_parameter/top_color = Color(0.91, 1, 0.25, 1)
 shader_parameter/bottom_color = Color(1, 1, 1, 1)
 shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 45.0
+shader_parameter/bottom_y = 40.0
 
 [sub_resource type="FontVariation" id="Title_font"]
 base_font = ExtResource("9_font")
-spacing_glyph = 2
+spacing_top = 8
+spacing_bottom = 8
 
 [sub_resource type="LabelSettings" id="Title_text"]
 font = SubResource("Title_font")
-font_size = 46
+font_size = 32
 shadow_size = 0
 shadow_color = Color(0.02, 0.06, 0.06, 1)
 shadow_offset = Vector2(2, 2)
@@ -35,7 +36,7 @@ stacked_shadow_0/color = Color(0, 0.5, 0.48, 1)
 
 [sub_resource type="LabelSettings" id="Name_text"]
 font = SubResource("Title_font")
-font_size = 38
+font_size = 24
 shadow_size = 0
 shadow_color = Color(0.02, 0.06, 0.06, 1)
 shadow_offset = Vector2(2, 1)
@@ -186,7 +187,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.93, 0.95, 0.96, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
 
 [node name="Stats" type="GridContainer" parent="Ui/Root/InfoPanel/Margin/Rows"]
@@ -201,7 +202,7 @@ columns = 2
 custom_minimum_size = Vector2(74, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Speed"
 
 [node name="SpeedPips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
@@ -217,7 +218,7 @@ script = ExtResource("4_pips")
 custom_minimum_size = Vector2(74, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Brake"
 
 [node name="BrakePips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
@@ -233,7 +234,7 @@ script = ExtResource("4_pips")
 custom_minimum_size = Vector2(74, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Weight"
 
 [node name="WeightPips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
@@ -249,7 +250,7 @@ script = ExtResource("4_pips")
 custom_minimum_size = Vector2(74, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Air"
 
 [node name="AirPips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
@@ -266,7 +267,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.93, 0.95, 0.96, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
 
 [node name="BestRun" type="VBoxContainer" parent="Ui/Root"]
@@ -283,7 +284,7 @@ theme_override_constants/separation = 0
 [node name="Caption" type="Label" parent="Ui/Root/BestRun"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.74, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "Time Attack"
 horizontal_alignment = 1
 
@@ -294,14 +295,14 @@ theme_override_colors/font_shadow_color = Color(0.02, 0.06, 0.06, 1)
 theme_override_constants/shadow_offset_x = 5
 theme_override_constants/shadow_offset_y = 5
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 112
+theme_override_font_sizes/font_size = 96
 text = "S"
 horizontal_alignment = 1
 
 [node name="RunTimeLabel" type="Label" parent="Ui/Root/BestRun"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 32
 text = "00.00"
 horizontal_alignment = 1
 

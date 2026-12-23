@@ -60,7 +60,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 billboard = 1
 modulate = Color(0.5, 1, 0.55, 1)
 text = "HP"
-font_size = 72
+font_size = 94
 outline_size = 18
 
 [node name="PickupSound" type="AudioStreamPlayer3D" parent="."]
