@@ -13,6 +13,11 @@ extends Node3D
 	set(value):
 		rail_material = value
 		_rebuild_pieces()
+## Icicles under the floors. Empty = none.
+@export var icicle_material: Material:
+	set(value):
+		icicle_material = value
+		_rebuild_pieces()
 
 
 ## The look that applies to a piece, or null outside of a stage that has one.

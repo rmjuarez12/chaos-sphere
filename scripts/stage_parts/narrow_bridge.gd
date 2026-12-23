@@ -40,7 +40,7 @@ func get_end_transform() -> Transform3D:
 
 func _build() -> void:
 	if is_zero_approx(turn_degrees):
-		_add_box(Vector3(width, thickness, length),
+		_add_floor_box(Vector3(width, thickness, length),
 			Transform3D(Basis.IDENTITY, Vector3(0.0, -thickness * 0.5, -length * 0.5)))
 		return
 	var turn: float = absf(deg_to_rad(turn_degrees))
@@ -54,7 +54,7 @@ func _build() -> void:
 		var middle: Transform3D = _centre_line_transform((i + 0.5) * segment_angle * radius)
 		var box_transform := Transform3D(middle.basis,
 			middle.origin + middle.basis.y * (-thickness * 0.5))
-		var segment: MeshInstance3D = _add_box(Vector3(width, thickness, segment_length), box_transform)
+		var segment: MeshInstance3D = _add_floor_box(Vector3(width, thickness, segment_length), box_transform)
 		# As if endless: no border where one segment goes over into the next.
 		segment.set_instance_shader_parameter(&"half_size", Vector3(width, thickness, 1000.0) * 0.5)
 
