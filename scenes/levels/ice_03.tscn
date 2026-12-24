@@ -52,8 +52,7 @@ level_timer = NodePath("LevelTimer")
 intro_dialogue = NodePath("IntroDialogue")
 s_rank_time = 38.0
 stage_id = "ice_03"
-next_level_path = "res://scenes/ui/ending_screen.tscn"
-next_button_text = "Continue"
+next_level_path = "res://scenes/levels/ice_04.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("sky")

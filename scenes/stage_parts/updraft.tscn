@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/wind_zone.gd" id="1_wind"]
+[ext_resource type="AudioStream" path="res://assets/audio/updraft.wav" id="sound"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+
+[sub_resource type="Curve" id="Curve_streak"]
+_data = [Vector2(0, 0), 0.0, 5.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_streak"]
+curve = SubResource("Curve_streak")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_streak"]
+emission_shape = 3
+spread = 1.5
+initial_velocity_min = 6.0
+initial_velocity_max = 9.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.7
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_streak")
+
+[sub_resource type="StandardMaterial3D" id="M_streak"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.75, 0.95, 1, 0.8)
+distance_fade_mode = 1
+distance_fade_min_distance = 3.0
+distance_fade_max_distance = 5.5
+
+[sub_resource type="SphereMesh" id="Mesh_streak"]
+material = SubResource("M_streak")
+radius = 0.035
+height = 1.1
+radial_segments = 8
+rings = 6
+
+[sub_resource type="ParticleProcessMaterial" id="Process_flake"]
+emission_shape = 3
+spread = 8.0
+initial_velocity_min = 3.0
+initial_velocity_max = 5.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+scale_max = 1.2
+
+[sub_resource type="Gradient" id="Gradient_dot"]
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_dot"]
+gradient = SubResource("Gradient_dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="M_flake"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("Texture_dot")
+billboard_mode = 1
+billboard_keep_scale = true
+distance_fade_mode = 1
+distance_fade_min_distance = 3.0
+distance_fade_max_distance = 5.5
+
+[sub_resource type="QuadMesh" id="Mesh_flake"]
+material = SubResource("M_flake")
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="Curve" id="Curve_ring"]
+_data = [Vector2(0, 0.55), 0.0, 1.5, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_ring"]
+curve = SubResource("Curve_ring")
+
+[sub_resource type="Gradient" id="Gradient_ring"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_ring"]
+gradient = SubResource("Gradient_ring")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_ring"]
+direction = Vector3(0, 1, 0)
+spread = 0.0
+initial_velocity_min = 3.5
+initial_velocity_max = 3.5
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTexture_ring")
+color_ramp = SubResource("GradientTexture_ring")
+
+[sub_resource type="StandardMaterial3D" id="M_ring"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.7, 0.95, 1, 0.75)
+distance_fade_mode = 1
+distance_fade_min_distance = 3.0
+distance_fade_max_distance = 5.5
+
+[sub_resource type="TorusMesh" id="Mesh_ring"]
+material = SubResource("M_ring")
+rings = 40
+ring_segments = 8
+
+[node name="Updraft" type="Area3D"]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_wind")
+size = Vector3(3.5, 7, 3.5)
+direction = Vector3(0, 1, 0)
+push = 45.0
+max_speed = 8.0
+calm_time = 0.0
+wind_sound = ExtResource("sound")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Streaks" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 22
+local_coords = true
+transform_align = 2
+process_material = SubResource("Process_streak")
+draw_pass_1 = SubResource("Mesh_streak")
+
+[node name="Flakes" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 24
+local_coords = true
+process_material = SubResource("Process_flake")
+draw_pass_1 = SubResource("Mesh_flake")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+volume_db = -12.0
+unit_size = 5.0
+max_distance = 24.0
+bus = &"Sounds"
+
+[node name="Rings" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 4
+local_coords = true
+process_material = SubResource("Process_ring")
+draw_pass_1 = SubResource("Mesh_ring")

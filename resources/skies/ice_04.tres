@@ -1,0 +1,44 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stage_sky.gdshader" id="1_sky"]
+
+[sub_resource type="ShaderMaterial" id="Sky_material"]
+resource_name = "Night with northern lights"
+shader = ExtResource("1_sky")
+shader_parameter/top_color = Color(0.035, 0.075, 0.270, 1)
+shader_parameter/horizon_color = Color(0.160, 0.440, 0.620, 1)
+shader_parameter/cloud_color = Color(0.420, 0.580, 0.820, 1)
+shader_parameter/cloud_shade = Color(0.220, 0.340, 0.620, 1)
+shader_parameter/sea_far_color = Color(0.260, 0.470, 0.680, 1)
+shader_parameter/sea_near_color = Color(0.050, 0.120, 0.320, 1)
+shader_parameter/disc_color = Color(1.000, 0.980, 0.900, 1)
+shader_parameter/halo_color = Color(0.700, 0.880, 1.000, 1)
+shader_parameter/cloud_amount = 0.15
+shader_parameter/disc_size = 4.5
+shader_parameter/disc_turn = 32.0
+shader_parameter/disc_height = 38.0
+shader_parameter/halo_strength = 0.2
+shader_parameter/sea_rim = 0.3
+shader_parameter/mountain_color = Color(0.130, 0.220, 0.460, 1)
+shader_parameter/mountain_snow = Color(0.62, 0.76, 0.95, 1)
+shader_parameter/star_amount = 0.4
+shader_parameter/aurora_strength = 0.85
+shader_parameter/aurora_height = 13.0
+shader_parameter/mountain_height = 15.0
+shader_parameter/fog_color = Color(0.060, 0.140, 0.320, 1)
+shader_parameter/fog_low = 0.5
+shader_parameter/fog_high = 0.12
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Sky_material")
+radiance_size = 0
+process_mode = 1
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.8, 1, 1)
+ambient_light_energy = 0.33
+reflected_light_source = 1
+tonemap_mode = 2

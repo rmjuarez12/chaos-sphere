@@ -37,6 +37,12 @@ group_uniforms stars;
 uniform vec3 star_color : source_color = vec3(1.0);
 uniform float star_amount : hint_range(0.0, 1.0) = 0.0;
 
+group_uniforms northern_lights;
+uniform vec3 aurora_low_color : source_color = vec3(0.35, 1.0, 0.7);
+uniform vec3 aurora_high_color : source_color = vec3(0.6, 0.45, 1.0);
+uniform float aurora_strength : hint_range(0.0, 1.0) = 0.0;
+// How high the lower curtain hangs above the horizon, in degrees.
+uniform float aurora_height : hint_range(0.0, 60.0) = 15.0;
 group_uniforms gears;
 uniform vec3 gear_color : source_color = vec3(1.0);
 uniform float gear_strength : hint_range(0.0, 1.0) = 0.0;
@@ -171,6 +177,19 @@ void sky() {
 			float size = mix(0.06, 0.2, pow(hash(cell + 1.7), 3.0)) * (0.8 + 0.2 * sin(TIME * 2.0 + chance * 90.0));
 			float reach = pow(pow(abs(p.x), 0.6) + pow(abs(p.y), 0.6), 1.0 / 0.6);
 			color = mix(color, star_color, over(size - reach, pixel * 11.0) * step(chance, star_amount * 0.5));
+		}
+
+		if (aurora_strength > 0.0 && elevation > 0.0) {
+			// Two curtains, wavy at the bottom and fading upward in steps.
+			for (float row = 0.0; row < 2.0; row++) {
+				float bottom = radians(aurora_height) + row * 0.2 + 0.07 * sin(turn * TAU * (2.0 + row) + time * 0.12 + row * 2.0)
+					+ 0.03 * sin(turn * TAU * 7.0 - time * 0.17);
+				float tall = 0.12 + 0.24 * mist(vec2(turn * 60.0 + time * 0.1, row * 7.0 + time * 0.08), 60.0);
+				float share = (elevation - bottom) / tall;
+				float glow = ceil((1.0 - share) * 4.0) / 4.0 * over(elevation - bottom, pixel) * step(share, 1.0);
+				glow *= smoothstep(0.25, 0.6, mist(vec2(turn * 6.0 - time * 0.02, row * 5.0 + 3.0), 6.0));
+				color = mix(color, mix(aurora_low_color, aurora_high_color, clamp(share, 0.0, 1.0)), glow * aurora_strength);
+			}
 		}
 
 		if (gear_strength > 0.0) {
