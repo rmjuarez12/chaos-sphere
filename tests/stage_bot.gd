@@ -97,6 +97,11 @@ func wait_for(platform: Node3D, near: Vector3, at: Vector3) -> void:
 	await wait_at(at, func() -> bool: return platform.global_position.distance_to(near) < 0.05)
 
 
+## Keeps heading for a point that moves along, like the way ahead in a race.
+func follow(target: Callable, until: Callable) -> void:
+	await _drive(target, until, null)
+
+
 func release() -> void:
 	for action: StringName in [&"tilt_left", &"tilt_right", &"tilt_back", &"tilt_forward"]:
 		Input.action_release(action)

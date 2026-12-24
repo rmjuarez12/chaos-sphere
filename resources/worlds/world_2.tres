@@ -31,9 +31,17 @@ display_name = "Stage 4"
 scene_path = "res://scenes/levels/ice_04.tscn"
 has_shard = true
 
+[sub_resource type="Resource" id="stage_5"]
+script = ExtResource("2_stage")
+id = "ice_05"
+display_name = "Stage 5"
+scene_path = "res://scenes/levels/ice_05.tscn"
+has_shard = true
+
 [resource]
 script = ExtResource("1_world")
 id = "world_2"
 number = 2
 display_name = "Frozen Peaks"
-stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2"), SubResource("stage_3"), SubResource("stage_4")])
+stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2"), SubResource("stage_3"), SubResource("stage_4"), SubResource("stage_5")])
+run_time_factor = 1.65

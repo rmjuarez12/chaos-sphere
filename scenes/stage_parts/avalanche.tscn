@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/avalanche.gd" id="1_avalanche"]
+[ext_resource type="Shader" path="res://materials/avalanche.gdshader" id="2_snow"]
+[ext_resource type="Shader" path="res://shaders/snow_edges.gdshader" id="3_edges"]
+[ext_resource type="AudioStream" path="res://assets/audio/avalanche.wav" id="4_rumble"]
+
+[sub_resource type="ShaderMaterial" id="M_snow"]
+render_priority = 0
+shader = ExtResource("2_snow")
+
+[sub_resource type="SphereMesh" id="Mesh_puff"]
+material = SubResource("M_snow")
+radius = 1.0
+height = 2.0
+radial_segments = 14
+rings = 7
+
+[sub_resource type="MultiMesh" id="Puffs"]
+transform_format = 1
+mesh = SubResource("Mesh_puff")
+
+[sub_resource type="Gradient" id="Gradient_dot"]
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_dot"]
+gradient = SubResource("Gradient_dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="M_powder"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("Texture_dot")
+billboard_mode = 1
+billboard_keep_scale = true
+distance_fade_mode = 1
+distance_fade_min_distance = 2.0
+distance_fade_max_distance = 5.0
+
+[sub_resource type="QuadMesh" id="Mesh_powder"]
+material = SubResource("M_powder")
+size = Vector2(0.3, 0.3)
+
+[sub_resource type="ParticleProcessMaterial" id="Process_powder"]
+emission_shape = 1
+emission_sphere_radius = 5.0
+direction = Vector3(0, 1, 0)
+spread = 80.0
+initial_velocity_min = 3.0
+initial_velocity_max = 9.0
+gravity = Vector3(0, -6, 0)
+scale_min = 0.4
+scale_max = 1.2
+
+[sub_resource type="ShaderMaterial" id="M_edges"]
+shader = ExtResource("3_edges")
+
+[node name="Avalanche" type="Area3D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("1_avalanche")
+
+[node name="Snow" type="MultiMeshInstance3D" parent="."]
+visible = false
+extra_cull_margin = 200.0
+cast_shadow = 0
+multimesh = SubResource("Puffs")
+
+[node name="Powder" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 70
+lifetime = 1.1
+visibility_aabb = AABB(-20, -20, -20, 40, 40, 40)
+process_material = SubResource("Process_powder")
+draw_pass_1 = SubResource("Mesh_powder")
+
+[node name="Warning" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Edges" type="ColorRect" parent="Warning"]
+visible = false
+material = SubResource("M_edges")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Rumble" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_rumble")
+bus = &"Sounds"

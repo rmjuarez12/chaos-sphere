@@ -71,8 +71,13 @@ func _initialize() -> void:
 	_check(_player.playing and _player.stream == _music.ending_music, "then the ending music")
 	unload_current_scene()
 
-	# 7. All of them loop over their whole length.
-	for stream: AudioStream in [_music.title_music, _music.character_select_music, _music.stage_music, _music.ending_music]:
+	# 7. The danger music, for chases and bosses.
+	_music._switch_to(GameMusic.Track.DANGER)
+	await _wait(20)
+	_check(_player.playing and _player.stream == _music.danger_music and is_equal_approx(_player.volume_db, _music.danger_volume_db), "danger music")
+
+	# 8. All of them loop over their whole length.
+	for stream: AudioStream in [_music.title_music, _music.character_select_music, _music.stage_music, _music.danger_music, _music.ending_music]:
 		var loops: bool = stream.get("loop") == true
 		if stream is AudioStreamWAV:
 			var wav := stream as AudioStreamWAV
@@ -81,7 +86,7 @@ func _initialize() -> void:
 	_music._switch_to(GameMusic.Track.NONE)
 	await _wait(20)
 
-	# 8. Bumper.
+	# 9. Bumper.
 	var bumper: Bumper = load("res://scenes/stage_parts/bumper.tscn").instantiate()
 	var ball: Ball = load("res://scenes/ball/ball.tscn").instantiate()
 	ball.position = Vector3(1.3, 0.75, 0.0)
@@ -93,7 +98,7 @@ func _initialize() -> void:
 	bumper.free()
 	ball.free()
 
-	# 9. No stage has silent bumpers. (The editor can save "no sound" into a stage
+	# 10. No stage has silent bumpers. (The editor can save "no sound" into a stage
 	# that is open while a new sound is added to the bumper's script.)
 	for stage: StageData in WorldCatalog.get_stages():
 		var scene: Node = load(stage.scene_path).instantiate()
