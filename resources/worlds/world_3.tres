@@ -5,14 +5,14 @@
 
 [sub_resource type="Resource" id="stage_1"]
 script = ExtResource("2_stage")
-id = "volcano_01"
+id = "volcano_flank"
 display_name = "Stage 1"
 scene_path = "res://scenes/levels/volcano_01.tscn"
 has_shard = true
 
 [sub_resource type="Resource" id="stage_2"]
 script = ExtResource("2_stage")
-id = "volcano_02"
+id = "volcano_tubes"
 display_name = "Stage 2"
 scene_path = "res://scenes/levels/volcano_02.tscn"
 has_shard = true

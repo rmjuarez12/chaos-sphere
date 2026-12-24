@@ -1,10 +1,11 @@
 extends SceneTree
-## Headless check for World 3's second stage: up through a cavern on geysers and
-## moving platforms. A bot clears it three times without falling into the lava or
-## getting hurt: with every coin, by way of the shard, and in Time Attack over
-## the narrow beams. Also checks the ways back for a coin left behind.
+## Headless check for World 3's second stage: through lava tubes, and up between
+## them on geysers. A bot clears it three times without falling into the lava or
+## getting burned: with every coin, by way of the shard, and in Time Attack.
+## Also checks the ways back for a coin left behind, and that Pip can't fly out
+## of a cave, not even with a geyser's help.
 ## Run: godot --headless --path . --script res://tests/test_volcano_02.gd
-## Add "-- coins", "-- shard", "-- time" or "-- back" to play just one of them.
+## Add "-- coins", "-- shard", "-- time", "-- back" or "-- fly" to run just one of them.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/volcano_02.tscn"
@@ -22,11 +23,13 @@ func _initialize() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var names: Array[String] = ["coins", "shard", "time"]
 	var chosen: Array[String] = names.filter(func(n: String) -> bool: return only.has(n))
-	var plays_all: bool = chosen.is_empty() and not only.has("back")
+	var plays_all: bool = chosen.is_empty() and not only.has("back") and not only.has("fly")
 	for way: String in names if plays_all else chosen:
 		await _play(names.find(way) as Way)
 	if plays_all or only.has("back"):
 		await _test_way_back()
+	if plays_all or only.has("fly"):
+		await _test_flying()
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -41,11 +44,13 @@ func _play(way: Way) -> void:
 		var gate: SectionGate = _level.get_node("Stage/Gate")
 		_check(_level.get_coins_total() == 15 and _level.has_shard(), "15 coins and a shard")
 		_check(not gate.is_open and gate.section.get_child_count() == 8 and (_level.get_node("Stage/Checkpoint") as Checkpoint).is_locked, "8 coins open the gate before the checkpoint")
-	await _to_the_gate(is_time_attack)
+	await _through_the_first_cave()
+	_note("river")
+	await _through_the_second_cave(way)
 	_note("gate")
 	if not is_time_attack:
-		_check((_level.get_node("Stage/Gate") as SectionGate).is_open, "the gate opens")
-	await _to_the_top(way)
+		_check((_level.get_node("Stage/Gate") as SectionGate).is_open, "the gate opens%s" % _missed_coins())
+	await _to_the_summit()
 	_bot.release()
 	_note("goal")
 	_check(_bot.falls == 0, "bot never falls out")
@@ -57,6 +62,209 @@ func _play(way: Way) -> void:
 		var timer: LevelTimer = _level.level_timer
 		_check(timer.time_remaining > timer.time_limit * 0.4, "with time to spare (%.0f of %.0f s)" % [timer.time_remaining, timer.time_limit])
 	await _close()
+
+
+func _through_the_first_cave() -> void:
+	await _through(_at("TubeAFloor", 2.8, 8.0))
+	await _bot.go(_coin(1, _at("TubeAFloor", 0.0, 11.2)))
+	await _through(_at("TubeAFloor", -2.8, 15.0))
+	await _bot.go(_coin(2, _at("TubeAFloor", 0.0, 18.2)))
+	await _through(_at("TubeAFloor", 2.8, 22.0))
+	await _bot.go(_coin(3, _at("CaveAFloor", 0.0, 3.0)))
+	await _ride_geyser("GeyserA", "LedgeA")
+	await _bot.go(_coin(4, _at("LedgeA", 0.0, 7.5)))
+	await _bot.go(_at("LedgeA", 4.0, 7.5))
+
+
+func _through_the_second_cave(way: Way) -> void:
+	await _bot.go(_at("RiverMouth", 0.0, 1.0))
+	await _bot.go(_coin(5, _at("TubeB", -1.7, 6.0)))
+	await _bot.go(_at("TubeB", -1.0, 9.4))
+	await _bot.go(_coin(6, _at("TubeB", 1.7, 9.8)))
+	await _past_wall_jet("TubeB", "JetD", _at("TubeB", 1.7, 10.4))
+	await _bot.go(_at("TubeB", 1.2, 18.4))
+	await _bot.go(_at("TubeB", -1.7, 19.0))
+	await _through(_coin(7, _at("TubeB", -1.7, 24.0)))
+	await _bot.go(_at("ShoreA", -2.5, 3.4))
+	if way == Way.SHARD:
+		await _fetch_the_shard()
+	await _to_the_island()
+	await _bot.go(_coin(8, _at("Island", 0.0, 1.5)))
+	await _ride_geyser("GeyserB", "LedgeB")
+	await _bot.go(_at("LedgeB", -3.0, 9.7))
+	await _through(_at("TubeC", 0.0, 2.0))
+
+
+## Off the way to a geyser that throws back, onto a balcony above the way in. It
+## leads nowhere but down to the shore again.
+func _fetch_the_shard() -> void:
+	await _hop("RockA")
+	await _bot.go(_at("RockB", 0.0))  # slower: the way turns here
+	await _hop("RockD")
+	await _bot.go(_at("ShardIslet", -1.0, 3.0))
+	await _ride_geyser("GeyserS", "ShardLedge")
+	var spot: Vector3 = _at("JetE", 0.0) + Vector3(1.3, 0.0, 2.8)
+	await _bot.go(spot)
+	await _bot.wait_at(spot, func() -> bool: return _jet("JetE").get_time_to_fire() > 1.9)
+	await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
+	_check(_level.shard_held, "the shard is on the balcony")
+	await _through(_at("Balcony", -6.4, 1.3))
+	await _bot.wait_at(_at("ShoreA", -8.2, 1.5), func() -> bool:
+		return _level.ball.is_on_ground() and _level.ball.global_position.y < _at("ShoreA", 0.0).y + 1.0)
+	_check(_level.shard_held and _bot.falls == 0, "and the way on is back down to the shore")
+
+
+func _to_the_island() -> void:
+	await _bot.go(_at("ShoreA", -2.5, 3.6))
+	for rock: String in ["RockA", "RockB", "RockC"]:
+		await _hop(rock)
+	await _bot.go(_at("Island", 0.0, 1.2))
+
+
+func _to_the_summit() -> void:
+	await _past_wall_jet("TubeC", "JetF", _coin(9, _at("TubeC", 0.0, 8.4)))
+	await _past_wall_jet("TubeC", "JetG", _coin(10, _at("TubeC", 0.0, 16.0)))
+	await _past_wall_jet("TubeC", "JetH", _coin(11, _at("TubeC", 0.0, 24.0)))
+	await _bot.go(_coin(12, _at("CaveCFloor", 0.0, 3.0)))
+	await _ride_geyser("GeyserC", "LedgeC")
+	await _bot.go(_coin(13, _at("LedgeC", 2.0, 4.5)))
+	await _ride_geyser("GeyserD", "Summit")
+	# The middle, between the two jets, is always safe.
+	var summit: Vector3 = _at("GeyserD", 0.0)
+	await _bot.go(summit + Vector3(-10.5, 0.0, 0.0))
+	await _through(summit + Vector3(-17.0, 0.0, 0.0))
+	await _bot.go(_coin(14, summit + Vector3(-18.0, 0.0, 0.0)))
+	await _bot.go(_coin(15, summit + Vector3(-18.0, 0.0, 0.0)))
+	var goal: Vector3 = (_level.get_node("Goal") as Node3D).global_position
+	await _bot.go(goal + Vector3(2.5, 0.0, 0.0))
+	await _bot.go(goal)
+
+
+## Every coin left behind can still be reached: each ledge ends right above the
+## floor below, and the rest leads both ways.
+func _test_way_back() -> void:
+	print("  -- the ways back")
+	await _open(false)
+	for drop: PackedStringArray in [["LedgeC", "CaveCFloor"], ["LedgeB", "Island"], ["LedgeA", "CaveAFloor"]] as Array[PackedStringArray]:
+		await _put_ball(_at(drop[0], 0.0, 3.0) + Vector3.UP * 0.8)
+		await _through(_at(drop[0], 0.0, -1.0))
+		await _bot.wait_at(_at(drop[0], 0.0, -1.8), func() -> bool:
+			return _level.ball.is_on_ground() and _level.ball.global_position.y < _at(drop[0], 0.0).y - 2.0)
+		_check(_bot.falls == 0 and absf(_level.ball.global_position.y - _at(drop[1], 0.0).y) < 1.0, "from %s down to %s" % [drop[0], drop[1]])
+	await _put_ball(_at("Island", 0.0, 1.2) + Vector3.UP * 0.8)
+	for rock: String in ["RockC", "RockB", "RockA"]:
+		await _hop(rock)
+	await _bot.go(_at("ShoreA", -2.5, 2.0))
+	await _bot.go(_at("TubeB", -1.7, 27.0))
+	await _bot.go(_at("TubeB", -1.7, 19.0))
+	await _bot.go(_at("TubeB", 1.2, 18.4))
+	await _bot.wait_at(_at("TubeB", 1.7, 17.8), func() -> bool: return _jet("JetD").get_time_to_fire() > 1.9)
+	await _through(_at("TubeB", 1.7, 11.5))
+	await _bot.go(_at("TubeB", 1.2, 9.6))
+	await _bot.go(_at("TubeB", -1.7, 9.0))
+	await _bot.go(_at("LedgeA", 0.0, 7.5))
+	_check(_bot.falls == 0 and _flat_distance(_level.ball.global_position, _at("LedgeA", 0.0, 7.5)) < 1.5, "and back along the river")
+	await _close()
+
+
+## Pip rides each geyser that leads to another tube, with the wind on top of it
+## and tilting all the way in every direction: he has to come down in its cave.
+func _test_flying() -> void:
+	print("  -- Pip flying")
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "pip"
+	await _open(true)
+	_level.fall_damage = 0  # it may land in the lava as often as it likes
+	for jet: Node in _level.find_children("Jet*", "Area3D", true, false):
+		jet.queue_free()  # only the layout counts here
+	var caves: Dictionary[String, String] = {"GeyserA": "CaveA", "GeyserB": "CaveB", "GeyserS": "CaveB"}
+	for from: String in caves:
+		var cave := AABB()
+		for wall: Node in _level.get_node("Stage").find_children(caves[from] + "*", "StaticBody3D", true, false):
+			if wall is RockBlock:
+				var size: Vector3 = (wall as RockBlock).size
+				var box := AABB((wall as Node3D).global_position - size * Vector3(0.5, 0.0, 0.5), size)
+				cave = cave.merge(box) if cave.has_volume() else box
+		var highest: float = -INF
+		var escapes: int = 0
+		for turn in 12:
+			for delay: float in [0.0, 0.5, 0.9]:
+				var flight: PackedVector3Array = await _fly_from(from, TAU * turn / 12.0, delay)
+				highest = maxf(highest, flight[0].y)
+				# Back into the tube it came from is fine, but not on top of it.
+				var is_back: bool = flight[1].y < _at(from, 0.0).y + 3.0
+				if not cave.has_point(flight[1]) and not is_back:
+					print("       ends at %s" % flight[1])
+					escapes += 1
+		_check(escapes == 0, "from %s he never gets out of the cave (%.1f m of %.1f)" % [from, highest - cave.position.y, cave.size.y])
+	progress.selected_character = chosen
+	await _close()
+
+
+## The highest point of the flight, and where it ends.
+func _fly_from(geyser_name: String, heading: float, delay: float) -> PackedVector3Array:
+	var ball: Ball = _level.ball
+	var geyser: Geyser = _level.get_node("Stage/" + geyser_name)
+	var tilt: Vector3 = Vector3.DOWN.rotated(Vector3.RIGHT.rotated(Vector3.UP, heading), deg_to_rad(23.0))
+	_level.tilt_controller.input_enabled = false
+	_press(false)
+	ball.set_gravity_direction(Vector3.DOWN)
+	ball.reset_to(Transform3D(Basis.IDENTITY, geyser.global_position + Vector3.UP * 0.7))
+	await ball.teleported
+	((ball.get_node("Handling") as CharacterHandling).power).reset()
+	geyser._set_phase(Geyser.Phase.ERUPTING)
+	geyser._time = geyser.calm_time + geyser.warning_time
+	for _i in 60:
+		if ball.linear_velocity.y > 10.0:
+			break
+		await physics_frame
+	var highest: Vector3 = ball.global_position
+	for i in 400:
+		if i == int(delay * 60.0) + 2:
+			_press(true)
+		ball.set_gravity_direction(tilt)
+		await physics_frame
+		if ball.global_position.y > highest.y:
+			highest = ball.global_position
+		if i > 70 and (ball.is_on_ground() or _level.state != Level.State.PLAYING):
+			break
+	_press(false)
+	var end: Vector3 = ball.global_position
+	for _i in 400:
+		if _level.state == Level.State.PLAYING:
+			break
+		await physics_frame
+	return [highest, end]
+
+
+## Waits on the spring until it throws the ball, then steers it onto the floor above.
+func _ride_geyser(geyser_name: String, floor_name: String) -> void:
+	var geyser: Geyser = _level.get_node("Stage/" + geyser_name)
+	await _bot.wait_at(geyser.global_position, func() -> bool: return _level.ball.linear_velocity.y > 10.0)
+	var landing: Vector3 = geyser.global_transform * Vector3(0.0, 0.0, -geyser.carry)
+	await _bot.wait_at(landing, func() -> bool: return _level.ball.is_on_ground() and _level.ball.linear_velocity.y < 1.0)
+	_check(_level.ball.global_position.y > _at(floor_name, 0.0).y, "%s throws the ball onto %s" % [geyser_name, floor_name])
+
+
+## Waits in a safe spot before the jet until there's time to get past.
+func _past_wall_jet(tube: String, jet: String, spot: Vector3) -> void:
+	await _bot.go(spot)
+	await _bot.wait_at(spot, func() -> bool: return _jet(jet).get_time_to_fire() > 1.9)
+	var across: float = (_level.get_node("Stage/" + tube) as Node3D).to_local(spot).x
+	await _through(_at(tube, across * 0.8, _along(tube, jet) + 2.0))
+
+
+func _jet(jet: String) -> FireJet:
+	return _level.get_node("Stage/" + jet) as FireJet
+
+
+func _press(pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = &"power"
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _open(time_attack: bool) -> void:
@@ -71,15 +279,16 @@ func _open(time_attack: bool) -> void:
 	if not time_attack:
 		_check("geyser" in _level.intro_dialogue.pages[0], "the intro explains geysers")
 	_level.intro_dialogue = null
+	_level.time_attack_dialogue = null
 	root.add_child(_level)
 	for _i in 200:
 		if _level.state == Level.State.PLAYING:
 			break
 		await physics_frame
 	_bot = StageBot.new(_level, self)
-	_bot.speed = 6.0 if time_attack else 5.0
 	for jet: Node in _level.find_children("Jet*", "Area3D", true, false):
 		(jet as FireJet).burned.connect(func(_b: Ball) -> void: print("       burned by %s" % jet.name))
+	_bot.speed = 6.5 if time_attack else 5.0
 
 
 func _close() -> void:
@@ -89,164 +298,44 @@ func _close() -> void:
 		await process_frame  # let sounds finish releasing
 
 
-func _to_the_gate(is_time_attack: bool) -> void:
-	await _visit(1)
-	await _visit(2)
-	await _ride_geyser("GeyserA", "FloorOne")
-	if is_time_attack:
-		await _cross("BeamA", Vector3.RIGHT)
-		await _bot.go(_at("GeyserB", Vector3(-4.0, 0.0, 0.0)))
-	else:
-		await _visit(3)
-		await _ride_raft("RaftA", Vector3(-3.7, 0.0, 0.0), Vector3(3.6, 0.0, 0.0))
-		await _bot.go(_at("JetA", Vector3(-0.6, 0.0, 3.6)))
-		await _visit(5)
-		await _bot.go(_at("JetA", Vector3(2.4, 0.0, 2.8)))
-		await _bot.go(_at("JetA", Vector3(2.4, 0.0, -2.6)))
-		await _visit(6)
-	await _ride_geyser("GeyserB", "FloorThree")
-	if not is_time_attack:
-		await _bot.go(_at("BumperA", Vector3(-3.0, 0.0, 0.0)))
-		await _bot.go(_at("BumperA", Vector3(-1.5, 0.0, -3.7)))
-		await _visit(7)
-		await _bot.go(_at("BumperA", Vector3(-1.5, 0.0, -3.7)))
-		await _bot.go(_at("BumperA", Vector3(-3.0, 0.0, 0.0)))
-		await _visit(8)
-	await _bot.go(_at("GatePad", Vector3(5.5, 0.0, -3.5)))
-
-
-func _to_the_top(way: Way) -> void:
-	var is_time_attack: bool = way == Way.TIME_ATTACK
-	await _bot.go(_at("GatePad", Vector3(0.0, 0.0, -3.5)))
-	if is_time_attack:
-		await _cross("BeamB", Vector3.LEFT)
-	else:
-		await _ride_raft("RaftB", Vector3(3.7, 0.0, 0.0), Vector3(-3.4, 0.0, 0.0))
-	_note("fourth floor")
-	if not is_time_attack:
-		await _bot.go(_at("JetC", Vector3(2.4, 0.0, -3.0)))
-		await _visit(10)
-		await _bot.go(_at("JetC", Vector3(2.4, 0.0, -3.0)))
-	else:
-		await _bot.go(_at("JetC", Vector3(2.4, 0.0, -1.0)))
-	await _bot.go(_at("JetC", Vector3(2.4, 0.0, 2.6)))
-	await _visit(11)
-	if way == Way.SHARD:
-		await _bot.go(_at("JetC", Vector3(2.4, 0.0, 2.6)))
-		await _bot.go(_at("JetC", Vector3(2.4, 0.0, -3.0)))
-		await _bot.go(_at("FloorFour", Vector3(-4.2, 0.0, -10.4)))
-		await _bot.dash(_at("FloorFour", Vector3(-6.0, 0.0, -9.2)), 4.0)
-		await _bot.wait_at(_at("GeyserD", Vector3(0.0, 0.0, -3.0)), func() -> bool: return _level.ball.is_on_ground())
-		await _ride_geyser("GeyserD", "ShardLedge")
-		await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
-		_check(_level.shard_held, "the big geyser leads to the shard")
-		await _bot.go(_at("ShardBridge", Vector3(-2.0, 0.0, -0.8)))
-		await _bot.go(_at("ShardBridge", Vector3(2.2, 0.0, -0.8)))
-		await _bot.go(_at("JetE", Vector3(2.4, 0.0, -2.8)))
-		await _bot.go(_at("JetE", Vector3(2.4, 0.0, 2.8)))
-	else:
-		await _ride_geyser("GeyserC", "FloorFive")
-	if not is_time_attack:
-		if way == Way.COINS:
-			await _bot.go(_at("JetE", Vector3(2.4, 0.0, 0.0)))
-		await _bot.go(_at("JetE", Vector3(1.0, 0.0, 3.0)))
-		await _visit(12)
-		await _bot.go(_at("JetE", Vector3(2.4, 0.0, 2.8)))
-		await _bot.go(_at("JetE", Vector3(2.4, 0.0, -3.0)))
-		await _visit(13)
-		await _bot.go(_at("JetE", Vector3(2.4, 0.0, -3.0)))
-	await _bot.go(_at("JetE", Vector3(2.4, 0.0, 2.8)))
-	await _bot.go(_at("JetF", Vector3(1.0, 0.0, 2.6)))
-	await _ride_geyser("GeyserE", "Summit")
-	await _visit(14)
-	await _visit(15)
-	var goal: Vector3 = (_level.get_node("Goal") as Node3D).global_position
-	await _bot.go(goal + Vector3(-2.5, 0.0, 0.0))
-	await _bot.go(goal)
-
-
-## Every coin left behind can still be reached: down again, floor by floor.
-func _test_way_back() -> void:
-	print("  -- the ways back")
-	await _open(false)
-	var from_above: Dictionary[String, Array] = {
-		"Summit": [Vector3(-4.0, 0.8, -6.0), Vector3(-7.7, 0.0, -6.0), "LastPad"],
-		"FloorFive": [Vector3(0.0, 0.8, -8.0), Vector3(0.0, 0.0, -12.6), "FloorFour"],
-		"FloorThree": [Vector3(0.5, 0.8, -2.0), Vector3(0.5, 0.0, 2.2), "FloorTwo"],
-		"FloorOne": [Vector3(0.0, 0.8, -2.0), Vector3(0.0, 0.0, 2.2), "StartPad"],
-	}
-	for floor_name: String in from_above:
-		var step: Array = from_above[floor_name]
-		await _put_ball(_at(floor_name, step[0]))
-		await _bot.dash(_at(floor_name, step[1]), 3.0)
-		var spot: Vector3 = _level.ball.global_position
-		await _bot.wait_at(spot, func() -> bool: return _is_on(step[2]))
-		_check(_bot.falls == 0 and _is_on(step[2]), "from %s down to %s" % [floor_name, step[2]])
-	await _put_ball(_at("FloorFour", Vector3(3.2, 0.8, -9.6)))
-	await _ride_raft("RaftB", Vector3(-3.4, 0.0, 0.0), Vector3(3.7, 0.0, 0.0), true)
-	_check(_bot.falls == 0 and _is_on("GatePad"), "and on the raft")
-	_bot.release()
-	await _close()
-
-
 func _put_ball(at: Vector3) -> void:
 	_level.ball.reset_to(Transform3D(Basis.IDENTITY, at))
 	await _level.ball.teleported
 
 
-## Waits on the spring until it has thrown the ball onto the floor above.
-func _ride_geyser(geyser: String, floor_name: String) -> void:
-	await _bot.wait_at(_at(geyser, Vector3.ZERO), func() -> bool: return _level.ball.linear_velocity.y > 10.0)
-	_bot.release()
-	for _i in 180:
-		if _is_on(floor_name) and _level.ball.is_on_ground():
-			return
-		await physics_frame
-	_check(false, "%s throws the ball onto %s (at %s)" % [geyser, floor_name, _level.ball.global_position])
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return ((a - b) * Vector3(1.0, 0.0, 1.0)).length()
 
 
-## Boards the platform at its near end and leaves it at the far one.
-func _ride_raft(raft: String, near: Vector3, far: Vector3, from_far_end: bool = false) -> void:
-	var platform: OscillatingPlatform = _level.get_node("Stage/" + raft)
-	var start: Vector3 = (_level.get_node("Stage") as Node3D).to_global(platform.rest_transform.origin)
-	var end: Vector3 = start + platform.travel_offset
-	if from_far_end:
-		var other: Vector3 = start
-		start = end
-		end = other
-	await _bot.wait_for(platform, start, start + near)
-	await _bot.ride(platform, func() -> bool: return platform.global_position.distance_to(end) < 0.05)
-	await _bot.go(end + far)
+## A place on a piece: how far to the right of its start, and how far along it.
+func _at(piece: String, right: float, along: float = 0.0) -> Vector3:
+	return (_level.get_node("Stage/" + piece) as Node3D).global_transform * Vector3(right, 0.0, -along)
 
 
-## Lines up with a narrow beam and rolls over it.
-func _cross(beam: String, way: Vector3) -> void:
-	await _bot.settle(_at(beam, -way * 1.6))
-	await _bot.go(_at(beam, way * 13.2))
+## How far along a piece another one is.
+func _along(piece: String, other: String) -> float:
+	return -(_level.get_node("Stage/" + piece) as Node3D).to_local((_level.get_node("Stage/" + other) as Node3D).global_position).z
 
 
-## Rolls through a coin, if there are any.
-func _visit(number: int) -> void:
-	var coin := _level.get_node("Coins").find_child("Coin%d" % number, true, false) as Coin
-	if coin == null or coin.is_queued_for_deletion() or coin.is_collected:
-		return
-	await _bot.wait_at(coin.global_position, func() -> bool: return coin.is_collected)
+## Where a coin is, or the given place if there are none.
+func _coin(number: int, otherwise: Vector3) -> Vector3:
+	var coin := _level.get_node("Coins").find_child("Coin%d" % number, true, false) as Node3D
+	return coin.global_position if coin != null and not coin.is_queued_for_deletion() else otherwise
 
 
-func _is_on(floor_name: String) -> bool:
-	var piece: NarrowBridge = _level.get_node("Stage/" + floor_name)
-	var local: Vector3 = piece.to_local(_level.ball.global_position)
-	return absf(local.x) < piece.width * 0.5 and local.z < 0.0 and local.z > -piece.length and local.y > 0.0 and local.y < 1.2
+## Over a rock without stopping on it.
+func _hop(rock: String) -> void:
+	await _bot.dash(_at(rock, 0.0), 4.0)
+
+
+func _through(point: Vector3) -> void:
+	await _bot.dash(point, _bot.speed)
 
 
 func _missed_coins() -> String:
 	var missed: Array[Node] = _level.get_node("Coins").find_children("Coin*", "Area3D", true, false).filter(func(c: Node) -> bool:
 		return c is Coin and not (c as Coin).is_collected)
 	return "" if missed.is_empty() else " (missing %s)" % [missed.map(func(c: Node) -> StringName: return c.name)]
-
-
-func _at(piece: String, offset: Vector3) -> Vector3:
-	return (_level.get_node("Stage/" + piece) as Node3D).global_position + offset
 
 
 func _note(where: String) -> void:

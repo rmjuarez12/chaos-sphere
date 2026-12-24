@@ -25,7 +25,7 @@ static func create(stage_scene: PackedScene) -> Node3D:
 static func surround(stage: Node3D, center: Vector3, distance: float) -> void:
 	for node: Node in stage.find_children("*", "MeshInstance3D", true, false):
 		var wall := node as CraterWall
-		if wall == null:
+		if wall == null or not wall.is_around(center):  # a mountain next to the stage stays as it is
 			continue
 		var old_radius: float = wall.radius
 		wall.surround(((center - wall.global_position) * Vector3(1.0, 0.0, 1.0)).length() + distance)

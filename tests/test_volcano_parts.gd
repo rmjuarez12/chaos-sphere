@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless check for the volcano's parts: a rock sinks under the ball and
 ## floats back up, lava swallows the ball, a fire jet warns before it burns,
-## and a geyser throws the ball to the same spot from anywhere on it.
+## a geyser throws the ball to the same spot from anywhere on it, and a lava
+## tube is solid all around but open inside.
 ## Run: godot --headless --path . --script res://tests/test_volcano_parts.gd
 
 var _failures: int = 0
@@ -16,6 +17,7 @@ func _initialize() -> void:
 	await _test_rock()
 	await _test_jet()
 	await _test_geyser()
+	await _test_tube()
 	for _i in 60:
 		await process_frame  # let sounds finish releasing before quitting
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -126,6 +128,25 @@ func _test_geyser() -> void:
 	geyser.free()
 	ledge.free()
 	ground.free()
+
+
+func _test_tube() -> void:
+	print("  -- lava tube")
+	var tube: LavaTube = load("res://scenes/stage_parts/lava_tube.tscn").instantiate()
+	root.add_child(tube)
+	await _wait(3)
+	var space: PhysicsDirectSpaceState3D = tube.get_world_3d().direct_space_state
+	var middle := Vector3(0.0, 2.5, -tube.length * 0.5)
+	var is_closed: bool = true
+	for i in 24:
+		var angle: float = PI * i / 23.0
+		var out: Vector3 = middle + Vector3(cos(angle), sin(angle), 0.0) * 12.0
+		for ends: Array in [[middle, out], [out, middle]]:
+			is_closed = is_closed and not space.intersect_ray(PhysicsRayQueryParameters3D.create(ends[0], ends[1], StagePiece.STAGE_LAYER)).is_empty()
+	_check(is_closed, "solid from inside and outside")
+	var along := PhysicsRayQueryParameters3D.create(Vector3(0.0, 4.5, 2.0), Vector3(0.0, 4.5, -tube.length - 2.0), StagePiece.STAGE_LAYER)
+	_check(space.intersect_ray(along).is_empty(), "with room for the camera all the way through")
+	tube.free()
 
 
 func _put_ball(at: Vector3) -> void:

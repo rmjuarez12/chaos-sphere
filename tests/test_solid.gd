@@ -3,7 +3,7 @@ extends SceneTree
 ## something has to be in the way of every part you can see. What is meant to be
 ## rolled through (coins, marks on the floor, lava, ...) is listed in PASSABLE.
 ## Run: godot --headless --path . --script res://tests/test_solid.gd
-## Add "-- volcano_02" to check only the stages you name.
+## Add "-- volcano_01" to check only the stages you name.
 
 const LEVELS := "res://scenes/levels/"
 ## Scenes, or parts of them ("scene.tscn:Node"), that the ball may roll through.
@@ -15,7 +15,7 @@ const PASSABLE: PackedStringArray = [
 	# Lines to cross, and light.
 	"goal.tscn:Ribbon", "checkpoint.tscn:Line",
 	# Flat on the floor, or loose.
-	"snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "boost_pad.tscn:Panel",
+	"snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "geyser.tscn:Spring", "boost_pad.tscn:Panel",
 	# They cut, instead of being in the way.
 	"sweeper.tscn:Blades",
 	# Far away.
