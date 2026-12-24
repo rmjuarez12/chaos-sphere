@@ -3,7 +3,8 @@ extends SceneTree
 ## floats back up, lava swallows the ball, a fire jet warns before it burns,
 ## a geyser throws the ball to the same spot from anywhere on it, and a lava
 ## tube is solid all around but open inside. A drifting rock carries the ball
-## along, and nothing can stand on the brink of a lavafall. In a stage, the camera stays above
+## along, and nothing can stand on the brink of a lavafall. A lava lift carries the
+## ball up, but its column burns; a fire wheel burns whoever it catches up with. In a stage, the camera stays above
 ## the lava while the ball sinks.
 ## Run: godot --headless --path . --script res://tests/test_volcano_parts.gd
 
@@ -21,6 +22,8 @@ func _initialize() -> void:
 	await _test_rock()
 	await _test_drifting()
 	await _test_lava_fall()
+	await _test_lift()
+	await _test_wheel()
 	await _test_jet()
 	await _test_geyser()
 	await _test_tube()
@@ -89,6 +92,64 @@ func _test_lava_fall() -> void:
 	_check(deepest > 0.0, "and the rock behind it is solid")
 	_check(burns[0] == 1 and _ball.linear_velocity.z > 3.0, "touching it burns once and throws the ball back")
 	lava_fall.free()
+
+
+func _test_lift() -> void:
+	print("  -- lava lift")
+	var ground: NarrowBridge = _add_ground()
+	ground.position = Vector3(-32.05, 0.0, 30.0)  # it ends right next to the lift
+	var lift: LavaLift = load("res://scenes/platforms/lava_lift.tscn").instantiate()
+	root.add_child(lift)
+	var burns: Array[int] = [0]
+	lift.burned.connect(func(_b: Ball) -> void: burns[0] += 1)
+	await _put_ball(Vector3(0.0, 0.75, 0.0))
+	await _until(func() -> bool: return lift.get_height_share() > 0.999)
+	await _wait(10)
+	_check(absf(_ball.global_position.y - lift.rise - _ball.ball_radius) < 0.1 and burns[0] == 0, "carries the ball %.1f m up" % (_ball.global_position.y - _ball.ball_radius))
+	var lava: AABB = lift._column_mesh.global_transform * lift._column_mesh.get_aabb()
+	_check(absf(lava.position.y + lift.depth) < 0.05 and absf(lava.end.y - lift.rise + lift.thickness) < 0.05, "on a column that still starts where the lava is")
+	await _until(func() -> bool: return lift.get_height_share() < 0.001)
+	await _wait(5)
+	_check(absf(_ball.global_position.y - _ball.ball_radius) < 0.1 and burns[0] == 0, "and down again, without burning it")
+	await _put_ball(Vector3(-2.5, 0.75, 0.0))
+	await _wait(roundi(lift.cycle_duration * 60.0))
+	_check(burns[0] == 0, "nothing for a ball waiting next to it")
+	await _until(func() -> bool: return lift.get_height_share() > 0.999)
+	_ball.linear_velocity = Vector3(5.0, 0.0, 0.0)
+	await _until(func() -> bool: return burns[0] > 0)
+	await _wait(3)
+	_check(burns[0] == 1 and _ball.linear_velocity.x < -3.0, "but the column burns, and throws the ball back (%.1f m/s)" % -_ball.linear_velocity.x)
+	lift.free()
+	ground.free()
+
+
+func _test_wheel() -> void:
+	print("  -- fire wheel")
+	var ground: NarrowBridge = _add_ground()
+	await _put_ball(Vector3(0.0, 0.75, 9.6))
+	var wheel: RotatingPlatform = load("res://scenes/platforms/fire_wheel.tscn").instantiate()
+	root.add_child(wheel)
+	var burns: Array[int] = [0]
+	for flame: String in ["FlameA", "FlameB"]:
+		(wheel.get_node(flame) as FireJet).burned.connect(func(_b: Ball) -> void: burns[0] += 1)
+	await _wait(300)
+	_check(burns[0] == 0, "safe outside of its flames")
+	await _put_ball(wheel.global_basis.z * 5.0 + Vector3.UP * 0.75)
+	await _wait(60)
+	_check(burns[0] == 0, "and for a moment between them")
+	await _wait(150)
+	_check(burns[0] >= 1, "then one catches up")
+	wheel.free()
+	ground.free()
+
+
+func _add_ground() -> NarrowBridge:
+	var ground: NarrowBridge = load("res://scenes/stage_parts/narrow_bridge.tscn").instantiate()
+	ground.width = 60.0
+	ground.length = 60.0
+	ground.position = Vector3(0.0, 0.0, 30.0)
+	root.add_child(ground)
+	return ground
 
 
 func _test_jet() -> void:

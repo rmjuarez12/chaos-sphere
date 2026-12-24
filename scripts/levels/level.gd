@@ -227,6 +227,9 @@ func _ready() -> void:
 			(node as Bumper).bumped.connect(_on_bumped)
 		elif node is LavaFall:
 			(node as LavaFall).burned.connect(_on_burned)
+	for node: Node in find_children("*", "AnimatableBody3D", true, false):
+		if node is LavaLift and not node.is_queued_for_deletion():
+			(node as LavaLift).burned.connect(_on_burned)
 	_reset_coins()
 	_reset_shard()
 	_set_entry_health(get_first_health())

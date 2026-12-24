@@ -18,6 +18,11 @@ extends Node3D
 		_apply_size()
 ## How far the ball dips in before it counts.
 @export_range(0.0, 2.0, 0.05, "suffix:m") var burn_depth: float = 0.3
+## How far down the lava goes. Where there's a room below, end it above its ceiling.
+@export_range(0.5, 20.0, 0.1, "suffix:m") var depth: float = 4.3:
+	set(value):
+		depth = value
+		_apply_size()
 
 @export_group("Sinking")
 ## How long the ball takes to go under. Shorter than Level.fall_respawn_delay, or
@@ -82,8 +87,8 @@ func _apply_size() -> void:
 	(_surface.mesh as PlaneMesh).size = size
 	_surface.set_instance_shader_parameter(&"flow", flow)
 	if _fall_zone != null:
-		_fall_zone.size = Vector3(size.x, 4.0, size.y)
-		_fall_zone.position = Vector3.DOWN * (burn_depth + 2.0)
+		_fall_zone.size = Vector3(size.x, depth - burn_depth, size.y)
+		_fall_zone.position = Vector3.DOWN * (depth + burn_depth) * 0.5
 
 
 func _on_ball_fell(ball: Ball) -> void:
