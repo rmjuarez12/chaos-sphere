@@ -104,9 +104,9 @@ func _over_the_lava(way: Way) -> void:
 	var before: Vector3 = _at("LedgeCFar", 0.0, 0.6)
 	await _bot.go(before)
 	await _bot.wait_at(before, func() -> bool: return _jet("JetC").get_time_to_fire() > 2.0)
-	await _bot.go(_coin(4, _at("LedgeC", 0.0, 12.9)))
+	await _bot.go(_coin(4, _at("LedgeC", 0.0, 6.4)))
 	await _bot.wait_at(_level.ball.global_position, func() -> bool: return _jet("JetD").get_time_to_fire() > 2.0)
-	await _bot.go(_coin(5, _at("LedgeC", 0.5, 8.0)))
+	await _bot.go(_coin(5, _at("LedgeC", 0.0, 1.1)))
 	await _ride_geyser("GeyserA", "WheelFloorNear")
 
 
@@ -137,33 +137,44 @@ func _around_the_wheel(way: Way) -> void:
 		await _bot.go(hub + Vector3(-9.8, 0.0, 8.6))
 		await _bot.go(_coin(6, start))
 		await _bot.go(hub + Vector3(-9.8, 0.0, 8.6))
-	await _bot.go(start)
-	# It turns counterclockwise seen from above: from here to the right.
-	await _bot.wait_at(start, func() -> bool: return _angle_behind_flame(0.0) > 25.0 and _angle_behind_flame(0.0) < 40.0)
-	await _bot.go(hub + Vector3(0.0, 0.0, 5.6))
-	await _bot.follow(func() -> Vector3: return hub + Vector3(sin(_lead()), 0.0, cos(_lead())) * 5.4,
-		func() -> bool: return (_level.ball.global_position - hub).z < -4.0 and absf((_level.ball.global_position - hub).x) < 3.5)
-	await _bot.go(hub + Vector3(0.0, 0.0, -9.8))
+	await _go_around("FireWheel", start, 5.4, hub + Vector3(0.0, 0.0, -9.8))
 	if way != Way.TIME_ATTACK:
 		await _bot.go(_coin(8, hub + Vector3(0.0, 0.0, -9.8)))
 	await _ride_lift("LiftD", _piece("LiftD").global_position * Vector3(1.0, 0.0, 1.0) + Vector3(3.4, hub.y, 0.0))
 	await _bot.go(_at("LedgeD", -8.6, 3.0))
 
 
-## Angles around the wheel, seen from above: 0 = toward the entrance, growing to
-## the right. In degrees behind the flame that passed last.
-func _angle_behind_flame(place: float) -> float:
-	var flame: Vector3 = _piece("FireWheel").global_basis.x
-	return fposmod(rad_to_deg(atan2(flame.x, flame.z) - place), 180.0)
+## Waits out of reach for a flame to pass, follows it around and leaves on the way
+## to a place out of reach on the other side.
+func _go_around(wheel_name: String, start: Vector3, distance: float, exit: Vector3) -> void:
+	var wheel: FireWheel = _piece(wheel_name) as FireWheel
+	var hub: Vector3 = wheel.global_position
+	var entry: float = _place_around(wheel, start)
+	await _bot.go(start)
+	await _bot.wait_at(start, func() -> bool: return _angle_behind_flame(wheel, entry) > 20.0 and _angle_behind_flame(wheel, entry) < 35.0)
+	await _bot.go(hub + ((start - hub) * Vector3(1.0, 0.0, 1.0)).normalized() * (distance + 0.2))
+	await _bot.follow(func() -> Vector3: return hub + Vector3(sin(_lead(wheel)), 0.0, cos(_lead(wheel))) * distance,
+		func() -> bool: return absf(angle_difference(_place_around(wheel, _level.ball.global_position), _place_around(wheel, exit))) < 0.6)
+	await _bot.go(exit)
+
+
+## Angles around a wheel, seen from above: 0 = toward the entrance, growing to the right.
+func _place_around(wheel: FireWheel, at: Vector3) -> float:
+	var from_hub: Vector3 = at - wheel.global_position
+	return atan2(from_hub.x, from_hub.z)
+
+
+## In degrees behind the flame that passed last, whichever way the wheel turns.
+func _angle_behind_flame(wheel: FireWheel, place: float) -> float:
+	var flame: Vector3 = wheel.global_basis.x
+	return fposmod(rad_to_deg(atan2(flame.x, flame.z) - place) * signf(wheel.degrees_per_second), 180.0)
 
 
 ## A place a little ahead of the ball on its way around, halfway between the flames.
-func _lead() -> float:
-	var hub: Vector3 = _piece("FireWheel").global_position
-	var from_hub: Vector3 = _level.ball.global_position - hub
-	var place: float = atan2(from_hub.x, from_hub.z)
-	var behind: float = _angle_behind_flame(place)
-	return place + deg_to_rad(clampf(28.0 + (behind - 80.0) * 0.6, 8.0, 45.0))
+func _lead(wheel: FireWheel) -> float:
+	var place: float = _place_around(wheel, _level.ball.global_position)
+	var behind: float = _angle_behind_flame(wheel, place)
+	return place + deg_to_rad(clampf(32.0 + (behind - 80.0) * 0.6, 8.0, 50.0)) * signf(wheel.degrees_per_second)
 
 
 func _up_the_stairs(way: Way) -> void:
@@ -172,27 +183,29 @@ func _up_the_stairs(way: Way) -> void:
 	await _ride_geyser("GeyserB", "LandingC")
 	await _bot.go(_coin(10, _at("LandingC", -1.7, 1.6)))
 	await _ride_stairs("LiftE", "LiftF", _at("LandingC", _across("LandingC", _piece("LiftE").global_position), 1.2))
-	await _bot.go(_at("LedgeE", 0.0, 5.6))
+	await _bot.go(_at("LedgeE", 0.0, 7.3))
 	if way != Way.TIME_ATTACK:
-		await _bot.go(_at("LedgeE", 2.9, 5.0))
-		await _bot.go(_coin(11, _at("LedgeE", 2.9, 1.6)))
-		await _bot.go(_at("LedgeE", 2.9, 5.0))
-	await _bot.go(_coin(12, _at("LedgeE", -3.4, 5.4)))
-	await _bot.go(_at("LedgeE", -3.5, 4.4))
+		await _bot.wait_at(_at("LedgeE", 2.9, 7.4), func() -> bool: return _jet("JetF").get_time_to_fire() > 2.0)
+		await _bot.go(_coin(11, _at("LedgeE", 2.9, 1.5)))
+		await _bot.wait_at(_coin(11, _at("LedgeE", 2.9, 1.4)), func() -> bool: return _jet("JetF").get_time_to_fire() > 2.0)
+		await _bot.go(_at("LedgeE", 2.9, 7.4))
+	await _bot.go(_coin(12, _at("LedgeE", -3.4, 6.6)))
+	await _bot.go(_at("LedgeE", -3.5, 6.0))
 	await _ride_stairs("LiftG", "LiftH", _at("LedgeE", -3.6, _along("LedgeE", "LiftG") + 0.6))
 	await _bot.go(_at("Rim", _across("Rim", _piece("LiftH").global_position), 1.2))
 
 
 func _to_the_goal(way: Way) -> void:
-	await _bot.go(_coin(15, _at("Rim", 1.0, 1.4)))
+	# The wheel turns clockwise here: to the left, along the far side and to the goal.
+	var goal_side: Vector3 = (_level.get_node("Goal") as Node3D).global_position
+	var start: Vector3 = _at("Rim", _across("Rim", _piece("LiftH").global_position) - 2.3, 2.0)
 	if way != Way.TIME_ATTACK:
-		var before: Vector3 = _at("Rim", _across("Rim", _piece("JetG").global_position), 1.6)
-		await _bot.go(before)
-		await _bot.wait_at(before, func() -> bool: return _jet("JetG").get_time_to_fire() > 1.9)
-		await _bot.go(_coin(13, before))
-		await _bot.go(_coin(14, before))
+		start = _coin(13, start)
+	await _go_around("RimWheel", start, 4.4, _coin(15, goal_side) if way == Way.TIME_ATTACK else goal_side + Vector3(1.5, 0.0, 2.8))
+	if way != Way.TIME_ATTACK:
+		await _bot.go(_coin(15, goal_side))
+		await _bot.go(goal_side + Vector3(1.6, 0.0, 3.4))  # along the rail, out of reach
 	var goal: Vector3 = (_level.get_node("Goal") as Node3D).global_position
-	await _bot.go(goal + Vector3(0.0, 0.0, 2.5))
 	await _bot.go(goal)
 
 
@@ -208,7 +221,7 @@ func _test_way_back() -> void:
 	await _put_ball(_piece("HoleFar").global_position + Vector3(6.2, 0.8, -1.5))
 	await _bot.go(_level.ball.global_position)
 	_level.ball.linear_velocity = Vector3(0.0, 7.0, 4.5)  # over the rail, as a bounce would
-	await _bot.wait_at(_at("LedgeC", 0.5, 4.0), func() -> bool:
+	await _bot.wait_at(_at("LedgeCPad", 0.5, 4.0), func() -> bool:
 		return _level.ball.is_on_ground() and _level.ball.global_position.y < _at("LedgeC", 0.0).y + 1.0)
 	_check(_bot.falls == 0, "through the hole down to the ledge under it")
 	await _put_ball(_at("LedgeCFar", 0.0, 2.6) + Vector3.UP * 0.8)
@@ -220,7 +233,34 @@ func _test_way_back() -> void:
 	await _ride_lift_down("LiftA", _at("LedgeA", 2.9, 2.2))
 	await _bot.go(_at("StartPad", -3.0, 17.0))
 	_check(_bot.falls == 0 and _level.ball.global_position.y < 1.0, "all the way to the start")
+	await _test_waiting()
 	await _close()
+
+
+## Fire never reaches the places where a player has to stand and wait for a chance,
+## and the wheel on the rim can't be passed out of its reach.
+func _test_waiting() -> void:
+	var landing: Vector3 = _at("Rim", _across("Rim", _piece("LiftH").global_position), 0.9)
+	var places: Dictionary[String, Vector3] = {
+		"where the last lift ends": landing,
+		"at the coin behind the second jet": _coin(11, landing),
+		"by the lift past the jets": _at("LedgeE", -3.6, _along("LedgeE", "LiftG") + 0.6),
+		"by the coin between the jets": _coin(4, landing),
+	}
+	for place: String in places:
+		await _put_ball(places[place] * Vector3(1.0, 0.0, 1.0) + Vector3.UP * (places[place].y + 1.0))
+		var before: int = _level.damage_taken
+		for _i in 270:  # longer than any of them takes to come around
+			await _bot.wait_at(places[place], func() -> bool: return true)
+			await physics_frame
+			if _level.damage_taken > before:
+				break
+		_check(_level.damage_taken == before and _bot.falls == 0, "waiting %s is safe" % place)
+	var wheel: FireWheel = _piece("RimWheel") as FireWheel
+	var reach: float = absf((wheel.get_node("FlameA") as Node3D).position.x) + (wheel.get_node("FlameA") as FireJet).length
+	var rim: NarrowBridge = _piece("Rim") as NarrowBridge
+	var near: float = -rim.to_local(wheel.global_position).z
+	_check(near - reach < 0.75 and rim.length - near - reach < 0.75, "no way past the wheel out of its reach")
 
 
 ## Pip leaves each place at speed, tilting all the way in any direction with the
@@ -282,6 +322,7 @@ func _test_flying_from_geysers() -> void:
 
 
 ## The highest point of the flight, and where it ends. With a geyser, that throws it.
+## Without one, it's over on a lift: from there on he goes up like everybody else.
 func _fly(from: Vector3, heading: float, delay: float, geyser: Geyser = null) -> PackedVector3Array:
 	var ball: Ball = _level.ball
 	var tilt: Vector3 = Vector3.DOWN.rotated(Vector3.RIGHT.rotated(Vector3.UP, heading), deg_to_rad(23.0))
@@ -310,6 +351,8 @@ func _fly(from: Vector3, heading: float, delay: float, geyser: Geyser = null) ->
 		if ball.global_position.y > highest.y:
 			highest = ball.global_position
 		rested = rested + 1 if ball.is_on_ground() else 0
+		if geyser == null and rested > 0 and _is_on_lift():
+			break
 		if i > 70 and (rested > 12 or _level.state != Level.State.PLAYING):
 			break
 	_press(false)
@@ -319,6 +362,14 @@ func _fly(from: Vector3, heading: float, delay: float, geyser: Geyser = null) ->
 			break
 		await physics_frame
 	return [highest, end]
+
+
+func _is_on_lift() -> bool:
+	for lift: Node in _level.get_node("Stage").find_children("Lift*", "AnimatableBody3D", true, false):
+		var offset: Vector3 = (lift as LavaLift).to_local(_level.ball.global_position)
+		if absf(offset.x) < (lift as LavaLift).size.x * 0.5 and absf(offset.z) < (lift as LavaLift).size.y * 0.5 and absf(offset.y - 0.75) < 0.2:
+			return true
+	return false
 
 
 ## Gets on a lift at the bottom and stays on it to the top.

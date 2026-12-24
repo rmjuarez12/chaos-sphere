@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/platforms/rotating_platform.gd" id="1_wheel"]
+[ext_resource type="Script" path="res://scripts/platforms/fire_wheel.gd" id="1_wheel"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/fire_jet.tscn" id="jet"]
 [ext_resource type="Material" path="res://materials/hazard_iron.tres" id="iron"]
 [ext_resource type="Material" path="res://materials/goal_gold.tres" id="gold"]
