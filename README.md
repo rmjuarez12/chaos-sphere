@@ -34,6 +34,8 @@ Collect every coin to unlock the portal, then roll into it before the time runs 
 | | Keyboard | Controller |
 |---|---|---|
 | Tilt the stage | WASD or arrow keys | Left stick |
+| Turn the camera | Q and E | L and R (Xbox LB and RB, PlayStation L1 and R1) |
+| Camera behind the ball | R | Press the right stick |
 | Use ability | Space | Bottom button (Xbox A, PlayStation Cross, Nintendo B) |
 | Pause | Esc or P | Start |
 
