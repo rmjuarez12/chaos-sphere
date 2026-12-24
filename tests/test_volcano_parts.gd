@@ -1,6 +1,7 @@
 extends SceneTree
 ## Headless check for the volcano's parts: a rock sinks under the ball and
-## floats back up, lava swallows the ball, and a fire jet warns before it burns.
+## floats back up, lava swallows the ball, a fire jet warns before it burns,
+## and a geyser throws the ball to the same spot from anywhere on it.
 ## Run: godot --headless --path . --script res://tests/test_volcano_parts.gd
 
 var _failures: int = 0
@@ -14,6 +15,7 @@ func _initialize() -> void:
 	root.add_child(_ball)
 	await _test_rock()
 	await _test_jet()
+	await _test_geyser()
 	for _i in 60:
 		await process_frame  # let sounds finish releasing before quitting
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -78,6 +80,51 @@ func _test_jet() -> void:
 	await _wait(5)
 	_check(_ball.linear_velocity.x < -3.0 and absf(_ball.linear_velocity.z) < 0.5, "sideways it never pushes along the flame")
 	jet.free()
+	ground.free()
+
+
+func _test_geyser() -> void:
+	print("  -- geyser")
+	var ground: NarrowBridge = load("res://scenes/stage_parts/narrow_bridge.tscn").instantiate()
+	ground.width = 30.0
+	ground.length = 10.0
+	ground.position = Vector3(0.0, 0.0, 6.0)
+	root.add_child(ground)
+	var ledge: NarrowBridge = load("res://scenes/stage_parts/narrow_bridge.tscn").instantiate()
+	ledge.width = 30.0
+	ledge.length = 20.0
+	ledge.position = Vector3(0.0, 6.0, -4.0)
+	root.add_child(ledge)
+	var geyser: Geyser = load("res://scenes/stage_parts/geyser.tscn").instantiate()
+	root.add_child(geyser)
+	for weight: float in [1.0, 1.24, 0.88]:  # knockback of the plain ball, Pip and Bolt
+		_ball.knockback = weight
+		for from: Vector3 in [Vector3(0.0, 0.75, 0.0), Vector3(0.5, 0.75, 0.3)]:
+			await _until(func() -> bool: return geyser.phase == Geyser.Phase.CALM)
+			await _put_ball(from)
+			await _until(func() -> bool: return geyser.phase == Geyser.Phase.WARNING)
+			await _wait(10)
+			var is_warned: bool = _ball.linear_velocity.y < 0.5
+			await _until(func() -> bool: return _ball.linear_velocity.y > 10.0)
+			await _until(func() -> bool: return _ball.linear_velocity.y < 0.0)
+			await _until(func() -> bool: return _ball.is_on_ground())
+			var at: Vector3 = _ball.global_position
+			_check(is_warned and at.y > 6.0 and absf(at.x) < 0.5 and absf(at.z + geyser.carry) < 0.8, "bubbles, then a throw onto the ledge (%.1f m ahead)" % -at.z)
+	_ball.knockback = 1.0
+	for air_control: float in [1.0, 1.4]:
+		_ball.air_control = air_control
+		await _until(func() -> bool: return geyser.phase == Geyser.Phase.ERUPTING)
+		await _put_ball(Vector3(0.0, 0.75, 0.0))
+		await _until(func() -> bool: return _ball.linear_velocity.y > 10.0)
+		_ball.set_gravity_direction(Vector3.DOWN.rotated(Vector3.RIGHT, deg_to_rad(23.0)))
+		await _until(func() -> bool: return _ball.linear_velocity.y < 0.0)
+		await _until(func() -> bool: return _ball.is_on_ground())
+		_ball.set_gravity_direction(Vector3.DOWN)
+		var ahead: float = -_ball.global_position.z
+		_check(ahead > geyser.carry + 0.5 and ahead < geyser.carry + 5.0, "tilting forward all the way only takes it to %.1f m" % ahead)
+	_ball.air_control = 1.0
+	geyser.free()
+	ledge.free()
 	ground.free()
 
 

@@ -20,6 +20,21 @@ static func create(stage_scene: PackedScene) -> Node3D:
 	return stage as Node3D
 
 
+## Makes the scenery around the stage wide enough for a camera going around
+## `center` at this distance: it should never see a crater from the outside.
+static func surround(stage: Node3D, center: Vector3, distance: float) -> void:
+	for node: Node in stage.find_children("*", "MeshInstance3D", true, false):
+		var wall := node as CraterWall
+		if wall == null:
+			continue
+		var old_radius: float = wall.radius
+		wall.surround(((center - wall.global_position) * Vector3(1.0, 0.0, 1.0)).length() + distance)
+		for other: Node in stage.find_children("*", "Node3D", true, false):
+			# The lake that fills the crater, not the pools in the stage.
+			if other is LavaPool and (other as LavaPool).size.x >= old_radius * 2.0:
+				(other as LavaPool).size = Vector2.ONE * (wall.radius + CraterWall.BULGE) * 2.0
+
+
 ## The space the stage takes up. It has to be in the tree.
 static func get_bounds(stage: Node3D) -> AABB:
 	var bounds := AABB()

@@ -51,8 +51,7 @@ intro_dialogue = NodePath("IntroDialogue")
 time_attack_dialogue = NodePath("TimeAttackDialogue")
 s_rank_time = 45.0
 stage_id = "volcano_01"
-next_level_path = "res://scenes/ui/ending_screen.tscn"
-next_button_text = "Continue"
+next_level_path = "res://scenes/levels/volcano_02.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("sky")

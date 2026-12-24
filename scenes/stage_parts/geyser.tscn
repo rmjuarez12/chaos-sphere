@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/geyser.gd" id="1_geyser"]
+[ext_resource type="Material" path="res://materials/geyser_water.tres" id="water"]
+[ext_resource type="Material" path="res://materials/geyser_pool.tres" id="glow"]
+[ext_resource type="Material" path="res://materials/stages/geyser_rim.tres" id="iron"]
+
+[sub_resource type="CylinderShape3D" id="Shape"]
+
+[sub_resource type="CylinderMesh" id="Mesh_water"]
+material = ExtResource("water")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 24
+rings = 16
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="Mesh_glow"]
+material = ExtResource("glow")
+top_radius = 0.75
+bottom_radius = 0.75
+height = 0.06
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="Mesh_rim"]
+material = ExtResource("iron")
+inner_radius = 0.72
+outer_radius = 1.0
+rings = 24
+ring_segments = 8
+
+[sub_resource type="Gradient" id="Gradient_dot"]
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_dot"]
+gradient = SubResource("Gradient_dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_shrink"]
+curve = SubResource("Curve_shrink")
+
+[sub_resource type="StandardMaterial3D" id="M_spark"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.88, 0.98, 1, 1)
+albedo_texture = SubResource("Texture_dot")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Mesh_spark"]
+material = SubResource("M_spark")
+size = Vector2(0.34, 0.34)
+
+[sub_resource type="ParticleProcessMaterial" id="Process_spark"]
+emission_shape = 1
+emission_sphere_radius = 0.7
+direction = Vector3(0, 1, 0)
+spread = 16.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.5
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.4
+scale_curve = SubResource("CurveTexture_shrink")
+
+[node name="Geyser" type="Area3D"]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_geyser")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Water" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 1.0
+mesh = SubResource("Mesh_water")
+
+[node name="Spring" type="Node3D" parent="."]
+
+[node name="Pool" type="MeshInstance3D" parent="Spring"]
+cast_shadow = 0
+mesh = SubResource("Mesh_glow")
+
+[node name="Rim" type="MeshInstance3D" parent="Spring"]
+transform = Transform3D(1, 0, 0, 0, 0.9, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Mesh_rim")
+
+[node name="Bubbles" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.5
+local_coords = true
+process_material = SubResource("Process_spark")
+draw_pass_1 = SubResource("Mesh_spark")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+volume_db = -14.0
+unit_size = 6.0
+max_distance = 35.0
+bus = &"Sounds"

@@ -10,10 +10,17 @@ display_name = "Stage 1"
 scene_path = "res://scenes/levels/volcano_01.tscn"
 has_shard = true
 
+[sub_resource type="Resource" id="stage_2"]
+script = ExtResource("2_stage")
+id = "volcano_02"
+display_name = "Stage 2"
+scene_path = "res://scenes/levels/volcano_02.tscn"
+has_shard = true
+
 [resource]
 script = ExtResource("1_world")
 id = "world_3"
 number = 3
 display_name = "Molten Crater"
-stages = Array[ExtResource("2_stage")]([SubResource("stage_1")])
+stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2")])
 run_time_factor = 1.65
