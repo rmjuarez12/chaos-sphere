@@ -70,6 +70,9 @@ extends Node3D
 ## When true the rig stops moving (it still turns), e.g. to watch the ball float away.
 ## Cleared by snap_to_target().
 var hold_position: bool = false
+## The rig doesn't follow the ball further down than this, e.g. to stay above lava
+## it sinks into. Cleared by snap_to_target().
+var lowest_height: float = -INF
 
 var _yaw: float = 0.0
 ## Rolling time since the player last turned the camera.
@@ -110,6 +113,7 @@ func snap_to_target(face_yaw: float = NAN) -> void:
 	stop_orbit()
 	_is_scripted = false
 	hold_position = false
+	lowest_height = -INF
 	global_position = target.get_global_transform_interpolated().origin
 	_visual_tilt = _target_visual_tilt()
 	_apply_pose(1.0)
@@ -158,6 +162,7 @@ func _process(delta: float) -> void:
 		return
 	if not hold_position:
 		var ball_position: Vector3 = target.get_global_transform_interpolated().origin
+		ball_position.y = maxf(ball_position.y, lowest_height)
 		global_position = global_position.lerp(ball_position, _smooth(position_follow_rate, delta))
 	if _is_orbiting:
 		_yaw = wrapf(_yaw + _orbit_yaw_speed * delta, -PI, PI)

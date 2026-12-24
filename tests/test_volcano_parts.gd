@@ -2,8 +2,11 @@ extends SceneTree
 ## Headless check for the volcano's parts: a rock sinks under the ball and
 ## floats back up, lava swallows the ball, a fire jet warns before it burns,
 ## a geyser throws the ball to the same spot from anywhere on it, and a lava
-## tube is solid all around but open inside.
+## tube is solid all around but open inside. In a stage, the camera stays above
+## the lava while the ball sinks.
 ## Run: godot --headless --path . --script res://tests/test_volcano_parts.gd
+
+const Stages := preload("res://tests/stage_fixtures.gd")
 
 var _failures: int = 0
 var _ball: Ball
@@ -18,6 +21,7 @@ func _initialize() -> void:
 	await _test_jet()
 	await _test_geyser()
 	await _test_tube()
+	await _test_sinking()
 	for _i in 60:
 		await process_frame  # let sounds finish releasing before quitting
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -147,6 +151,39 @@ func _test_tube() -> void:
 	var along := PhysicsRayQueryParameters3D.create(Vector3(0.0, 4.5, 2.0), Vector3(0.0, 4.5, -tube.length - 2.0), StagePiece.STAGE_LAYER)
 	_check(space.intersect_ray(along).is_empty(), "with room for the camera all the way through")
 	tube.free()
+
+
+func _test_sinking() -> void:
+	print("  -- sinking into lava")
+	_ball.free()  # the stage has its own
+	var level: Level = Stages.basic()
+	var pool: LavaPool = load("res://scenes/stage_parts/lava_pool.tscn").instantiate()
+	pool.size = Vector2(60.0, 60.0)
+	pool.position = Vector3(200.0, 0.0, 0.0)
+	level.add_child(pool)
+	root.add_child(level)
+	await _until(func() -> bool: return level.state == Level.State.PLAYING)
+	var ball: Ball = level.ball
+	for height: float in [1.5, 25.0]:
+		ball.reset_to(Transform3D(Basis.IDENTITY, pool.position + Vector3.UP * height))
+		await ball.teleported
+		level.camera_rig.snap_to_target()
+		await _until(func() -> bool: return level.state == Level.State.FALLEN)
+		var seen: int = 0
+		var lowest_view: float = INF
+		var frames: int = 0
+		while level.state == Level.State.FALLEN and ball.visible and frames < 200:
+			frames += 1
+			seen += int(ball.global_position.y > -ball.ball_radius)
+			lowest_view = minf(lowest_view, level.camera_rig.get_view().origin.y)
+			await physics_frame
+		_check(seen > 40 and seen < frames, "from %.1f m up it's seen for %.1f s, then gone" % [height, seen / 60.0])
+		_check(ball.global_position.y > -2.0 and lowest_view > 1.0, "with the camera above the lava (%.1f m)" % lowest_view)
+		await _until(func() -> bool: return level.state == Level.State.PLAYING)
+		await _wait(30)
+		_check(not ball.freeze and ball.global_position.y > 0.0 and ball.global_position.x < 100.0
+			and level.camera_rig.lowest_height == -INF, "and it's back in play afterwards")
+	level.free()
 
 
 func _put_ball(at: Vector3) -> void:

@@ -42,15 +42,26 @@ size = Vector2(0.24, 0.24)
 
 [sub_resource type="ParticleProcessMaterial" id="Process_splash"]
 emission_shape = 1
-emission_sphere_radius = 0.4
+emission_sphere_radius = 0.5
 direction = Vector3(0, 1, 0)
 spread = 35.0
 initial_velocity_min = 5.0
 initial_velocity_max = 9.0
 gravity = Vector3(0, -20, 0)
 scale_min = 0.8
-scale_max = 2.2
+scale_max = 3.0
 scale_curve = SubResource("CurveTexture_shrink")
+
+[sub_resource type="StandardMaterial3D" id="M_ripple"]
+shading_mode = 0
+albedo_color = Color(1, 0.7, 0.2, 1)
+
+[sub_resource type="TorusMesh" id="Mesh_ripple"]
+material = SubResource("M_ripple")
+inner_radius = 0.86
+outer_radius = 1.0
+rings = 32
+ring_segments = 6
 
 [node name="LavaPool" type="Node3D"]
 script = ExtResource("1_pool")
@@ -61,10 +72,15 @@ mesh = SubResource("Mesh_surface")
 
 [node name="FallZone" parent="." instance=ExtResource("fall")]
 
+[node name="Ripple" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_ripple")
+
 [node name="Splash" type="GPUParticles3D" parent="."]
 cast_shadow = 0
 emitting = false
-amount = 28
+amount = 44
 lifetime = 0.9
 one_shot = true
 explosiveness = 0.95
