@@ -2,6 +2,9 @@ class_name StageBackdrop
 extends RefCounted
 ## Turns a real stage into scenery to show behind a menu.
 
+## Scenery far around a stage, which doesn't count as part of its size.
+const SCENERY_GROUP: StringName = &"scenery"
+
 
 ## The stage without its rules, player and menus. Its secrets (health items and
 ## the shard) are left out too, so the menu doesn't give them away.
@@ -21,6 +24,8 @@ static func create(stage_scene: PackedScene) -> Node3D:
 static func get_bounds(stage: Node3D) -> AABB:
 	var bounds := AABB()
 	for node: Node in stage.find_children("*", "MeshInstance3D", true, false):
+		if node.is_in_group(SCENERY_GROUP) or node.get_parent().is_in_group(SCENERY_GROUP):
+			continue
 		var mesh := node as MeshInstance3D
 		var box: AABB = mesh.global_transform * mesh.get_aabb()
 		bounds = bounds.merge(box) if bounds.has_volume() else box

@@ -63,13 +63,26 @@ float snowflake(vec2 p, float size) {
 	return shape;
 }
 
-// 0 compass star, 1 gear, 2 rose window, 3 gothic cross, 4 magic circle, 5 snowflake
+// A drop of fire with a hollow heart, its tip toward -y.
+float flame_drop(vec2 p, float size) {
+	p /= size;
+	p.x += 0.16 * sin(p.y * 4.0) * smoothstep(0.3, -1.0, p.y);
+	float up = clamp((0.95 - p.y) / 1.95, 0.0, 1.0);
+	float wide = 0.72 * sqrt(up) * pow(1.0 - up, 0.75) * 1.75;
+	float outer = abs(p.x) - wide;
+	outer = max(outer, max(p.y - 0.95, -1.0 - p.y));
+	float heart = length(vec2(p.x * 1.3, p.y - 0.42)) - 0.3;
+	return max(outer, -heart) * size * 0.7;
+}
+
+// 0 compass star, 1 gear, 2 rose window, 3 gothic cross, 4 magic circle, 5 snowflake, 6 flame
 float motif_shape(int motif, vec2 p, float size) {
 	if (motif == 1) return gear(p, size);
 	if (motif == 2) return rose_window(p, size);
 	if (motif == 3) return gothic_cross(p, size);
 	if (motif == 4) return magic_circle(p, size);
 	if (motif == 5) return snowflake(p, size);
+	if (motif == 6) return flame_drop(p, size);
 	return compass_star(p, size);
 }
 

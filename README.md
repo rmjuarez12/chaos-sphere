@@ -14,12 +14,12 @@ Made with [Godot 4.8](https://godotengine.org) and GDScript.
 
 ## The game
 
-Collect every coin to unlock the portal, then roll into it before the time runs out. Stages come in worlds of five, each with its own theme. World 1 is Clockwork Skies. World 2, Frozen Peaks, is all slick ice where the ball hardly slows down, and ends with an avalanche on your heels.
+Collect every coin to unlock the portal, then roll into it before the time runs out. Stages come in worlds of five, each with its own theme. World 1 is Clockwork Skies. World 2, Frozen Peaks, is all slick ice where the ball hardly slows down, and ends with an avalanche on your heels. World 3, Molten Crater, is still being built: its first stage winds down into a volcano past jets of fire, then over rocks that sink into the lava.
 
-- **Health:** you start with 100 HP. Falls, running out of time, bumpers and scythes cost some. Checkpoints, health items and clearing a stage give some back. What's left carries over to the next stage, each world starts at full health, and at 0 it's game over.
+- **Health:** you start with 100 HP. Falls, running out of time, bumpers, scythes and fire cost some. Checkpoints, health items and clearing a stage give some back. What's left carries over to the next stage, each world starts at full health, and at 0 it's game over.
 - **Worlds:** clearing a stage opens the next one, and clearing a world's last stage opens the next world. Left and right switch worlds on the stage select.
 - **Ranks:** each clear is graded S, A, B or C by its time and the HP lost on the way.
-- **Star Shards:** some stages hide one (stages 3 to 5 in World 1, every stage in World 2). To keep it, carry it to the portal without falling.
+- **Star Shards:** some stages hide one (stages 3 to 5 in World 1, every stage from World 2 on). To keep it, carry it to the portal without falling.
 - **Time Attack:** finding every shard of a world unlocks it there. All of its stages in a row, with no coins or checkpoints and the clock counting up.
 
 ### Characters
