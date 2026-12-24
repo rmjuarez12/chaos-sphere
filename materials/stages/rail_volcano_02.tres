@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/balustrade.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/stone_color = Color(0.46, 0.34, 0.44, 1)
+shader_parameter/recess_color = Color(0.27, 0.12, 0.18, 1)
+shader_parameter/cap_color = Color(1.0, 0.62, 0.24, 1)

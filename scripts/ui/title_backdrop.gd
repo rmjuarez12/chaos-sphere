@@ -27,6 +27,7 @@ func _ready() -> void:
 	var bounds: AABB = StageBackdrop.get_bounds(stage)
 	_center = bounds.get_center()
 	_distance = bounds.size.length() * view_distance
+	StageBackdrop.surround(stage, _center, _distance)
 	_place_camera()
 
 

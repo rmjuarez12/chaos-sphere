@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/flame.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/core_color = Color(0.95, 1, 1, 1)
+shader_parameter/middle_color = Color(0.55, 0.86, 0.98, 1)
+shader_parameter/edge_color = Color(0.25, 0.6, 0.9, 1)

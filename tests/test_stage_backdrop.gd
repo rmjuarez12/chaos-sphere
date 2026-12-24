@@ -27,7 +27,13 @@ func _initialize() -> void:
 		for _i in 20:
 			await physics_frame
 		_check(errors.count == 0, "%s shows without errors (%d)" % [stage.id, errors.count])
-		_check(StageBackdrop.get_bounds(backdrop).has_volume(), "and has a size")
+		var bounds: AABB = StageBackdrop.get_bounds(backdrop)
+		_check(bounds.has_volume(), "and has a size")
+		var distance: float = bounds.size.length()
+		StageBackdrop.surround(backdrop, bounds.get_center(), distance)
+		for wall: Node in backdrop.find_children("*", "MeshInstance3D", true, false):
+			if wall is CraterWall:
+				_check((wall as CraterWall).radius > distance and (wall as CraterWall).lean >= 0.0, "with the camera inside its crater")
 		backdrop.free()
 		await process_frame
 	OS.remove_logger(errors)

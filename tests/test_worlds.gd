@@ -41,6 +41,28 @@ func _test_files() -> void:
 		for stage: StageData in worlds[i].stages:
 			_check(not stage_ids.has(stage.id), "%s is in one world only" % stage.id)
 			stage_ids[stage.id] = true
+	var known: Array[int] = []
+	for world: WorldData in worlds:
+		var motifs: Dictionary[int, bool] = {}
+		for stage: StageData in world.stages:
+			_collect_motifs(stage.scene_path, motifs, {})
+		_check(motifs.size() == 1 and not known.has(motifs.keys()[0]), "%s: the same picture on all of its floors, and its own (%s)" % [world.get_title(), motifs.keys()])
+		known.append_array(motifs.keys())
+
+
+## The pictures on the tiles of every floor and platform a scene uses.
+func _collect_motifs(path: String, motifs: Dictionary[int, bool], seen: Dictionary[String, bool]) -> void:
+	for dependency: String in ResourceLoader.get_dependencies(path):
+		var file: String = dependency.get_slice("::", 2) if "::" in dependency else dependency
+		if seen.has(file) or not (file.ends_with(".tscn") or file.ends_with(".tres")) or "/ui/" in file or "/levels/" in file:
+			continue
+		seen[file] = true
+		var material: ShaderMaterial = null
+		if "/materials/" in file:
+			material = load(file) as ShaderMaterial
+		if material != null and material.shader.resource_path.ends_with("ornate_floor.gdshader"):
+			motifs[material.get_shader_parameter(&"motif")] = true
+		_collect_motifs(file, motifs, seen)
 
 
 func _test_unlocking() -> void:

@@ -1,8 +1,9 @@
 class_name Snowfall
 extends CPUParticles3D
-## Snow falling around the camera, wherever it goes. Only for looks.
+## Snow falling around the camera, wherever it goes, or anything else in the
+## air, like embers rising. Only for looks.
 
-## Middle of the snow, in front of the camera.
+## Middle of it, in front of the camera.
 @export_range(0.0, 50.0, 0.5, "suffix:m") var distance_ahead: float = 10.0
 @export_range(0.0, 30.0, 0.5, "suffix:m") var height: float = 8.0
 

@@ -33,6 +33,10 @@ top_radius = 0.0
 bottom_radius = 0.45
 height = 0.9
 
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_spike"]
+height = 0.9
+radius = 0.25
+
 [node name="Sweeper" type="AnimatableBody3D" groups=["camera_ignore", "crash_ignore"]]
 collision_layer = 2
 collision_mask = 0
@@ -42,6 +46,10 @@ degrees_per_second = 60.0
 [node name="HubShape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("CylinderShape3D_hub")
+
+[node name="SpikeShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+shape = SubResource("CylinderShape3D_spike")
 
 [node name="Foot" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)

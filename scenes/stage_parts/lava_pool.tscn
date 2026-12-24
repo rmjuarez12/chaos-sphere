@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/lava_pool.gd" id="1_pool"]
+[ext_resource type="Material" path="res://materials/stages/lava.tres" id="lava"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="fall"]
+
+[sub_resource type="PlaneMesh" id="Mesh_surface"]
+material = ExtResource("lava")
+size = Vector2(10, 10)
+
+[sub_resource type="Gradient" id="Gradient_dot"]
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_dot"]
+gradient = SubResource("Gradient_dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_shrink"]
+curve = SubResource("Curve_shrink")
+
+[sub_resource type="StandardMaterial3D" id="M_spark"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.72, 0.22, 1)
+albedo_texture = SubResource("Texture_dot")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Mesh_spark"]
+material = SubResource("M_spark")
+size = Vector2(0.24, 0.24)
+
+[sub_resource type="ParticleProcessMaterial" id="Process_splash"]
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 35.0
+initial_velocity_min = 5.0
+initial_velocity_max = 9.0
+gravity = Vector3(0, -20, 0)
+scale_min = 0.8
+scale_max = 2.2
+scale_curve = SubResource("CurveTexture_shrink")
+
+[node name="LavaPool" type="Node3D"]
+script = ExtResource("1_pool")
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Mesh_surface")
+
+[node name="FallZone" parent="." instance=ExtResource("fall")]
+
+[node name="Splash" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 28
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("Process_splash")
+draw_pass_1 = SubResource("Mesh_spark")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="Splash"]
+volume_db = -6.0
+unit_size = 10.0
+max_distance = 60.0
+bus = &"Sounds"
