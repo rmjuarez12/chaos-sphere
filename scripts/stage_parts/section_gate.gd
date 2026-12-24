@@ -17,6 +17,8 @@ const TIP_MATERIAL: Material = preload("res://materials/goal_gold.tres")
 const BAR_SPACING: float = 0.8
 const BAR_THICKNESS: float = 0.09
 const BARRIER_THICKNESS: float = 0.04
+## The points on top of the bars.
+const TIP_HEIGHT: float = 0.3
 
 ## Parent node of the coins that open this gate.
 @export var section: Node
@@ -98,6 +100,9 @@ func _build() -> void:
 	_barrier_mesh.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_barrier_mesh.set_instance_shader_parameter(&"half_size", Vector3(width, height, BARRIER_THICKNESS) * 0.5)
 	_barrier_shape = _generated_nodes[0] as CollisionShape3D
+	# Up to the tips of the bars.
+	(_barrier_shape.shape as BoxShape3D).size.y += TIP_HEIGHT
+	_barrier_shape.position.y += TIP_HEIGHT * 0.5
 	_add_bars()
 	var sign_node := get_node_or_null("Sign") as Label3D
 	if sign_node != null:
@@ -118,7 +123,7 @@ func _add_bars() -> void:
 	var tip := CylinderMesh.new()
 	tip.top_radius = 0.0
 	tip.bottom_radius = BAR_THICKNESS
-	tip.height = 0.3
+	tip.height = TIP_HEIGHT
 	tip.radial_segments = 8
 	tip.rings = 1
 	for i: int in uprights:
