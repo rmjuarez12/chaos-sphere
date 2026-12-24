@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless check for the opening shot: hidden ball, camera circling in from far
 ## away, ball dropping in from above, only once per load, skippable, and clear
-## of stage geometry in the stages of worlds 1 and 3, with nothing between it and the spawn.
+## of stage geometry in every real stage, with nothing between it and the spawn.
 ## Run: godot --headless --path . --script res://tests/test_start_sequence.gd
 
 const Stages := preload("res://tests/stage_fixtures.gd")
@@ -14,9 +14,7 @@ func _initialize() -> void:
 	await _test_shot()
 	await _test_skip()
 	for stage: StageData in WorldCatalog.get_stages():
-		# World 2 isn't covered: the shot of its fourth stage still cuts through
-		# the stage, and its last one opens with the avalanche instead.
-		if not stage.id.begins_with("ice_"):
+		if stage.id != "ice_05":  # opens with the avalanche instead
 			await _test_stage(stage)
 	for _i in 10:
 		await process_frame  # let sounds finish releasing before quitting
