@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless check for floor surfaces: on slick ice the ball rolls on, brakes
 ## later and turns wider than on stone, but sets off just as easily, and plain
-## floors feel like they always did. A patch of snow on the ice slows it down.
+## floors feel like they always did. A patch of snow on the ice slows it down,
+## and steep ice can only be climbed with a run-up.
 ## Run: godot --headless --path . --script res://tests/test_surfaces.gd
 
 const ICE := preload("res://resources/surfaces/ice.tres")
@@ -42,6 +43,7 @@ func _initialize() -> void:
 	_check(ice["start"].z < stone["start"].z * 0.8, "setting off is nearly as quick")
 
 	await _test_snow()
+	await _test_slopes()
 
 	_ball.reset_to(Transform3D(Basis.IDENTITY, START + Vector3.UP * 5.0))
 	await _ball.teleported
@@ -85,6 +87,40 @@ func _test_snow() -> void:
 	_check(patch.covers(patch.position) and not patch.covers(patch.position + Vector3(2.05, 0.0, 0.0)) and not patch.covers(patch.position + Vector3.UP), "covers what it shows")
 	patch.free()
 	_ball._patches.clear()
+
+
+## Steep ice takes a run-up; stone and gentle ice don't.
+func _test_slopes() -> void:
+	_check(await _climbed(null, 14.0, 0.0) > 5.0, "stone: up a steep slope from a standstill")
+	var gentle: float = await _climbed(ICE, 7.0, 0.0)
+	_check(gentle > 0.5, "ice: up a gentle one too (%.1f m)" % gentle)
+	_check(await _climbed(ICE, 14.0, 0.0) < 0.0, "but it slides back down a steep one")
+	var slow: float = await _climbed(ICE, 14.0, 4.0)
+	_check(slow < 6.0, "also with too little speed (%.1f m)" % slow)
+	var fast: float = await _climbed(ICE, 14.0, 8.0)
+	_check(fast > 10.0, "a run-up takes it further (%.1f m)" % fast)
+
+
+## How far up a slope the ball is after 2 s of tilting fully towards it.
+func _climbed(surface: FloorSurface, angle: float, speed: float) -> float:
+	var slope: Slope = load("res://scenes/stage_parts/slope.tscn").instantiate()
+	slope.length = 80.0
+	slope.width = 20.0
+	slope.angle_degrees = angle
+	slope.floor_surface = surface
+	slope.position = Vector3(200.0, 0.0, 0.0)
+	root.add_child(slope)
+	var incline := slope.global_transform * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(angle)), Vector3.ZERO)
+	_ball.set_gravity_direction(Vector3.DOWN)
+	_ball.reset_to(Transform3D(Basis.IDENTITY, incline * Vector3(0.0, _ball.ball_radius + 0.02, -30.0)))
+	await _ball.teleported
+	_ball.linear_velocity = incline.basis * Vector3.FORWARD * speed
+	_ball.angular_velocity = Vector3.LEFT * speed / _ball.ball_radius
+	_ball.set_gravity_direction(Vector3.DOWN.rotated(Vector3.RIGHT, deg_to_rad(23.0)))
+	await _wait(120)
+	var climbed: float = -30.0 - (incline.affine_inverse() * _ball.global_position).z
+	slope.free()
+	return climbed
 
 
 ## Velocity after rolling forward at a speed and tilting fully toward `lean`.

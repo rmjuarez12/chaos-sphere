@@ -6,8 +6,10 @@ extends SceneTree
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/ice_02.tscn"
-const TOP: float = 3.7424
-const LAST_STOP := Vector3(9.54, TOP, -57.57)
+const TOP: float = 3.4346
+## Where the run-up for the climb starts.
+const FOOT := Vector3(23.4, 0.0, -17.4)
+const LAST_STOP := Vector3(9.54, TOP, -58.57)
 
 var _failures: int = 0
 var _level: Level
@@ -32,22 +34,25 @@ func _initialize() -> void:
 
 	_check(_level.get_coins_total() == 10 and _level.has_shard(), "10 coins and a shard")
 	var patches: Array[Node] = _level.find_children("Snow*", "Area3D", true, false)
+	_check(_gate_guards_checkpoint(), "a gate before the checkpoint")
 	_check(patches.size() == 10 and patches.all(_lies_on_ice), "10 patches of snow, flat on the ice")
 
 	var bot := StageBot.new(_level, self)
 	bot.speed = 4.0
 	var coins: Array[Vector3] = []
-	for coin: Node in _level.get_node("Coins").get_children():
+	for coin: Node in _level.find_children("Coin?*", "Area3D", true, false):
 		coins.append((coin as Node3D).global_position)
 	var goal: Vector3 = (_level.get_node("Goal") as Node3D).global_position
 	var route: Array[Vector3] = [coins[0], Vector3(0.0, 0.0, -13.5), Vector3(0.0, 0.0, -19.5), coins[1],
-		Vector3(3.0, 0.0, -20.0), coins[2], coins[3], Vector3(18.0, 0.0, -20.0), coins[4], Vector3(23.5, 0.0, -20.0),
-		coins[5], Vector3(23.5, TOP * 0.45, -31.8), coins[6], Vector3(24.8, TOP, -39.0), Vector3(23.5, TOP, -43.5),
-		Vector3(23.5, TOP, -49.0), coins[7], Vector3(16.0, TOP, -56.8), LAST_STOP, coins[8],
-		Vector3(-1.5, TOP, -57.57), coins[9], Vector3(-6.8, TOP, -57.57), Vector3(-11.0, TOP, -57.57),
+		Vector3(3.0, 0.0, -20.0), coins[2], coins[3], Vector3(18.0, 0.0, -20.0), coins[4], FOOT, Vector3(23.5, TOP, -44.5),
+		Vector3(23.5, TOP, -50.0), coins[7], Vector3(16.0, TOP, -57.8), LAST_STOP, coins[8],
+		Vector3(-1.5, TOP, -58.57), coins[9], Vector3(-6.8, TOP, -58.57), Vector3(-11.0, TOP, -58.57),
 		goal + Vector3(-1.0, 0.0, 0.0)]
 	for point: Vector3 in route:
 		await bot.go(point)
+		if point == FOOT:
+			await bot.attempt(_climb.bind(bot, coins[5], coins[6]), func() -> bool: return _level.ball.global_position.y > TOP and (_level.get_node("Stage/Gate") as SectionGate).is_open)
+			print("       tries for the climb: %d" % bot.tries)
 		if point == LAST_STOP:
 			await _fetch_shard(bot)
 	bot.release()
@@ -66,6 +71,14 @@ func _initialize() -> void:
 	quit(0 if _failures == 0 else 1)
 
 
+## With a run-up, and without slowing down on the way.
+func _climb(bot: StageBot, first_coin: Vector3, second_coin: Vector3) -> void:
+	await bot.settle(FOOT)
+	for point: Vector3 in [first_coin, second_coin, Vector3(23.4, TOP, -40.5)]:
+		await bot.dash(point, 10.0)
+	await bot.go(Vector3(23.4, TOP, -42.0))
+
+
 ## Out along the narrow ice, around the snowy corner and back.
 func _fetch_shard(bot: StageBot) -> void:
 	var corner: Vector3 = (_level.get_node("Stage/SnowShard") as Node3D).global_position
@@ -74,6 +87,13 @@ func _fetch_shard(bot: StageBot) -> void:
 	_check(_level.shard_held, "snowy corner leads to the shard")
 	await bot.go(corner)
 	await bot.go(LAST_STOP)
+
+
+## Seven coins open it, and it stands right before the checkpoint.
+func _gate_guards_checkpoint() -> bool:
+	var gate: SectionGate = _level.get_node("Stage/Gate")
+	var checkpoint: Checkpoint = _level.get_node("Stage/Checkpoint")
+	return not gate.is_open and checkpoint.is_locked and gate.section.get_child_count() == 7 and gate.width == checkpoint.width
 
 
 ## The ball feels the patch only where it touches the floor below.
