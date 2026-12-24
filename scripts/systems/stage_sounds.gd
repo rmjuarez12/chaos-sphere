@@ -3,7 +3,7 @@ extends Node
 ## Plays the sounds of stage events that don't come from a place in the stage
 ## (those bring their own, e.g. coins), and starts the stage music, which then
 ## carries on through every stage of the world, except while an avalanche chases
-## the ball. Listens only; never changes the game.
+## the ball or a boss fights it. Listens only; never changes the game.
 
 @export_group("References")
 @export var level: Level
@@ -52,6 +52,10 @@ func _ready() -> void:
 			if node is Avalanche:
 				(node as Avalanche).has_set_off.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
 				(node as Avalanche).escaped.connect(play_stage_music)
+		for golem: Node in level.find_children("*", "LavaGolem", true, false):
+			(golem as LavaGolem).woke.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
+			(golem as LavaGolem).defeated.connect(play_stage_music)
+			(golem as LavaGolem).went_dormant.connect(play_stage_music)
 	if level_timer != null:
 		level_timer.state_changed.connect(_on_timer_state_changed)
 		level_timer.time_changed.connect(_on_time_changed)
