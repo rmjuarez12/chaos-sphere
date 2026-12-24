@@ -1,0 +1,1245 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="2_ball"]
+[ext_resource type="PackedScene" path="res://scenes/systems/tilt_controller.tscn" id="3_tilt"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/goal.tscn" id="6_goal"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="7_fall"]
+[ext_resource type="PackedScene" path="res://scenes/systems/goal_sequence.tscn" id="8_sequence"]
+[ext_resource type="PackedScene" path="res://scenes/systems/level_timer.tscn" id="9_timer"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/slope.tscn" id="11_slope"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/guard_rail.tscn" id="12_rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/narrow_bridge.tscn" id="14_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/items/coin.tscn" id="15_coin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="16_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/systems/avalanche_intro.tscn" id="70_start"]
+[ext_resource type="PackedScene" path="res://scenes/systems/respawn_sequence.tscn" id="71_respawn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="72_pause"]
+[ext_resource type="PackedScene" path="res://scenes/systems/stage_sounds.tscn" id="75_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="73_results"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_menu.tscn" id="74_gameover"]
+[ext_resource type="Environment" path="res://resources/skies/ice_05.tres" id="sky"]
+[ext_resource type="Script" path="res://scripts/stage_parts/stage_look.gd" id="look"]
+[ext_resource type="Material" path="res://materials/stages/floor_ice_01.tres" id="floor"]
+[ext_resource type="Material" path="res://materials/stages/rail_ice_01.tres" id="rail"]
+[ext_resource type="Material" path="res://materials/stages/icicle.tres" id="icicle"]
+[ext_resource type="Resource" path="res://resources/surfaces/ice.tres" id="ice"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snowfall.tscn" id="snow"]
+[ext_resource type="PackedScene" path="res://scenes/items/health_item.tscn" id="60_health_item"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snow_patch.tscn" id="patch"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/gust.tscn" id="gust"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/avalanche.tscn" id="avalanche"]
+[ext_resource type="Script" path="res://scripts/levels/avalanche_finale.gd" id="finale"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/falling_icicle.tscn" id="falling"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/thin_ice.tscn" id="thin"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/half_pipe.tscn" id="pipe"]
+[ext_resource type="Material" path="res://materials/stages/ice_track.tres" id="track"]
+[ext_resource type="Shader" path="res://materials/snow.gdshader" id="snowshader"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/bumper.tscn" id="bumper"]
+[ext_resource type="Script" path="res://scripts/stage_parts/frozen_waterfall.gd" id="waterfall"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/section_gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
+
+[sub_resource type="Curve3D" id="Way1"]
+bake_interval = 0.5
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 142, 63.9615, 0, 0, 0, 0, 0, 0, 0, 134.5, 50.9711, 0, 0, 0, 0, 0, 0, 0, 127, 37.9808, 0, 0, 0, 0, 0, 0, 0, 119.5, 24.9904, 0, 0, 0, 0, 0, 0, 0, 112, 12, 0, 0, 0, 0, 0, 0, 0, 112, 0, 0, 0, 0, 0, 0, 0, 0, 106.6777, -21.3465, 0, 0, 0, 0, 0, 0, 0, 101.9892, -47.9363, 0, 0, 0, 0, 0, 0, 0, 101.9892, -53.9363, 0, 0, 0, 0, 0, 0, 0, 98.9892, -57.9363, 0, 0, 0, 0, 0, 0, 0, 98.9892, -68.9363, 0, 0, 0, 0, 0, 0, 0, 98.1892, -68.9363, 0, 0, 0, 0, 0, 0, 0.3342, 97.5226, -72.7566, 0, 0, 0, 0, 0, 0, 1.3268, 96.8559, -76.4608, 0, 0, 0, 0, 0, 0, 2.9474, 96.1892, -79.9363, 0, 0, 0, 0, 0, 0, 5.147, 95.5226, -83.0776, 0, 0, 0, 0, 0, 0, 7.8587, 94.8559, -85.7893, 0, 0, 0, 0, 0, 0, 11, 94.1892, -87.9889, 0, 0, 0, 0, 0, 0, 14.4756, 93.5226, -89.6096, 0, 0, 0, 0, 0, 0, 18.1797, 92.8559, -90.6021, 0, 0, 0, 0, 0, 0, 22, 92.1892, -90.9363, 0, 0, 0, 0, 0, 0, 34, 92.1892, -90.9363, 0, 0, 0, 0, 0, 0, 43, 92.1892, -90.9363, 0, 0, 0, 0, 0, 0, 71.3663, 86.1598, -90.9363, 0, 0, 0, 0, 0, 0, 73.8663, 86.1598, -91.2363, 0, 0, 0, 0, 0, 0, 78.8663, 86.1598, -90.6363, 0, 0, 0, 0, 0, 0, 83.8663, 86.1598, -91.2363, 0, 0, 0, 0, 0, 0, 86.3663, 86.1598, -90.9363, 0, 0, 0, 0, 0, 0, 98.184, 84.076, -90.9363, 0, 0, 0, 0, 0, 0, 145.2858, 70.5698, -90.9363, 0, 0, 0, 0, 0, 0, 145.2858, 69.7698, -90.9363, 0, 0, 0, 0, 0, 0, 149.1061, 68.8809, -91.2705, 0, 0, 0, 0, 0, 0, 152.8102, 67.992, -92.2631, 0, 0, 0, 0, 0, 0, 156.2858, 67.1031, -93.8838, 0, 0, 0, 0, 0, 0, 159.4271, 66.2142, -96.0833, 0, 0, 0, 0, 0, 0, 162.1388, 65.3253, -98.795, 0, 0, 0, 0, 0, 0, 164.3384, 64.4364, -101.9363, 0, 0, 0, 0, 0, 0, 165.959, 63.5475, -105.4119, 0, 0, 0, 0, 0, 0, 166.9516, 62.6587, -109.1161, 0, 0, 0, 0, 0, 0, 167.2858, 61.7698, -112.9363, 0, 0, 0, 0, 0, 0, 167.2858, 61.7698, -124.9363, 0, 0, 0, 0, 0, 0, 167.2858, 61.7698, -135.9363, 0, 0, 0, 0, 0, 0, 167.2858, 55.7057, -157.0841, 0, 0, 0, 0, 0, 0, 167.2858, 56.7453, -161.9748, 0, 0, 0, 0, 0, 0, 167.2858, 52.7453, -165.9748, 0, 0, 0, 0, 0, 0, 167.2858, 24.7453, -166.9748),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 46
+
+[sub_resource type="ShaderMaterial" id="Snow"]
+render_priority = 0
+shader = ExtResource("snowshader")
+shader_parameter/edge_color = Color(0.97, 0.98, 1, 1)
+
+[node name="Ice05" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer")]
+script = ExtResource("1_level")
+ball = NodePath("Ball")
+tilt_controller = NodePath("TiltController")
+camera_rig = NodePath("CameraRig")
+spawn_point = NodePath("SpawnPoint")
+start_sequence = NodePath("StartSequence")
+respawn_sequence = NodePath("RespawnSequence")
+goal_sequence = NodePath("GoalSequence")
+results_screen = NodePath("ResultsScreen")
+game_over_menu = NodePath("GameOverMenu")
+level_timer = NodePath("LevelTimer")
+s_rank_time = 90.0
+stage_id = "ice_05"
+next_level_path = "res://scenes/ui/ending_screen.tscn"
+next_button_text = "Continue"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("sky")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5736, 0.8192, 0, -0.8192, 0.5736, 0, 10, 0)
+shadow_enabled = true
+
+[node name="TiltController" parent="." node_paths=PackedStringArray("reference_camera") instance=ExtResource("3_tilt")]
+reference_camera = NodePath("../CameraRig")
+
+[node name="Ball" parent="." instance=ExtResource("2_ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target", "tilt_controller") instance=ExtResource("5_camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+target = NodePath("../Ball")
+tilt_controller = NodePath("../TiltController")
+
+[node name="StartSequence" parent="." node_paths=PackedStringArray("avalanche", "dialogue", "hud") instance=ExtResource("70_start")]
+avalanche = NodePath("../Avalanche")
+dialogue = NodePath("../IntroDialogue")
+hud = NodePath("../Hud")
+
+[node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
+
+[node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
+
+[node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
+time_limit = 210.0
+
+[node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "The Summit"
+pages = PackedStringArray("Phew, the top of the world! From here it's all [color=#7ab8ff]downhill[/color]: just a nice, quiet roll home...", "...did you hear that?")
+close_text = "Uh-oh..."
+
+[node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
+
+[node name="GameOverMenu" parent="." instance=ExtResource("74_gameover")]
+
+[node name="StageSounds" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("75_sounds")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="PauseMenu" parent="." node_paths=PackedStringArray("level") instance=ExtResource("72_pause")]
+level = NodePath("..")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 112.75, 8)
+
+[node name="Goal" parent="." instance=ExtResource("6_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 13.1092, -363.4003)
+
+[node name="FallZone1" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 95.8066, 6)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone2" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 93.3171, -5.3366)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone3" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 91.5138, -16.0099)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone4" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 89.3499, -27.994)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone5" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 85.9892, -41.2889)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone6" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 85.1892, -50.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone7" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 83.1892, -63.4363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone8" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3268, 79.8559, -80.4608)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone9" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 79.1892, -91.9889)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone10" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 78.7585, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone11" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 76.1745, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone12" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.0916, 74.0211, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone13" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.2747, 73.1598, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone14" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.8663, 72.3263, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone15" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.8663, 71.4928, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone16" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.8663, 69.9505, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone17" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.2751, 67.6994, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone18" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.0717, 64.3229, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone19" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.8472, 60.9463, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone20" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.6226, 56.7698, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone21" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 139.3981, 54.1031, -90.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone22" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.8102, 49.6587, -92.2631)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone23" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 168.3384, 48.7698, -101.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone24" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 48.2185, -118.9363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone25" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 44.9108, -130.4363)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone26" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 42.7057, -141.2233)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone27" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 37.7453, -151.7971)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone28" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 37.7453, -159.5294)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone29" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 37.7453, -174.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone30" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 36.0088, -184.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone31" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 36.0088, -194.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone32" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 177.2098, 36.0088, -194.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone33" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190.6339, 36.0088, -194.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone34" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200.9339, 28.0088, -194.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone35" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 204.5339, 28.0088, -194.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone36" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208.1339, 28.0088, -194.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone37" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 214.4339, 28.0088, -194.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone38" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 225.8339, 27.058, -194.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone39" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 27.058, -194.4748)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone40" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 25.9171, -206.452)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone41" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 25.9171, -218.4063)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone42" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 25.9171, -228.8835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone43" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 17.9171, -237.8835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone44" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 17.9171, -246.3835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone45" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 17.9171, -255.7835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone46" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 17.9171, -262.6835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone47" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 17.9171, -266.4835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone48" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 17.9171, -270.2835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone49" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 17.9171, -274.0835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone50" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 10.9171, -283.4835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone51" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 9.6177, -294.9835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone52" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 7.0188, -304.3835)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone53" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 5.0697, -314.165)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone54" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 0.1092, -323.7281)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone55" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 0.1092, -330.9549)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone56" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 0.1092, -347.9003)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone57" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 0.1092, -362.9003)
+size = Vector3(36, 6, 36)
+
+[node name="FallZone" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, -10.8908, -340.4003)
+size = Vector3(600, 8, 600)
+
+[node name="Snowfall" parent="." instance=ExtResource("snow")]
+amount = 520
+lifetime = 3.0
+preprocess = 3.0
+direction = Vector3(0.9, -0.7, 0.2)
+initial_velocity_min = 5.0
+initial_velocity_max = 8.0
+
+[node name="Avalanche" parent="." node_paths=PackedStringArray("ball") instance=ExtResource("avalanche")]
+ball = NodePath("../Ball")
+way = SubResource("Way1")
+start_front = 10.0
+plunge = 33.6747
+speed = 8.2
+longest_lead = 24.0
+
+[node name="CheckpointDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "Safe!"
+pages = PackedStringArray("Whoa, that was close! The [color=#7ab8ff]avalanche[/color] can't follow you across this gap.", "Listen... here it comes!")
+close_text = "Look back"
+
+[node name="AvalancheFinale" type="Node" parent="." node_paths=PackedStringArray("checkpoint", "avalanche", "camera_rig", "ball", "dialogue", "hud")]
+script = ExtResource("finale")
+checkpoint = NodePath("../Stage/Checkpoint1")
+avalanche = NodePath("../Avalanche")
+camera_rig = NodePath("../CameraRig")
+ball = NodePath("../Ball")
+dialogue = NodePath("../CheckpointDialogue")
+hud = NodePath("../Hud")
+
+[node name="Coins" type="Node3D" parent="."]
+
+[node name="Section1" type="Node3D" parent="Coins"]
+
+[node name="Coin1" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190.1339, 49.8088, -198.0748)
+
+[node name="Coin2" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190.1339, 49.8088, -190.8748)
+
+[node name="Coin3" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 196.1339, 49.8088, -193.4748)
+
+[node name="Coin4" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 204.5339, 49.8088, -193.2748)
+
+[node name="Section2" type="Node3D" parent="Coins"]
+
+[node name="Coin5" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 40.6758, -213.4253)
+
+[node name="Coin6" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.7339, 39.7171, -231.3835)
+
+[node name="Coin7" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 242.9339, 39.7171, -233.3835)
+
+[node name="Coin8" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 239.2339, 39.7171, -238.3835)
+
+[node name="Section3" type="Node3D" parent="Coins"]
+
+[node name="Coin9" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.1339, 31.7171, -270.2835)
+
+[node name="Coin10" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 31.7171, -283.9835)
+
+[node name="Section4" type="Node3D" parent="Coins"]
+
+[node name="Coin11" parent="Coins/Section4" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 234.3339, 13.9092, -357.4003)
+
+[node name="Coin12" parent="Coins/Section4" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 242.3339, 13.9092, -357.4003)
+
+[node name="HealthItem" parent="." instance=ExtResource("60_health_item")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.1339, 39.7171, -240.6835)
+
+[node name="StarShard" parent="." instance=ExtResource("shard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.4339, 42.0588, -220.4748)
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("look")
+floor_material = ExtResource("floor")
+rail_material = ExtResource("rail")
+icicle_material = ExtResource("icicle")
+
+[node name="Summit" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 112, 12.2)
+surface_material = SubResource("Snow")
+length = 60
+width = 26
+thickness = 4
+angle_degrees = 30
+
+[node name="Peak" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 112, 12)
+length = 12
+width = 9
+thickness = 2
+
+[node name="PeakLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 112, 12)
+length = 12
+height = 1.2
+
+[node name="PeakRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 112, 12)
+length = 12
+height = 1.2
+
+[node name="RunOne" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 112, 0)
+length = 22
+width = 9
+thickness = 1
+angle_degrees = -14
+floor_surface = ExtResource("ice")
+
+[node name="RunOneLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9703, 0.2419, 0, -0.2419, 0.9703, -4.6, 112, 0)
+length = 22
+
+[node name="RunOneRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9703, 0.2419, 0, -0.2419, 0.9703, 4.6, 112, 0)
+length = 22
+
+[node name="RunTwo" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 106.6777, -21.3465)
+length = 27
+width = 9
+thickness = 1
+angle_degrees = -10
+floor_surface = ExtResource("ice")
+
+[node name="RunTwoLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, -4.6, 106.6777, -21.3465)
+length = 27
+
+[node name="RunTwoRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, 4.6, 106.6777, -21.3465)
+length = 27
+
+[node name="Bumper1" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, -2.2, 105.6358, -27.2554)
+radius = 0.5
+
+[node name="Bumper2" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, 2.2, 104.7676, -32.1794)
+radius = 0.5
+
+[node name="Bumper3" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, -2, 103.7257, -38.0882)
+radius = 0.5
+
+[node name="JumpOne" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 101.9892, -47.9363)
+length = 6
+width = 9
+thickness = 1
+
+[node name="JumpOneLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 101.9892, -47.9363)
+length = 6
+
+[node name="JumpOneRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 101.9892, -47.9363)
+length = 6
+
+[node name="JumpOneFall" type="StaticBody3D" parent="Stage"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 101.0892, -52.9363)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("waterfall")
+size = Vector2(9, 9)
+bulge = 0.4
+
+[node name="LandOne" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 98.9892, -57.9363)
+length = 11
+width = 9
+thickness = 1
+floor_surface = ExtResource("ice")
+
+[node name="LandOneLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 98.9892, -57.9363)
+length = 11
+height = 1.2
+
+[node name="LandOneRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 98.9892, -57.9363)
+length = 11
+height = 1.2
+
+[node name="Bumper4" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 98.9892, -66.4363)
+radius = 0.5
+
+[node name="BendOne" parent="Stage" instance=ExtResource("pipe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 98.1892, -68.9363)
+surface_material = ExtResource("track")
+length = 34.5575
+width = 13
+turn_degrees = 90
+drop = 6
+left_wall_height = 5.0
+right_wall_height = 3.0
+floor_surface = ExtResource("ice")
+
+[node name="BendOneOut" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22, 92.1892, -90.9363)
+length = 12
+width = 13
+thickness = 1
+
+[node name="BendOneOutLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22, 92.1892, -97.5363)
+length = 12
+height = 2
+
+[node name="BendOneOutRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22, 92.1892, -84.3363)
+length = 12
+height = 2
+
+[node name="BendOneOutSnow" parent="Stage" instance=ExtResource("patch")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29, 92.1892, -90.9363)
+size = Vector2(10, 9)
+shape = 2
+
+[node name="BendOneEnd" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 34, 92.1892, -90.9363)
+length = 9
+width = 13
+thickness = 1
+
+[node name="BendOneEndSideL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2169, 0, -0.9762, 0, 1, 0, 0.9762, 0, -0.2169, 34, 92.1892, -97.5363)
+length = 9.2195
+height = 2
+
+[node name="BendOneEndSideR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2169, 0, -0.9762, 0, 1, 0, 0.9762, 0, 0.2169, 34, 92.1892, -84.3363)
+length = 9.2195
+height = 2
+
+[node name="RunThree" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 43, 92.1892, -90.9363)
+length = 29
+width = 9
+thickness = 1
+angle_degrees = -12
+floor_surface = ExtResource("ice")
+
+[node name="RunThreeLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.2079, -0.9781, 0, 0.9781, 0.2079, 1, 0, 0, 43, 92.1892, -95.5363)
+length = 29
+height = 2
+
+[node name="RunThreeRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.2079, -0.9781, 0, 0.9781, 0.2079, 1, 0, 0, 43, 92.1892, -86.3363)
+length = 29
+height = 2
+
+[node name="Icicle1" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 50.8252, 90.5259, -89.1363)
+
+[node name="Icicle2" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58.1613, 88.9666, -92.7363)
+
+[node name="Icicle3" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 63.5411, 87.8231, -89.1363)
+
+[node name="ThinAA" parent="Stage" instance=ExtResource("thin")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 73.8663, 86.1598, -91.5363)
+size = Vector2(5.6, 5)
+hold_time = 0.9
+
+[node name="ThinAB" parent="Stage" instance=ExtResource("thin")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 78.8663, 86.1598, -90.3363)
+size = Vector2(5.6, 5)
+hold_time = 0.9
+
+[node name="ThinAC" parent="Stage" instance=ExtResource("thin")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 83.8663, 86.1598, -91.5363)
+size = Vector2(5.6, 5)
+hold_time = 0.9
+
+[node name="RunFour" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.3663, 86.1598, -90.9363)
+length = 12
+width = 8
+thickness = 1
+angle_degrees = -10
+floor_surface = ExtResource("ice")
+
+[node name="RunFourLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.1736, -0.9848, 0, 0.9848, 0.1736, 1, 0, 0, 86.3663, 86.1598, -95.0363)
+length = 12
+
+[node name="RunFourRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.1736, -0.9848, 0, 0.9848, 0.1736, 1, 0, 0, 86.3663, 86.1598, -86.8363)
+length = 12
+
+[node name="BigRun" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 98.184, 84.076, -90.9363)
+length = 49
+width = 10
+thickness = 1
+angle_degrees = -16
+floor_surface = ExtResource("ice")
+
+[node name="BigRunLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.2756, -0.9613, 0, 0.9613, 0.2756, 1, 0, 0, 98.184, 84.076, -96.0363)
+length = 49
+height = 1.2
+
+[node name="BigRunRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.2756, -0.9613, 0, 0.9613, 0.2756, 1, 0, 0, 98.184, 84.076, -85.8363)
+length = 49
+height = 1.2
+
+[node name="Bumper5" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(0, 0.2756, -0.9613, 0, 0.9613, 0.2756, 1, 0, 0, 107.7966, 81.3196, -94.1363)
+radius = 0.5
+
+[node name="Bumper6" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(0, 0.2756, -0.9613, 0, 0.9613, 0.2756, 1, 0, 0, 107.7966, 81.3196, -87.7363)
+radius = 0.5
+
+[node name="Bumper7" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(0, 0.2756, -0.9613, 0, 0.9613, 0.2756, 1, 0, 0, 120.293, 77.7363, -92.6363)
+radius = 0.5
+
+[node name="Bumper8" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(0, 0.2756, -0.9613, 0, 0.9613, 0.2756, 1, 0, 0, 132.7894, 74.1531, -94.3363)
+radius = 0.5
+
+[node name="Bumper9" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(0, 0.2756, -0.9613, 0, 0.9613, 0.2756, 1, 0, 0, 132.7894, 74.1531, -87.5363)
+radius = 0.5
+
+[node name="Icicle4" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 127.0218, 75.8069, -93.9363)
+
+[node name="Icicle5" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 139.5182, 72.2236, -88.3363)
+
+[node name="BendTwo" parent="Stage" instance=ExtResource("pipe")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 145.2858, 69.7698, -90.9363)
+surface_material = ExtResource("track")
+length = 34.5575
+width = 13
+turn_degrees = -90
+drop = 8
+left_wall_height = 3.0
+right_wall_height = 5.0
+floor_surface = ExtResource("ice")
+
+[node name="BendTwoOut" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 61.7698, -112.9363)
+length = 12
+width = 13
+thickness = 1
+
+[node name="BendTwoOutLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.6858, 61.7698, -112.9363)
+length = 12
+height = 2
+
+[node name="BendTwoOutRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 173.8858, 61.7698, -112.9363)
+length = 12
+height = 2
+
+[node name="BendTwoOutSnow" parent="Stage" instance=ExtResource("patch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 61.7698, -119.9363)
+size = Vector2(10, 9)
+shape = 2
+
+[node name="BendTwoEnd" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 61.7698, -124.9363)
+length = 11
+width = 13
+thickness = 1
+
+[node name="BendTwoEndSideL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9751, 0, -0.2216, 0, 1, 0, 0.2216, 0, 0.9751, 160.6858, 61.7698, -124.9363)
+length = 11.2805
+height = 2
+
+[node name="BendTwoEndSideR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9751, 0, 0.2216, 0, 1, 0, -0.2216, 0, 0.9751, 173.8858, 61.7698, -124.9363)
+length = 11.2805
+height = 2
+
+[node name="LastSlide" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 61.7698, -135.9363)
+length = 22
+width = 8
+thickness = 1
+angle_degrees = -16
+floor_surface = ExtResource("ice")
+
+[node name="LastSlideLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9613, 0.2756, 0, -0.2756, 0.9613, 163.1858, 61.7698, -135.9363)
+length = 22
+height = 2
+
+[node name="LastSlideRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9613, 0.2756, 0, -0.2756, 0.9613, 171.3858, 61.7698, -135.9363)
+length = 22
+height = 2
+
+[node name="Icicle6" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.4858, 60.1159, -141.7039)
+
+[node name="Icicle7" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 169.0858, 58.7378, -146.5102)
+
+[node name="Kicker" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 55.7057, -157.0841)
+length = 5
+width = 8
+thickness = 1
+angle_degrees = 12
+floor_surface = ExtResource("ice")
+
+[node name="KickerLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9781, -0.2079, 0, 0.2079, 0.9781, 163.1858, 55.7057, -157.0841)
+length = 5
+height = 2
+
+[node name="KickerRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9781, -0.2079, 0, 0.2079, 0.9781, 171.3858, 55.7057, -157.0841)
+length = 5
+height = 2
+
+[node name="CrevasseFall" type="StaticBody3D" parent="Stage"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 167.2858, 55.6374, -160.9967)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("waterfall")
+size = Vector2(8, 20)
+bulge = 0.4
+
+[node name="Haven" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 50.7453, -169.4748)
+length = 20
+width = 12
+thickness = 2
+
+[node name="HavenLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.1858, 50.7453, -169.4748)
+length = 20
+height = 1.4
+
+[node name="HavenRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 173.3858, 50.7453, -169.4748)
+length = 20
+height = 1.4
+
+[node name="HavenSnow" parent="Stage" instance=ExtResource("patch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 50.7453, -175.4748)
+size = Vector2(9, 8)
+shape = 4
+
+[node name="Checkpoint1" parent="Stage" instance=ExtResource("checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 50.7453, -183.4748)
+width = 12
+min_time = 120
+
+[node name="CornerOne" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 50.7453, -189.4748)
+length = 10
+width = 10
+thickness = 1
+
+[node name="CornerOneLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162.1858, 50.7453, -189.4748)
+length = 10
+height = 1.2
+
+[node name="CornerOneEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 162.1858, 50.7453, -199.5748)
+length = 10.2
+height = 1.2
+
+[node name="SnowSteps" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 172.2858, 50.7453, -194.4748)
+length = 10
+width = 6
+thickness = 1
+angle_degrees = -10
+
+[node name="SnowStepsLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.1736, -0.9848, 0, 0.9848, 0.1736, 1, 0, 0, 172.2858, 50.7453, -197.5748)
+length = 10
+
+[node name="SnowStepsRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.1736, -0.9848, 0, 0.9848, 0.1736, 1, 0, 0, 172.2858, 50.7453, -191.3748)
+length = 10
+
+[node name="IceField" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 182.1339, 49.0088, -194.4748)
+length = 17
+width = 12
+thickness = 1
+floor_surface = ExtResource("ice")
+
+[node name="Bumper10" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 187.1339, 49.0088, -197.0748)
+radius = 0.5
+
+[node name="Bumper11" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 187.6339, 49.0088, -191.6748)
+radius = 0.5
+
+[node name="Bumper12" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 192.1339, 49.0088, -194.4748)
+radius = 0.5
+
+[node name="Bumper13" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 196.1339, 49.0088, -197.8748)
+radius = 0.5
+
+[node name="ThinBA" parent="Stage" instance=ExtResource("thin")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 200.9339, 49.0088, -194.4748)
+size = Vector2(3.8, 3.6)
+hold_time = 1.8
+
+[node name="ThinBB" parent="Stage" instance=ExtResource("thin")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 204.5339, 49.0088, -193.2748)
+size = Vector2(3.8, 3.6)
+hold_time = 1.8
+
+[node name="ThinBC" parent="Stage" instance=ExtResource("thin")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 208.1339, 49.0088, -194.4748)
+size = Vector2(3.8, 3.6)
+hold_time = 1.8
+
+[node name="Overlook" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 209.9339, 49.0088, -194.4748)
+length = 9
+width = 10
+thickness = 1
+
+[node name="OverlookLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 209.9339, 49.0088, -199.5748)
+length = 9
+
+[node name="OverlookRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 209.9339, 49.0088, -189.3748)
+length = 9
+
+[node name="Gate1" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 214.9339, 49.0088, -194.4748)
+width = 10
+section = NodePath("../../Coins/Section1")
+
+[node name="OverlookFall" type="StaticBody3D" parent="Stage"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 217.9339, 48.1088, -194.4748)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("waterfall")
+size = Vector2(10, 16)
+bulge = 0.4
+
+[node name="RestTwo" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 219.3339, 41.0088, -194.4748)
+length = 13
+width = 10
+thickness = 1
+
+[node name="RestTwoLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 219.3339, 41.0088, -199.5748)
+length = 13
+height = 1.4
+
+[node name="RestTwoRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 219.3339, 41.0088, -189.3748)
+length = 13
+height = 1.4
+
+[node name="Checkpoint2" parent="Stage" instance=ExtResource("checkpoint")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 227.3339, 41.0088, -194.4748)
+width = 10
+min_time = 80
+
+[node name="CornerTwo" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 232.3339, 41.0088, -194.4748)
+length = 12
+width = 12
+thickness = 1
+
+[node name="CornerTwoRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 232.3339, 41.0088, -188.3748)
+length = 12
+height = 1.2
+
+[node name="CornerTwoEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 244.4339, 41.0088, -200.5748)
+length = 12.2
+height = 1.2
+
+[node name="Ridge" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 41.0088, -200.4748)
+length = 24
+width = 3
+thickness = 1
+angle_degrees = -5
+
+[node name="RidgeLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9962, 0.0872, 0, -0.0872, 0.9962, 236.7339, 41.0088, -200.4748)
+length = 5
+
+[node name="RidgeRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9962, 0.0872, 0, -0.0872, 0.9962, 239.9339, 41.0088, -200.4748)
+length = 5
+
+[node name="GustA" parent="Stage" instance=ExtResource("gust")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 238.3339, 39.7244, -209.4406)
+size = Vector3(4, 4.5, 7)
+push = 5
+start_time = 0
+show_vent = false
+
+[node name="GustB" parent="Stage" instance=ExtResource("gust")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 238.3339, 39.0272, -217.4101)
+size = Vector3(4, 4.5, 7)
+push = 5
+start_time = 1.2
+show_vent = false
+
+[node name="ShardLedge" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.4339, 41.0088, -200.4748)
+length = 24
+width = 1.3
+thickness = 0.8
+
+[node name="Shelf" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 38.9171, -224.3835)
+length = 18
+width = 13
+thickness = 1
+floor_surface = ExtResource("ice")
+
+[node name="ShelfLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 231.7339, 38.9171, -224.3835)
+length = 18
+height = 1.6
+
+[node name="ShelfRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 244.9339, 38.9171, -224.3835)
+length = 18
+height = 1.6
+
+[node name="ShelfBackLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 231.8339, 38.9171, -224.2835)
+length = 4.8
+height = 0.8
+
+[node name="ShelfBackRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 240.0339, 38.9171, -224.2835)
+length = 4.8
+height = 0.8
+
+[node name="Icicle8" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 239.8339, 38.9171, -229.3835)
+
+[node name="Icicle9" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 235.8339, 38.9171, -233.3835)
+
+[node name="Icicle10" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 241.1339, 38.9171, -236.8835)
+
+[node name="Icicle11" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 237.3339, 38.9171, -239.3835)
+
+[node name="ShelfEnd" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 38.9171, -242.3835)
+length = 8
+width = 10
+thickness = 1
+
+[node name="ShelfEndLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.2339, 38.9171, -242.3835)
+length = 8
+
+[node name="ShelfEndRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 243.4339, 38.9171, -242.3835)
+length = 8
+
+[node name="Gate2" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 38.9171, -246.8835)
+width = 10
+section = NodePath("../../Coins/Section2")
+
+[node name="ShelfFall" type="StaticBody3D" parent="Stage"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 238.3339, 38.0171, -249.3835)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("waterfall")
+size = Vector2(10, 16)
+bulge = 0.4
+
+[node name="FootThree" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 30.9171, -250.7835)
+length = 10
+width = 10
+thickness = 1
+
+[node name="FootThreeLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.2339, 30.9171, -250.7835)
+length = 10
+height = 1.2
+
+[node name="FootThreeRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 243.4339, 30.9171, -250.7835)
+length = 10
+height = 1.2
+
+[node name="FootSnow" parent="Stage" instance=ExtResource("patch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 30.9171, -255.7835)
+size = Vector2(6, 4)
+shape = 3
+
+[node name="ThinCA" parent="Stage" instance=ExtResource("thin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 30.9171, -262.6835)
+size = Vector2(4, 3.8)
+hold_time = 1.6
+
+[node name="ThinCB" parent="Stage" instance=ExtResource("thin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 239.5339, 30.9171, -266.4835)
+size = Vector2(4, 3.8)
+hold_time = 1.6
+
+[node name="ThinCC" parent="Stage" instance=ExtResource("thin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.1339, 30.9171, -270.2835)
+size = Vector2(4, 3.8)
+hold_time = 1.6
+
+[node name="ThinCD" parent="Stage" instance=ExtResource("thin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 239.3339, 30.9171, -274.0835)
+size = Vector2(4, 3.8)
+hold_time = 1.6
+
+[node name="Needle" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 30.9171, -275.9835)
+length = 15
+width = 2.6
+thickness = 1
+floor_surface = ExtResource("ice")
+
+[node name="NeedleEnd" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 30.9171, -290.9835)
+length = 8
+width = 9
+thickness = 1
+
+[node name="NeedleEndLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.7339, 30.9171, -290.9835)
+length = 8
+
+[node name="NeedleEndRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 242.9339, 30.9171, -290.9835)
+length = 8
+
+[node name="Gate3" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 30.9171, -295.4835)
+width = 9
+section = NodePath("../../Coins/Section3")
+
+[node name="NeedleFall" type="StaticBody3D" parent="Stage"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 238.3339, 30.0171, -297.9835)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("waterfall")
+size = Vector2(9, 14)
+bulge = 0.4
+
+[node name="LastFoot" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 23.9171, -299.3835)
+length = 10
+width = 10
+thickness = 1
+floor_surface = ExtResource("ice")
+
+[node name="LastFootLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.2339, 23.9171, -299.3835)
+length = 10
+height = 1.2
+
+[node name="LastFootRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 243.4339, 23.9171, -299.3835)
+length = 10
+height = 1.2
+
+[node name="Bumper14" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 235.1339, 23.9171, -307.3835)
+radius = 0.5
+
+[node name="Bumper15" parent="Stage" instance=ExtResource("bumper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 241.5339, 23.9171, -307.3835)
+radius = 0.5
+
+[node name="LastRun" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 23.9171, -309.3835)
+length = 20
+width = 8
+thickness = 1
+angle_degrees = -17
+floor_surface = ExtResource("ice")
+
+[node name="LastRunLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9563, 0.2924, 0, -0.2924, 0.9563, 234.2339, 23.9171, -309.3835)
+length = 20
+height = 1.2
+
+[node name="LastRunRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9563, 0.2924, 0, -0.2924, 0.9563, 242.4339, 23.9171, -309.3835)
+length = 20
+height = 1.2
+
+[node name="Icicle12" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 236.5339, 21.8705, -316.0776)
+
+[node name="Icicle13" parent="Stage" instance=ExtResource("falling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240.1339, 20.1163, -321.8154)
+
+[node name="LastKicker" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 18.0697, -328.5096)
+length = 5
+width = 8
+thickness = 1
+angle_degrees = 12
+floor_surface = ExtResource("ice")
+
+[node name="LastKickerLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9781, -0.2079, 0, 0.2079, 0.9781, 234.2339, 18.0697, -328.5096)
+length = 5
+height = 1.2
+
+[node name="LastKickerRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9781, -0.2079, 0, 0.2079, 0.9781, 242.4339, 18.0697, -328.5096)
+length = 5
+height = 1.2
+
+[node name="LastCrevasse" type="StaticBody3D" parent="Stage"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 238.3339, 18.0013, -332.4222)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("waterfall")
+size = Vector2(8, 16)
+bulge = 0.4
+
+[node name="GoalPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 13.1092, -340.4003)
+length = 30
+width = 14
+thickness = 2
+
+[node name="GoalPadLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 231.2339, 13.1092, -340.4003)
+length = 30
+height = 1.6
+
+[node name="GoalPadRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 245.4339, 13.1092, -340.4003)
+length = 30
+height = 1.6
+
+[node name="GoalBack" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 231.1339, 13.1092, -370.5003)
+length = 14.4
+height = 3
+
+[node name="GoalSnow" parent="Stage" instance=ExtResource("patch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 13.1092, -349.4003)
+size = Vector2(11, 12)
+shape = 4

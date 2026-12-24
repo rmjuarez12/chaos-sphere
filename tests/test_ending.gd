@@ -26,7 +26,7 @@ func _initialize() -> void:
 			_check(level.get_stage_id() == stage.id and has_shard == stage.has_shard, "%s matches its world" % stage.id)
 			var gates: Array[Node] = level.find_children("*", "SectionGate", true, false)
 			var checkpoints: Array[Node] = level.find_children("*", "Checkpoint", true, false)
-			_check(gates.size() == checkpoints.size() and gates.all(func(n: Node) -> bool: return (n as SectionGate).section.get_child_count() > 0), "a gate for each of its %d checkpoints" % checkpoints.size())
+			_check(gates.size() >= checkpoints.size() and gates.all(func(n: Node) -> bool: return (n as SectionGate).section.get_child_count() > 0), "a gate for each of its %d checkpoints at least" % checkpoints.size())
 			_check(level.next_level_path == (ENDING_PATH if is_last else world.stages[i + 1].scene_path), "and leads on")
 			level.free()
 

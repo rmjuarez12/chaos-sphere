@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/falling_icicle.gd" id="1_icicle"]
+[ext_resource type="AudioStream" path="res://assets/audio/bumper.wav" id="2_bump"]
+
+[sub_resource type="StandardMaterial3D" id="M_shadow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.55, 0.05, 0.2, 0.7)
+
+[sub_resource type="CylinderMesh" id="Mesh_shadow"]
+material = SubResource("M_shadow")
+top_radius = 1.1
+bottom_radius = 1.1
+height = 0.02
+radial_segments = 32
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="M_chip"]
+shading_mode = 0
+albedo_color = Color(0.75, 0.93, 1, 1)
+
+[sub_resource type="PrismMesh" id="Mesh_chip"]
+material = SubResource("M_chip")
+size = Vector3(0.3, 0.3, 0.1)
+
+[node name="FallingIcicle" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_icicle")
+radius = 0.6
+height = 2.4
+bump_sound = ExtResource("2_bump")
+
+[node name="BumpSound" type="AudioStreamPlayer3D" parent="."]
+bus = &"Sounds"
+
+[node name="Shadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_shadow")
+
+[node name="Chips" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 18
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Mesh_chip")
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -18, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 7.0
+angular_velocity_min = -300.0
+angular_velocity_max = 300.0
+particle_flag_rotate_y = true

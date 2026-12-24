@@ -10,7 +10,8 @@ static func create(stage_scene: PackedScene) -> Node3D:
 	stage.set_script(null)  # before it enters the tree, so the level never starts
 	for node: Node in stage.find_children("*", "", true, false):
 		if node is CanvasLayer or node is Ball or node is CameraRig or node is TiltController \
-				or node is LevelTimer or node is StageSounds or node is HealthItem or node is StarShard:
+				or node is LevelTimer or node is StageSounds or node is HealthItem or node is StarShard \
+				or node is Avalanche:
 			node.get_parent().remove_child(node)
 			node.queue_free()
 	return stage as Node3D

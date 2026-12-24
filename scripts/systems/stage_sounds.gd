@@ -2,7 +2,8 @@ class_name StageSounds
 extends Node
 ## Plays the sounds of stage events that don't come from a place in the stage
 ## (those bring their own, e.g. coins), and starts the stage music, which then
-## carries on through every stage of the world. Listens only; never changes the game.
+## carries on through every stage of the world, except while an avalanche chases
+## the ball. Listens only; never changes the game.
 
 @export_group("References")
 @export var level: Level
@@ -41,16 +42,25 @@ var _last_number: int = 0
 
 
 func _ready() -> void:
-	var world: WorldData = level.get_world() if level != null else null
-	GameMusic.play(self, GameMusic.Track.STAGE, world.music if world != null else null)
+	play_stage_music()
 	if level != null:
 		level.level_completed.connect(func() -> void: _play(goal_sound, goal_volume_db))
 		level.time_over.connect(func() -> void: _play(time_over_sound, time_over_volume_db))
 		level.game_over.connect(_on_game_over)
 		level.respawn_started.connect(_on_respawn_started)
+		for node: Node in level.find_children("*", "Area3D", true, false):
+			if node is Avalanche:
+				(node as Avalanche).has_set_off.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
+				(node as Avalanche).escaped.connect(play_stage_music)
 	if level_timer != null:
 		level_timer.state_changed.connect(_on_timer_state_changed)
 		level_timer.time_changed.connect(_on_time_changed)
+
+
+## Also brings it back after music for a special moment.
+func play_stage_music() -> void:
+	var world: WorldData = level.get_world() if level != null else null
+	GameMusic.play(self, GameMusic.Track.STAGE, world.music if world != null else null)
 
 
 func _on_game_over() -> void:

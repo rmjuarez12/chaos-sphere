@@ -4,7 +4,7 @@ extends StagePiece
 ## Ice that can't carry the ball for long. It cracks in three steps while the
 ## ball is on it and then breaks. Getting off stops the cracking, but what's
 ## cracked stays cracked. It freezes over again a little after breaking, so the
-## way is never gone for good.
+## way is never gone for good. After a respawn it's whole again.
 ## Also a way down: put a piece over a lower floor.
 ## Origin: centre of the top surface.
 
@@ -49,6 +49,10 @@ var _mesh: MeshInstance3D
 func _ready() -> void:
 	super()
 	set_physics_process(not Engine.is_editor_hint())
+	if not Engine.is_editor_hint() and owner != null:
+		var ball := owner.find_child("Ball", false) as Ball
+		if ball != null:
+			ball.teleported.connect(_freeze_over)
 
 
 ## How cracked it is: 0 = whole, CRACK_STEPS = about to break.

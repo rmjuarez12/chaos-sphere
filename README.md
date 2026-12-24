@@ -14,7 +14,7 @@ Made with [Godot 4.8](https://godotengine.org) and GDScript.
 
 ## The game
 
-Collect every coin to unlock the portal, then roll into it before the time runs out. Stages come in worlds of five, each with its own theme. World 1, Clockwork Skies, is complete. World 2, Frozen Peaks, is being built stage by stage, on slick ice where the ball hardly slows down.
+Collect every coin to unlock the portal, then roll into it before the time runs out. Stages come in worlds of five, each with its own theme. World 1 is Clockwork Skies. World 2, Frozen Peaks, is all slick ice where the ball hardly slows down, and ends with an avalanche on your heels.
 
 - **Health:** you start with 100 HP. Falls, running out of time, bumpers and scythes cost some. Checkpoints, health items and clearing a stage give some back. What's left carries over to the next stage, each world starts at full health, and at 0 it's game over.
 - **Worlds:** clearing a stage opens the next one, and clearing a world's last stage opens the next world. Left and right switch worlds on the stage select.
