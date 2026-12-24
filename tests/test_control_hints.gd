@@ -79,6 +79,9 @@ func _test_stage() -> void:
 
 	var move: InputGlyph = hints.get_node("%MoveGlyph")
 	var ability: InputGlyph = hints.get_node("%AbilityGlyph")
+	var camera: InputGlyph = hints.get_node("%CameraGlyph")
+	_check(camera.actions.map(InputGlyph.get_key_name) == ["Q", "E"] and not camera._get_key_rects()[0].intersects(camera._get_key_rects()[1]), "Q and E side by side")
+	_check(camera.actions.map(InputGlyph._get_button) == [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], "L and R on a controller")
 	_check(move.actions.map(InputGlyph.get_key_name) == ["W", "A", "S", "D"] and InputGlyph.get_key_name(ability.actions[0]) == "Space", "WASD and Space")
 	var space_width: float = ability.size.x
 	await _send_stick(0.9)
@@ -93,10 +96,11 @@ func _test_stage() -> void:
 	for device: Device in Device.values():
 		move.show_device(device)
 		ability.show_device(device)
+		camera.show_device(device)
 		await process_frame
 		await process_frame
 		var screen: Rect2 = hints.get_viewport_rect()
-		_check(screen.encloses(move.get_global_rect()) and screen.encloses(ability.get_global_rect()), "%s fits" % Device.keys()[device])
+		_check(screen.encloses(move.get_global_rect()) and screen.encloses(ability.get_global_rect()) and screen.encloses(camera.get_global_rect()), "%s fits" % Device.keys()[device])
 
 	level._on_ball_fell(level.ball)
 	_check(hints.visible, "stays through a fall")

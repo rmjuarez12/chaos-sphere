@@ -49,6 +49,23 @@ layout_mode = 2
 text = "Move"
 label_settings = SubResource("Hint_text")
 
+[node name="Camera" type="HBoxContainer" parent="Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="CameraGlyph" type="Control" parent="Row/Camera"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_glyph")
+actions = Array[StringName]([&"camera_left", &"camera_right"])
+
+[node name="Label" type="Label" parent="Row/Camera"]
+layout_mode = 2
+text = "Camera"
+label_settings = SubResource("Hint_text")
+
 [node name="Ability" type="HBoxContainer" parent="Row"]
 unique_name_in_owner = true
 layout_mode = 2

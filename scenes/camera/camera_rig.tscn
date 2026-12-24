@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="1_rig"]
 [ext_resource type="PackedScene" path="res://scenes/camera/ink_outline.tscn" id="ink"]
+[ext_resource type="Script" path="res://scripts/camera/camera_look.gd" id="look"]
 
 [node name="CameraRig" type="Node3D"]
 script = ExtResource("1_rig")
@@ -14,3 +15,6 @@ current = true
 fov = 70.0
 
 [node name="InkOutline" parent="TiltPivot/Camera3D" instance=ExtResource("ink")]
+
+[node name="CameraLook" type="Node" parent="."]
+script = ExtResource("look")

@@ -8,6 +8,9 @@ extends Node3D
 ##   camera-relative input.
 ## - TiltPivot rotates the view by (part of) the stage tilt, so the world appears
 ##   to tilt around the ball while gravity looks "down" on screen.
+##
+## The player can turn it with look() and recenter() (see CameraLook). It leaves
+## the view alone for a while then, and eases back behind a rolling ball.
 
 @export_group("References")
 @export var target: RigidBody3D
@@ -34,6 +37,16 @@ extends Node3D
 ## Turn-rate multiplier when the ball rolls toward the camera (0 = never swing around).
 @export_range(0.0, 1.0, 0.01) var backward_turn_factor: float = 0.25
 
+@export_group("Look Around")
+## Turn back behind the ball by itself. Off = only when the player asks for it.
+@export var auto_follow: bool = true
+## How long the ball has to roll before it touches a view the player chose.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var follow_delay: float = 1.5
+## How long it takes after that to follow at full strength again.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var follow_return_duration: float = 1.5
+## How fast recenter() swings behind the ball.
+@export_range(1.0, 40.0, 0.5) var recenter_rate: float = 12.0
+
 @export_group("Visual Tilt")
 ## Share of the stage tilt shown by the camera (0 = none, 1 = full physical angle).
 @export_range(0.0, 1.0, 0.01) var visual_tilt_amount: float = 0.6
@@ -59,6 +72,11 @@ extends Node3D
 var hold_position: bool = false
 
 var _yaw: float = 0.0
+## Rolling time since the player last turned the camera.
+var _time_since_look: float = INF
+var _is_recentering: bool = false
+## The way the ball rolls, or last rolled.
+var _travel_yaw: float = 0.0
 var _visual_tilt: Quaternion = Quaternion.IDENTITY
 var _is_orbiting: bool = false
 var _orbit_yaw_speed: float = 0.0
@@ -86,12 +104,29 @@ func snap_to_target(face_yaw: float = NAN) -> void:
 		return
 	if not is_nan(face_yaw):
 		_yaw = face_yaw
+	_travel_yaw = _yaw
+	_time_since_look = INF
+	_is_recentering = false
 	stop_orbit()
 	_is_scripted = false
 	hold_position = false
 	global_position = target.get_global_transform_interpolated().origin
 	_visual_tilt = _target_visual_tilt()
 	_apply_pose(1.0)
+
+
+## The player turns the view: to the right is positive (radians).
+func look(right: float) -> void:
+	if _is_scripted or _is_orbiting:
+		return
+	_yaw = wrapf(_yaw - right, -PI, PI)
+	_time_since_look = 0.0
+	_is_recentering = false
+
+
+## Swings behind the ball, whichever way it rolls or last rolled.
+func recenter() -> void:
+	_is_recentering = not _is_scripted and not _is_orbiting
 
 
 ## Scripted shot: circle the target at a constant yaw speed (radians/second),
@@ -135,10 +170,19 @@ func _process(delta: float) -> void:
 func _update_yaw(delta: float) -> void:
 	var flat_velocity := Vector3(target.linear_velocity.x, 0.0, target.linear_velocity.z)
 	var speed: float = flat_velocity.length()
-	if speed < yaw_min_speed:
+	if speed >= yaw_min_speed:
+		_travel_yaw = atan2(-flat_velocity.x, -flat_velocity.z)
+		_time_since_look += delta
+	if _is_recentering:
+		_yaw = lerp_angle(_yaw, _travel_yaw, _smooth(recenter_rate, delta))
+		if absf(angle_difference(_yaw, _travel_yaw)) < 0.01:
+			_is_recentering = false
+			_time_since_look = INF
+		return
+	var strength: float = _get_follow_strength()
+	if speed < yaw_min_speed or strength <= 0.0:
 		return
 	var direction: Vector3 = flat_velocity / speed
-	var desired_yaw: float = atan2(-direction.x, -direction.z)
 
 	var speed_factor: float = clampf(
 		(speed - yaw_min_speed) / maxf(yaw_full_speed - yaw_min_speed, 0.001), 0.0, 1.0
@@ -148,8 +192,17 @@ func _update_yaw(delta: float) -> void:
 	var away_factor: float = (camera_forward.dot(direction) + 1.0) * 0.5
 	var direction_factor: float = lerpf(backward_turn_factor, 1.0, away_factor)
 
-	var rate: float = yaw_follow_rate * speed_factor * direction_factor
-	_yaw = lerp_angle(_yaw, desired_yaw, _smooth(rate, delta))
+	var rate: float = yaw_follow_rate * speed_factor * direction_factor * strength
+	_yaw = lerp_angle(_yaw, _travel_yaw, _smooth(rate, delta))
+
+
+## 0 while the player's own view holds, then up to 1.
+func _get_follow_strength() -> float:
+	if not auto_follow:
+		return 0.0
+	if follow_return_duration <= 0.0:
+		return 1.0 if _time_since_look >= follow_delay else 0.0
+	return smoothstep(0.0, 1.0, (_time_since_look - follow_delay) / follow_return_duration)
 
 
 ## release_weight: how far (0..1) the camera may ease back out toward its full

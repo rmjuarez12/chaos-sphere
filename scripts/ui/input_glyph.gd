@@ -5,7 +5,7 @@ extends Control
 ## Everything is drawn here: no image files.
 
 ## One action: its key or button. Four (up, left, down, right): the key cluster
-## or the stick.
+## or the stick. Two (left, right): their keys or shoulder buttons side by side.
 @export var actions: Array[StringName] = []
 
 @export_group("Size")
@@ -25,6 +25,8 @@ const OUTLINE := 3.0
 ## Height of the key's front edge.
 const KEY_SIDE := 4.0
 const FONT_SIZE := 26
+const SHOULDER_SIZE := Vector2(46.0, 30.0)
+const SHOULDER_GAP := 10.0
 
 const FACE_BUTTONS: Array[JoyButton] = [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y]
 ## By position, in the order of FACE_BUTTONS: bottom, right, left, top.
@@ -52,6 +54,8 @@ func show_device(device: ActiveInput.Device) -> void:
 
 func _get_minimum_size() -> Vector2:
 	if _device != ActiveInput.Device.KEYBOARD:
+		if actions.size() == 2:
+			return Vector2(SHOULDER_SIZE.x * 2.0 + SHOULDER_GAP, SHOULDER_SIZE.y) + Vector2(OUTLINE, OUTLINE) * 2.0
 		return Vector2.ONE * (button_radius + OUTLINE) * 2.0
 	var area := Rect2()
 	for key: Rect2 in _get_key_rects():
@@ -67,6 +71,8 @@ func _draw() -> void:
 			_draw_key(Rect2(keys[i].position + origin, keys[i].size), get_key_name(actions[i]))
 	elif actions.size() == 4:
 		_draw_stick(size * 0.5)
+	elif actions.size() == 2:
+		_draw_shoulders(size * 0.5)
 	else:
 		_draw_button(size * 0.5, FACE_BUTTONS.find(_get_button(actions[0])))
 
@@ -100,7 +106,8 @@ func _get_key_rects() -> Array[Rect2]:
 		for action: StringName in actions:
 			var text_width: float = _get_font().get_string_size(get_key_name(action), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 			# A long name is a wide key: the space bar.
-			rects.append(Rect2(0.0, 0.0, key_size if text_width < key_size - 8.0 else text_width + 60.0, key_size))
+			var left: float = rects[-1].end.x + key_gap if not rects.is_empty() else 0.0
+			rects.append(Rect2(left, 0.0, key_size if text_width < key_size - 8.0 else text_width + 60.0, key_size))
 		return rects
 	var step: float = key_size + key_gap
 	for cell: Vector2 in [Vector2(1, 0), Vector2(0, 1), Vector2(1, 1), Vector2(2, 1)]:
@@ -140,6 +147,22 @@ func _draw_stick(center: Vector2) -> void:
 	_draw_disc(center, button_radius * 0.56, button_border_color)
 	_draw_disc(center, button_radius * 0.56 - 2.5, button_color.lightened(0.2))
 	_draw_text(center, "L", 22, button_border_color)
+
+
+func _draw_shoulders(center: Vector2) -> void:
+	for side: int in [-1, 1]:
+		var at: Vector2 = center + Vector2(side * (SHOULDER_SIZE.x + SHOULDER_GAP) * 0.5, 0.0)
+		var rect := Rect2(at - SHOULDER_SIZE * 0.5, SHOULDER_SIZE)
+		_draw_box(rect.grow(OUTLINE), outline_color, 13)
+		_draw_box(rect, button_border_color, 10)
+		_draw_box(rect.grow(-2.5), button_color, 8)
+		var text: String = "L" if side < 0 else "R"
+		match _device:
+			ActiveInput.Device.XBOX:
+				text += "B"
+			ActiveInput.Device.PLAYSTATION:
+				text += "1"
+		_draw_text(at, text, 22, button_border_color)
 
 
 ## `face` = place in FACE_BUTTONS.
