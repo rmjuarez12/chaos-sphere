@@ -2,7 +2,8 @@ extends SceneTree
 ## Headless check for the volcano's parts: a rock sinks under the ball and
 ## floats back up, lava swallows the ball, a fire jet warns before it burns,
 ## a geyser throws the ball to the same spot from anywhere on it, and a lava
-## tube is solid all around but open inside. In a stage, the camera stays above
+## tube is solid all around but open inside. A drifting rock carries the ball
+## along, and nothing can stand on the brink of a lavafall. In a stage, the camera stays above
 ## the lava while the ball sinks.
 ## Run: godot --headless --path . --script res://tests/test_volcano_parts.gd
 
@@ -18,6 +19,8 @@ func _initialize() -> void:
 	_ball.position = Vector3(0.0, 0.6, 0.0)
 	root.add_child(_ball)
 	await _test_rock()
+	await _test_drifting()
+	await _test_lava_fall()
 	await _test_jet()
 	await _test_geyser()
 	await _test_tube()
@@ -50,6 +53,42 @@ func _test_rock() -> void:
 	_check(rock.sunk == 0.0 and rock.position.is_equal_approx(Vector3.ZERO), "then the rock floats back up")
 	rock.free()
 	pool.free()
+
+
+func _test_drifting() -> void:
+	print("  -- drifting rock")
+	var rock: SinkingRock = load("res://scenes/platforms/sinking_rock.tscn").instantiate()
+	rock.drift = Vector3(6.0, 0.0, 0.0)
+	rock.sink_time = 9.0
+	root.add_child(rock)
+	await _put_ball(Vector3(0.0, 0.75, 0.0))
+	await _wait(roundi(rock.drift_cycle * 0.5 * 60.0))
+	_check(absf(rock.position.x - 6.0) < 0.1, "reaches the other end after half a cycle (%.1f m)" % rock.position.x)
+	_check(absf(_ball.global_position.x - rock.position.x) < rock.radius and _ball.global_position.y > 0.2, "with the ball still on it")
+	_check(rock.position.y > -0.2, "sunk so little that the ball can roll off (%.2f m)" % -rock.position.y)
+	rock.free()
+
+
+func _test_lava_fall() -> void:
+	print("  -- lavafall")
+	var lava_fall: LavaFall = load("res://scenes/stage_parts/lava_fall.tscn").instantiate()
+	root.add_child(lava_fall)
+	var fell: Array[int] = [0]
+	(lava_fall.get_node("Brink") as FallZone).ball_fell.connect(func(_b: Ball) -> void: fell[0] += 1)
+	await _put_ball(Vector3(0.0, 1.0, -1.5))
+	await _wait(60)
+	_check(fell[0] == 1, "the lava gets a ball on the brink")
+	await _put_ball(Vector3(0.0, -6.0, 6.0))
+	_ball.linear_velocity = Vector3(0.0, 4.0, -12.0)
+	var burns: Array[int] = [0]
+	lava_fall.burned.connect(func(_b: Ball) -> void: burns[0] += 1)
+	var deepest: float = INF
+	for _i in 40:
+		await physics_frame
+		deepest = minf(deepest, _ball.global_position.z)
+	_check(deepest > 0.0, "and the rock behind it is solid")
+	_check(burns[0] == 1 and _ball.linear_velocity.z > 3.0, "touching it burns once and throws the ball back")
+	lava_fall.free()
 
 
 func _test_jet() -> void:

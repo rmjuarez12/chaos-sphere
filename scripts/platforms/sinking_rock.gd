@@ -4,6 +4,7 @@ extends AnimatableBody3D
 ## Rock floating on lava. It sinks under the weight of the ball and glows hotter
 ## the deeper it is, then floats back up once the ball has left. Put it in a
 ## LavaPool with its top a little above the surface: the lava does the burning.
+## With a drift it also floats back and forth, and carries the ball along.
 ## Origin: middle of the top.
 
 ## Emitted each time the ball gets on (hook for effects).
@@ -31,6 +32,13 @@ const MATERIAL: Material = preload("res://materials/stages/lava_rock.tres")
 ## Time to float all the way back up.
 @export_range(0.1, 20.0, 0.05, "suffix:s") var rise_time: float = 1.6
 
+@export_group("Drift")
+## Far end of the way it floats back and forth, from where it is. Zero = it stays.
+@export var drift := Vector3.ZERO
+## One full there-and-back trip, including both pauses.
+@export_range(0.2, 60.0, 0.1, "suffix:s") var drift_cycle: float = 6.0
+@export_range(0.0, 30.0, 0.05, "suffix:s") var drift_pause: float = 0.5
+
 @export_group("Sound")
 ## As the ball gets on. Swap for any AudioStream, or clear it for none.
 @export var sink_sound: AudioStream = preload("res://assets/audio/rock_sink.wav")
@@ -41,6 +49,7 @@ var sunk: float = 0.0
 
 var _rest_position: Vector3
 var _is_ridden: bool = false
+var _drift_elapsed: float = 0.0
 var _rebuild_queued: bool = false
 var _generated_nodes: Array[Node] = []
 var _mesh: MeshInstance3D
@@ -69,7 +78,9 @@ func _physics_process(delta: float) -> void:
 		boarded.emit()
 	_is_ridden = is_ridden
 	sunk = move_toward(sunk, 1.0 if is_ridden else 0.0, delta / (sink_time if is_ridden else rise_time))
-	position = _rest_position + Vector3.DOWN * sink_depth * sunk * sunk
+	_drift_elapsed += delta
+	var drifted: float = PlatformMotion.ping_pong(_drift_elapsed, drift_cycle, drift_pause, PlatformMotion.Easing.SMOOTH)
+	position = _rest_position + drift * drifted + Vector3.DOWN * sink_depth * sunk * sunk
 	_mesh.set_instance_shader_parameter(&"heat", sunk)
 
 

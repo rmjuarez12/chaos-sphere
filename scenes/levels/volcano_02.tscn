@@ -52,8 +52,7 @@ level_timer = NodePath("LevelTimer")
 intro_dialogue = NodePath("IntroDialogue")
 s_rank_time = 55.0
 stage_id = "volcano_tubes"
-next_level_path = "res://scenes/ui/ending_screen.tscn"
-next_button_text = "Continue"
+next_level_path = "res://scenes/levels/volcano_03.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("sky")
@@ -74,6 +73,7 @@ target = NodePath("../Ball")
 tilt_controller = NodePath("../TiltController")
 
 [node name="StartSequence" parent="." instance=ExtResource("70_start")]
+circle_degrees = 60.0
 
 [node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
 

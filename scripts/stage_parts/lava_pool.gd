@@ -10,6 +10,12 @@ extends Node3D
 	set(value):
 		size = value
 		_apply_size()
+## Which way the lava moves, along world X and Z: slowly on a lake, faster in a
+## river. Only what it looks like.
+@export var flow := Vector2(-0.25, -0.1):
+	set(value):
+		flow = value
+		_apply_size()
 ## How far the ball dips in before it counts.
 @export_range(0.0, 2.0, 0.05, "suffix:m") var burn_depth: float = 0.3
 
@@ -74,6 +80,7 @@ func _apply_size() -> void:
 	if _surface == null:
 		return
 	(_surface.mesh as PlaneMesh).size = size
+	_surface.set_instance_shader_parameter(&"flow", flow)
 	if _fall_zone != null:
 		_fall_zone.size = Vector3(size.x, 4.0, size.y)
 		_fall_zone.position = Vector3.DOWN * (burn_depth + 2.0)

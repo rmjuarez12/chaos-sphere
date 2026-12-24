@@ -11,7 +11,8 @@ uniform vec4 crust_color : source_color = vec4(0.5, 0.1, 0.07, 1.0);
 uniform vec4 dark_crust_color : source_color = vec4(0.36, 0.06, 0.08, 1.0);
 // Across a plate of crust.
 uniform float plate_size : hint_range(0.5, 20.0) = 5.0;
-uniform float drift_speed : hint_range(0.0, 2.0) = 0.25;
+// How fast the crust moves, along world X and Z. LavaPool sets it.
+instance uniform vec2 flow = vec2(-0.25, -0.1);
 
 varying vec3 world_position;
 
@@ -22,7 +23,7 @@ void vertex() {
 void fragment() {
 	vec2 p = world_position.xz;
 	p += vec2(sin(p.y * 0.35 + TIME * 0.5), cos(p.x * 0.3 + TIME * 0.4)) * 0.35;
-	p = (p + vec2(TIME * drift_speed, TIME * drift_speed * 0.4)) / plate_size;
+	p = (p - flow * TIME) / plate_size;
 	float pixel = length(fwidth(p)) * 0.7;
 	vec2 plate = pieces(p);
 	// The gaps breathe.

@@ -225,6 +225,8 @@ func _ready() -> void:
 			_gates.append(node as SectionGate)
 		elif node is Bumper:
 			(node as Bumper).bumped.connect(_on_bumped)
+		elif node is LavaFall:
+			(node as LavaFall).burned.connect(_on_burned)
 	_reset_coins()
 	_reset_shard()
 	_set_entry_health(get_first_health())
