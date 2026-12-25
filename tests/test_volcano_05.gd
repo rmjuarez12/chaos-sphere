@@ -7,7 +7,7 @@ extends SceneTree
 ## scene, the music, and that the lava catches a ball that dawdles, comes again
 ## after a respawn, and stays behind the gorge.
 ## Run: godot --headless --path . --script res://tests/test_volcano_05.gd
-## Add "-- coins", "-- time", "-- rules", "-- scene", "-- gate", "-- leaks", "-- escape", "-- flood" or
+## Add "-- coins", "-- time", "-- rules", "-- scene", "-- gate", "-- leaks", "-- escape", "-- shard", "-- flood" or
 ## "-- burst" to run just one of them.
 
 const StageBot := preload("res://tests/stage_bot.gd")
@@ -33,7 +33,7 @@ func _initialize() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var tests: Dictionary[String, Callable] = {
 		"coins": _play.bind(false), "time": _play.bind(true), "rules": _test_rules, "gate": _test_gate, "leaks": _test_leaks, "scene": _test_scene,
-		"escape": _test_escape, "curse": _test_curse, "flood": _test_flood, "burst": _test_burst,
+		"escape": _test_escape, "shard": _test_shard, "curse": _test_curse, "flood": _test_flood, "burst": _test_burst,
 	}
 	var chosen: Array = tests.keys().filter(func(test: String) -> bool: return only.has(test))
 	for test: String in tests.keys() if chosen.is_empty() else chosen:
@@ -50,14 +50,16 @@ func _play(is_time_attack: bool) -> void:
 		_check(_level.get_coins_total() == 0, "no coins")
 	else:
 		var gate: SectionGate = _level.get_node("Stage/Gate")
-		_check(_level.get_coins_total() == 5 and not gate.is_open, "5 coins keep the gate closed")
+		_check(_level.get_coins_total() == 10 and _level.has_shard() and not gate.is_open, "10 coins and a shard, 5 of them keep the gate closed")
 		for i in 5:
 			var coin: Node3D = _level.get_node("Coins/Section1/Coin%d" % (i + 1))
 			if i == 4:
 				await _bot.go(_at("CornerB", 0.0, 5.0))
 			await _bot.go(coin.global_position)
 		_check(gate.is_open, "and open it")
-		_check(_level._coins.all(func(coin: Coin) -> bool: return gate.needs(coin)), "with none left for the boss or the escape")
+		var last_coins: Array = _level._coins.filter(func(coin: Coin) -> bool: return not gate.needs(coin))
+		var gorge: float = (_level.get_node("LavaFlood") as Chase).get_edge().z
+		_check(last_coins.size() == 5 and last_coins.all(func(coin: Coin) -> bool: return coin.global_position.z < gorge), "the others are past the gorge, none with the boss or in the escape")
 	await _bot.go(_at("CornerA", 0.0, 5.0))
 	await _bot.go(_at("CornerB", 0.0, 5.0))
 	await _bot.go(_at("GatePad", 0.0, 5.0))
@@ -75,11 +77,55 @@ func _play(is_time_attack: bool) -> void:
 	await _bot.go(_golem.to_global(Vector3(0.0, 0.0, -4.5)))
 	_check(not _chase.is_moving, "all quiet at the door")
 	await _escape()
-	await _bot.go((_level.get_node("Goal") as Node3D).global_position)
-	_bot.release()
+	_note("out")
+	await _finish(is_time_attack)
 	_note("goal")
 	_check(_bot.falls == 0 and _bot.completed == 1, "across its back and down the tunnel to the goal")
 	_check(_level.damage_taken == 0, "without a scratch (%d damage)" % _level.damage_taken)
+	await _close()
+
+
+## Down the path outside, to the goal.
+func _finish(is_time_attack: bool) -> void:
+	var places: Array[Vector3] = []
+	if is_time_attack:
+		places.assign([_at("RampC", 0.0, 0.0), _at("Turn", 0.0, 5.0), _at("RampD", 0.0, 0.0)])
+	else:
+		for i in 5:
+			var coin: Node3D = _level.get_node("Coins/Section2/Coin%d" % (i + 1))
+			places.append(coin.global_position)
+		places.insert(1, _at("RampC", 0.0, 0.0))
+		places.insert(4, _at("RampD", 0.0, 0.0))
+	for place: Vector3 in places:
+		await _bot.go(place)
+	await _bot.go((_level.get_node("Goal") as Node3D).global_position)
+	_bot.release()
+
+
+## The way back under the tunnel, next to the lava, and out again.
+func _test_shard() -> void:
+	await _open(false)
+	await _beat_golem()
+	for i in 5:
+		(_level.get_node("Coins/Section1/Coin%d" % (i + 1)) as Coin)._on_body_entered(_level.ball)
+	await _put_ball(_level.get_node("Stage/HavenCheckpoint").global_position + Vector3.UP * 0.8)
+	await _wait(20)
+	_check(_level.has_reached_checkpoint(), "safe across the gorge")
+	_chase.pour_from(5.0)
+	await _bot.go(_at("Haven", -3.0, 16.0))
+	var walk: Array[Vector3] = [_at("Haven", -10.0, 16.0), _at("Haven", -18.0, 16.0), _at("ShardRamp", 0.0, 1.0), _at("ShardLedge", -5.5, 2.9)]
+	for place: Vector3 in walk:
+		await _bot.go(place)
+	await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
+	_check(_level.shard_held, "the shard is below the tunnel")
+	await _wait(120)
+	_check(_bot.falls == 0 and not _chase.has_caught, "where the lava doesn't get to it")
+	walk.remove_at(2)  # straight up the ramp
+	walk.reverse()
+	for place: Vector3 in walk:
+		await _bot.go(place)
+	await _finish(false)
+	_check(_bot.falls == 0 and _bot.completed == 1 and _level.is_shard_obtained(), "and back up to the path, to the goal")
 	await _close()
 
 

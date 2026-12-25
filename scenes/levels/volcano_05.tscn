@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/lava_pool.tscn" id="lava"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/crater_wall.tscn" id="crater"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/rock_block.tscn" id="rockblock"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/lava_fall.tscn" id="lavafall"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/slope.tscn" id="11_slope"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/round_floor.tscn" id="round"]
 [ext_resource type="PackedScene" path="res://scenes/bosses/lava_golem.tscn" id="golem"]
@@ -43,6 +44,7 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/section_gate.tscn" id="gate"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/items/health_item.tscn" id="60_health_item"]
+[ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
 
 [sub_resource type="Curve3D" id="TunnelWay"]
 bake_interval = 0.4
@@ -130,7 +132,7 @@ level = NodePath("..")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 2)
 
 [node name="Goal" parent="." groups=["hidden_in_menus"] instance=ExtResource("6_goal")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -21.9, -258.4117)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 102.1814, -28.5803, -292.1976)
 
 [node name="FallZone" parent="." instance=ExtResource("7_fall")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -58.7, -200)
@@ -154,6 +156,7 @@ hud = NodePath("../Hud")
 [node name="LavaFlood" parent="." node_paths=PackedStringArray("ball") instance=ExtResource("flood")]
 ball = NodePath("../Ball")
 way = SubResource("FloodWay")
+reach = 7.0
 start_front = 9.0
 set_off_at = 35.2
 plunge = 33.2669
@@ -176,7 +179,7 @@ end_front = 21.0
 
 [node name="SafeDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "Fresh air!"
-pages = PackedStringArray("We made it out! And the [color=#ff5a3d]lava[/color] can't follow us across this gorge.")
+pages = PackedStringArray("We made it out! And the [color=#ff5a3d]lava[/color] can't follow us across this gorge.", "Only the [color=#ffd94d]last five coins[/color] now, and we can roll out of here!")
 close_text = "Look back"
 
 [node name="ChaseFinale" type="Node" parent="." node_paths=PackedStringArray("checkpoint", "chase", "camera_rig", "ball", "dialogue", "hud")]
@@ -206,6 +209,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0569, 2.3, -25.1139)
 
 [node name="Coin5" parent="Coins/Section1" instance=ExtResource("15_coin")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5139, 0.8, -19.7139)
+
+[node name="Section2" type="Node3D" parent="Coins" groups=["hidden_in_menus"]]
+
+[node name="Coin1" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.4345, -21.1, -260.4117)
+
+[node name="Coin2" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.0345, -22.6309, -274.3047)
+
+[node name="Coin3" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.4345, -24.1618, -297.1976)
+
+[node name="Coin4" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.3079, -25.9711, -289.7976)
+
+[node name="Coin5" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.1814, -27.7803, -300.6976)
+
+[node name="StarShard" parent="." instance=ExtResource("shard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.4345, -24.1766, -227.4725)
 
 [node name="HealthItem" parent="." instance=ExtResource("60_health_item")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5139, 0.85, -36.7139)
@@ -557,22 +580,157 @@ thickness = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -46.7, -251.4117)
 size = Vector3(11.2, 21.8, 23.2)
 
-[node name="HavenLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+[node name="HavenLeftA" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.3345, -21.9, -247.4117)
-length = 16
+length = 6
+
+[node name="HavenLeftB" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.3345, -21.9, -257.4117)
+length = 6
 
 [node name="HavenRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.5345, -21.9, -247.4117)
 length = 16
 
-[node name="HavenFar" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+[node name="HavenFarA" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47.4345, -21.9, -263.5117)
-length = 12
+length = 2
+
+[node name="HavenFarB" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 57.4345, -21.9, -263.5117)
+length = 2
 
 [node name="HavenCheckpoint" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -21.9, -247.4117)
 width = 12
 min_time = 60
+
+[node name="RampC" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -21.9, -263.4117)
+length = 22
+width = 8
+thickness = 1
+angle_degrees = -8
+
+[node name="RampCLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9903, 0.1392, 0, -0.1392, 0.9903, 49.3345, -21.9, -263.4117)
+length = 22
+
+[node name="RampCRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9903, 0.1392, 0, -0.1392, 0.9903, 57.5345, -21.9, -263.4117)
+length = 22
+
+[node name="Turn" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -24.9618, -285.1976)
+length = 14
+width = 14
+thickness = 3
+
+[node name="TurnRock" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -46.7, -292.1976)
+size = Vector3(13.2, 18.7382, 13.2)
+
+[node name="TurnNearA" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.4345, -24.9618, -285.0976)
+length = 3
+
+[node name="TurnNearB" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 57.4345, -24.9618, -285.0976)
+length = 3
+
+[node name="TurnLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.3345, -24.9618, -285.1976)
+length = 14
+
+[node name="TurnFar" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.4345, -24.9618, -299.2976)
+length = 14
+
+[node name="TurnRightA" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5345, -24.9618, -285.1976)
+length = 3
+
+[node name="TurnRightB" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5345, -24.9618, -296.1976)
+length = 3
+
+[node name="RampD" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 60.4345, -24.9618, -292.1976)
+length = 26
+width = 8
+thickness = 1
+angle_degrees = -8
+
+[node name="RampDLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.1392, -0.9903, 0, 0.9903, 0.1392, 1, 0, 0, 60.4345, -24.9618, -296.2976)
+length = 26
+
+[node name="RampDRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.1392, -0.9903, 0, 0.9903, 0.1392, 1, 0, 0, 60.4345, -24.9618, -288.0976)
+length = 26
+
+[node name="Plaza" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.1814, -28.5803, -281.1976)
+length = 22
+width = 22
+thickness = 3
+
+[node name="PlazaRock" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.1814, -46.7, -292.1976)
+size = Vector3(21.2, 15.1197, 21.2)
+
+[node name="PlazaNear" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.1814, -28.5803, -281.0976)
+length = 22
+
+[node name="PlazaFar" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.1814, -28.5803, -303.2976)
+length = 22
+
+[node name="PlazaRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.2814, -28.5803, -281.1976)
+length = 22
+
+[node name="PlazaLeftA" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.0814, -28.5803, -281.1976)
+length = 7
+
+[node name="PlazaLeftB" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.0814, -28.5803, -296.1976)
+length = 7
+
+[node name="ShardWalk" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.4345, -21.91, -253.4117)
+length = 4
+width = 14
+thickness = 1.2
+
+[node name="ShardWalkRock" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.4345, -46.7, -255.4117)
+size = Vector3(3.2, 23.6, 3.2)
+
+[node name="ShardRamp" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("11_slope")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 35.4345, -21.91, -253.4117)
+length = 16
+width = 4
+thickness = 1
+angle_degrees = -12
+
+[node name="ShardPath" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.4345, -25.2366, -230.3725)
+length = 7.3889
+width = 4
+thickness = 1.2
+
+[node name="ShardLedge" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.4345, -25.2366, -224.5725)
+length = 5.8
+width = 16
+thickness = 1.2
+
+[node name="ShardLedgeRock" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.6345, -46.7, -227.4225)
+size = Vector3(15.6, 20.2734, 5.1)
 
 [node name="CliffLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.8655, -47.7, -221.2225)
@@ -589,3 +747,19 @@ size = Vector3(9.2, 8.8, 6.7)
 [node name="CliffBelow" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -47.7, -221.2225)
 size = Vector3(9.2, 27.8, 6.7)
+
+[node name="CliffFall1" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("lavafall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.4345, -2.8, -224.7225)
+size = Vector2(6, 42.9)
+
+[node name="CliffFall2" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("lavafall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 77.4345, -2.8, -224.7225)
+size = Vector2(5, 42.9)
+
+[node name="CliffFall3" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("lavafall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 103.4345, -2.8, -224.7225)
+size = Vector2(9, 42.9)
+
+[node name="CliffFall4" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("lavafall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16.5655, -2.8, -224.7225)
+size = Vector2(10, 42.9)
