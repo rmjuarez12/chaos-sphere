@@ -9,7 +9,9 @@ extends Node3D
 ##     Magma wells up around the fist, so there's no creeping around next to it.
 ##   Round 3: first two slams, one with each arm, while jets burn on the floor.
 ## Every blow shows on the floor before it lands. After a fall the golem keeps
-## its hits and starts its round over.
+## its hits and starts its round over. An attack the ball leaves the arena for
+## comes again, so it can't be sat out. Its curse disables the character's power
+## for as long as the ball is shut in with it.
 ## Origin: its middle, at the height of the arena's floor. It faces local +Z,
 ## where the arena's middle is `arena_distance` away.
 
@@ -24,6 +26,9 @@ signal hurt(hits: int)
 signal defeated
 ## The stage starts over: it's back under the lava.
 signal went_dormant
+## The ball has come into the arena: there's no way back until it falls or wins.
+signal ball_shut_in
+signal ball_let_out
 
 enum State { DORMANT, RISING, WAITING, AIMING, WARNING, SLAMMING, PLANTED, LIFTING, HURT, COLLAPSING, DEFEATED }
 enum Attack { WHEEL, SLAM, STUCK_SLAM }
@@ -39,6 +44,12 @@ const FIST_AT: float = 15.6
 ## Of the marks on the floor. The ball's middle inside of them is a hit.
 const MARK_HALF_WIDTH: float = 2.2
 const MARK_FIST_RADIUS: float = 3.3
+## The ball has to be this far inside before the way back closes behind it.
+const ENTRANCE_DEPTH: float = 1.0
+## Still on the arena, right at its edge.
+const EDGE_MARGIN: float = 0.6
+## Beyond the gate.
+const LET_OUT_MARGIN: float = 2.4
 const ROCK: Material = preload("res://materials/stages/golem_rock.tres")
 const MAGMA: Material = preload("res://materials/stages/lava_column.tres")
 
@@ -98,6 +109,9 @@ var _time: float = 0.0
 var _yaw: float = 0.0
 ## The arm that strikes: 0 = left (local -X), 1 = right.
 var _striking: int = 1
+var _is_ball_shut_in: bool = false
+## During this attack, so it doesn't count.
+var _has_ball_left: bool = false
 ## The arm waits until the ball is out of the way before it gets solid.
 var _is_getting_solid: bool = false
 var _wheel_direction: float = 1.0
@@ -192,6 +206,7 @@ func wake() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	_watch_ball()
 	_advance_state()
 	_turn(delta)
 	for arm: GolemArm in _arms:
@@ -235,7 +250,8 @@ func _advance_state() -> void:
 			_while_planted(share)
 		State.LIFTING:
 			if share >= 1.0:
-				_attack_index = (_attack_index + 1) % _rounds[mini(hits, _rounds.size() - 1)].size()
+				if not _has_ball_left:
+					_attack_index = (_attack_index + 1) % _rounds[mini(hits, _rounds.size() - 1)].size()
 				_enter(State.AIMING if _is_ball_ready() else State.WAITING)
 		State.HURT:
 			_set_heat(1.0 - share)
@@ -286,6 +302,7 @@ func _enter(to: State) -> void:
 			for side in 2:
 				_arms[side].move_to(_rest_pose(side), 0.8)
 		State.AIMING:
+			_has_ball_left = false
 			_choose_arm()
 			_arms[_striking].move_to(_raised_pose(), aim_time)
 			if hits == 2 and _attack_index == 0:
@@ -542,6 +559,7 @@ func _calm_down() -> void:
 ## Back at a checkpoint it waits for the ball; from the stage's start all begins
 ## anew, except in Time Attack, which has no checkpoints to come back to.
 func _on_ball_teleported() -> void:
+	_shut_in(false)
 	if state == State.DORMANT:
 		return
 	if _level != null and not _level.is_time_attack() and not _level.has_reached_checkpoint():
@@ -555,8 +573,45 @@ func _on_ball_teleported() -> void:
 
 
 func _is_ball_ready() -> bool:
-	var at: Vector3 = to_local(ball.global_position) - Vector3(0.0, 0.0, arena_distance)
-	return _is_player_in_control() and Vector2(at.x, at.z).length() < arena_radius and at.y > 0.0 and at.y < 9.0
+	return _is_player_in_control() and _is_ball_shut_in and _get_ball_distance() < arena_radius + EDGE_MARGIN \
+			and _get_ball_height() > 0.0 and _get_ball_height() < 9.0
+
+
+func _get_ball_distance() -> float:
+	var at: Vector3 = to_local(ball.global_position)
+	return Vector2(at.x, at.z - arena_distance).length()
+
+
+func _get_ball_height() -> float:
+	return to_local(ball.global_position).y
+
+
+## The way back closes behind the ball, and opens for one that got out anyway.
+func _watch_ball() -> void:
+	var distance: float = _get_ball_distance()
+	if distance > arena_radius + EDGE_MARGIN:
+		_has_ball_left = true
+	if state in [State.COLLAPSING, State.DEFEATED]:
+		var power: CharacterPower = CharacterHandling.find_power(ball)
+		if power != null:
+			power.break_curse()
+		_shut_in(false)
+	elif not _is_ball_shut_in:
+		_shut_in(_is_player_in_control() and distance < arena_radius - ENTRANCE_DEPTH and _get_ball_height() > 0.0 and _get_ball_height() < 9.0)
+	elif distance > arena_radius + LET_OUT_MARGIN and ball.is_on_ground():
+		_shut_in(false)
+
+
+func _shut_in(is_in: bool) -> void:
+	if is_in == _is_ball_shut_in:
+		return
+	_is_ball_shut_in = is_in
+	var power: CharacterPower = CharacterHandling.find_power(ball)
+	if power != null and is_in:
+		power.curse()
+	elif power != null:
+		power.lift_curse()
+	(ball_shut_in if is_in else ball_let_out).emit()
 
 
 func _is_player_in_control() -> bool:

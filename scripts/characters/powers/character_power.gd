@@ -7,11 +7,19 @@ extends Node3D
 ## Stays at the ball's position without turning with it, so effects can simply
 ## be children of the power's scene.
 
+## A boss has put its curse on it: it can't be used until that's lifted.
+signal cursed
+## For good, because the boss is beaten.
+signal curse_broken
+## Pressed in vain, because of the curse.
+signal refused
+
 const ACTION := &"power"
 
 ## 0 (empty) to 1 (full), shown in the HUD.
 var energy: float = 1.0
 var is_active: bool = false
+var is_cursed: bool = false
 var ball: Ball
 
 var _level: Level
@@ -34,9 +42,13 @@ func _ready() -> void:
 
 ## Unhandled, so the press that closes a message or menu doesn't use the power.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(ACTION) and can_use():
+	if not event.is_action_pressed(ACTION):
+		return
+	if can_use():
 		get_viewport().set_input_as_handled()
 		_use()
+	elif is_cursed:
+		refused.emit()
 
 
 func _process(_delta: float) -> void:
@@ -47,15 +59,33 @@ func can_use() -> bool:
 	return _is_in_play()
 
 
+## Also ends it if it's in use right now.
+func curse() -> void:
+	if not is_cursed:
+		is_cursed = true
+		cursed.emit()
+
+
+func lift_curse() -> void:
+	is_cursed = false
+
+
+func break_curse() -> void:
+	if is_cursed:
+		lift_curse()
+		curse_broken.emit()
+
+
 ## Full again and not in use (the ball respawned).
 func reset() -> void:
 	energy = 1.0
 	is_active = false
 
 
-## Not while the ball drops in, or is held at the goal or game over.
+## Not while the ball drops in, or is held at the goal or game over, or while
+## it's cursed.
 func _is_in_play() -> bool:
-	return not ball.freeze and (_level == null or _level.state == Level.State.PLAYING)
+	return not is_cursed and not ball.freeze and (_level == null or _level.state == Level.State.PLAYING)
 
 
 ## Pressed while it can be used. To be overridden.

@@ -104,7 +104,7 @@ func _open(time_attack: bool, with_opening: bool = false, with_finale: bool = fa
 	if not with_opening:
 		_level.start_sequence = null
 	if not with_finale:
-		var finale: AvalancheFinale = _level.get_node("AvalancheFinale")
+		var finale: ChaseFinale = _level.get_node("ChaseFinale")
 		finale.dialogue = null
 		finale.duration = 0.1
 	_falls = 0
@@ -316,7 +316,7 @@ func _test_chase() -> void:
 
 
 func _test_finale(avalanche: Avalanche) -> void:
-	var finale: AvalancheFinale = _level.get_node("AvalancheFinale")
+	var finale: ChaseFinale = _level.get_node("ChaseFinale")
 	var heading: float = _level.camera_rig.global_rotation.y
 	_check(await _wait_until(func() -> bool: return finale.dialogue.is_open, 10) and paused, "a message at the checkpoint, game paused")
 	var place: Vector3 = _level.ball.global_position

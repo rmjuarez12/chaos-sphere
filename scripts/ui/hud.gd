@@ -49,6 +49,11 @@ extends CanvasLayer
 @export_group("Power")
 ## The power's name while it can't be used.
 @export var power_empty_color: Color = Color(0.55, 0.6, 0.7)
+## In place of the power's name, while a boss's curse is on it.
+@export var power_cursed_text: String = "CURSED"
+@export var curse_text: String = "CURSED: ABILITY DISABLED"
+@export var curse_broken_text: String = "CURSE BROKEN!"
+@export var curse_color: Color = Color(0.85, 0.5, 1.0)
 
 @export_group("Coins")
 ## Counter text; first %d = collected, second = total.
@@ -69,6 +74,7 @@ extends CanvasLayer
 @export var shard_obtained_color: Color = Color(0.75, 0.9, 1.0)
 
 var _power: CharacterPower
+var _power_name: String = ""
 var _last_whole_second: int = -1
 var _message_hide_timer: SceneTreeTimer
 var _shown_health: int = -1
@@ -131,18 +137,24 @@ func _process(_delta: float) -> void:
 	if _power == null:
 		_find_power()
 		return
-	_power_bar.set_to(_power.energy)
-	_power_label.modulate = Color.WHITE if _power.is_active or _power.can_use() else power_empty_color
+	_power_bar.set_to(0.0 if _power.is_cursed else _power.energy)
+	_power_label.text = power_cursed_text if _power.is_cursed else _power_name
+	if _power.is_cursed:
+		_power_label.modulate = curse_color
+	else:
+		_power_label.modulate = Color.WHITE if _power.is_active or _power.can_use() else power_empty_color
 
 
 ## Not in _ready: the ball may come after the HUD in the stage.
 func _find_power() -> void:
 	set_process(false)
-	var handling := level.ball.get_node_or_null(^"Handling") as CharacterHandling if level != null else null
-	if handling == null or handling.power == null:
+	_power = CharacterHandling.find_power(level.ball) if level != null else null
+	if _power == null:
 		return
-	_power = handling.power
-	_power_label.text = CharacterCatalog.get_selected(self).power_name.to_upper()
+	_power_name = CharacterCatalog.get_selected(self).power_name.to_upper()
+	_power.cursed.connect(_show_notice.bind(curse_text, curse_color))
+	_power.curse_broken.connect(_show_notice.bind(curse_broken_text, healed_color))
+	_power.refused.connect(_pulse.bind(_power_label, 1.4, 0.3))
 	_power_display.show()
 	set_process(true)
 

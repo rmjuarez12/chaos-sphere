@@ -13,6 +13,8 @@ signal _shot_ended
 @export var camera_rig: CameraRig
 ## Optional.
 @export var dialogue: DialogueBox
+## Added to it for a character whose power the golem has cursed. Optional.
+@export_multiline var curse_page: String = ""
 ## Out of the way during the shot. Optional.
 @export var hud: CanvasLayer
 
@@ -69,6 +71,9 @@ func _play() -> void:
 	golem.finish_rise()
 	golem.process_mode = golem_mode
 	if dialogue != null:
+		var power: CharacterPower = CharacterHandling.find_power(golem.ball)
+		if power != null and power.is_cursed and not curse_page.is_empty():
+			dialogue.pages.append(curse_page)
 		dialogue.process_mode = Node.PROCESS_MODE_ALWAYS
 		dialogue.open()
 		await dialogue.closed

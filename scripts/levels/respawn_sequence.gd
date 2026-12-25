@@ -13,6 +13,7 @@ extends Node
 
 @export_group("Ball Drop")
 ## How far above the respawn point the ball starts (out of view at 6 m or more).
+## Under a lower roof it starts right below that.
 @export_range(0.0, 30.0, 0.1, "suffix:m") var drop_height: float = 6.5
 ## Downward speed it starts with, to keep the drop short.
 @export_range(0.0, 40.0, 0.5, "suffix:m/s") var drop_speed: float = 8.0
@@ -47,7 +48,7 @@ func play(ball: Ball, camera_rig: CameraRig, respawn_at: Transform3D) -> void:
 	await tween.finished
 
 	# 2. The ball drops in.
-	ball.reset_to(respawn_at.translated(Vector3.UP * drop_height))
+	ball.reset_to(respawn_at.translated(Vector3.UP * _get_room_above(ball, respawn_at.origin)))
 	await ball.teleported
 	ball.linear_velocity = Vector3.DOWN * drop_speed
 	ball.visible = true
@@ -59,6 +60,17 @@ func play(ball: Ball, camera_rig: CameraRig, respawn_at: Transform3D) -> void:
 			break
 	camera_rig.snap_to_target(yaw)
 	is_playing = false
+
+
+## How far up the ball can start: drop_height, or less under a roof.
+func _get_room_above(ball: Ball, place: Vector3) -> float:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = SphereShape3D.new()
+	(query.shape as SphereShape3D).radius = ball.ball_radius * 0.95
+	query.collision_mask = StagePiece.STAGE_LAYER
+	query.transform = Transform3D(Basis.IDENTITY, place + Vector3.UP * 0.1)
+	query.motion = Vector3.UP * drop_height
+	return drop_height * ball.get_world_3d().direct_space_state.cast_motion(query)[0]
 
 
 ## Climbs early: after a fall the camera is below the stage, and this way the

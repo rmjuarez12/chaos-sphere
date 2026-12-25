@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Scenery far around a stage, which doesn't count as part of its size.
 const SCENERY_GROUP: StringName = &"scenery"
+## Parts of a stage that menus don't show, e.g. what comes after a boss.
+const HIDDEN_GROUP: StringName = &"hidden_in_menus"
 
 
 ## The stage without its rules, player and menus. Its secrets (health items and
@@ -14,7 +16,8 @@ static func create(stage_scene: PackedScene) -> Node3D:
 	for node: Node in stage.find_children("*", "", true, false):
 		if node is CanvasLayer or node is Ball or node is CameraRig or node is TiltController \
 				or node is LevelTimer or node is StageSounds or node is HealthItem or node is StarShard \
-				or node is Avalanche or node is LavaGolem or node is GolemIntro:
+				or node is Chase or node is LavaGolem or node is GolemIntro \
+				or node.is_in_group(HIDDEN_GROUP):
 			node.get_parent().remove_child(node)
 			node.queue_free()
 	return stage as Node3D
@@ -33,6 +36,8 @@ static func surround(stage: Node3D, center: Vector3, distance: float) -> void:
 			# The lake that fills the crater, not the pools in the stage.
 			if other is LavaPool and (other as LavaPool).size.x >= old_radius * 2.0:
 				(other as LavaPool).size = Vector2.ONE * (wall.radius + CraterWall.BULGE) * 2.0
+				var lake := other as LavaPool
+				lake.global_position = Vector3(wall.global_position.x, lake.global_position.y, wall.global_position.z)
 
 
 ## The space the stage takes up. It has to be in the tree.

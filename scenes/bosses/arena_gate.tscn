@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/arena_gate.gd" id="1_gate"]
+[ext_resource type="AudioStream" path="res://assets/audio/golem_slam.wav" id="2_slam"]
+
+[node name="ArenaGate" type="StaticBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_gate")
+size = Vector3(3.96, 7, 1.2)
+open_duration = 1.0
+close_duration = 0.35
+close_sound = ExtResource("2_slam")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+unit_size = 15.0
+max_distance = 80.0
+bus = &"Sounds"
