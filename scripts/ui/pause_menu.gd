@@ -2,6 +2,7 @@ class_name PauseMenu
 extends CanvasLayer
 ## Pause menu: the "pause" action (Esc, P, gamepad Start) opens and closes it,
 ## ui_cancel (gamepad B) closes it too. Freezes the whole game while open.
+## The controls are shown along the bottom of the screen.
 ## The level decides when pausing is allowed and what retrying and
 ## restarting mean.
 
@@ -41,6 +42,7 @@ var is_open: bool = false
 @onready var _rows: VBoxContainer = %Rows
 @onready var _cursor: MenuCursor = %Cursor
 @onready var _panel: Control = %Panel
+@onready var _control_hints: ControlHints = %ControlHints
 @onready var _options_menu: OptionsMenu = %OptionsMenu
 
 
@@ -154,11 +156,13 @@ func _on_restart_pressed() -> void:
 func _on_options_pressed() -> void:
 	MenuSounds.accept(self)
 	_panel.hide()
+	_control_hints.hide()
 	_options_menu.open()
 
 
 func _on_options_closed() -> void:
 	_panel.show()
+	_control_hints.show()
 	_options_button.grab_focus()
 
 
