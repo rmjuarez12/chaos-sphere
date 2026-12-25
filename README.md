@@ -27,7 +27,7 @@ Collect every coin to unlock the portal, then roll into it before the time runs 
 | | Speed | Brake | Weight | Air | Ability |
 |---|---|---|---|---|---|
 | **Bolt** | 5 | 2 | 4 | 3 | **Charge:** a boost forward that also breaks a fall |
-| **Pip** | 3 | 4 | 1 | 5 | **Wind:** lifts the ball up while held, then has to recharge fully after landing |
+| **Pip** | 3 | 4 | 1 | 5 | **Wind:** lifts the ball up while held, then has to recharge fully, starting 2 seconds after landing |
 
 ### Controls
 
