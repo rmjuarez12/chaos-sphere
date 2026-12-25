@@ -75,7 +75,20 @@ float flame_drop(vec2 p, float size) {
 	return max(outer, -heart) * size * 0.7;
 }
 
-// 0 compass star, 1 gear, 2 rose window, 3 gothic cross, 4 magic circle, 5 snowflake, 6 flame
+// A leaf on a short stalk, with a hollow midrib and veins. Its tip is toward -y.
+float jungle_leaf(vec2 p, float size) {
+	p /= size;
+	float up = clamp((0.62 - p.y) / 1.62, 0.0, 1.0);
+	float wide = 0.62 * pow(sin(PI * pow(up, 0.75)), 0.8);
+	float blade = max(abs(p.x) - wide, max(p.y - 0.62, -1.0 - p.y));
+	float rib = max(abs(p.x) - 0.05, -0.72 - p.y);
+	float vein = abs(fract((p.y + abs(p.x) * 0.9) * 2.4 + 0.2) - 0.5) / 2.4 - 0.035;
+	blade = max(blade, -min(rib, max(vein, abs(p.x) - 0.42)));
+	float stalk = max(abs(p.x) - 0.07, max(p.y - 1.0, 0.5 - p.y));
+	return min(blade, stalk) * size * 0.7;
+}
+
+// 0 compass star, 1 gear, 2 rose window, 3 gothic cross, 4 magic circle, 5 snowflake, 6 flame, 7 leaf
 float motif_shape(int motif, vec2 p, float size) {
 	if (motif == 1) return gear(p, size);
 	if (motif == 2) return rose_window(p, size);
@@ -83,6 +96,7 @@ float motif_shape(int motif, vec2 p, float size) {
 	if (motif == 4) return magic_circle(p, size);
 	if (motif == 5) return snowflake(p, size);
 	if (motif == 6) return flame_drop(p, size);
+	if (motif == 7) return jungle_leaf(p, size);
 	return compass_star(p, size);
 }
 

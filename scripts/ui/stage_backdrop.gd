@@ -24,7 +24,8 @@ static func create(stage_scene: PackedScene) -> Node3D:
 
 
 ## Makes the scenery around the stage wide enough for a camera going around
-## `center` at this distance: it should never see a crater from the outside.
+## `center` at this distance: it should never see a crater from the
+## outside, or have trees in the way.
 static func surround(stage: Node3D, center: Vector3, distance: float) -> void:
 	for node: Node in stage.find_children("*", "MeshInstance3D", true, false):
 		var wall := node as CraterWall
@@ -38,6 +39,10 @@ static func surround(stage: Node3D, center: Vector3, distance: float) -> void:
 				(other as LavaPool).size = Vector2.ONE * (wall.radius + CraterWall.BULGE) * 2.0
 				var lake := other as LavaPool
 				lake.global_position = Vector3(wall.global_position.x, lake.global_position.y, wall.global_position.z)
+	for node: Node in stage.find_children("*", "Node3D", true, false):
+		if node is JungleForest:
+			var forest := node as JungleForest
+			forest.surround(((center - forest.global_position) * Vector3(1.0, 0.0, 1.0)).length() + distance)
 
 
 ## The space the stage takes up. It has to be in the tree.

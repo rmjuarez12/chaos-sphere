@@ -54,9 +54,7 @@ var phase: Phase = Phase.CALM
 
 var _time: float = 0.0
 var _has_thrown: bool = false
-## The ball while it's in the air, and how long that may take at most.
-var _flying_ball: Ball
-var _flight_left: float = 0.0
+var _ball_throw := BallThrow.new()
 ## 0 = calm, 1 = full height.
 var _water_size: float = 0.0
 
@@ -80,13 +78,7 @@ func _ready() -> void:
 
 ## The velocity that takes a ball from here to where it should land.
 func get_launch_velocity(from: Vector3, gravity: float) -> Vector3:
-	var up_speed: float = sqrt(2.0 * gravity * (rise + clearance))
-	var landing: Vector3 = global_position - global_basis.z.normalized() * carry
-	return Vector3.UP * up_speed + (landing - from) * Vector3(1.0, 0.0, 1.0) / _get_air_time(gravity)
-
-
-func _get_air_time(gravity: float) -> float:
-	return sqrt(2.0 * (rise + clearance) / gravity) + sqrt(2.0 * clearance / gravity)
+	return BallThrow.get_velocity(from, global_position - global_basis.z.normalized() * carry, rise, clearance, gravity)
 
 
 func _physics_process(delta: float) -> void:
@@ -98,8 +90,7 @@ func _physics_process(delta: float) -> void:
 		now = Phase.WARNING
 	if now != phase:
 		_set_phase(now)
-	if _flying_ball != null:
-		_hold_steering(delta)
+	_ball_throw.update(delta)
 	if phase != Phase.ERUPTING or _has_thrown:
 		return
 	for body: Node3D in get_overlapping_bodies():
@@ -127,23 +118,10 @@ func _set_phase(to: Phase) -> void:
 
 func _throw(ball: Ball) -> void:
 	_has_thrown = true
-	ball.linear_velocity = get_launch_velocity(ball.global_position, ball.gravity_strength)
-	_flying_ball = ball
-	_flight_left = _get_air_time(ball.gravity_strength) + 0.2
-	ball.boosted.emit()
+	_ball_throw.steering = steering
+	_ball_throw.start(ball, get_launch_velocity(ball.global_position, ball.gravity_strength),
+		BallThrow.get_air_time(rise, clearance, ball.gravity_strength))
 	launched.emit(ball)
-
-
-## Takes back part of the sideways pull of the tilt until the ball lands.
-func _hold_steering(delta: float) -> void:
-	_flight_left -= delta
-	var is_rising: bool = _flying_ball.linear_velocity.y > 1.0  # still touching the floor as it leaves
-	if _flight_left <= 0.0 or _flying_ball.freeze or (_flying_ball.is_on_ground() and not is_rising):
-		_flying_ball = null
-		return
-	var pull: Vector3 = _flying_ball.gravity_direction * Vector3(1.0, 0.0, 1.0) \
-			* _flying_ball.gravity_strength * _flying_ball.air_control
-	_flying_ball.apply_central_force(-pull * (1.0 - steering) * _flying_ball.mass)
 
 
 func _show_water() -> void:

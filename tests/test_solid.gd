@@ -14,12 +14,12 @@ const PASSABLE: PackedStringArray = [
 	"coin.tscn:", "health_item.tscn:", "star_shard.tscn:",
 	# Lines to cross, and light.
 	"goal.tscn:Ribbon", "checkpoint.tscn:Line",
-	# Flat on the floor, or loose.
-	"snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "lava_leak.tscn:", "geyser.tscn:Spring", "boost_pad.tscn:Panel",
+	# Flat on the floor, loose, or just thin leaves.
+	"jungle_fern.tscn:", "snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "lava_leak.tscn:", "geyser.tscn:Spring", "boost_pad.tscn:Panel",
 	# They cut, instead of being in the way.
 	"sweeper.tscn:Blades",
 	# Far away.
-	"crater_wall.tscn:",
+	"crater_wall.tscn:", "jungle_forest.tscn:", "lost_temple.tscn:",
 ]
 const DIRECTIONS: int = 12
 ## Machines may let the ball through for a moment while they move.
