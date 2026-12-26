@@ -1,7 +1,7 @@
 class_name FloodIntro
 extends Node
-## Scene for when a flood of lava sets off behind the ball: a message, then a look
-## back at the lava as it bursts in, and round to the usual view. The game is
+## Scene for when a flood of lava sets off behind the ball, or another Chase: a message,
+## then a look back at the lava as it bursts in, and round to the usual view. The game is
 ## paused meanwhile, so the ball rolls on exactly as it was afterwards. Plays once
 ## per load of the stage, and not in Time Attack.
 ## Accept skips it, except for the message, which it moves on.
@@ -24,6 +24,8 @@ signal _shot_ended
 @export_range(0.1, 10.0, 0.05, "suffix:s") var turn_duration: float = 0.8
 ## Where the camera stands, seen from the ball: to the right, up and ahead of it.
 @export var camera_offset := Vector3(1.9, 1.3, -3.6)
+## What it looks at, seen from the ball the same way.
+@export var look_offset := Vector3(0.0, 0.9, 4.0)
 ## How far the rumble shakes the camera.
 @export_range(0.0, 1.0, 0.01, "suffix:m") var shake: float = 0.09
 
@@ -103,7 +105,7 @@ func _shoot(duration: float, show_shot: Callable) -> void:
 ## From ahead of the ball, back at the lava that comes after it.
 func _show_burst(progress: float) -> void:
 	chase.show_at(lerpf(chase.start_front, end_front, smoothstep(0.15, 1.0, progress)))
-	_look(camera_offset + Vector3.FORWARD * 1.5 * progress, Vector3(0.0, 0.9, 4.0), smoothstep(0.1, 0.4, progress))
+	_look(camera_offset + Vector3.FORWARD * 1.5 * progress, look_offset, smoothstep(0.1, 0.4, progress))
 
 
 ## Over the ball to behind it, where the camera is in play. Close by in between, as
@@ -115,7 +117,7 @@ func _show_turn(progress: float, heading: float) -> void:
 	var angle: float = lerp_angle(atan2(from.x, from.z), atan2(back.x, back.z), turn)
 	var distance: float = lerpf(Vector2(from.x, from.z).length(), camera_rig.follow_distance, turn) * (1.0 - 0.7 * sin(turn * PI))
 	_look(Vector3(sin(angle) * distance, lerpf(from.y, camera_rig.follow_height, turn) + 0.8 * sin(turn * PI), cos(angle) * distance),
-		Vector3(0.0, 0.9, 4.0).lerp(Vector3.UP * camera_rig.look_height, turn), 1.0 - turn)
+		look_offset.lerp(Vector3.UP * camera_rig.look_height, turn), 1.0 - turn)
 
 
 ## Both seen from the ball.

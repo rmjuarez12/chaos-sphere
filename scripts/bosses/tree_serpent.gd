@@ -688,7 +688,11 @@ func _on_ball_teleported() -> void:
 		_go_dormant()
 	elif state == State.DYING:
 		_time = _get_duration()
-	elif state != State.DEFEATED:
+	elif state == State.DEFEATED:
+		# Without checkpoints the ball has to come through here once more.
+		if _level != null and _level.is_time_attack():
+			ball_let_out.emit()
+	else:
 		if is_fight_lost:
 			hits = 0
 			_pips.value = _rounds.size()

@@ -6,9 +6,13 @@ extends SceneTree
 ## behind the ball and climbs away at the end, and that nothing cuts into anything else.
 ## Then the fight inside the tree: the bot wins it, also in Time Attack, every attack can
 ## be dodged, and its rules, curse and opening scene work.
+## Then the way out of the falling tree: the bot escapes, seeing what gives way or comes
+## down only once it does; the pieces fall behind the ball, and come back for another try.
 ## Run: godot --headless --path . --script res://tests/test_jungle_05.gd
 ## Add "-- run", "-- time", "-- opening", "-- chase", "-- clash", "-- fly",
-## "-- fight", "-- fighttime", "-- rules", "-- smooth", "-- lost", "-- curse" or "-- scene" to run just some of them, "log" for more details.
+## "-- fight", "-- fighttime", "-- rules", "-- smooth", "-- lost", "-- curse",
+## "-- scene", "-- escape", "-- escapetime", "-- collapse", "-- shortcut" or "-- finale" to
+## run just some of them, "log" for more details.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 ## Frames until the bot reacts to what it sees.
@@ -20,6 +24,7 @@ var _level: Level
 var _bot: StageBot
 var _serpent: SerpentChase
 var _boss: TreeSerpent
+var _collapse: TreeCollapse
 var _strikes: int = 0
 ## Frames since the bot could see where the attack goes.
 var _seen_for: int = 0
@@ -38,6 +43,8 @@ func _initialize() -> void:
 		"chase": _test_chase, "clash": _test_clashes, "fly": _test_flying,
 		"fight": _test_fight.bind(false), "fighttime": _test_fight.bind(true), "rules": _test_rules,
 		"smooth": _test_smooth_floor, "lost": _test_lost_fight, "curse": _test_curse, "scene": _test_scene,
+		"escape": _test_escape.bind(false), "escapetime": _test_escape.bind(true), "collapse": _test_collapse,
+		"shortcut": _test_shortcuts, "finale": _test_finale,
 	}
 	var chosen: Array = tests.keys().filter(func(n: String) -> bool: return only.has(n))
 	for test: String in tests.keys() if chosen.is_empty() else chosen:
@@ -313,8 +320,11 @@ func _test_fight(is_time_attack: bool) -> void:
 		await _fight()
 		_check(_boss.state == TreeSerpent.State.DEFEATED and _bot.falls == 0, "bot wins (%d) in %.0f s, struck %d time(s)" % [seed_value, _level.level_timer.elapsed_time, _strikes])
 		_check(_strikes == 0, "dodging everything")
-		await _leave()
-		_check(_bot.completed == 1, "then out at the back")
+		await _wait(90)
+		_bot.speed = 6.0
+		await _bot.go(_in_tree(0.0, -6.0))
+		await _bot.go(_in_tree(0.0, -15.0))
+		_check(_bot.falls == 0 and _flat(_level.ball.global_position - _in_tree(0.0, -15.0)) < 1.0, "then out at the back")
 		await _close()
 
 
@@ -399,9 +409,194 @@ func _leave() -> void:
 	await _wait(90)
 	_bot.speed = 6.0
 	await _bot.go(_in_tree(0.0, -6.0))
-	await _bot.go(_in_tree(0.0, -17.0))
+	await _bot.go(_in_tree(0.0, -15.0))
+	await _run_out()
 	await _bot.go((_level.get_node("Goal") as Node3D).global_position)
 	_bot.release()
+
+
+## Out of the falling tree, or until it falls.
+func _run_out() -> void:
+	var way: Curve3D = _collapse.way
+	var end: float = way.get_closest_offset(_collapse.get_edge())
+	# When the bot saw each thing move for the first time.
+	var seen: Dictionary[Object, int] = {}
+	var frame: Array[int] = [0]
+	_least_lead = INF
+	var is_over := func() -> bool: return _bot.falls > 0 or _collapse.has_escaped()
+	while not is_over.call() and _level.state == Level.State.PLAYING and frame[0] < 4000:
+		var until: int = frame[0] + 400
+		await _bot.follow(func() -> Vector3:
+				frame[0] += 1
+				return _steer_out(way, end, seen, frame[0]),
+			func() -> bool: return is_over.call() or frame[0] > until)
+	if _bot.falls == 0:
+		await _bot.dash((_level.get_node("Stage/Haven") as Node3D).global_position, 9.0)
+	_bot.speed = 6.0
+
+
+func _steer_out(way: Curve3D, end: float, seen: Dictionary[Object, int], frame: int) -> Vector3:
+	var ball: Vector3 = _level.ball.global_position
+	var at: float = way.get_closest_offset(ball)
+	var pace: float = (_level.ball.linear_velocity * Vector3(1, 0, 1)).length()
+	if _collapse.is_moving and _collapse.get_lead() < _least_lead:
+		_least_lead = _collapse.get_lead()
+		_least_at = ball
+	if OS.get_cmdline_user_args().has("log") and frame % 60 == 0:
+		print("       %.0f m, lead %.1f, %.1f m/s at %s" % [at, _collapse.get_lead(), pace, ball])
+	var aside: float = 0.0
+	var nearest: float = INF
+	for piece: TreeCollapse.Piece in _collapse._pieces:
+		if piece.early > 0.0 and piece.state != TreeCollapse.PieceState.SOLID and piece.to > at - 0.5:
+			if not seen.has(piece):
+				seen[piece] = frame
+			if frame - seen[piece] > REACTION and piece.from - at < nearest:
+				nearest = piece.from - at
+				var body := piece.body as NarrowBridge
+				var middle: Vector3 = piece.rest * (body._centre_line_transform(body.length * 0.5).origin)
+				aside = -signf(_side_of(way, middle)) * 1.3
+	for timber: FallingTimber in _collapse._timbers:
+		if (timber.is_falling or timber.has_fallen) and _collapse._places[timber] > at - 0.8:
+			if not seen.has(timber):
+				seen[timber] = frame
+			if frame - seen[timber] > REACTION and _collapse._places[timber] - at < nearest:
+				nearest = _collapse._places[timber] - at
+				aside = -signf(_side_of(way, timber._rest.origin)) * 1.7
+	_bot.speed = 12.0 if at > end - 10.0 else 9.0
+	var next: float = minf(at + 2.5 + pace * 0.38, end + 0.1)
+	var place: Vector3 = way.sample_baked(next) + _across(way, minf(next, end - 1.0)) * aside
+	var offset: Vector3 = (place - ball) * Vector3(1, 0, 1)
+	return ball + offset.normalized() * maxf(offset.length(), 7.0)
+
+
+func _across(way: Curve3D, at: float) -> Vector3:
+	return ((way.sample_baked(at + 0.6) - way.sample_baked(maxf(at - 0.6, 0.0))) * Vector3(1, 0, 1)).normalized().cross(Vector3.UP)
+
+
+## How far to the right of the way.
+func _side_of(way: Curve3D, place: Vector3) -> float:
+	var at: float = way.get_closest_offset(place)
+	return (place - way.sample_baked(at)).dot(_across(way, at))
+
+
+## As if the serpent had been beaten, at the checkpoint after it.
+func _go_to_way_out() -> void:
+	await _enter_arena()
+	await _beat()
+	await _wait(100)
+	_bot.falls = 0
+	await _put_ball_quietly(_in_tree(0.0, -13.0))
+	await _wait(5)
+
+
+func _test_escape(is_time_attack: bool) -> void:
+	print("  -- out of the falling tree%s" % [", in Time Attack" if is_time_attack else ""])
+	await _open(is_time_attack)
+	await _go_to_way_out()
+	var start: float = _level.level_timer.elapsed_time
+	var damage: int = _level.damage_taken
+	await _bot.go(_in_tree(0.0, -15.0))
+	await _run_out()
+	_check(_bot.falls == 0 and _collapse.has_escaped() and _level.damage_taken == damage, "bot gets out in %.1f s" % (_level.level_timer.elapsed_time - start))
+	_check(_least_lead < 12.0 and _least_lead > 2.0, "the tree keeps the pressure on (%.1f m behind at the least, at %s)" % [_least_lead, _least_at])
+	await _bot.go((_level.get_node("Goal") as Node3D).global_position)
+	_check(_bot.completed == 1, "and reaches the goal")
+	await _close()
+
+
+func _test_collapse() -> void:
+	print("  -- the falling tree")
+	await _open(false)
+	var music: GameMusic = root.get_node("MusicAudio")
+	_check(not (_level.get_node("Stage/Escape/Chunk1") as Node3D).visible and not _collapse.is_moving, "all in one piece at first")
+	await _go_to_way_out()
+	var checkpoint: Node3D = _level.get_node("Stage/WayOutCheckpoint")
+	await _put_ball(checkpoint.global_position + Vector3.UP * 0.8)
+	await _wait(10)
+	_check(_level._active_checkpoint == checkpoint and not _collapse.is_moving, "a checkpoint on the way out, and time to look around")
+	await _put_ball(_collapse.way.sample_baked(_collapse.set_off_at + 1.0) + Vector3.UP * 0.8)
+	_check(await _wait_until(func() -> bool: return _collapse.is_moving, 60) and music.current_track == GameMusic.Track.DANGER, "a little further it all comes down, with the danger music")
+	_check(_collapse.get_lead() > 9.0, "%.0f m behind the ball" % _collapse.get_lead())
+	_check(await _wait_until(func() -> bool: return _bot.falls == 1, 900), "a ball that dawdles goes down with it")
+	_level.level_timer.stop()
+	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
+	await _wait(5)
+	_check(_flat(_level.ball.global_position - checkpoint.global_position) < 1.5 and _boss.state == TreeSerpent.State.DEFEATED, "and is back on the way out, the serpent stays beaten")
+	_check(_collapse._pieces.all(func(piece: TreeCollapse.Piece) -> bool: return piece.state == TreeCollapse.PieceState.SOLID and piece.body.collision_layer != 0 and piece.body.visible)
+		and _collapse._timbers.all(func(timber: FallingTimber) -> bool: return not timber.visible), "everything is back in place")
+	# What gives way ahead has gone before the ball is there, what comes down has landed.
+	for piece: TreeCollapse.Piece in _collapse._pieces:
+		if piece.early > 0.0:
+			_check(piece.early / 14.0 > _collapse.early_shake_time, "%s is gone before the fastest ball gets there" % piece.body.name)
+	for timber: FallingTimber in _collapse._timbers:
+		_check(timber.trigger_distance / 14.0 > timber.drop_time, "%s has landed before the fastest ball gets there" % timber.name)
+	# Out of HP here: back here, not to the fight.
+	_level.game_over_menu = null
+	_level.game_over_delay = 0.3
+	_level._take_hit_damage(100)
+	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
+	await _wait(5)
+	_check(_flat(_level.ball.global_position - checkpoint.global_position) < 1.5 and _boss.state == TreeSerpent.State.DEFEATED, "the same after a game over")
+	# From the very start.
+	_level.restart_stage(100)
+	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
+	await _wait(5)
+	_check(_boss.state == TreeSerpent.State.DORMANT and not _collapse.is_moving, "starting over brings it all back")
+	await _close()
+
+	# Time Attack has no checkpoints: the way through the tree has to be open again.
+	await _open(true)
+	await _go_to_way_out()
+	await _put_ball(_level.spawn_point.global_position)
+	await _wait(120)
+	_check(not _is_blocked(_in_tree(0.2, 18.0), _in_tree(0.2, 11.0)) and not _is_blocked(_in_tree(0.2, -12.0), _in_tree(0.2, -15.0)), "in Time Attack the tree is open after a fall")
+	await _close()
+
+
+## Pip at speed from each part of the escape: he can cut a corner, not skip most of it.
+func _test_shortcuts() -> void:
+	print("  -- Pip on the way out")
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "pip"
+	await _open(true)
+	_serpent.process_mode = Node.PROCESS_MODE_DISABLED
+	_collapse.process_mode = Node.PROCESS_MODE_DISABLED
+	var haven: Vector3 = (_level.get_node("Stage/Haven") as Node3D).global_position
+	for at: float in [44.0, 64.0, 87.0, 98.0, 110.0, 140.0]:
+		var nearest: float = INF
+		for delay: float in [0.0, 0.4]:
+			var landed: Vector3 = await _fly(_collapse.way.sample_baked(at), haven, delay)
+			if landed != Vector3.INF:
+				nearest = minf(nearest, _flat(landed - haven))
+		_check(nearest > 13.0, "from %.0f m he doesn't get to the end (%.0f m short)" % [at, nearest])
+	progress.selected_character = chosen
+	await _close()
+
+
+func _test_finale() -> void:
+	print("  -- the scenes around the escape")
+	await _open(false, false, true)
+	(_level.get_node("BossIntro") as TreeSerpentIntro)._has_played = true
+	var intro: FloodIntro = _level.get_node("CollapseIntro")
+	var finale: ChaseFinale = _level.get_node("CollapseFinale")
+	await _go_to_way_out()
+	await _put_ball(_collapse.way.sample_baked(_collapse.set_off_at + 1.0) + Vector3.UP * 0.8)
+	_check(await _wait_until(func() -> bool: return intro.dialogue.is_open and paused, 120), "a message as the tree begins to crack")
+	intro.dialogue.close()
+	_check(await _wait_until(func() -> bool: return intro.is_playing, 30), "then a look back at it")
+	_check(await _wait_until(func() -> bool: return not paused, 400), "and off we go")
+	_check(_collapse.get_lead() > 9.0, "with %.0f m to spare" % _collapse.get_lead())
+	await _put_ball((_level.get_node("Stage/HavenCheckpoint") as Node3D).global_position + Vector3.UP * 0.8)
+	_check(await _wait_until(func() -> bool: return finale.dialogue.is_open, 120), "a message on safe ground")
+	finale.dialogue.close()
+	_check(await _wait_until(func() -> bool: return finale.is_playing, 30), "then a look back")
+	_check(await _wait_until(func() -> bool: return not paused, 600), "and play goes on")
+	_check(_collapse.get_tree_middle().y < _boss.ball.global_position.y - 10.0, "the tree is down")
+	await _put_ball((_level.get_node("Stage/HavenCheckpoint") as Node3D).global_position + Vector3.UP * 0.8)
+	await _wait(5)
+	_check(_collapse.get_tree_middle().y < _boss.ball.global_position.y - 10.0 and not (_level.get_node("Stage/Escape/Limb1") as Node3D).visible, "and stays down after a respawn there")
+	await _close()
 
 
 func _in_tree(right: float, back: float) -> Vector3:
@@ -654,6 +849,9 @@ func _open(time_attack: bool, with_opening: bool = false, with_scene: bool = fal
 		_level.start_sequence = null
 	_serpent = _level.get_node("Serpent")
 	_boss = _level.get_node("Stage/Boss")
+	_collapse = _level.get_node("TreeCollapse")
+	(_level.get_node("CollapseIntro") as FloodIntro)._has_played = not with_scene
+	(_level.get_node("CollapseFinale") as ChaseFinale)._has_played = not with_scene
 	(_level.get_node("BossIntro") as TreeSerpentIntro)._has_played = not with_scene
 	_strikes = 0
 	_boss.struck.connect(func(_ball: Ball) -> void: _strikes += 1)
