@@ -119,6 +119,16 @@ signal boosted
 ## Impacts with bodies in this group count as being hit by them (e.g. sweepers).
 @export var hitter_group: StringName = &"hitter"
 
+@export_group("Seams")
+## The solver trips over the joints between floor pieces (and between the segments of
+## a curved one) as if they had an edge, so the ball hops. With this on, it rolls
+## straight on wherever the floor does. Landings, steps and slopes are as usual.
+@export var smooths_seams: bool = false
+## A ball that came down faster than this has landed, and may bounce.
+@export_range(0.0, 10.0, 0.1, "suffix:m/s") var seam_max_fall_speed: float = 1.2
+## A faster hop than this is no seam: something threw the ball.
+@export_range(0.0, 10.0, 0.1, "suffix:m/s") var seam_max_hop_speed: float = 4.0
+
 @export_group("Ground Check")
 ## Contacts steeper than this (relative to gravity) are walls, not ground.
 @export_range(0.0, 89.0, 0.5, "suffix:°") var ground_max_angle: float = 60.0
@@ -218,6 +228,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		return
 
 	_detect_impact(state)
+	if smooths_seams:
+		_smooth_seam(state)
 	state.linear_velocity += (gravity_direction * gravity_strength + _handling_push(state.linear_velocity)) * state.step
 	_apply_flat_ground_braking(state)
 	_apply_surface_resistance(state)
@@ -225,6 +237,34 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		state.linear_velocity = state.linear_velocity.limit_length(max_speed)
 	_velocity_after_forces = state.linear_velocity
 	_spin_after_forces = state.angular_velocity
+
+
+## Takes away a hop that nothing in the floor explains: it is even, below the ball and
+## a bit ahead of it.
+func _smooth_seam(state: PhysicsDirectBodyState3D) -> void:
+	if state.get_contact_count() == 0:
+		return
+	var below: Dictionary = _find_floor(state, Vector3.ZERO)
+	if below.is_empty():
+		return
+	var normal: Vector3 = below["normal"]
+	var hop: float = state.linear_velocity.dot(normal)
+	if hop < 0.05 or hop > seam_max_hop_speed or _velocity_after_forces.dot(normal) < -seam_max_fall_speed:
+		return
+	var along: Vector3 = state.linear_velocity - normal * hop
+	var ahead: Dictionary = _find_floor(state, along.normalized() * ball_radius * 0.7)
+	if ahead.is_empty() or normal.dot(ahead["normal"]) < 0.999 \
+			or absf(normal.dot((ahead["position"] as Vector3) - (below["position"] as Vector3))) > 0.02:
+		return
+	state.linear_velocity = along
+
+
+## The solid, unmoving floor right below the ball, or below a place beside its middle.
+func _find_floor(state: PhysicsDirectBodyState3D, offset: Vector3) -> Dictionary:
+	var from: Vector3 = state.transform.origin + offset
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * ball_radius * 1.6, collision_mask, [get_rid()])
+	var found: Dictionary = state.get_space_state().intersect_ray(query)
+	return found if not found.is_empty() and found["collider"] is StagePiece else {}
 
 
 ## What the Handling settings and the floor's surface add to (or take from) the

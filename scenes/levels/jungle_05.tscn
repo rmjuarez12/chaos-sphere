@@ -35,11 +35,14 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/round_floor.tscn" id="round"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/hollow_tree.tscn" id="hollow"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/serpent_chase.tscn" id="serpent"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/tree_serpent.tscn" id="boss"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/root_gate.tscn" id="roots"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/fireflies.tscn" id="fireflies"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_tree.tscn" id="tree"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_fern.tscn" id="fern"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_forest.tscn" id="forest"]
 [ext_resource type="Material" path="res://materials/stages/jungle_moss.tres" id="moss"]
+[ext_resource type="Script" path="res://scripts/bosses/tree_serpent_intro.gd" id="bossintro"]
 
 [sub_resource type="Curve3D" id="SerpentWay"]
 bake_interval = 0.4
@@ -61,10 +64,12 @@ goal_sequence = NodePath("GoalSequence")
 results_screen = NodePath("ResultsScreen")
 game_over_menu = NodePath("GameOverMenu")
 level_timer = NodePath("LevelTimer")
-s_rank_time = 60.0
+s_rank_time = 130.0
 stage_id = "jungle_serpent"
 next_level_path = "res://scenes/ui/ending_screen.tscn"
 next_button_text = "Continue"
+retries_from_checkpoint = true
+fire_damage = 15
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("sky")
@@ -78,6 +83,7 @@ reference_camera = NodePath("../CameraRig")
 
 [node name="Ball" parent="." instance=ExtResource("2_ball")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+smooths_seams = true
 
 [node name="CameraRig" parent="." node_paths=PackedStringArray("target", "tilt_controller") instance=ExtResource("5_camera")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
@@ -95,7 +101,7 @@ asleep_front = 26
 [node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
-time_limit = 240.0
+time_limit = 420.0
 
 [node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
 level = NodePath("..")
@@ -121,7 +127,7 @@ level = NodePath("..")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -9)
 
 [node name="Goal" parent="." instance=ExtResource("6_goal")]
-transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 38.0592, -5.8582, -184.6314)
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 38.5136, -5.8582, -206.3266)
 
 [node name="FallZone" parent="." instance=ExtResource("7_fall")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.8621, -24, -74.8018)
@@ -139,6 +145,20 @@ speed = 7.2
 warning_distance = 14.0
 longest_lead = 14.0
 coiled_until = 61.6949
+
+[node name="BossDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "It's inside the tree!"
+pages = PackedStringArray("It hides behind the walls and strikes from the [color=#ffd94d]holes[/color]. Watch for its [color=#ffd94d]eyes[/color]. When it [color=#ff5a3d]pulls back[/color], get out of the way!", "When its fangs get [color=#ffd94d]stuck in the floor[/color], take a run-up and [color=#59fff2]ram its head[/color], as hard as you can!", "And those roots just [color=#ff5a3d]closed the way back[/color]...")
+close_text = "Let's do this!"
+
+[node name="BossIntro" type="Node" parent="." node_paths=PackedStringArray("serpent", "chase", "camera_rig", "dialogue", "hud")]
+script = ExtResource("bossintro")
+serpent = NodePath("../Stage/Boss")
+chase = NodePath("../Serpent")
+camera_rig = NodePath("../CameraRig")
+dialogue = NodePath("../BossDialogue")
+curse_page = "Huh? The [color=#c98aff]serpent's curse[/color] has [color=#ff5a3d]disabled your ability[/color]! It won't come back until that thing is beaten. We'll have to win this by rolling!"
+hud = NodePath("../Hud")
 
 [node name="Forest" parent="." instance=ExtResource("forest")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.8621, -46, -74.8018)
@@ -997,6 +1017,7 @@ radius = 15
 height = 30
 depth = 50
 opening = Vector2(9.5, 9)
+back_opening = Vector2(8, 8)
 
 [node name="HollowCrown" parent="Stage" instance=ExtResource("tree")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.9963, 24.1418, -181.6321)
@@ -1005,6 +1026,50 @@ height = 2
 depth = 1.5
 crown_radius = 26
 tree_seed = 17
+
+[node name="Boss" parent="Stage" node_paths=PackedStringArray("ball") instance=ExtResource("boss")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 37.9963, -5.8582, -181.6321)
+ball = NodePath("../../Ball")
+
+[node name="Entrance" parent="Stage" node_paths=PackedStringArray("serpent") instance=ExtResource("roots")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 37.9963, -5.8582, -181.6321)
+serpent = NodePath("../Boss")
+width = 9.4
+height = 8.4
+
+[node name="WayOut" parent="Stage" node_paths=PackedStringArray("serpent") instance=ExtResource("roots")]
+transform = Transform3D(-0.9998, 0, 0.0209, 0, 1, 0, -0.0209, 0, -0.9998, 37.9963, -5.8582, -181.6321)
+serpent = NodePath("../Boss")
+role = 1
+width = 7.9
+height = 7.4
+
+[node name="Checkpoint" parent="Stage" instance=ExtResource("checkpoint")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 37.7534, -5.8582, -170.0346)
+width = 11
+min_time = 150
+
+[node name="ExitLedge" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 38.3251, -5.8582, -197.3286)
+length = 12
+width = 6
+thickness = 1
+
+[node name="ExitLedgeLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 35.2363, -5.8582, -197.8934)
+length = 11.5
+
+[node name="ExitLedgeRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 41.4349, -5.8582, -197.7636)
+length = 11.5
+
+[node name="Stump14" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.4927, -7.8082, -205.3269)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
 
 [node name="Tree1" parent="Stage" instance=ExtResource("tree")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.0596, 0, -156.7504)

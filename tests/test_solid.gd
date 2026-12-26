@@ -24,6 +24,8 @@ const PASSABLE: PackedStringArray = [
 	"sweeper.tscn:Blades",
 	# It swallows the ball as soon as it touches it.
 	"serpent_chase.tscn:",
+	# The head while it moves: swallows, too, or strikes. Stuck in the floor it is solid (see test_jungle_05).
+	"serpent_head.tscn:",
 	# Far away.
 	"crater_wall.tscn:", "jungle_forest.tscn:", "lost_temple.tscn:",
 ]

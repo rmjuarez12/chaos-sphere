@@ -8,9 +8,8 @@ extends Chase
 ## way is the floor below it.
 
 const RINGS: int = 72
-const CORNERS: int = 14
 ## The head reaches this far back from the front.
-const HEAD_LENGTH: float = 2.6
+const HEAD_LENGTH: float = SerpentHead.LENGTH
 
 @export_group("Look")
 ## At its thickest.
@@ -33,16 +32,13 @@ var rear_height: float = NAN
 ## And open its mouth: 0 to 1. NAN = as usual.
 var gape: float = NAN
 
-var _mesh := ArrayMesh.new()
-var _indices := PackedInt32Array()
-var _uvs := PackedVector2Array()
+var _distances := PackedFloat32Array()
 var _head_height: float = 0.0
 var _mouth: float = 0.0
 var _has_hissed: bool = false
 
-@onready var _body: MeshInstance3D = $Body
-@onready var _head: Node3D = $Head
-@onready var _jaw: Node3D = $Head/Jaw
+@onready var _body: SerpentTube = $Body
+@onready var _head: SerpentHead = $Head
 @onready var _voice: AudioStreamPlayer = $Voice
 
 
@@ -55,6 +51,15 @@ func reset() -> void:
 
 func hiss() -> void:
 	_play(hiss_sound)
+
+
+## Gone for good, e.g. because it's inside the tree now.
+func vanish() -> void:
+	front = _way_length + length
+	is_moving = false
+	_rumble.stop()
+	_show_warning(0.0)
+	_show(false)
 
 
 func get_head_position() -> Vector3:
@@ -74,15 +79,8 @@ func _play(sound: AudioStream) -> void:
 
 
 func _create_look() -> void:
-	for ring: int in RINGS:
-		for corner: int in CORNERS:
-			var here: int = ring * (CORNERS + 1) + corner
-			var behind: int = here + CORNERS + 1
-			_indices.append_array([here, here + 1, behind, here + 1, behind + 1, behind])
 	for ring: int in RINGS + 1:
-		for corner: int in CORNERS + 1:
-			_uvs.append(Vector2(float(corner) / CORNERS, _distance_of(ring)))
-	_body.mesh = _mesh
+		_distances.append(_distance_of(ring))
 
 
 func _show_look(is_shown: bool) -> void:
@@ -117,38 +115,17 @@ func _move_head(delta: float) -> void:
 
 func _place_look() -> void:
 	var middles := PackedVector3Array()
-	for ring: int in RINGS + 1:
-		middles.append(_middle(_distance_of(ring)))
-	var points := PackedVector3Array()
-	var normals := PackedVector3Array()
-	for ring: int in RINGS + 1:
-		var ahead: Vector3 = (middles[maxi(ring - 1, 0)] - middles[mini(ring + 1, RINGS)]).normalized()
-		if ahead.is_zero_approx():
-			ahead = Vector3.FORWARD
-		var side: Vector3 = ahead.cross(Vector3.UP).normalized()
-		var up: Vector3 = side.cross(ahead)
-		var thickness: float = _thickness(_distance_of(ring))
-		for corner: int in CORNERS + 1:
-			# From below and around, so that the belly is at both ends of UV.x.
-			var turn: float = TAU * corner / CORNERS
-			var out: Vector3 = side * sin(turn) - up * cos(turn)
-			normals.append(out)
-			points.append(middles[ring] + out * thickness)
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV] = _uvs
-	arrays[Mesh.ARRAY_INDEX] = _indices
-	_mesh.clear_surfaces()
-	_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-
+	var thicknesses := PackedFloat32Array()
+	for distance: float in _distances:
+		middles.append(_middle(distance))
+		thicknesses.append(_thickness(distance))
+	_body.set_rings(middles, thicknesses, _distances)
 	var neck: Vector3 = _middle(HEAD_LENGTH)
 	var nose: Vector3 = _middle(0.0)
 	_head.global_position = _middle(HEAD_LENGTH * 0.75)
 	if not nose.is_equal_approx(neck):
 		_head.global_basis = Basis.looking_at(nose - neck)
-	_jaw.rotation.x = -deg_to_rad(4.0 + 46.0 * _mouth)
+	_head.mouth = _mouth
 
 
 ## Of a ring behind the front. They're closer together at the neck, which bends most.

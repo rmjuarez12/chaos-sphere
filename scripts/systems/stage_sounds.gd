@@ -57,6 +57,10 @@ func _ready() -> void:
 			(golem as LavaGolem).woke.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
 			(golem as LavaGolem).defeated.connect(play_stage_music)
 			(golem as LavaGolem).went_dormant.connect(play_stage_music)
+		for serpent: Node in level.find_children("*", "TreeSerpent", true, false):
+			(serpent as TreeSerpent).woke.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
+			(serpent as TreeSerpent).resumed.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
+			(serpent as TreeSerpent).defeated.connect(play_stage_music)
 	if level_timer != null:
 		level_timer.state_changed.connect(_on_timer_state_changed)
 		level_timer.time_changed.connect(_on_time_changed)
