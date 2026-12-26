@@ -1,0 +1,971 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="2_ball"]
+[ext_resource type="PackedScene" path="res://scenes/systems/tilt_controller.tscn" id="3_tilt"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/goal.tscn" id="6_goal"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="7_fall"]
+[ext_resource type="PackedScene" path="res://scenes/systems/goal_sequence.tscn" id="8_sequence"]
+[ext_resource type="PackedScene" path="res://scenes/systems/level_timer.tscn" id="9_timer"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/slope.tscn" id="11_slope"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/guard_rail.tscn" id="12_rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/narrow_bridge.tscn" id="14_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/items/coin.tscn" id="15_coin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="16_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/systems/start_sequence.tscn" id="70_start"]
+[ext_resource type="PackedScene" path="res://scenes/systems/respawn_sequence.tscn" id="71_respawn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="72_pause"]
+[ext_resource type="PackedScene" path="res://scenes/systems/stage_sounds.tscn" id="75_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="73_results"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_menu.tscn" id="74_gameover"]
+[ext_resource type="Environment" path="res://resources/skies/jungle_01.tres" id="sky"]
+[ext_resource type="Script" path="res://scripts/stage_parts/stage_look.gd" id="look"]
+[ext_resource type="Material" path="res://materials/stages/floor_jungle_01.tres" id="floor"]
+[ext_resource type="Material" path="res://materials/stages/rail_jungle_01.tres" id="rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/section_gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/items/health_item.tscn" id="60_health_item"]
+[ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snapping_plant.tscn" id="plant"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/swinging_log.tscn" id="swing"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_branch.tscn" id="branch"]
+[ext_resource type="PackedScene" path="res://scenes/platforms/drooping_leaf.tscn" id="leaf"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/hollow_log.tscn" id="log"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/round_floor.tscn" id="round"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fireflies.tscn" id="fireflies"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/mushroom.tscn" id="mushroom"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_tree.tscn" id="tree"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_fern.tscn" id="fern"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_forest.tscn" id="forest"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/lost_temple.tscn" id="temple"]
+[ext_resource type="Material" path="res://materials/stages/jungle_moss.tres" id="moss"]
+[ext_resource type="Material" path="res://materials/stages/jungle_cliff.tres" id="cliff_rock"]
+[ext_resource type="Resource" path="res://resources/surfaces/river.tres" id="river_surface"]
+
+[node name="TheCanopy" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue", "time_attack_dialogue")]
+script = ExtResource("1_level")
+ball = NodePath("Ball")
+tilt_controller = NodePath("TiltController")
+camera_rig = NodePath("CameraRig")
+spawn_point = NodePath("SpawnPoint")
+start_sequence = NodePath("StartSequence")
+respawn_sequence = NodePath("RespawnSequence")
+goal_sequence = NodePath("GoalSequence")
+results_screen = NodePath("ResultsScreen")
+game_over_menu = NodePath("GameOverMenu")
+level_timer = NodePath("LevelTimer")
+intro_dialogue = NodePath("IntroDialogue")
+time_attack_dialogue = NodePath("TimeAttackDialogue")
+s_rank_time = 130.0
+stage_id = "jungle_canopy"
+next_level_path = "res://scenes/ui/ending_screen.tscn"
+next_button_text = "Continue"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("sky")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5736, 0.8192, 0, -0.8192, 0.5736, 0, 10, 0)
+shadow_enabled = true
+
+[node name="TiltController" parent="." node_paths=PackedStringArray("reference_camera") instance=ExtResource("3_tilt")]
+reference_camera = NodePath("../CameraRig")
+
+[node name="Ball" parent="." instance=ExtResource("2_ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target", "tilt_controller") instance=ExtResource("5_camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+target = NodePath("../Ball")
+tilt_controller = NodePath("../TiltController")
+
+[node name="StartSequence" parent="." instance=ExtResource("70_start")]
+
+[node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
+
+[node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
+
+[node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
+time_limit = 320.0
+
+[node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "Up to the Treetops!"
+pages = PackedStringArray("Watch out for the [color=#ffcf5a]swinging logs[/color]! They won't hurt you, but they'll knock you right off the tree. Slip past on the [color=#6fe0ea]side they've just left[/color]!")
+close_text = "Up We Go!"
+
+[node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "Time Attack!"
+pages = PackedStringArray("Forget the coins, forget the rules! There's only one thing to do here: clear every stage [color=#ffd94d]as fast as you can[/color]!")
+close_text = "Let's Roll!"
+
+[node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
+
+[node name="GameOverMenu" parent="." instance=ExtResource("74_gameover")]
+
+[node name="StageSounds" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("75_sounds")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="PauseMenu" parent="." node_paths=PackedStringArray("level") instance=ExtResource("72_pause")]
+level = NodePath("..")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 2)
+
+[node name="Goal" parent="." instance=ExtResource("6_goal")]
+transform = Transform3D(0.2419, 0, 0.9703, 0, 1, 0, -0.9703, 0, 0.2419, -3.8812, 40.3, -51.9677)
+
+[node name="FallZone" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -16, -51)
+size = Vector3(700, 4, 700)
+
+[node name="Fireflies" parent="." instance=ExtResource("fireflies")]
+
+[node name="Coins" type="Node3D" parent="."]
+
+[node name="Section1" type="Node3D" parent="Coins"]
+
+[node name="Coin1" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0.8, -7.8)
+
+[node name="Coin2" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.8, -18.8)
+
+[node name="Coin3" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.8, -31.5)
+
+[node name="Coin4" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.6577, -34.2)
+
+[node name="Coin5" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8699, 7.8, -38.9466)
+
+[node name="Coin6" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.3136, 7.8, -43.0861)
+
+[node name="Section2" type="Node3D" parent="Coins"]
+
+[node name="Coin7" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1244, 7.7, -58)
+
+[node name="Coin8" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5281, 16.6447, -62.0266)
+
+[node name="Coin9" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7844, 14.75, -59.9658)
+
+[node name="Coin10" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8163, 23.6447, -58.1308)
+
+[node name="Coin11" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.782, 21.8, -45.506)
+
+[node name="Coin12" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6412, 21.8, -40.4828)
+
+[node name="Coin13" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6968, 21.8, -38.1112)
+
+[node name="Section3" type="Node3D" parent="Coins"]
+
+[node name="Coin14" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3191, 21.75, -42.8769)
+
+[node name="Coin15" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8222, 30.07, -48.2716)
+
+[node name="Coin16" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8931, 36.166, -56.4091)
+
+[node name="Coin17" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6968, 34.3, -63.8888)
+
+[node name="Coin18" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4565, 34.3, -61.649)
+
+[node name="Coin19" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9921, 34.3, -50.5463)
+
+[node name="HealthItem" parent="." instance=ExtResource("60_health_item")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3319, 34.35, -46.1822)
+
+[node name="StarShard" parent="." instance=ExtResource("shard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1657, 28.03, -62.8766)
+
+[node name="Forest" parent="." instance=ExtResource("forest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -46, -51)
+inner_radius = 80.0
+outer_radius = 230.0
+height_range = Vector2(66, 92)
+view_degrees = 0.0
+
+[node name="Temple" parent="." instance=ExtResource("temple")]
+transform = Transform3D(0.2419, 0, 0.9703, 0, 1, 0, -0.9703, 0, 0.2419, -169.8018, -46, -93.3363)
+width = 130.0
+step_height = 11.0
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("look")
+floor_material = ExtResource("floor")
+rail_material = ExtResource("rail")
+icicle_material = ExtResource("moss")
+
+[node name="StartPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+length = 10
+width = 10
+thickness = 3
+
+[node name="StartBack" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 0, 6.1)
+length = 10
+
+[node name="StartLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0, 6)
+length = 10
+
+[node name="StartRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 0, 6)
+length = 10
+
+[node name="StartFarA" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 0, -4.1)
+length = 2
+
+[node name="StartFarB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3, 0, -4.1)
+length = 2
+
+[node name="LogWalk" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+length = 18
+width = 6
+thickness = 2
+
+[node name="LogWalkLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 0, -4)
+length = 18
+height = 0.9
+
+[node name="LogWalkRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0, -4)
+length = 18
+height = 0.9
+
+[node name="LogA" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13)
+start_share = 0
+hang_height = 7.4
+swing_degrees = 32
+
+[node name="LogATree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -13)
+radius = 1.5
+height = 13
+depth = 60
+crown_radius = 5.5
+tree_seed = 7
+
+[node name="LogABranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9, 7.75, -13)
+length = 11
+radius = 0.8
+end_radius = 0.45
+
+[node name="Foot" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22)
+length = 12
+width = 10
+thickness = 3
+
+[node name="FootLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0, -22)
+length = 12
+
+[node name="FootRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 0, -22)
+length = 12
+
+[node name="FootNearA" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 0, -21.9)
+length = 2
+
+[node name="FootNearB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3, 0, -21.9)
+length = 2
+
+[node name="MushroomA" parent="Stage" instance=ExtResource("mushroom")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -28.5)
+radius = 1.5
+height = 0.7
+rise = 6.3
+carry = 9.5
+clearance = 2
+landing_speed = 4
+
+[node name="RingA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.2079, 0, 0.9781, 0, 1, 0, -0.9781, 0, -0.2079, 2.7029, 7, -38.2841)
+length = 26.3196
+width = 5
+thickness = 1.2
+turn_degrees = 116
+segments_per_90_degrees = 16
+
+[node name="RingABranch178" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.9994, 0, -0.0349, 0, 1, 0, 0.0349, 0, -0.9994, 0.171, 5.35, -46.103)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="RingABranch212" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.848, 0, 0.5299, 0, 1, 0, -0.5299, 0, -0.848, -2.5966, 5.35, -46.8446)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="RingABranch246" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.4067, 0, 0.9135, 0, 1, 0, -0.9135, 0, -0.4067, -4.4764, 5.35, -49.007)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="ArcRail1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.1392, 0, 0.9903, 0, 1, 0, -0.9903, 0, -0.1392, 3.2185, 7, -35.8583)
+length = 2.2197
+
+[node name="ArcRail2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.0798, 7, -35.5577)
+length = 2.2197
+
+[node name="ArcRail3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.1392, 0, 0.9903, 0, 1, 0, -0.9903, 0, 0.1392, -1.0798, 7, -35.5577)
+length = 2.2197
+
+[node name="ArcRail4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2756, 0, 0.9613, 0, 1, 0, -0.9613, 0, 0.2756, -3.2185, 7, -35.8583)
+length = 2.2197
+
+[node name="ArcRail5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.1392, 0, 0.9903, 0, 1, 0, -0.9903, 0, -0.1392, 2.1872, 7, -40.7099)
+length = 1.5277
+
+[node name="ArcRail6" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.7338, 7, -40.5056)
+length = 1.5277
+
+[node name="ArcRail7" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.1392, 0, 0.9903, 0, 1, 0, -0.9903, 0, 0.1392, -0.7338, 7, -40.5056)
+length = 1.5277
+
+[node name="ArcRail8" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2756, 0, 0.9613, 0, 1, 0, -0.9613, 0, 0.2756, -2.1872, 7, -40.7099)
+length = 1.5277
+
+[node name="ArcRail9" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9911, 0, 0.1334, 0, 1, 0, -0.1334, 0, 0.9911, -15.1417, 7, -47.7815)
+length = 2.3993
+
+[node name="ArcRail10" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9998, 0, -0.0175, 0, 1, 0, 0.0175, 0, 0.9998, -15.4538, 7, -50.0999)
+length = 2.3993
+
+[node name="ArcRail11" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9858, 0, -0.1679, 0, 1, 0, 0.1679, 0, 0.9858, -15.413, 7, -52.4389)
+length = 2.3993
+
+[node name="ArcRail12" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9911, 0, 0.1334, 0, 1, 0, -0.1334, 0, 0.9911, -10.2901, 7, -48.8128)
+length = 1.6498
+
+[node name="ArcRail13" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9998, 0, -0.0175, 0, 1, 0, 0.0175, 0, 0.9998, -10.5022, 7, -50.3883)
+length = 1.6498
+
+[node name="ArcRail14" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9858, 0, -0.1679, 0, 1, 0, 0.1679, 0, 0.9858, -10.4745, 7, -51.9778)
+length = 1.6498
+
+[node name="RingAEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1, 0, -0.2079, 0, 0.9781, 3.2226, 7, -35.8387)
+length = 5
+
+[node name="LogB" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.5878, 0, 0.809, 0, 1, 0, -0.809, 0, 0.5878, -7.6412, 7, -40.4828)
+start_share = 0.25
+
+[node name="LogBBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.809, 0, 0.5878, 0, 1, 0, -0.5878, 0, -0.809, -2.8801, 16.35, -47.0358)
+length = 9.3
+radius = 0.8
+end_radius = 0.45
+
+[node name="LogC" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.9336, 0, 0.3584, 0, 1, 0, -0.3584, 0, 0.9336, -12.1365, 7, -46.3412)
+start_share = 0.75
+
+[node name="LogCBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.3584, 0, 0.9336, 0, 1, 0, -0.9336, 0, -0.3584, -4.5745, 16.35, -49.244)
+length = 9.3
+radius = 0.8
+end_radius = 0.45
+
+[node name="Gate" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
+transform = Transform3D(0.9998, 0, -0.0175, 0, 1, 0, 0.0175, 0, 0.9998, -12.998, 7, -51.2269)
+width = 5
+section = NodePath("../../Coins/Section1")
+
+[node name="Checkpoint" parent="Stage" instance=ExtResource("checkpoint")]
+transform = Transform3D(0.9877, 0, -0.1564, 0, 1, 0, 0.1564, 0, 0.9877, -12.8399, 7, -53.0336)
+width = 5
+min_time = 220
+
+[node name="LeafA" parent="Stage" instance=ExtResource("leaf")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -4.5899, 7, -53.65)
+length = 12.2
+width = 6
+base_width = 2.5
+widest = 0.62
+droop_range = Vector2(0.6, 0.95)
+
+[node name="MushroomB" parent="Stage" instance=ExtResource("mushroom")]
+transform = Transform3D(0.1208, 0, -0.9927, 0, 1, 0, 0.9927, 0, 0.1208, -7.8236, 7.4, -61.3823)
+radius = 2
+height = 1.3
+rise = 6.6
+carry = 8.891
+clearance = 2
+landing_speed = 2.5
+
+[node name="MushroomBBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.7986, 0, 0.6018, 0, 1, 0, -0.6018, 0, 0.7986, -2.9489, 5.45, -54.9133)
+length = 9
+radius = 0.95
+end_radius = 0.75
+
+[node name="LeafB" parent="Stage" instance=ExtResource("leaf")]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 0.4619, 14, -56.2798)
+length = 12.2
+width = 6
+base_width = 2.5
+widest = 0.62
+droop_range = Vector2(0.6, 0.95)
+
+[node name="MushroomC" parent="Stage" instance=ExtResource("mushroom")]
+transform = Transform3D(-0.7604, 0, -0.6494, 0, 1, 0, 0.6494, 0, -0.7604, 6.1031, 14.4, -62.4783)
+radius = 2
+height = 1.3
+rise = 6.6
+carry = 9.529
+clearance = 2
+
+[node name="MushroomCBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.8829, 0, -0.4695, 0, 1, 0, 0.4695, 0, 0.8829, 2.3004, 12.45, -55.3264)
+length = 9
+radius = 0.95
+end_radius = 0.75
+
+[node name="RingB" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.8746, 0, -0.4848, 0, 1, 0, 0.4848, 0, -0.8746, 11.3701, 21, -57.3025)
+length = 29.723
+width = 5
+thickness = 1.2
+turn_degrees = 131
+segments_per_90_degrees = 16
+
+[node name="RingBBranch71" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.3256, 0, -0.9455, 0, 1, 0, 0.9455, 0, 0.3256, 4.633, 19.35, -52.5953)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="RingBBranch105" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, 4.733, 19.35, -49.7318)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="RingBBranch139" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.7547, 0, -0.6561, 0, 1, 0, 0.6561, 0, -0.7547, 3.2147, 19.35, -47.3019)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="RingBBranch173" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.9925, 0, -0.1219, 0, 1, 0, 0.1219, 0, -0.9925, 0.5972, 19.35, -46.1365)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="ArcRail15" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9026, 0, -0.4305, 0, 1, 0, 0.4305, 0, -0.9026, 13.5391, 21, -58.5049)
+length = 1.9501
+
+[node name="ArcRail16" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9483, 0, -0.3173, 0, 1, 0, 0.3173, 0, -0.9483, 14.3528, 21, -56.7989)
+length = 1.9501
+
+[node name="ArcRail17" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.91, 0, -0.4147, 0, 1, 0, 0.4147, 0, -0.91, 9.201, 21, -56.1002)
+length = 1.7108
+
+[node name="ArcRail18" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9636, 0, -0.2672, 0, 1, 0, 0.2672, 0, -0.9636, 9.8856, 21, -54.5981)
+length = 1.7108
+
+[node name="ArcRail19" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9936, 0, -0.1132, 0, 1, 0, 0.1132, 0, -0.9936, 10.3267, 21, -53.0073)
+length = 1.7108
+
+[node name="RingBEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4848, 0, 0.8746, 0, 1, 0, -0.8746, 0, -0.4848, 13.5566, 21, -58.5145)
+length = 5
+
+[node name="PlantA" parent="Stage" instance=ExtResource("plant")]
+transform = Transform3D(-0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, -0.9903, 12.8735, 21, -49.1907)
+radius = 2.15
+start_time = 0
+
+[node name="LogD" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(-0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, -0.766, 9.9586, 21, -42.6438)
+start_share = 0.1
+
+[node name="LogDBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.6428, 0, -0.766, 0, 1, 0, 0.766, 0, -0.6428, 3.7536, 30.35, -47.8503)
+length = 9.3
+radius = 0.8
+end_radius = 0.45
+
+[node name="PlantB" parent="Stage" instance=ExtResource("plant")]
+transform = Transform3D(-0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, -0.342, 4.4463, 21, -38.784)
+radius = 2.15
+start_time = 1.5
+
+[node name="ArcRail20" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.1679, 0, 0.9858, 0, 1, 0, -0.9858, 0, -0.1679, 3.745, 21, -35.9798)
+length = 2.3993
+
+[node name="ArcRail21" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.0175, 0, 0.9998, 0, 1, 0, -0.9998, 0, -0.0175, 1.4389, 21, -35.587)
+length = 2.3993
+
+[node name="ArcRail22" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.1334, 0, 0.9911, 0, 1, 0, -0.9911, 0, 0.1334, -0.9001, 21, -35.5462)
+length = 2.3993
+
+[node name="ArcRail23" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.1679, 0, 0.9858, 0, 1, 0, -0.9858, 0, -0.1679, 2.545, 21, -40.7925)
+length = 1.6498
+
+[node name="ArcRail24" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.0175, 0, 0.9998, 0, 1, 0, -0.9998, 0, -0.0175, 0.9778, 21, -40.5255)
+length = 1.6498
+
+[node name="ArcRail25" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.1334, 0, 0.9911, 0, 1, 0, -0.9911, 0, 0.1334, -0.6117, 21, -40.4978)
+length = 1.6498
+
+[node name="GateB" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
+transform = Transform3D(-0.0436, 0, 0.999, 0, 1, 0, -0.999, 0, -0.0436, 0.5671, 21, -38.0124)
+width = 5
+section = NodePath("../../Coins/Section2")
+
+[node name="CheckpointB" parent="Stage" instance=ExtResource("checkpoint")]
+transform = Transform3D(0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, 0.0872, -1.133, 21, -38.0495)
+width = 5
+min_time = 130
+
+[node name="ShardLog" parent="Stage" instance=ExtResource("log")]
+transform = Transform3D(0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, 0.0872, 15.2418, 20.98, -52.3335)
+length = 15
+
+[node name="ShardPad" parent="Stage" instance=ExtResource("round")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1657, 20.98, -54.0766)
+radius = 5.2
+thickness = 1.6
+
+[node name="ShardTree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1657, 19.38, -54.0766)
+radius = 3.2
+height = 0
+depth = 90
+crown_radius = 0
+tree_seed = 3
+
+[node name="MushroomShard" parent="Stage" instance=ExtResource("mushroom")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1657, 21.58, -50.6766)
+radius = 1.3
+height = 0.6
+rise = 5.4
+carry = 10.4
+clearance = 2
+steering = 0.15
+landing_speed = 2
+
+[node name="ShardTop" parent="Stage" instance=ExtResource("round")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1657, 26.98, -61.0766)
+radius = 3.4
+thickness = 1.4
+
+[node name="ShardTopTree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1657, 25.58, -61.0766)
+radius = 1.9
+height = 0
+depth = 96
+crown_radius = 0
+tree_seed = 4
+
+[node name="LeafC" parent="Stage" instance=ExtResource("leaf")]
+transform = Transform3D(-0.8829, 0, 0.4695, 0, 1, 0, -0.4695, 0, -0.8829, -2.4882, 21, -46.3204)
+length = 12.2
+width = 6
+base_width = 2.5
+widest = 0.62
+droop_range = Vector2(0.6, 0.95)
+
+[node name="MushroomD" parent="Stage" instance=ExtResource("mushroom")]
+transform = Transform3D(0.9537, 0, 0.3007, 0, 1, 0, -0.3007, 0, 0.9537, -10.1029, 21.4, -42.8188)
+radius = 2
+height = 1.3
+rise = 6
+carry = 9.529
+clearance = 2
+
+[node name="MushroomDBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.6293, 0, 0.7771, 0, 1, 0, -0.7771, 0, -0.6293, -3.808, 19.45, -47.9163)
+length = 9
+radius = 0.95
+end_radius = 0.75
+
+[node name="MushroomE" parent="Stage" instance=ExtResource("mushroom")]
+transform = Transform3D(0.8258, 0, -0.564, 0, 1, 0, 0.564, 0, 0.8258, -12.9683, 27.4, -51.9068)
+radius = 2.3
+height = 1.3
+rise = 6.1
+carry = 9.0871
+clearance = 2
+landing_speed = 2.5
+
+[node name="MushroomEBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.0698, 0, 0.9976, 0, 1, 0, -0.9976, 0, 0.0698, -4.8881, 25.45, -51.3418)
+length = 9
+radius = 0.95
+end_radius = 0.75
+
+[node name="LeafD" parent="Stage" instance=ExtResource("leaf")]
+transform = Transform3D(0.7314, 0, 0.682, 0, 1, 0, -0.682, 0, 0.7314, -3.6146, 33.5, -54.8762)
+length = 12.2
+width = 6
+base_width = 2.5
+widest = 0.62
+droop_range = Vector2(0.6, 0.95)
+
+[node name="RingC" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.454, 0, -0.891, 0, 1, 0, 0.891, 0, 0.454, -5.9019, 33.5, -62.5831)
+length = 33.1263
+width = 5
+thickness = 1.2
+turn_degrees = 146
+segments_per_90_degrees = 16
+
+[node name="RingCBranch343" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.9563, 0, 0.2924, 0, 1, 0, -0.2924, 0, 0.9563, -1.4326, 31.85, -55.6859)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="RingCBranch377" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.9563, 0, -0.2924, 0, 1, 0, 0.2924, 0, 0.9563, 1.4326, 31.85, -55.6859)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="RingCBranch411" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.6293, 0, -0.7771, 0, 1, 0, 0.7771, 0, 0.6293, 3.808, 31.85, -54.0837)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="RingCBranch445" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, 0.0872, 4.8814, 31.85, -51.4271)
+length = 8.9
+radius = 0.75
+end_radius = 0.4
+
+[node name="ArcRail26" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.3746, 0, -0.9272, 0, 1, 0, 0.9272, 0, 0.3746, -4.6117, 33.5, -60.4553)
+length = 1.5277
+
+[node name="LogE" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.1045, 0, -0.9945, 0, 1, 0, 0.9945, 0, 0.1045, -1.3589, 33.5, -63.9288)
+start_share = 0
+
+[node name="LogETree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5087, 33.5, -74.8685)
+radius = 1.7
+height = 14
+depth = 90
+crown_radius = 8
+tree_seed = 354
+
+[node name="LogEBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.9945, 0, -0.1045, 0, 1, 0, 0.1045, 0, -0.9945, -2.5087, 42.85, -74.8685)
+length = 12.2
+radius = 0.8
+end_radius = 0.45
+
+[node name="LogF" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(-0.3584, 0, -0.9336, 0, 1, 0, 0.9336, 0, -0.3584, 4.6588, 33.5, -63.1365)
+start_share = 0.5
+
+[node name="LogFTree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6008, 33.5, -73.4059)
+radius = 1.7
+height = 14
+depth = 90
+crown_radius = 8
+tree_seed = 381
+
+[node name="LogFBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.9336, 0, 0.3584, 0, 1, 0, -0.3584, 0, -0.9336, 8.6008, 42.85, -73.4059)
+length = 12.2
+radius = 0.8
+end_radius = 0.45
+
+[node name="PlantC" parent="Stage" instance=ExtResource("plant")]
+transform = Transform3D(-0.7431, 0, -0.6691, 0, 1, 0, 0.6691, 0, -0.7431, 9.6609, 33.5, -59.6987)
+radius = 2.15
+start_time = 0.7
+
+[node name="LogG" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(-0.9781, 0, -0.2079, 0, 1, 0, 0.2079, 0, -0.9781, 12.7159, 33.5, -53.7029)
+start_share = 0.3
+
+[node name="LogGTree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.7514, 33.5, -61.1428)
+radius = 1.7
+height = 14
+depth = 90
+crown_radius = 8
+tree_seed = 438
+
+[node name="LogGBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.607, 0, 0.7947, 0, 1, 0, -0.7947, 0, -0.607, 21.7514, 42.85, -61.1428)
+length = 12.8001
+radius = 0.8
+end_radius = 0.45
+
+[node name="ArcRail27" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, -0.9976, 15.4776, 33.5, -51.2702)
+length = 2.7583
+
+[node name="ArcRail28" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, -0.9703, 15.2894, 33.5, -48.5784)
+length = 2.7583
+
+[node name="ArcRail29" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9135, 0, 0.4067, 0, 1, 0, -0.4067, 0, -0.9135, 14.6366, 33.5, -45.9602)
+length = 2.7583
+
+[node name="RingCEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4848, 0, 0.8746, 0, 1, 0, -0.8746, 0, 0.4848, 13.5566, 33.5, -43.4855)
+length = 5
+
+[node name="MushroomF" parent="Stage" instance=ExtResource("mushroom")]
+transform = Transform3D(0.2419, 0, 0.9703, 0, 1, 0, -0.9703, 0, 0.2419, 12.6138, 34.2, -47.855)
+radius = 1.5
+height = 0.7
+rise = 6.1
+carry = 9.6
+clearance = 2
+landing_speed = 6
+
+[node name="Top" parent="Stage" instance=ExtResource("round")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40.3, -51)
+radius = 8.2
+thickness = 1.6
+
+[node name="GiantTree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 38.7, -51)
+radius = 5.5
+height = 1
+depth = 100
+crown_radius = 0
+tree_seed = 1
+
+[node name="TopLeaf0" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4967, 40.3, -44.1402)
+size = 2
+fern_seed = 3
+
+[node name="TopLeaf1" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3929, 40.3, -43.8341)
+size = 2
+fern_seed = 4
+
+[node name="TopLeaf2" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8847, 40.3, -45.575)
+size = 2
+fern_seed = 5
+
+[node name="TopLeaf3" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.981, 40.3, -48.8657)
+size = 2
+fern_seed = 6
+
+[node name="TopLeaf4" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0832, 40.3, -52.766)
+size = 2
+fern_seed = 7
+
+[node name="TopLeaf5" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1619, 40.3, -56.1619)
+size = 2
+fern_seed = 8
+
+[node name="TopLeaf6" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.766, 40.3, -58.0832)
+size = 2
+fern_seed = 9
+
+[node name="TopLeaf7" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1343, 40.3, -57.981)
+size = 2
+fern_seed = 10
+
+[node name="TopLeaf8" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.425, 40.3, -55.8847)
+size = 2
+fern_seed = 11
+
+[node name="Tree1" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2867, 0, -82.0099)
+radius = 3
+height = 18
+depth = 60
+crown_radius = 11
+tree_seed = 30
+
+[node name="Tree2" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.6418, 0, -76.7115)
+radius = 3.2
+height = 24
+depth = 60
+crown_radius = 12
+tree_seed = 31
+
+[node name="Tree3" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.9495, 0, -39.3713)
+radius = 3
+height = 14
+depth = 60
+crown_radius = 11
+tree_seed = 32
+
+[node name="Tree4" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0739, 0, -28.7057)
+radius = 2.8
+height = 26
+depth = 60
+crown_radius = 10
+tree_seed = 33
+
+[node name="Tree5" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7809, 0, -25.6063)
+radius = 3
+height = 17
+depth = 60
+crown_radius = 11
+tree_seed = 34
+
+[node name="Tree6" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.7861, 0, -34.099)
+radius = 3.2
+height = 27
+depth = 60
+crown_radius = 12
+tree_seed = 35
+
+[node name="Tree7" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -51)
+radius = 2.8
+height = 12
+depth = 60
+crown_radius = 10
+tree_seed = 36
+
+[node name="Tree8" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.233, 0, -65.2351)
+radius = 3
+height = 24
+depth = 60
+crown_radius = 11
+tree_seed = 37
+
+[node name="Tree9" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0739, 0, -73.2943)
+radius = 2.8
+height = 28
+depth = 60
+crown_radius = 10
+tree_seed = 38
+
+[node name="Tree10" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8351, 0, -87.7052)
+radius = 3.2
+height = 16
+depth = 60
+crown_radius = 12
+tree_seed = 39
+
+[node name="Tree11" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0092, 0, -96.825)
+radius = 3.4
+height = 30
+depth = 60
+crown_radius = 13
+tree_seed = 40
+
+[node name="Tree12" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.8245, 0, -21.4482)
+radius = 3.4
+height = 30
+depth = 60
+crown_radius = 13
+tree_seed = 41
+
+[node name="Tree13" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.3022, 0, -18.8606)
+radius = 3.4
+height = 32
+depth = 60
+crown_radius = 13
+tree_seed = 42
+
+[node name="Tree14" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5959, 0, -80.826)
+radius = 3.4
+height = 31
+depth = 60
+crown_radius = 13
+tree_seed = 43
+
+[node name="Fern1" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -33)
+size = 1.6
+fern_seed = 1
+
+[node name="Fern2" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2.8)
+size = 1.5
+fern_seed = 2
+
+[node name="Fern3" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -2.9)
+size = 1.3
+fern_seed = 3

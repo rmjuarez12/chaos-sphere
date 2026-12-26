@@ -20,6 +20,7 @@ func _initialize() -> void:
 	await _test_leaf()
 	await _test_log()
 	await _test_plant()
+	await _test_swinging_log()
 	for _i in 60:
 		await process_frame  # let sounds finish releasing before quitting
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -175,6 +176,38 @@ func _test_plant() -> void:
 	await _wait(40)
 	_check(bites[0] == 1 and _ball.global_position.z > 1.0, "shut, it's solid but harmless (%d, %s)" % [bites[0], _ball.global_position])
 	plant.free()
+	ground.free()
+
+
+func _test_swinging_log() -> void:
+	print("  -- swinging log")
+	var ground: NarrowBridge = _add_floor(Vector3(0.0, 0.0, 15.0), 30.0)
+	var swinging: SwingingLog = load("res://scenes/stage_parts/swinging_log.tscn").instantiate()
+	root.add_child(swinging)
+	await _put_ball(Vector3(0.0, 0.76, 6.0))
+	var widest: float = 0.0
+	for _i in 220:
+		widest = maxf(widest, absf(swinging.get_offset()))
+		await physics_frame
+	_check(widest > 2.8 and widest < 4.0, "swings %.1f m to each side" % widest)
+	var expected: float = swinging.get_offset(0.5)
+	await _wait(30)
+	_check(absf(swinging.get_offset() - expected) < 0.15, "in a steady rhythm")
+	await _until(func() -> bool: return swinging.get_offset() > 2.5)
+	await _put_ball(Vector3(0.0, 0.76, 0.0))
+	var fastest: float = 0.0
+	var highest: float = 0.0
+	for _i in 80:
+		fastest = minf(fastest, _ball.linear_velocity.x)
+		highest = maxf(highest, _ball.global_position.y)
+		await physics_frame
+	_check(fastest < -5.0 and fastest > -16.0 and highest < 2.5, "knocks the ball aside at %.1f m/s (up to %.1f m high)" % [-fastest, highest])
+	await _until(func() -> bool: return swinging.get_offset() > 0.0 and swinging.get_offset(0.1) > swinging.get_offset())
+	await _put_ball(Vector3(-1.6, 0.76, 3.0))
+	_ball.linear_velocity = Vector3(0.0, 0.0, -11.0)
+	await _wait(55)
+	_check(absf(_ball.global_position.x + 1.6) < 0.3 and _ball.global_position.z < -1.8, "and there's room on the side it has left (%s)" % _ball.global_position)
+	swinging.free()
 	ground.free()
 
 

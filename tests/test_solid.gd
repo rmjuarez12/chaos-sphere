@@ -12,6 +12,8 @@ const PASSABLE: PackedStringArray = [
 	"ball.tscn:", "ball_character.tscn:", "ink_outline.tscn:",
 	# To be picked up.
 	"coin.tscn:", "health_item.tscn:", "star_shard.tscn:",
+	# Too thin and too high up to matter.
+	"swinging_log.tscn:Log/Ropes",
 	# Lines to cross, and light.
 	"goal.tscn:Ribbon", "checkpoint.tscn:Line",
 	# Flat on the floor, loose, or just thin leaves.
@@ -101,7 +103,8 @@ func _is_solid(box: AABB, space: PhysicsDirectSpaceState3D) -> bool:
 	for i: int in DIRECTIONS:
 		# From just outside of it, so that nothing else is in between.
 		var way := Vector3(cos(i * TAU / DIRECTIONS), 0.15, sin(i * TAU / DIRECTIONS))
-		var query := PhysicsRayQueryParameters3D.create(center + way * (_distance_to_side(box, way) + 0.2), center, StagePiece.STAGE_LAYER)
+		var query := PhysicsRayQueryParameters3D.create(center + way * (_distance_to_side(box, way) + 0.2),
+			center - way * 0.01, StagePiece.STAGE_LAYER)  # a line along a floor's edge ends exactly at the top of it
 		query.hit_from_inside = true
 		var found: Dictionary = space.intersect_ray(query)
 		if not found.is_empty() and box.grow(0.3).has_point(found["position"]):

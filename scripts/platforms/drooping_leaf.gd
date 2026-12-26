@@ -13,8 +13,6 @@ signal boarded
 const THICKNESS: float = 0.24
 ## Points along each side.
 const SIDE_POINTS: int = 10
-## Where it's widest, as a share of its length.
-const WIDEST: float = 0.45
 ## With less strain than this it still springs back.
 const HOLDS: float = 0.1
 
@@ -30,6 +28,11 @@ const HOLDS: float = 0.1
 @export_range(0.2, 30.0, 0.1, "suffix:m") var base_width: float = 3.8:
 	set(value):
 		base_width = value
+		_queue_rebuild()
+## Where it's widest, as a share of its length.
+@export_range(0.1, 0.9, 0.01) var widest: float = 0.45:
+	set(value):
+		widest = value
 		_queue_rebuild()
 
 @export_group("Drooping")
@@ -150,10 +153,10 @@ func _outline(size: float, up: float) -> PackedVector3Array:
 	for i: int in SIDE_POINTS + 1:
 		var along: float = float(i) / SIDE_POINTS
 		var half: float
-		if along < WIDEST:
-			half = lerpf(base_width, width, sin(along / WIDEST * PI * 0.5)) * 0.5
+		if along < widest:
+			half = lerpf(base_width, width, sin(along / widest * PI * 0.5)) * 0.5
 		else:
-			half = width * 0.5 * cos((along - WIDEST) / (1.0 - WIDEST) * PI * 0.5)
+			half = width * 0.5 * cos((along - widest) / (1.0 - widest) * PI * 0.5)
 		left.append(Vector3(-half * size, up, -along * length))
 		if i < SIDE_POINTS:  # the tip is there already
 			right.append(Vector3(half * size, up, -along * length))
@@ -165,7 +168,7 @@ func _create_mesh(top: PackedVector3Array, bottom: PackedVector3Array) -> ArrayM
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_smooth_group(-1)  # flat faces
-	var middle := Vector3(0.0, 0.0, -length * WIDEST)
+	var middle := Vector3(0.0, 0.0, -length * widest)
 	for i: int in top.size():
 		var next: int = (i + 1) % top.size()
 		for point: Vector3 in [middle, top[i], top[next],
