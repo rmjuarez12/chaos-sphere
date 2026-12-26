@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/plant.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/edge_color = Color(0.45, 0.76, 0.25, 1)
+shader_parameter/middle_color = Color(0.27, 0.56, 0.25, 1)
+shader_parameter/vein_color = Color(0.3, 0.6, 0.24, 1)
+shader_parameter/spot_color = Color(0.72, 0.9, 0.36, 1)
+shader_parameter/spot_size = 0.06

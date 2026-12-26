@@ -2,7 +2,9 @@ extends SceneTree
 ## Headless check for the jungle's parts: a mushroom throws the ball to the same
 ## spot from anywhere on its cap, up or down, and only from above. A leaf holds
 ## the ball next to the trunk, tips off whoever stays near its tip, and springs
-## back.
+## back. A hollow log leads the
+## ball back to its middle.
+## A plant snaps shut on a rhythm: it only bites whoever is on it then.
 ## Run: godot --headless --path . --script res://tests/test_jungle_parts.gd
 
 var _failures: int = 0
@@ -16,6 +18,8 @@ func _initialize() -> void:
 	root.add_child(_ball)
 	await _test_mushroom()
 	await _test_leaf()
+	await _test_log()
+	await _test_plant()
 	for _i in 60:
 		await process_frame  # let sounds finish releasing before quitting
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -98,6 +102,80 @@ func _test_leaf() -> void:
 	_check(_ball.global_position.y > -1.5, "a quick trip to the tip and back works")
 	_ball.set_gravity_direction(Vector3.DOWN)
 	leaf.free()
+
+
+func _test_log() -> void:
+	print("  -- hollow log")
+	var trunk: HollowLog = load("res://scenes/stage_parts/hollow_log.tscn").instantiate()
+	root.add_child(trunk)
+	await _put_ball(Vector3(1.6, 1.3, -1.5))
+	_ball.linear_velocity = Vector3(0.0, 0.0, -7.0)
+	_ball.set_gravity_direction(Vector3.DOWN.rotated(Vector3.RIGHT, deg_to_rad(12.0)))
+	var widest: float = 0.0
+	for _i in 240:
+		widest = maxf(widest, absf(_ball.global_position.x))
+		if _ball.global_position.z < -19.0:
+			break
+		await physics_frame
+	_check(_ball.global_position.z < -19.0 and _ball.global_position.y > 0.7 and _ball.linear_velocity.z < -7.0, "the ball rolls through without a bump")
+	_check(widest < 1.7, "and its round floor keeps it in (%.1f m aside)" % widest)
+	await _put_ball(Vector3(0.0, 0.76, -10.0))
+	_ball.set_gravity_direction(Vector3.DOWN.rotated(Vector3.BACK, deg_to_rad(23.0)))
+	await _wait(300)
+	_check(_ball.global_position.y < 3.0 and absf(_ball.global_position.x) < 3.0, "even with a full tilt to the side")
+	trunk.free()
+
+
+func _test_plant() -> void:
+	print("  -- snapping plant")
+	var ground: NarrowBridge = _add_floor(Vector3(0.0, 0.0, 15.0), 30.0)
+	var plant: SnappingPlant = load("res://scenes/stage_parts/snapping_plant.tscn").instantiate()
+	root.add_child(plant)
+	var bites: Array[int] = [0]
+	plant.bitten.connect(func(_b: Ball) -> void: bites[0] += 1)
+	await _put_ball(Vector3(0.0, 0.76, 4.0))
+	for start: Vector2 in [Vector2(0.0, 3.0), Vector2(0.6, 3.0), Vector2(1.0, 5.0)]:
+		await _until(func() -> bool: return plant.phase == SnappingPlant.Phase.SHUT)
+		await _until(func() -> bool: return plant.phase == SnappingPlant.Phase.OPEN and plant._jaw_degrees < 10.0)
+		await _put_ball(Vector3(start.x, 0.76, 4.0))
+		_ball.linear_velocity = Vector3(0.0, 0.0, -start.y)
+		_ball.set_gravity_direction(Vector3.DOWN.rotated(Vector3.RIGHT, deg_to_rad(20.0)))
+		var highest: float = 0.0
+		var frames: int = 0
+		while _ball.global_position.z > -2.5 and frames < 150:
+			highest = maxf(highest, _ball.global_position.y)
+			frames += 1
+			await physics_frame
+		_check(bites[0] == 0 and frames < 110 and highest < 1.5, "open, the ball rolls through from %.1f m aside (%.1f s, up to %.2f)" % [start.x, frames / 60.0, highest])
+	await _until(func() -> bool: return plant.phase == SnappingPlant.Phase.SHUT)
+	await _until(func() -> bool: return plant.phase == SnappingPlant.Phase.OPEN and plant._jaw_degrees < 10.0)
+	await _put_ball(Vector3(4.0, 0.76, 0.0))
+	_ball.linear_velocity = Vector3(-6.0, 0.0, 0.0)
+	await _wait(50)
+	_check(_ball.global_position.x > 2.3, "but its raised sides are solid (stopped at %.1f m)" % _ball.global_position.x)
+	await _until(func() -> bool: return plant.phase == SnappingPlant.Phase.SHUT)
+	await _until(func() -> bool: return plant.phase == SnappingPlant.Phase.OPEN)
+	await _put_ball(Vector3(0.2, 0.76, 0.5))
+	await _until(func() -> bool: return plant.phase == SnappingPlant.Phase.WARNING)
+	var warned: int = 0
+	while plant.phase == SnappingPlant.Phase.WARNING:
+		warned += 1
+		await physics_frame
+	_check(bites[0] <= 1 and absf(warned / 60.0 - plant.warning_time) < 0.1, "trembles for %.2f s first" % (warned / 60.0))
+	var top: float = 0.0
+	for _i in 70:
+		top = maxf(top, _ball.global_position.y)
+		await physics_frame
+	_check(top > 2.5, "then pops the ball up (%.1f m high)" % top)
+	_check(bites[0] == 1 and _ball.global_position.z > 2.9, "biting once, and it lands clear of the plant (%d, %s)" % [bites[0], _ball.global_position])
+	await _until(func() -> bool: return plant.phase == SnappingPlant.Phase.OPEN)
+	await _until(func() -> bool: return plant.phase == SnappingPlant.Phase.SHUT)
+	await _put_ball(Vector3(0.0, 0.76, 4.0))
+	_ball.linear_velocity = Vector3(0.0, 0.0, -7.0)
+	await _wait(40)
+	_check(bites[0] == 1 and _ball.global_position.z > 1.0, "shut, it's solid but harmless (%d, %s)" % [bites[0], _ball.global_position])
+	plant.free()
+	ground.free()
 
 
 func _add_floor(at: Vector3, length: float) -> NarrowBridge:

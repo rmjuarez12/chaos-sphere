@@ -54,8 +54,7 @@ intro_dialogue = NodePath("IntroDialogue")
 time_attack_dialogue = NodePath("TimeAttackDialogue")
 s_rank_time = 75.0
 stage_id = "jungle_undergrowth"
-next_level_path = "res://scenes/ui/ending_screen.tscn"
-next_button_text = "Continue"
+next_level_path = "res://scenes/levels/jungle_02.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("sky")

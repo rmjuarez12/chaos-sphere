@@ -107,7 +107,7 @@ enum State { STARTING, INTRO, PLAYING, FALLEN, GOAL_REACHED, TIME_OVER, GAME_OVE
 @export_range(0, 1000, 1) var bumper_damage: int = 5
 ## HP lost by every cut from a scythe.
 @export_range(0, 1000, 1) var scythe_damage: int = 10
-## HP lost by every burn from a fire jet.
+## HP lost by every burn from a fire jet, or bite from a snapping plant.
 @export_range(0, 1000, 1) var fire_damage: int = 10
 ## HP recovered at each checkpoint reached (once per stage start).
 @export_range(0, 1000, 1) var checkpoint_heal: int = 25
@@ -201,6 +201,8 @@ func _ready() -> void:
 			(node as ScytheBlades).cut.connect(_on_cut)
 		elif node is FireJet:
 			(node as FireJet).burned.connect(_on_burned)
+		elif node is SnappingPlant:
+			(node as SnappingPlant).bitten.connect(_on_burned)
 		elif node is Coin:
 			(node as Coin).collected.connect(_on_coin_collected)
 			_coins.append(node as Coin)

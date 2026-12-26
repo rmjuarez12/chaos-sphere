@@ -15,7 +15,9 @@ const PASSABLE: PackedStringArray = [
 	# Lines to cross, and light.
 	"goal.tscn:Ribbon", "checkpoint.tscn:Line",
 	# Flat on the floor, loose, or just thin leaves.
-	"jungle_fern.tscn:", "snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "lava_leak.tscn:", "geyser.tscn:Spring", "boost_pad.tscn:Panel",
+	"jungle_fern.tscn:", "river.tscn:", "waterfall.tscn:", "river_rock.tscn:Foam",
+	"snapping_plant.tscn:Leaves",
+	"snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "lava_leak.tscn:", "geyser.tscn:Spring", "boost_pad.tscn:Panel",
 	# They cut, instead of being in the way.
 	"sweeper.tscn:Blades",
 	# Far away.
