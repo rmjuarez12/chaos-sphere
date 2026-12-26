@@ -85,11 +85,17 @@ func _look_back() -> void:
 	_tween.tween_method(_show, 0.0, 1.0, duration)
 	_tween.finished.connect(_shot_ended.emit)
 	await _shot_ended
+	_end_shot()
 	is_playing = false
 	chase.process_mode = chase_mode
 	if hud != null:
 		hud.visible = was_hud_visible
 	camera_rig.snap_to_target(heading)
+
+
+## Override: leave everything as it is at the end, also if the shot was skipped.
+func _end_shot() -> void:
+	pass
 
 
 func _show(progress: float) -> void:

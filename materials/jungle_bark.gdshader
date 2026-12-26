@@ -9,22 +9,21 @@ uniform vec4 bark_color : source_color = vec4(0.5, 0.33, 0.24, 1.0);
 uniform vec4 groove_color : source_color = vec4(0.33, 0.2, 0.18, 1.0);
 uniform vec4 moss_color : source_color = vec4(0.36, 0.6, 0.25, 1.0);
 
-varying vec3 world_position;
-varying float turn;
+// Metres from its own middle, upright: the pattern sticks to a tree that falls over.
+varying vec3 place;
 
 void vertex() {
-	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	place = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 }
 
 void fragment() {
-	// Around the trunk in metres, from its own middle.
-	vec3 middle = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-	vec2 out_of = world_position.xz - middle.xz;
+	// Around the trunk in metres.
+	vec2 out_of = place.xz;
 	float radius = max(length(out_of), 0.1);
 	float count = max(floor(radius * TAU / 1.3), 5.0);
 	float around = atan(out_of.y, out_of.x) / TAU * count;
-	float up = world_position.y;
-	float pixel = length(fwidth(world_position)) * 0.7;
+	float up = place.y;
+	float pixel = length(fwidth(place)) * 0.7;
 	float detail = 1.0 - smoothstep(0.1, 0.6, pixel);
 	float lane = around + 0.22 * sin(up * 0.7 + around) + 0.1 * sin(up * 1.9);
 	float groove = (abs(fract(lane) - 0.5) - 0.13 - 0.07 * sin(up * 1.3 + floor(lane) * 2.4)) * radius * TAU / count;

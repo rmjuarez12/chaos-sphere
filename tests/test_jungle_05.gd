@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 4's last stage, as far as it goes: the opening with the
+## Headless check for World 4's last stage: the opening with the
 ## serpent, and the chase through the trees into the hollow one. A bot escapes it
 ## without falling or being caught, also in Time Attack. Also checks that dawdling
 ## gets the ball caught and that it starts all over then, that the serpent comes up
@@ -8,10 +8,13 @@ extends SceneTree
 ## be dodged, and its rules, curse and opening scene work.
 ## Then the way out of the falling tree: the bot escapes, seeing what gives way or comes
 ## down only once it does; the pieces fall behind the ball, and come back for another try.
+## Last the calm way up to the goal: with every coin, by way of the shard, and in Time
+## Attack. Nobody flies up there, and a missed coin can be fetched from the top.
 ## Run: godot --headless --path . --script res://tests/test_jungle_05.gd
 ## Add "-- run", "-- time", "-- opening", "-- chase", "-- clash", "-- fly",
 ## "-- fight", "-- fighttime", "-- rules", "-- smooth", "-- lost", "-- curse",
-## "-- scene", "-- escape", "-- escapetime", "-- collapse", "-- shortcut" or "-- finale" to
+## "-- scene", "-- escape", "-- escapetime", "-- collapse", "-- shortcut", "-- finale",
+## "-- sun", "-- sunshard", "-- suntime", "-- sunback" or "-- sunfly" to
 ## run just some of them, "log" for more details.
 
 const StageBot := preload("res://tests/stage_bot.gd")
@@ -45,6 +48,8 @@ func _initialize() -> void:
 		"smooth": _test_smooth_floor, "lost": _test_lost_fight, "curse": _test_curse, "scene": _test_scene,
 		"escape": _test_escape.bind(false), "escapetime": _test_escape.bind(true), "collapse": _test_collapse,
 		"shortcut": _test_shortcuts, "finale": _test_finale,
+		"sun": _test_sunrise.bind(false, false), "sunshard": _test_sunrise.bind(false, true), "suntime": _test_sunrise.bind(true, false),
+		"sunback": _test_way_back, "sunfly": _test_flying_up,
 	}
 	var chosen: Array = tests.keys().filter(func(n: String) -> bool: return only.has(n))
 	for test: String in tests.keys() if chosen.is_empty() else chosen:
@@ -56,7 +61,8 @@ func _initialize() -> void:
 func _play(is_time_attack: bool) -> void:
 	print("  -- %s" % ["the escape", "Time Attack"][int(is_time_attack)])
 	await _open(is_time_attack)
-	_check(_level.get_coins_total() == 0, "no coins in the chase")
+	_check(_level.get_coins_total() == (0 if is_time_attack else 5) and _level.find_children("*", "Coin", true, false).all(func(coin: Node3D) -> bool: return coin.global_position.z < -330.0),
+		"no coins before the last section")
 	_least_lead = INF
 	_committed.clear()
 	await _escape()
@@ -411,7 +417,7 @@ func _leave() -> void:
 	await _bot.go(_in_tree(0.0, -6.0))
 	await _bot.go(_in_tree(0.0, -15.0))
 	await _run_out()
-	await _bot.go((_level.get_node("Goal") as Node3D).global_position)
+	await _up_to_the_sun()
 	_bot.release()
 
 
@@ -499,7 +505,7 @@ func _test_escape(is_time_attack: bool) -> void:
 	await _run_out()
 	_check(_bot.falls == 0 and _collapse.has_escaped() and _level.damage_taken == damage, "bot gets out in %.1f s" % (_level.level_timer.elapsed_time - start))
 	_check(_least_lead < 12.0 and _least_lead > 2.0, "the tree keeps the pressure on (%.1f m behind at the least, at %s)" % [_least_lead, _least_at])
-	await _bot.go((_level.get_node("Goal") as Node3D).global_position)
+	await _up_to_the_sun()
 	_check(_bot.completed == 1, "and reaches the goal")
 	await _close()
 
@@ -591,12 +597,167 @@ func _test_finale() -> void:
 	_check(await _wait_until(func() -> bool: return finale.dialogue.is_open, 120), "a message on safe ground")
 	finale.dialogue.close()
 	_check(await _wait_until(func() -> bool: return finale.is_playing, 30), "then a look back")
-	_check(await _wait_until(func() -> bool: return not paused, 600), "and play goes on")
-	_check(_collapse.get_tree_middle().y < _boss.ball.global_position.y - 10.0, "the tree is down")
+	var rumble: AudioStreamPlayer = finale.get_node("Rumble")
+	_check(await _wait_until(func() -> bool: return rumble.playing, 500), "it rumbles as it falls")
+	_check(await _wait_until(func() -> bool: return not paused, 800), "and play goes on")
+	_check(not rumble.playing, "without the rumble")
+	await _wait(150)
+	_check(not (_collapse.get_node("Rumble") as AudioStreamPlayer).playing, "or that of the escape")
+	_check(_level.get_node("Stage").find_children("Tree*", "JungleTree", false, false).all(func(tree: Node3D) -> bool: return tree.visible), "with every tree in view again")
+	_check(_is_tree_down(), "the tree is down")
 	await _put_ball((_level.get_node("Stage/HavenCheckpoint") as Node3D).global_position + Vector3.UP * 0.8)
 	await _wait(5)
-	_check(_collapse.get_tree_middle().y < _boss.ball.global_position.y - 10.0 and not (_level.get_node("Stage/Escape/Limb1") as Node3D).visible, "and stays down after a respawn there")
+	_check(_is_tree_down() and not (_level.get_node("Stage/Escape/Limb1") as Node3D).visible, "and stays down after a respawn there")
 	await _close()
+
+	# Skipped as soon as it begins: the tree must not be left standing, or half over.
+	await _open(false, false, true)
+	(_level.get_node("BossIntro") as TreeSerpentIntro)._has_played = true
+	(_level.get_node("CollapseIntro") as FloodIntro)._has_played = true
+	finale = _level.get_node("CollapseFinale")
+	finale.dialogue = null
+	await _go_to_way_out()
+	await _put_ball((_level.get_node("Stage/HavenCheckpoint") as Node3D).global_position + Vector3.UP * 0.8)
+	_check(await _wait_until(func() -> bool: return finale.is_playing, 60), "the look back again")
+	await _wait_until(func() -> bool: return (finale.get_node("Rumble") as AudioStreamPlayer).playing, 500)
+	await _wait(20)
+	finale.skip()
+	_check(await _wait_until(func() -> bool: return not paused, 10) and _is_tree_down(), "skipped, the tree is down at once")
+	_check(not (finale.get_node("Rumble") as AudioStreamPlayer).playing, "and quiet")
+	await _wait(150)
+	_check(not (_collapse.get_node("Rumble") as AudioStreamPlayer).playing, "with the escape quiet as well")
+	_level.restart_stage(100)
+	await _wait(60)
+	_check(_flat(_collapse.get_tree_middle() - (_level.get_node("Stage/HollowFloor") as Node3D).global_position) < 1.0, "and stands again when the stage starts over")
+	await _close()
+
+
+## From safe ground up around the living tree to the goal.
+func _up_to_the_sun(with_shard: bool = false) -> void:
+	_bot.speed = 6.0
+	await _bot.go(_sun("Footbridge", 0.0, 1.0))
+	await _bot.go(_sun("Footbridge", 0.0, 7.0))
+	await _bot.go(_sun("RiseA", -1.6, 7.0))
+	await _bot.go(_sun("CornerA", 0.0, 0.5))
+	await _bot.go(_coin_or("Coin2", _sun("RiseB", 0.0, -3.0)))
+	await _bot.go(_sun("RiseB", 0.0, 1.0))
+	await _bot.go(_sun("CornerB", 0.0, 0.5))
+	if with_shard:
+		await _to_the_shard()
+	await _bot.go(_coin_or("Coin3", _sun("RiseC", 0.0, -3.0)))
+	await _bot.go(_sun("RiseC", -1.6, 7.0))
+	await _bot.go(_sun("CornerC", 0.0, 0.5))
+	await _bot.go(_sun("Landing", 0.0, -3.0))
+	await _bounce_up()
+	await _bot.go(_coin_or("Coin5", _sun("SunTop", 0.0, 0.0)))
+	await _bot.go(_sun("SunTop", 0.0, 0.0))
+	await _bot.go((_level.get_node("Goal") as Node3D).global_position)
+
+
+func _bounce_up() -> void:
+	await _bot.go(_sun("Landing", 1.0, 0.0))
+	await _bot.follow(func() -> Vector3: return _sun("SunMushroom", 0.0, 5.0),
+		func() -> bool: return _level.ball.global_position.y > _sun("SunTop", 0.0).y and _level.ball.is_on_ground())
+
+
+func _to_the_shard() -> void:
+	var sights: PackedStringArray = []
+	var shard: Node3D = _level.get_node("StarShard")
+	for piece: String in ["Footbridge", "RiseA", "CornerA", "RiseB", "CornerB", "RiseC", "CornerC", "Landing", "SunTop"]:
+		var place: Node3D = _level.get_node("Stage/Sunrise/" + piece)
+		# From where the camera is, a bit above and behind the ball.
+		for behind: float in [0.0, 5.0]:
+			var from: Vector3 = place.global_position + Vector3.UP * (1.0 + behind * 0.7) + place.global_basis.z * behind
+			if not _is_blocked(from, shard.global_position):
+				sights.append(piece)
+	_check(sights.is_empty(), "the shard can't be seen from the way up %s" % sights)
+	await _bot.settle(_sun("ShardWalk", 0.0, -1.0))
+	_bot.speed = 3.0
+	await _bot.go(_sun("ShardWalk", 0.0, 6.5))
+	var bend: NarrowBridge = _level.get_node("Stage/Sunrise/ShardBend")
+	var steps: int = 8
+	for i: int in range(1, steps + 1):
+		await _bot.go(bend.to_global(bend._centre_line_transform(bend.length * i / steps).origin))
+	await _bot.settle(shard.global_position)
+	_check(_level.shard_held, "round the tree to the shard")
+	for i: int in range(steps, -1, -1):
+		await _bot.go(bend.to_global(bend._centre_line_transform(bend.length * i / steps).origin))
+	await _bot.go(_sun("ShardWalk", 0.0, -1.0))
+	_bot.speed = 6.0
+
+
+## A place on a piece of the last section.
+func _sun(piece: String, right: float, along: float = 0.0) -> Vector3:
+	return _at("Sunrise/" + piece, right, along)
+
+
+## Time Attack has no coins.
+func _coin_or(coin: String, place: Vector3) -> Vector3:
+	return place if _level.is_time_attack() else (_level.get_node("Coins/" + coin) as Node3D).global_position
+
+
+func _go_to_haven() -> void:
+	_serpent.process_mode = Node.PROCESS_MODE_DISABLED
+	_collapse.process_mode = Node.PROCESS_MODE_DISABLED
+	await _put_ball((_level.get_node("Stage/Haven") as Node3D).global_position + Vector3.UP * 0.8)
+	await _wait(5)
+
+
+func _test_sunrise(is_time_attack: bool, with_shard: bool) -> void:
+	print("  -- up to the sun%s%s" % [", in Time Attack" if is_time_attack else "", ", by way of the shard" if with_shard else ""])
+	await _open(is_time_attack)
+	await _go_to_haven()
+	var start: float = _level.level_timer.elapsed_time
+	await _up_to_the_sun(with_shard)
+	_bot.release()
+	_check(_bot.falls == 0 and _level.damage_taken == 0, "bot never falls out")
+	_check(_bot.completed == 1 and _level.coins_collected == _level.get_coins_total(), "and clears the stage with %d coins in %.0f s" % [_level.coins_collected, _level.level_timer.elapsed_time - start])
+	if with_shard:
+		_check(_level.is_shard_obtained(), "shard secured")
+	await _close()
+
+
+## Whoever finds the goal locked has to get back down for the coins.
+func _test_way_back() -> void:
+	print("  -- back down from the top")
+	await _open(false)
+	await _go_to_haven()
+	await _put_ball(_sun("SunTop", 0.0, 0.0) + Vector3.UP * 0.8)
+	await _wait(20)
+	_bot.speed = 4.0
+	await _bot.go(_sun("SunTop", -1.0, -5.0))
+	await _bot.follow(func() -> Vector3: return _sun("Landing", -1.7, 3.4),
+		func() -> bool: return _bot.falls > 0 or (_level.ball.is_on_ground() and _level.ball.global_position.y < _sun("SunTop", 0.0).y - 3.0))
+	await _bot.go(_sun("Landing", -1.7, 3.4))
+	await _bot.settle(_sun("Landing", -0.5, -2.0))
+	_check(_bot.falls == 0 and absf(_level.ball.global_position.y - _sun("Landing", 0.0).y - 0.5) < 0.3, "it drops back onto the landing")
+	await _bounce_up()
+	_check(_bot.falls == 0 and _level.ball.global_position.y > _sun("SunTop", 0.0).y, "and bounces up again")
+	_bot.release()
+	await _close()
+
+
+## Pip leaves each part at speed: he can cut a corner, not skip the climb.
+func _test_flying_up() -> void:
+	print("  -- Pip on the way up")
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "pip"
+	await _open(true)
+	await _go_to_haven()
+	var top: Vector3 = _sun("SunTop", 0.0)
+	for from: Array in [["Haven", top], ["Haven", _sun("RiseC", 0.0, 7.0)], ["Haven", _sun("CornerC", 0.0, 1.0)], ["Footbridge", top], ["CornerA", top], ["CornerB", top]]:
+		var place: Vector3 = _at("Haven", 0.0) if from[0] == "Haven" else _sun(from[0], 0.0, 0.5)
+		for delay: float in [0.0, 0.4]:
+			var landed: Vector3 = await _fly(place, from[1], delay)
+			_check(landed == Vector3.INF or landed.y < _sun("RiseB", 0.0, 0.0).y + (3.0 if from[0] != "CornerB" else 5.5), "from %s he doesn't get far up (%s)" % [from[0], landed])
+	progress.selected_character = chosen
+	await _close()
+
+
+## It lies on the ground, below the ball.
+func _is_tree_down() -> bool:
+	return _collapse.tree_parts[0].global_basis.y.y < 0.15 and _collapse.get_tree_middle().y < _level.ball.global_position.y - 5.0
 
 
 func _in_tree(right: float, back: float) -> Vector3:

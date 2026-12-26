@@ -28,7 +28,7 @@ func _initialize() -> void:
 			var checkpoints: Array[Node] = level.find_children("*", "Checkpoint", true, false)
 			# No coins can be left behind at a checkpoint. A boss's door blocks the way
 			# too, and there are no coins in a chase.
-			var barriers: int = gates.size() + level.find_children("*", "BossDoor", true, false).size() + level.find_children("*", "Chase", true, false).size()
+			var barriers: int = gates.size() + level.find_children("*", "BossDoor", true, false).size() + level.find_children("*", "RootGate", true, false).filter(func(n: Node) -> bool: return (n as RootGate).role == RootGate.Role.WAY_OUT).size() + level.find_children("*", "Chase", true, false).size()
 			_check(barriers >= checkpoints.size() and gates.all(func(n: Node) -> bool: return (n as SectionGate).section.get_child_count() > 0), "a gate, a boss or a chase before each of its %d checkpoints" % checkpoints.size())
 			_check(level.next_level_path == (ENDING_PATH if is_last else world.stages[i + 1].scene_path), "and leads on")
 			level.free()

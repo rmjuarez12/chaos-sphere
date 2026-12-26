@@ -57,7 +57,7 @@ intro_dialogue = NodePath("IntroDialogue")
 time_attack_dialogue = NodePath("TimeAttackDialogue")
 s_rank_time = 160.0
 stage_id = "jungle_temple"
-next_level_path = "res://scenes/ui/ending_screen.tscn"
+next_level_path = "res://scenes/levels/jungle_05.tscn"
 next_button_text = "Continue"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]

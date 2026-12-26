@@ -10,12 +10,14 @@ uniform vec4 light_color : source_color = vec4(0.47, 0.75, 0.3, 1.0);
 uniform vec4 deep_color : source_color = vec4(0.13, 0.38, 0.27, 1.0);
 uniform float clump_size : hint_range(0.2, 10.0) = 1.7;
 
-varying vec3 world_position;
-varying vec3 world_normal;
+// From its own middle, upright: the leaves stick to a tree that falls over.
+varying vec3 place;
+varying vec3 facing_out;
 
 void vertex() {
-	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	vec3 size = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+	place = VERTEX * size;
+	facing_out = normalize(NORMAL / size);
 }
 
 float random(vec2 p) {
@@ -43,10 +45,10 @@ vec3 clumps(vec2 p, float pixel) {
 
 void fragment() {
 	// Seen from the side they hang in rows; seen from above or below they lie flat.
-	vec3 share = pow(abs(world_normal), vec3(4.0));
-	vec2 p = share.y > max(share.x, share.z) ? world_position.xz : (share.x > share.z ? world_position.zy : world_position.xy);
+	vec3 share = pow(abs(facing_out), vec3(4.0));
+	vec2 p = share.y > max(share.x, share.z) ? place.xz : (share.x > share.z ? place.zy : place.xy);
 	p /= clump_size;
-	float pixel = length(fwidth(world_position)) / clump_size * 0.7;
+	float pixel = length(fwidth(place)) / clump_size * 0.7;
 	float detail = 1.0 - smoothstep(0.12, 0.4, pixel);
 	vec3 color = mix(leaf_color.rgb, clumps(p, pixel), detail);
 	float mist = mist_at(VERTEX);

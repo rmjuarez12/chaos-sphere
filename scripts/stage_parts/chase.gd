@@ -187,16 +187,19 @@ func _is_player_in_control() -> bool:
 
 
 func _process(delta: float) -> void:
+	# Also once it's out of sight.
+	if not is_moving and _rumble.playing:
+		_rumble.volume_db = move_toward(_rumble.volume_db, -60.0, 30.0 * delta)
+		if _rumble.volume_db <= -59.0:
+			_rumble.stop()
 	if not _is_shown:
 		return
 	_place_look()
 	var lead: float = get_lead()
 	var closeness: float = 0.0 if is_inf(lead) else clampf(1.0 - lead / warning_distance, 0.0, 1.0)
 	_show_warning(1.6 if has_caught else closeness)
-	var loudness: float = closeness if is_moving else 0.0
-	_rumble.volume_db = move_toward(_rumble.volume_db, lerpf(far_volume_db, near_volume_db, loudness) if is_moving else -60.0, 30.0 * delta)
-	if not is_moving and _rumble.volume_db <= -59.0:
-		_rumble.stop()
+	if is_moving:
+		_rumble.volume_db = move_toward(_rumble.volume_db, lerpf(far_volume_db, near_volume_db, closeness), 30.0 * delta)
 
 
 func _show_warning(amount: float) -> void:

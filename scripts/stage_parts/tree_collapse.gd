@@ -44,8 +44,13 @@ class Piece:
 @export_range(0.0, 1.0, 0.01, "suffix:m") var crash_shake: float = 0.16
 
 @export_group("Tree")
-## How far below its origin the trunk breaks.
-@export_range(0.0, 200.0, 0.5, "suffix:m") var break_depth: float = 48.0
+## How far below its origin the trunk breaks, about where the treetops below begin.
+@export_range(0.0, 200.0, 0.5, "suffix:m") var break_depth: float = 44.0
+## Trees that the falling one takes down with it. They stand between its foot and
+## where its crown comes down.
+@export var trees_in_the_way: Array[Node3D] = []
+## How far above their origin those are hit: less turns them over later.
+@export_range(0.0, 100.0, 1.0, "suffix:m") var reach_of_crown: float = 26.0
 ## How far it shakes to and fro in the opening scene of the chase.
 @export_range(0.0, 2.0, 0.01, "suffix:m") var scene_shake: float = 0.16
 
@@ -59,6 +64,7 @@ var _trunks: Array[TopplingTrunk] = []
 ## Where the ball meets them, along the way.
 var _places: Dictionary[Node3D, float] = {}
 var _tree_rest: Array[Transform3D] = []
+var _others_rest: Array[Transform3D] = []
 var _next_voice: int = 0
 var _is_in_scene: bool = false
 
@@ -108,15 +114,40 @@ func shake_tree(distance: float) -> void:
 	var offset := Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)) * distance
 	for i: int in tree_parts.size():
 		tree_parts[i].global_transform = _tree_rest[i].translated(offset)
+	for i: int in trees_in_the_way.size():
+		trees_in_the_way[i].global_transform = _others_rest[i]
 
 
-## The tree topples over in this direction: 0 = it stands, 1 = it's down.
-func topple(share: float, direction: Vector3) -> void:
+## The tree topples over in this direction, this far: 90 = it lies flat. It turns over
+## its edge, so that it ends up on the ground instead of in it.
+func topple(degrees: float, direction: Vector3) -> void:
 	_show_rest_of_tree(false)
-	var base: Vector3 = _tree_rest[0].origin + Vector3.DOWN * break_depth
-	var turn := Basis(Vector3.UP.cross(direction).normalized(), share * PI * 0.55)
-	for i: int in tree_parts.size():
-		tree_parts[i].global_transform = Transform3D(turn * _tree_rest[i].basis, base + turn * (_tree_rest[i].origin - base))
+	var trunk := tree_parts[0] as HollowTree
+	_turn_over(tree_parts, _tree_rest, _tree_rest[0].origin + Vector3.DOWN * break_depth + direction * trunk.radius, direction, degrees)
+	# How far its crown reaches by now.
+	var tall: float = trunk.height + break_depth
+	for i: int in trees_in_the_way.size():
+		var rest: Transform3D = _others_rest[i]
+		var away: float = (rest.origin - _tree_rest[0].origin).dot(direction)
+		var hit_at: float = rad_to_deg(asin(clampf((away - reach_of_crown) / tall, 0.0, 1.0)))
+		var pushed: float = clampf(inverse_lerp(hit_at, 84.0, degrees), 0.0, 1.0)
+		var aside: Vector3 = (rest.origin - _tree_rest[0].origin - direction * away) * Vector3(1.0, 0.0, 1.0)
+		# The further from its middle, the more they go to the side.
+		_turn_over([trees_in_the_way[i]], [rest], rest.origin + Vector3.DOWN * (break_depth - 8.0), (direction + aside * 0.05).normalized(), 88.0 * pow(pushed, 0.8))
+
+
+## Whatever is left of the way comes down, and that's the end of it. Only once the ball
+## is safe.
+func end() -> void:
+	for piece: Piece in _pieces:
+		_let_go(piece)
+	_finish()
+
+
+func _turn_over(parts: Array[Node3D], rests: Array[Transform3D], foot: Vector3, direction: Vector3, degrees: float) -> void:
+	var turn := Basis(Vector3.UP.cross(direction).normalized(), deg_to_rad(degrees))
+	for i: int in parts.size():
+		parts[i].global_transform = Transform3D(turn * rests[i].basis, foot + turn * (rests[i].origin - foot))
 
 
 func _show_rest_of_tree(is_shown: bool) -> void:
@@ -215,6 +246,8 @@ func _crash() -> void:
 func _create_look() -> void:
 	for part: Node3D in tree_parts:
 		_tree_rest.append(part.global_transform)
+	for tree: Node3D in trees_in_the_way:
+		_others_rest.append(tree.global_transform)
 	var random := RandomNumberGenerator.new()
 	random.seed = 4
 	for node: Node in pieces_root.get_children():

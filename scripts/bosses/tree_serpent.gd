@@ -797,7 +797,7 @@ func _strike_point(at: float) -> Vector3:
 	place.y = lerpf(HOLE_HEIGHT, STUCK_HEIGHT, smoothstep(0.05, 0.55, share))
 	place += way.cross(Vector3.UP) * sin(at / 8.0 * TAU) * 0.55 * sin(PI * share)
 	# Its head and neck together, or they'd come apart.
-	var bend: float = 1.0 - smoothstep(1.0, 10.0, _front - at)
+	var bend: float = 1.0 - smoothstep(SerpentHead.SKULL_LENGTH, 11.0, _front - at)
 	return place + (Vector3.UP * _recoil.y + way.cross(Vector3.UP) * _recoil.x) * bend
 
 
@@ -886,9 +886,12 @@ func _place_tail() -> void:
 
 ## Down along the walls, then up in the middle. A fall in height, as it's a way.
 func _entry_point(at: float) -> Vector3:
-	var place: Vector3 = _entry.sample_baked(at, true)
+	# Around the corners of its way, not into them.
+	var place := Vector3.ZERO
+	for aside: float in [-2.4, -1.2, 0.0, 1.2, 2.4]:
+		place += _entry.sample_baked(clampf(at + aside, 0.0, _entry.get_baked_length()), true) / 5.0
 	var behind: float = _front - at
-	return place + Vector3.UP * 4.2 * _get_entry_rear() * (1.0 - smoothstep(1.5, 9.0, behind))
+	return place + Vector3.UP * _get_entry_rear() * (4.8 * (1.0 - smoothstep(SerpentHead.SKULL_LENGTH, 10.5, behind)) - SerpentHead.get_dip(behind))
 
 
 ## 1 while it towers in the middle and hisses.

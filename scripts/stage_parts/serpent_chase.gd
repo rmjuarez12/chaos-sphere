@@ -35,6 +35,8 @@ var gape: float = NAN
 var _distances := PackedFloat32Array()
 var _head_height: float = 0.0
 var _mouth: float = 0.0
+## 1 = reared up, looking down.
+var _rearing: float = 0.0
 var _has_hissed: bool = false
 
 @onready var _body: SerpentTube = $Body
@@ -46,6 +48,7 @@ func reset() -> void:
 	super()
 	_head_height = far_head_height
 	_mouth = 0.0
+	_rearing = 0.0
 	_has_hissed = false
 
 
@@ -99,6 +102,7 @@ func _move_head(delta: float) -> void:
 	var closeness: float = 0.0 if is_inf(lead) else 1.0 - smoothstep(6.0, 15.0, lead)
 	var height: float = lerpf(far_head_height, near_head_height, closeness) if is_nan(rear_height) else rear_height
 	_head_height = lerpf(_head_height, height, 1.0 - exp(-5.0 * delta))
+	_rearing = lerpf(_rearing, 0.0 if is_nan(rear_height) else 1.0, 1.0 - exp(-5.0 * delta))
 	var mouth: float = gape
 	if is_nan(mouth):
 		mouth = 0.12 + 0.88 * closeness
@@ -144,7 +148,7 @@ func _middle(behind: float) -> Vector3:
 	var side: Vector3 = ahead.cross(Vector3.UP).normalized()
 	# It winds in the same places all along, like a real one. The head goes straighter.
 	var bend: float = sin(offset / winding_length * TAU) * winding * (0.35 + 0.65 * smoothstep(1.0, 9.0, behind))
-	var raised: float = _head_height * (1.0 - smoothstep(HEAD_LENGTH * 0.8, 8.0, behind))
+	var raised: float = _head_height * (1.0 - smoothstep(SerpentHead.SKULL_LENGTH, 9.5, behind)) - SerpentHead.get_dip(behind) * _rearing
 	return place + (side * bend + Vector3.UP * (maxf(_thickness(behind), 0.6) + raised)) * on_floor
 
 
