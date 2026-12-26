@@ -21,6 +21,7 @@ func _initialize() -> void:
 	await _test_log()
 	await _test_plant()
 	await _test_swinging_log()
+	await _test_boulder_run()
 	for _i in 60:
 		await process_frame  # let sounds finish releasing before quitting
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -208,6 +209,36 @@ func _test_swinging_log() -> void:
 	await _wait(55)
 	_check(absf(_ball.global_position.x + 1.6) < 0.3 and _ball.global_position.z < -1.8, "and there's room on the side it has left (%s)" % _ball.global_position)
 	swinging.free()
+	ground.free()
+
+
+func _test_boulder_run() -> void:
+	print("  -- boulder run")
+	var ground: NarrowBridge = _add_floor(Vector3(0.0, 0.0, 30.0), 60.0)
+	var boulders: BoulderRun = load("res://scenes/stage_parts/boulder_run.tscn").instantiate()
+	boulders.position.z = 28.0
+	boulders.top_length = 20.0
+	boulders.ramp_length = 10.0
+	boulders.ramp_degrees = 0.0
+	boulders.foot_length = 20.0
+	root.add_child(boulders)
+	var hits: Array[int] = [0]
+	boulders.struck.connect(func(_b: Ball) -> void: hits[0] += 1)
+	await _put_ball(Vector3(0.0, 0.76, 0.0))
+	await _until(func() -> bool: return hits[0] > 0)
+	_check(boulders.get_time_to_pass(28.0) < 0.6, "hits whoever is in front, when it said it would")
+	var highest: float = 0.0
+	for _i in 100:
+		highest = maxf(highest, _ball.global_position.y)
+		await physics_frame
+	_check(hits[0] == 1 and highest > 4.4 and boulders.get_time_since_pass(28.0 - _ball.global_position.z) < 3.0,
+		"once, and flings the ball up over it (%d, %.1f m high)" % [hits[0], highest])
+	_check(absf(_ball.global_position.x) < 1.0 and absf(_ball.global_position.z) < 6.0 and _ball.global_position.y < 1.0, "so that it lands behind it (%s)" % _ball.global_position)
+	await _put_ball(Vector3(3.2, 0.76, 0.0))
+	for _i in 400:
+		await physics_frame
+	_check(hits[0] == 1, "and rolls past whoever is next to it")
+	boulders.free()
 	ground.free()
 
 

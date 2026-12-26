@@ -24,9 +24,16 @@ display_name = "Stage 3"
 scene_path = "res://scenes/levels/jungle_03.tscn"
 has_shard = true
 
+[sub_resource type="Resource" id="stage_4"]
+script = ExtResource("2_stage")
+id = "jungle_temple"
+display_name = "Stage 4"
+scene_path = "res://scenes/levels/jungle_04.tscn"
+has_shard = true
+
 [resource]
 script = ExtResource("1_world")
 id = "world_4"
 number = 4
 display_name = "Overgrown Ruins"
-stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2"), SubResource("stage_3")])
+stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2"), SubResource("stage_3"), SubResource("stage_4")])
