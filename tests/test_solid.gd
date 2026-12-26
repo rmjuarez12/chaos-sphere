@@ -22,6 +22,8 @@ const PASSABLE: PackedStringArray = [
 	"snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "lava_leak.tscn:", "geyser.tscn:Spring", "boost_pad.tscn:Panel",
 	# They cut, instead of being in the way.
 	"sweeper.tscn:Blades",
+	# It swallows the ball as soon as it touches it.
+	"serpent_chase.tscn:",
 	# Far away.
 	"crater_wall.tscn:", "jungle_forest.tscn:", "lost_temple.tscn:",
 ]

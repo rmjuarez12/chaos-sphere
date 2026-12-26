@@ -1,0 +1,1299 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="2_ball"]
+[ext_resource type="PackedScene" path="res://scenes/systems/tilt_controller.tscn" id="3_tilt"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/goal.tscn" id="6_goal"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="7_fall"]
+[ext_resource type="PackedScene" path="res://scenes/systems/goal_sequence.tscn" id="8_sequence"]
+[ext_resource type="PackedScene" path="res://scenes/systems/level_timer.tscn" id="9_timer"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/slope.tscn" id="11_slope"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/guard_rail.tscn" id="12_rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/narrow_bridge.tscn" id="14_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/items/coin.tscn" id="15_coin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="16_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/systems/serpent_intro.tscn" id="70_start"]
+[ext_resource type="PackedScene" path="res://scenes/systems/respawn_sequence.tscn" id="71_respawn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="72_pause"]
+[ext_resource type="PackedScene" path="res://scenes/systems/stage_sounds.tscn" id="75_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="73_results"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_menu.tscn" id="74_gameover"]
+[ext_resource type="Environment" path="res://resources/skies/jungle_01.tres" id="sky"]
+[ext_resource type="Script" path="res://scripts/stage_parts/stage_look.gd" id="look"]
+[ext_resource type="Material" path="res://materials/stages/floor_jungle_01.tres" id="floor"]
+[ext_resource type="Material" path="res://materials/stages/rail_jungle_01.tres" id="rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/section_gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/items/health_item.tscn" id="60_health_item"]
+[ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/swinging_log.tscn" id="swing"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_branch.tscn" id="branch"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/mushroom.tscn" id="mushroom"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/crumbling_tile.tscn" id="tile"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/round_floor.tscn" id="round"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/hollow_tree.tscn" id="hollow"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/serpent_chase.tscn" id="serpent"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fireflies.tscn" id="fireflies"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_tree.tscn" id="tree"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_fern.tscn" id="fern"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_forest.tscn" id="forest"]
+[ext_resource type="Material" path="res://materials/stages/jungle_moss.tres" id="moss"]
+
+[sub_resource type="Curve3D" id="SerpentWay"]
+bake_interval = 0.4
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 4.0855, 14.7, 8.5317, 0, 0, 0, 0, 0, 0, 3.4642, 14.4891, 7.8255, 0, 0, 0, 0, 0, 0, 2.7226, 14.2781, 7.2468, 0, 0, 0, 0, 0, 0, 1.8867, 14.0672, 6.8157, 0, 0, 0, 0, 0, 0, 0.9852, 13.8562, 6.547, 0, 0, 0, 0, 0, 0, 0.0496, 13.6453, 6.4502, 0, 0, 0, 0, 0, 0, -0.8878, 13.4344, 6.5286, 0, 0, 0, 0, 0, 0, -1.7943, 13.2234, 6.7795, 0, 0, 0, 0, 0, 0, -2.6386, 13.0125, 7.1942, 0, 0, 0, 0, 0, 0, -3.3914, 12.8016, 7.7582, 0, 0, 0, 0, 0, 0, -4.0265, 12.5906, 8.452, 0, 0, 0, 0, 0, 0, -4.5219, 12.3797, 9.2516, 0, 0, 0, 0, 0, 0, -4.8604, 12.1687, 10.1292, 0, 0, 0, 0, 0, 0, -5.0303, 11.9578, 11.0544, 0, 0, 0, 0, 0, 0, -5.0257, 11.7469, 11.995, 0, 0, 0, 0, 0, 0, -4.8467, 11.5359, 12.9184, 0, 0, 0, 0, 0, 0, -4.4996, 11.325, 13.7927, 0, 0, 0, 0, 0, 0, -3.9964, 11.1141, 14.5873, 0, 0, 0, 0, 0, 0, -3.3545, 10.9031, 15.2749, 0, 0, 0, 0, 0, 0, -2.5962, 10.6922, 15.8315, 0, 0, 0, 0, 0, 0, -1.7479, 10.4812, 16.2379, 0, 0, 0, 0, 0, 0, -0.8389, 10.2703, 16.4798, 0, 0, 0, 0, 0, 0, 0.0992, 10.0594, 16.549, 0, 0, 0, 0, 0, 0, 1.0338, 9.8484, 16.4431, 0, 0, 0, 0, 0, 0, 1.9326, 9.6375, 16.1656, 0, 0, 0, 0, 0, 0, 2.7643, 9.4266, 15.7263, 0, 0, 0, 0, 0, 0, 3.5001, 9.2156, 15.1403, 0, 0, 0, 0, 0, 0, 4.1145, 9.0047, 14.4281, 0, 0, 0, 0, 0, 0, 4.5861, 8.7937, 13.6142, 0, 0, 0, 0, 0, 0, 4.8987, 8.5828, 12.727, 0, 0, 0, 0, 0, 0, 5.0412, 8.3719, 11.7973, 0, 0, 0, 0, 0, 0, 5.0089, 8.1609, 10.8572, 0, 0, 0, 0, 0, 0, 4.8028, 7.95, 9.9395, 0, 0, 0, 0, 0, 0, 4.4301, 7.7391, 9.0758, 0, 0, 0, 0, 0, 0, 3.9037, 7.5281, 8.2963, 0, 0, 0, 0, 0, 0, 3.2419, 7.3172, 7.6279, 0, 0, 0, 0, 0, 0, 2.4675, 7.1063, 7.0939, 0, 0, 0, 0, 0, 0, 1.6076, 6.8953, 6.7127, 0, 0, 0, 0, 0, 0, 0.6919, 6.6844, 6.4976, 0, 0, 0, 0, 0, 0, -0.2478, 6.4734, 6.4561, 0, 0, 0, 0, 0, 0, -1.1789, 6.2625, 6.5895, 0, 0, 0, 0, 0, 0, -2.0691, 6.0516, 6.8933, 0, 0, 0, 0, 0, 0, -2.8875, 5.8406, 7.357, 0, 0, 0, 0, 0, 0, -3.6058, 5.6297, 7.9643, 0, 0, 0, 0, 0, 0, -4.1989, 5.4188, 8.6944, 0, 0, 0, 0, 0, 0, -4.6464, 5.2078, 9.5217, 0, 0, 0, 0, 0, 0, -4.9327, 4.9969, 10.4177, 0, 0, 0, 0, 0, 0, -5.0478, 4.7859, 11.3513, 0, 0, 0, 0, 0, 0, -4.9878, 4.575, 12.29, 0, 0, 0, 0, 0, 0, -4.7548, 4.3641, 13.2013, 0, 0, 0, 0, 0, 0, -4.3568, 4.1531, 14.0536, 0, 0, 0, 0, 0, 0, -3.8077, 3.9422, 14.8173, 0, 0, 0, 0, 0, 0, -3.1264, 3.7313, 15.4659, 0, 0, 0, 0, 0, 0, -2.3367, 3.5203, 15.9769, 0, 0, 0, 0, 0, 0, -1.4659, 3.3094, 16.3325, 0, 0, 0, 0, 0, 0, -0.5443, 3.0984, 16.5206, 0, 0, 0, 0, 0, 0, 0.3962, 2.8875, 16.5344, 0, 0, 0, 0, 0, 0, 1.323, 2.6766, 16.3736, 0, 0, 0, 0, 0, 0, 2.2039, 2.4656, 16.0437, 0, 0, 0, 0, 0, 0, 3.0083, 2.2547, 15.5562, 0, 0, 0, 0, 0, 0, 3.7083, 2.0438, 14.9279, 0, 0, 0, 0, 0, 0, 4.2797, 1.8328, 14.1808, 0, 0, 0, 0, 0, 0, 4.7026, 1.6219, 13.3406, 0, 0, 0, 0, 0, 0, 4.9624, 1.4109, 12.4365, 0, 0, 0, 0, 0, 0, 5.05, 1.2, 11.5, 0, 0, 0, 0, 0, 0, 4.9, 0.9, 9.9, 0, 0, 0, 0, 0, 0, 4.35, 0.5, 8.2, 0, 0, 0, 0, 0, 0, 3.35, 0.2, 6.7, 0, 0, 0, 0, 0, 0, 2.05, 0.05, 5.3, 0, 0, 0, 0, 0, 0, 0.95, 0, 3.9, 0, 0, 0, 0, 0, 0, 0.25, 0, 2.3, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, -1.01, 0, 0, 0, 0, 0, 0, 0, 0, -2.52, 0, 0, 0, 0, 0, 0, 0, 0, -4.03, 0, 0, 0, 0, 0, 0, 0, 0, -5.54, 0, 0, 0, 0, 0, 0, 0, 0, -7.05, 0, 0, 0, 0, 0, 0, 0, 0, -8.56, 0, 0, 0, 0, 0, 0, 0, 0, -10.07, 0, 0, 0, 0, 0, 0, 0, 0, -11.58, 0, 0, 0, 0, 0, 0, 0, 0, -13.09, 0, 0, 0, 0, 0, 0, 0, 0, -14.6, 0, 0, 0, 0, 0, 0, 0, 0, -16.0286, 0, 0, 0, 0, 0, 0, 0, 0, -17.4571, 0, 0, 0, 0, 0, 0, 0, 0, -18.8857, 0, 0, 0, 0, 0, 0, 0, 0, -20.3143, 0, 0, 0, 0, 0, 0, 0, 0, -21.7429, 0, 0, 0, 0, 0, 0, 0, 0, -23.1714, 0, 0, 0, 0, 0, 0, 0, 0, -24.6, 0, 0, 0, 0, 0, 0, 0.0755, 0, -25.9436, 0, 0, 0, 0, 0, 0, 0.3009, 0, -27.2703, 0, 0, 0, 0, 0, 0, 0.6734, 0, -28.5633, 0, 0, 0, 0, 0, 0, 1.1884, 0, -29.8066, 0, 0, 0, 0, 0, 0, 1.8393, 0, -30.9844, 0, 0, 0, 0, 0, 0, 2.618, 0, -32.0819, 0, 0, 0, 0, 0, 0, 3.5147, 0, -33.0853, 0, 0, 0, 0, 0, 0, 4.5181, 0, -33.982, 0, 0, 0, 0, 0, 0, 5.6156, 0, -34.7607, 0, 0, 0, 0, 0, 0, 6.7934, 0, -35.4116, 0, 0, 0, 0, 0, 0, 8.0367, 0, -35.9266, 0, 0, 0, 0, 0, 0, 9.3297, 0, -36.2991, 0, 0, 0, 0, 0, 0, 10.6564, 0, -36.5245, 0, 0, 0, 0, 0, 0, 12, 0, -36.6, 0, 0, 0, 0, 0, 0, 13.8, -1, -36.6, 0, 0, 0, 0, 0, 0, 15.3, -1, -36.6, 0, 0, 0, 0, 0, 0, 16.8, -1, -36.6, 0, 0, 0, 0, 0, 0, 18.3, -1, -36.6, 0, 0, 0, 0, 0, 0, 19.8, -1, -36.6, 0, 0, 0, 0, 0, 0, 21.3, -1, -36.6, 0, 0, 0, 0, 0, 0, 22.8, -1, -36.6, 0, 0, 0, 0, 0, 0, 24.1201, -1, -36.6728, 0, 0, 0, 0, 0, 0, 25.4242, -1, -36.8904, 0, 0, 0, 0, 0, 0, 26.6964, -1, -37.2502, 0, 0, 0, 0, 0, 0, 27.9213, -1, -37.7477, 0, 0, 0, 0, 0, 0, 29.0841, -1, -38.377, 0, 0, 0, 0, 0, 0, 30.1706, -1, -39.1303, 0, 0, 0, 0, 0, 0, 31.1676, -1, -39.9986, 0, 0, 0, 0, 0, 0, 32.063, -1, -40.9713, 0, 0, 0, 0, 0, 0, 32.846, -1, -42.0366, 0, 0, 0, 0, 0, 0, 33.5071, -1, -43.1816, 0, 0, 0, 0, 0, 0, 34.0381, -1, -44.3923, 0, 0, 0, 0, 0, 0, 34.4328, -1, -45.6542, 0, 0, 0, 0, 0, 0, 34.6863, -1, -46.9518, 0, 0, 0, 0, 0, 0, 34.7954, -1, -48.2693, 0, 0, 0, 0, 0, 0, 34.759, -1, -49.591, 0, 0, 0, 0, 0, 0, 34.5774, -1, -50.9005, 0, 0, 0, 0, 0, 0, 34.2529, -1, -52.1822, 0, 0, 0, 0, 0, 0, 33.7893, -1, -53.4203, 0, 0, 0, 0, 0, 0, 33.1923, -1, -54.6, 0, 0, 0, 0, 0, 0, 32.4196, -1, -55.9384, 0, 0, 0, 0, 0, 0, 31.6469, -1, -57.2768, 0, 0, 0, 0, 0, 0, 30.8741, -1, -58.6152, 0, 0, 0, 0, 0, 0, 30.1014, -1, -59.9536, 0, 0, 0, 0, 0, 0, 29.3287, -1, -61.292, 0, 0, 0, 0, 0, 0, 28.5559, -1, -62.6304, 0, 0, 0, 0, 0, 0, 27.7832, -1, -63.9688, 0, 0, 0, 0, 0, 0, 27.0105, -1, -65.3072, 0, 0, 0, 0, 0, 0, 26.2378, -1, -66.6456, 0, 0, 0, 0, 0, 0, 25.465, -1, -67.984, 0, 0, 0, 0, 0, 0, 24.6923, -1, -69.3224, 0, 0, 0, 0, 0, 0, 24.3923, 0.2, -69.842, 0, 0, 0, 0, 0, 0, 23.4923, 3, -71.4009, 0, 0, 0, 0, 0, 0, 22.4923, 4.2, -73.1329, 0, 0, 0, 0, 0, 0, 21.9923, 4, -73.999, 0, 0, 0, 0, 0, 0, 21.3951, 4, -75.1654, 0, 0, 0, 0, 0, 0, 20.9184, 4, -76.386, 0, 0, 0, 0, 0, 0, 20.567, 4, -77.6483, 0, 0, 0, 0, 0, 0, 20.3445, 4, -78.9397, 0, 0, 0, 0, 0, 0, 20.2531, 4, -80.2469, 0, 0, 0, 0, 0, 0, 20.2937, 4, -81.5566, 0, 0, 0, 0, 0, 0, 20.466, 4, -82.8556, 0, 0, 0, 0, 0, 0, 20.7682, 4, -84.1307, 0, 0, 0, 0, 0, 0, 21.1972, 4, -85.3689, 0, 0, 0, 0, 0, 0, 22.038, 3.1, -87.0774, 0, 0, 0, 0, 0, 0, 22.7487, 3.1, -88.1611, 0, 0, 0, 0, 0, 0, 23.5638, 3.1, -89.1687, 0, 0, 0, 0, 0, 0, 24.4751, 3.1, -90.0901, 0, 0, 0, 0, 0, 0, 25.4737, 3.1, -90.9162, 0, 0, 0, 0, 0, 0, 26.5496, 3.1, -91.6388, 0, 0, 0, 0, 0, 0, 27.6921, 3.1, -92.2507, 0, 0, 0, 0, 0, 0, 28.8898, 3.1, -92.7457, 0, 0, 0, 0, 0, 0, 30.7256, 2.2, -93.2514, 0, 0, 0, 0, 0, 0, 32.0079, 2.2, -93.4394, 0, 0, 0, 0, 0, 0, 33.3025, 2.2, -93.4989, 0, 0, 0, 0, 0, 0, 34.5966, 2.2, -93.4291, 0, 0, 0, 0, 0, 0, 35.8773, 2.2, -93.2308, 0, 0, 0, 0, 0, 0, 37.132, 2.2, -92.906, 0, 0, 0, 0, 0, 0, 38.348, 2.2, -92.4579, 0, 0, 0, 0, 0, 0, 39.5134, 2.2, -91.891, 0, 0, 0, 0, 0, 0, 41.1104, 1.3, -90.8539, 0, 0, 0, 0, 0, 0, 42.0667, 1.3, -90.0529, 0, 0, 0, 0, 0, 0, 42.9418, 1.3, -89.1639, 0, 0, 0, 0, 0, 0, 43.7277, 1.3, -88.1951, 0, 0, 0, 0, 0, 0, 44.4171, 1.3, -87.1555, 0, 0, 0, 0, 0, 0, 45.0037, 1.3, -86.0546, 0, 0, 0, 0, 0, 0, 45.4821, 1.3, -84.9026, 0, 0, 0, 0, 0, 0, 45.8478, 1.3, -83.71, 0, 0, 0, 0, 0, 0, 46.0976, 1.3, -82.4878, 0, 0, 0, 0, 0, 0, 46.3424, 1.3, -80.9066, 0, 0, 0, 0, 0, 0, 46.5872, 1.3, -79.3255, 0, 0, 0, 0, 0, 0, 46.8319, 1.3, -77.7443, 0, 0, 0, 0, 0, 0, 47.0767, 1.3, -76.1631, 0, 0, 0, 0, 0, 0, 47.3215, 1.3, -74.582, 0, 0, 0, 0, 0, 0, 47.5944, 1.3, -73.2925, 0, 0, 0, 0, 0, 0, 48.007, 1.3, -72.0407, 0, 0, 0, 0, 0, 0, 48.5544, 1.3, -70.8417, 0, 0, 0, 0, 0, 0, 49.23, 1.3, -69.71, 0, 0, 0, 0, 0, 0, 50.0257, 1.3, -68.6593, 0, 0, 0, 0, 0, 0, 50.9318, 1.3, -67.7021, 0, 0, 0, 0, 0, 0, 51.9374, 1.3, -66.8501, 0, 0, 0, 0, 0, 0, 53.0304, 1.3, -66.1134, 0, 0, 0, 0, 0, 0, 54.1976, 1.3, -65.5011, 0, 0, 0, 0, 0, 0, 55.4248, 1.3, -65.0205, 0, 0, 0, 0, 0, 0, 56.6974, 1.3, -64.6774, 0, 0, 0, 0, 0, 0, 58, 1.3, -64.476, 0, 0, 0, 0, 0, 0, 59.3168, 1.3, -64.4186, 0, 0, 0, 0, 0, 0, 60.6319, 1.3, -64.5059, 0, 0, 0, 0, 0, 0, 61.9295, 1.3, -64.737, 0, 0, 0, 0, 0, 0, 63.194, 1.3, -65.1089, 0, 0, 0, 0, 0, 0, 64.41, 1.3, -65.6173, 0, 0, 0, 0, 0, 0, 65.5629, 1.3, -66.256, 0, 0, 0, 0, 0, 0, 66.6389, 1.3, -67.0173, 0, 0, 0, 0, 0, 0, 67.6248, 1.3, -67.892, 0, 0, 0, 0, 0, 0, 68.5089, 1.3, -68.8696, 0, 0, 0, 0, 0, 0, 69.2805, 1.3, -69.9382, 0, 0, 0, 0, 0, 0, 69.9302, 1.3, -71.0849, 0, 0, 0, 0, 0, 0, 70.4502, 1.3, -72.2961, 0, 0, 0, 0, 0, 0, 70.8342, 1.3, -73.5569, 0, 0, 0, 0, 0, 0, 71.0777, 1.3, -74.8522, 0, 0, 0, 0, 0, 0, 71.1776, 1.3, -76.1665, 0, 0, 0, 0, 0, 0, 71.2142, 1.3, -77.9161, 0, 0, 0, 0, 0, 0, 71.2509, 1.3, -79.6657, 0, 0, 0, 0, 0, 0, 71.2834, 1.3, -81.2154, 0, 0, 0, 0, 0, 0, 71.3158, 1.3, -82.765, 0, 0, 0, 0, 0, 0, 71.3483, 1.3, -84.3147, 0, 0, 0, 0, 0, 0, 71.3807, 1.3, -85.8644, 0, 0, 0, 0, 0, 0, 71.4132, 1.3, -87.414, 0, 0, 0, 0, 0, 0, 71.4457, 1.3, -88.9637, 0, 0, 0, 0, 0, 0, 71.4781, 1.3, -90.5133, 0, 0, 0, 0, 0, 0, 71.5106, 1.3, -92.063, 0, 0, 0, 0, 0, 0, 71.543, 1.3, -93.6127, 0, 0, 0, 0, 0, 0, 71.5755, 1.3, -95.1623, 0, 0, 0, 0, 0, 0, 71.608, 1.3, -96.712, 0, 0, 0, 0, 0, 0, 71.6404, 1.3, -98.2616, 0, 0, 0, 0, 0, 0, 71.6684, 1.3, -99.5947, 0, 0, 0, 0, 0, 0, 71.6963, 1.3, -100.9277, 0, 0, 0, 0, 0, 0, 71.7242, 1.3, -102.2608, 0, 0, 0, 0, 0, 0, 71.6847, 1.3, -103.5162, 0, 0, 0, 0, 0, 0, 71.5143, 1.3, -104.7606, 0, 0, 0, 0, 0, 0, 71.2147, 1.3, -105.9804, 0, 0, 0, 0, 0, 0, 70.7892, 1.3, -107.1623, 0, 0, 0, 0, 0, 0, 70.2425, 1.3, -108.2931, 0, 0, 0, 0, 0, 0, 69.5806, 1.3, -109.3606, 0, 0, 0, 0, 0, 0, 68.8108, 1.3, -110.3531, 0, 0, 0, 0, 0, 0, 67.9414, 1.3, -111.2597, 0, 0, 0, 0, 0, 0, 66.982, 1.3, -112.0704, 0, 0, 0, 0, 0, 0, 65.9432, 1.3, -112.7764, 0, 0, 0, 0, 0, 0, 64.6601, 1.3, -113.5535, 0, 0, 0, 0, 0, 0, 63.3771, 1.3, -114.3305, 0, 0, 0, 0, 0, 0, 62.094, 1.3, -115.1076, 0, 0, 0, 0, 0, 0, 60.811, 1.3, -115.8846, 0, 0, 0, 0, 0, 0, 59.5279, 1.3, -116.6616, 0, 0, 0, 0, 0, 0, 58.2449, 1.3, -117.4387, 0, 0, 0, 0, 0, 0, 56.9618, 1.3, -118.2157, 0, 0, 0, 0, 0, 0, 55.6788, 1.3, -118.9928, 0, 0, 0, 0, 0, 0, 54.3957, 1.3, -119.7698, 0, 0, 0, 0, 0, 0, 53.1127, 1.3, -120.5468, 0, 0, 0, 0, 0, 0, 51.8296, 1.3, -121.3239, 0, 0, 0, 0, 0, 0, 50.5466, 1.3, -122.1009, 0, 0, 0, 0, 0, 0, 49.2635, 1.3, -122.878, 0, 0, 0, 0, 0, 0, 47.9805, 1.3, -123.655, 0, 0, 0, 0, 0, 0, 46.6975, 1.3, -124.432, 0, 0, 0, 0, 0, 0, 45.4144, 1.3, -125.2091, 0, 0, 0, 0, 0, 0, 44.1314, 1.3, -125.9861, 0, 0, 0, 0, 0, 0, 42.8483, 1.3, -126.7632, 0, 0, 0, 0, 0, 0, 41.8095, 1.3, -127.4692, 0, 0, 0, 0, 0, 0, 40.8501, 1.3, -128.2799, 0, 0, 0, 0, 0, 0, 39.9807, 1.3, -129.1865, 0, 0, 0, 0, 0, 0, 39.2109, 1.3, -130.179, 0, 0, 0, 0, 0, 0, 38.549, 1.3, -131.2465, 0, 0, 0, 0, 0, 0, 38.0023, 1.3, -132.3773, 0, 0, 0, 0, 0, 0, 37.5768, 1.3, -133.5592, 0, 0, 0, 0, 0, 0, 37.2772, 1.3, -134.779, 0, 0, 0, 0, 0, 0, 37.1067, 1.3, -136.0234, 0, 0, 0, 0, 0, 0, 37.0673, 1.3, -137.2788, 0, 0, 0, 0, 0, 0, 37.1014, 0.9535, -138.9087, 0, 0, 0, 0, 0, 0, 37.1356, 0.607, -140.5386, 0, 0, 0, 0, 0, 0, 37.1697, 0.2604, -142.1685, 0, 0, 0, 0, 0, 0, 37.2038, -0.0861, -143.7984, 0, 0, 0, 0, 0, 0, 37.238, -0.4326, -145.4283, 0, 0, 0, 0, 0, 0, 37.2721, -0.7791, -147.0582, 0, 0, 0, 0, 0, 0, 37.3063, -1.1256, -148.6881, 0, 0, 0, 0, 0, 0, 37.3404, -1.4722, -150.318, 0, 0, 0, 0, 0, 0, 37.3745, -1.8187, -151.9478, 0, 0, 0, 0, 0, 0, 37.4087, -2.1652, -153.5777, 0, 0, 0, 0, 0, 0, 37.4428, -2.5117, -155.2076, 0, 0, 0, 0, 0, 0, 37.477, -2.8582, -156.8375, 0, 0, 0, 0, 0, 0, 37.5049, -2.8582, -158.1705, 0, 0, 0, 0, 0, 0, 37.5328, -2.8582, -159.5036, 0, 0, 0, 0, 0, 0, 37.5607, -2.8582, -160.8366, 0, 0, 0, 0, 0, 0, 37.5922, -1.6582, -162.3363, 0, 0, 0, 0, 0, 0, 33.8959, -0.3082, -164.9411, 0, 0, 0, 0, 0, 0, 30.1996, -1.3582, -167.5459, 0, 0, 0, 0, 0, 0, 29.0016, -0.9416, -168.279, 0, 0, 0, 0, 0, 0, 27.872, -0.5249, -169.1137, 0, 0, 0, 0, 0, 0, 26.8195, -0.1082, -170.0438, 0, 0, 0, 0, 0, 0, 25.8521, 0.3084, -171.062, 0, 0, 0, 0, 0, 0, 24.977, 0.7251, -172.1607, 0, 0, 0, 0, 0, 0, 24.2011, 1.1418, -173.3314, 0, 0, 0, 0, 0, 0, 23.5301, 1.5584, -174.5653, 0, 0, 0, 0, 0, 0, 22.9693, 1.9751, -175.853, 0, 0, 0, 0, 0, 0, 22.5228, 2.3918, -177.1847, 0, 0, 0, 0, 0, 0, 22.194, 2.8084, -178.5503, 0, 0, 0, 0, 0, 0, 21.9856, 3.2251, -179.9392, 0, 0, 0, 0, 0, 0, 21.899, 3.6418, -181.3411, 0, 0, 0, 0, 0, 0, 21.9349, 4.0584, -182.7452, 0, 0, 0, 0, 0, 0, 22.093, 4.4751, -184.1408, 0, 0, 0, 0, 0, 0, 22.3722, 4.8918, -185.5173, 0, 0, 0, 0, 0, 0, 22.7702, 5.3084, -186.8643, 0, 0, 0, 0, 0, 0, 23.2842, 5.7251, -188.1714, 0, 0, 0, 0, 0, 0, 23.9101, 6.1418, -189.4288, 0, 0, 0, 0, 0, 0, 24.6433, 6.5584, -190.6268, 0, 0, 0, 0, 0, 0, 25.478, 6.9751, -191.7564, 0, 0, 0, 0, 0, 0, 26.408, 7.3918, -192.8089, 0, 0, 0, 0, 0, 0, 27.4263, 7.8084, -193.7763, 0, 0, 0, 0, 0, 0, 28.5249, 8.2251, -194.6514, 0, 0, 0, 0, 0, 0, 29.6957, 8.6418, -195.4273, 0, 0, 0, 0, 0, 0, 30.9296, 9.0584, -196.0983, 0, 0, 0, 0, 0, 0, 32.2173, 9.4751, -196.6591, 0, 0, 0, 0, 0, 0, 33.549, 9.8918, -197.1056, 0, 0, 0, 0, 0, 0, 34.9145, 10.3084, -197.4344, 0, 0, 0, 0, 0, 0, 36.3035, 10.7251, -197.6428, 0, 0, 0, 0, 0, 0, 37.7054, 11.1418, -197.7294, 0, 0, 0, 0, 0, 0, 39.1095, 11.5584, -197.6935, 0, 0, 0, 0, 0, 0, 40.5051, 11.9751, -197.5354, 0, 0, 0, 0, 0, 0, 41.8816, 12.3918, -197.2562, 0, 0, 0, 0, 0, 0, 43.2286, 12.8084, -196.8582, 0, 0, 0, 0, 0, 0, 44.5357, 13.2251, -196.3442, 0, 0, 0, 0, 0, 0, 45.7931, 13.6418, -195.7183, 0, 0, 0, 0, 0, 0, 46.9911, 14.0584, -194.9851, 0, 0, 0, 0, 0, 0, 48.1206, 14.4751, -194.1504, 0, 0, 0, 0, 0, 0, 49.1732, 14.8918, -193.2204, 0, 0, 0, 0, 0, 0, 50.1406, 15.3084, -192.2021, 0, 0, 0, 0, 0, 0, 51.0156, 15.7251, -191.1035, 0, 0, 0, 0, 0, 0, 51.7916, 16.1418, -189.9327, 0, 0, 0, 0, 0, 0, 52.4625, 16.5584, -188.6988, 0, 0, 0, 0, 0, 0, 53.0234, 16.9751, -187.4111, 0, 0, 0, 0, 0, 0, 53.4699, 17.3918, -186.0794, 0, 0, 0, 0, 0, 0, 53.7986, 17.8084, -184.7139, 0, 0, 0, 0, 0, 0, 54.0071, 18.2251, -183.3249, 0, 0, 0, 0, 0, 0, 54.0937, 18.6418, -181.923, 0, 0, 0, 0, 0, 0, 54.0578, 19.0584, -180.5189, 0, 0, 0, 0, 0, 0, 53.8997, 19.4751, -179.1233, 0, 0, 0, 0, 0, 0, 53.6205, 19.8918, -177.7468, 0, 0, 0, 0, 0, 0, 53.2224, 20.3084, -176.3999, 0, 0, 0, 0, 0, 0, 52.7085, 20.7251, -175.0927, 0, 0, 0, 0, 0, 0, 52.0826, 21.1418, -173.8354, 0, 0, 0, 0, 0, 0, 51.3494, 21.5584, -172.6373, 0, 0, 0, 0, 0, 0, 50.5147, 21.9751, -171.5078, 0, 0, 0, 0, 0, 0, 49.5846, 22.3918, -170.4552, 0, 0, 0, 0, 0, 0, 48.5664, 22.8084, -169.4878, 0, 0, 0, 0, 0, 0, 47.4678, 23.2251, -168.6128, 0, 0, 0, 0, 0, 0, 46.297, 23.6418, -167.8368),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 343
+
+[node name="TheSerpent" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer")]
+script = ExtResource("1_level")
+ball = NodePath("Ball")
+tilt_controller = NodePath("TiltController")
+camera_rig = NodePath("CameraRig")
+spawn_point = NodePath("SpawnPoint")
+start_sequence = NodePath("StartSequence")
+respawn_sequence = NodePath("RespawnSequence")
+goal_sequence = NodePath("GoalSequence")
+results_screen = NodePath("ResultsScreen")
+game_over_menu = NodePath("GameOverMenu")
+level_timer = NodePath("LevelTimer")
+s_rank_time = 60.0
+stage_id = "jungle_serpent"
+next_level_path = "res://scenes/ui/ending_screen.tscn"
+next_button_text = "Continue"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("sky")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5736, 0.8192, 0, -0.8192, 0.5736, 0, 10, 0)
+shadow_enabled = true
+
+[node name="TiltController" parent="." node_paths=PackedStringArray("reference_camera") instance=ExtResource("3_tilt")]
+reference_camera = NodePath("../CameraRig")
+
+[node name="Ball" parent="." instance=ExtResource("2_ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target", "tilt_controller") instance=ExtResource("5_camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+target = NodePath("../Ball")
+tilt_controller = NodePath("../TiltController")
+
+[node name="StartSequence" parent="." node_paths=PackedStringArray("chase", "dialogue", "hud") instance=ExtResource("70_start")]
+chase = NodePath("../Serpent")
+dialogue = NodePath("../IntroDialogue")
+hud = NodePath("../Hud")
+asleep_front = 26
+
+[node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
+
+[node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
+
+[node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
+time_limit = 240.0
+
+[node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "A Quiet Clearing"
+pages = PackedStringArray("What a lovely old tree! And look at that huge [color=#7ad66a]vine[/color] around it, with those pretty diamonds...", "...since when do vines [color=#ff5a3d]breathe[/color]?")
+close_text = "Uh-oh..."
+
+[node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
+
+[node name="GameOverMenu" parent="." instance=ExtResource("74_gameover")]
+
+[node name="StageSounds" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("75_sounds")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="PauseMenu" parent="." node_paths=PackedStringArray("level") instance=ExtResource("72_pause")]
+level = NodePath("..")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -9)
+
+[node name="Goal" parent="." instance=ExtResource("6_goal")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 38.0592, -5.8582, -184.6314)
+
+[node name="FallZone" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.8621, -24, -74.8018)
+size = Vector3(900, 4, 900)
+
+[node name="Fireflies" parent="." instance=ExtResource("fireflies")]
+
+[node name="Serpent" parent="." node_paths=PackedStringArray("ball") instance=ExtResource("serpent")]
+ball = NodePath("../Ball")
+way = SubResource("SerpentWay")
+reach = 9.0
+start_front = 69.2495
+plunge = 99.1849
+speed = 7.2
+warning_distance = 14.0
+longest_lead = 14.0
+coiled_until = 61.6949
+
+[node name="Forest" parent="." instance=ExtResource("forest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.8621, -46, -74.8018)
+inner_radius = 138.1834
+outer_radius = 280.1834
+height_range = Vector2(62, 88)
+view_degrees = 0.0
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("look")
+floor_material = ExtResource("floor")
+rail_material = ExtResource("rail")
+icicle_material = ExtResource("moss")
+
+[node name="Clearing" parent="Stage" instance=ExtResource("round")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+radius = 17
+thickness = 2.5
+
+[node name="ClearingRail0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4784, 0, -0.8781, 0, 1, 0, 0.8781, 0, -0.4784, 6.3121, 0, -13.623)
+length = 3.9136
+
+[node name="ClearingRail1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.6659, 0, -0.7461, 0, 1, 0, 0.7461, 0, -0.6659, 9.7049, 0, -11.7745)
+length = 3.9136
+
+[node name="ClearingRail2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8183, 0, -0.5748, 0, 1, 0, 0.5748, 0, -0.8183, 12.5874, 0, -9.2018)
+length = 3.9136
+
+[node name="ClearingRail3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9277, 0, -0.3733, 0, 1, 0, 0.3733, 0, -0.9277, 14.8081, 0, -6.0401)
+length = 3.9136
+
+[node name="ClearingRail4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9884, 0, -0.1521, 0, 1, 0, 0.1521, 0, -0.9884, 16.2502, 0, -2.4557)
+length = 3.9136
+
+[node name="ClearingRail5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.997, 0, 0.077, 0, 1, 0, -0.077, 0, -0.997, 16.838, 0, 1.363)
+length = 3.9136
+
+[node name="ClearingRail6" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9533, 0, 0.3021, 0, 1, 0, -0.3021, 0, -0.9533, 16.5404, 0, 5.2151)
+length = 3.9136
+
+[node name="ClearingRail7" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8594, 0, 0.5113, 0, 1, 0, -0.5113, 0, -0.8594, 15.3732, 0, 8.8983)
+length = 3.9136
+
+[node name="ClearingRail8" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7203, 0, 0.6936, 0, 1, 0, -0.6936, 0, -0.7203, 13.3978, 0, 12.2187)
+length = 3.9136
+
+[node name="ClearingRail9" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5434, 0, 0.8395, 0, 1, 0, -0.8395, 0, -0.5434, 10.7179, 0, 15.0019)
+length = 3.9136
+
+[node name="ClearingRail10" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.3379, 0, 0.9412, 0, 1, 0, -0.9412, 0, -0.3379, 7.4745, 0, 17.1015)
+length = 3.9136
+
+[node name="ClearingRail11" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.1146, 0, 0.9934, 0, 1, 0, -0.9934, 0, -0.1146, 3.8382, 0, 18.407)
+length = 3.9136
+
+[node name="ClearingRail12" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.1146, 0, 0.9934, 0, 1, 0, -0.9934, 0, 0.1146, 0, 0, 18.85)
+length = 3.9136
+
+[node name="ClearingRail13" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.3379, 0, 0.9412, 0, 1, 0, -0.9412, 0, 0.3379, -3.8382, 0, 18.407)
+length = 3.9136
+
+[node name="ClearingRail14" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5434, 0, 0.8395, 0, 1, 0, -0.8395, 0, 0.5434, -7.4745, 0, 17.1015)
+length = 3.9136
+
+[node name="ClearingRail15" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7203, 0, 0.6936, 0, 1, 0, -0.6936, 0, 0.7203, -10.7179, 0, 15.0019)
+length = 3.9136
+
+[node name="ClearingRail16" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8594, 0, 0.5113, 0, 1, 0, -0.5113, 0, 0.8594, -13.3978, 0, 12.2187)
+length = 3.9136
+
+[node name="ClearingRail17" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9533, 0, 0.3021, 0, 1, 0, -0.3021, 0, 0.9533, -15.3732, 0, 8.8983)
+length = 3.9136
+
+[node name="ClearingRail18" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.997, 0, 0.077, 0, 1, 0, -0.077, 0, 0.997, -16.5404, 0, 5.2151)
+length = 3.9136
+
+[node name="ClearingRail19" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9884, 0, -0.1521, 0, 1, 0, 0.1521, 0, 0.9884, -16.838, 0, 1.363)
+length = 3.9136
+
+[node name="ClearingRail20" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9277, 0, -0.3733, 0, 1, 0, 0.3733, 0, 0.9277, -16.2502, 0, -2.4557)
+length = 3.9136
+
+[node name="ClearingRail21" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8183, 0, -0.5748, 0, 1, 0, 0.5748, 0, 0.8183, -14.8081, 0, -6.0401)
+length = 3.9136
+
+[node name="ClearingRail22" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.6659, 0, -0.7461, 0, 1, 0, 0.7461, 0, 0.6659, -12.5874, 0, -9.2018)
+length = 3.9136
+
+[node name="ClearingRail23" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4784, 0, -0.8781, 0, 1, 0, 0.8781, 0, 0.4784, -9.7049, 0, -11.7745)
+length = 3.9136
+
+[node name="SerpentTree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11.5)
+radius = 4
+height = 24
+depth = 60
+crown_radius = 14
+tree_seed = 3
+
+[node name="Walk" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14.6)
+length = 10
+width = 5.4
+thickness = 1
+
+[node name="WalkLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -15)
+length = 9.6
+
+[node name="WalkRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -15)
+length = 9.6
+
+[node name="Stump1" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.95, -20.6)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="BendA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24.6)
+length = 18.8496
+width = 5.4
+thickness = 1
+turn_degrees = 90
+segments_per_90_degrees = 14
+
+[node name="BendRail1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9975, 0, -0.0713, 0, 1, 0, 0.0713, 0, 0.9975, -2.78, 0, -24.6)
+length = 2.1688
+
+[node name="BendRail2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9771, 0, -0.2126, 0, 1, 0, 0.2126, 0, 0.9771, -2.6296, 0, -26.7034)
+length = 2.1688
+
+[node name="BendRail3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9369, 0, -0.3495, 0, 1, 0, 0.3495, 0, 0.9369, -2.1813, 0, -28.764)
+length = 2.1688
+
+[node name="BendRail4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8777, 0, -0.4792, 0, 1, 0, 0.4792, 0, 0.8777, -1.4444, 0, -30.7398)
+length = 2.1688
+
+[node name="BendRail5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8005, 0, -0.5993, 0, 1, 0, 0.5993, 0, 0.8005, -0.4337, 0, -32.5907)
+length = 2.1688
+
+[node name="BendRail6" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 0.83, 0, -34.2788)
+length = 2.1688
+
+[node name="BendRail7" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5993, 0, -0.8005, 0, 1, 0, 0.8005, 0, 0.5993, 2.3212, 0, -35.77)
+length = 2.1688
+
+[node name="BendRail8" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4792, 0, -0.8777, 0, 1, 0, 0.8777, 0, 0.4792, 4.0093, 0, -37.0337)
+length = 2.1688
+
+[node name="BendRail9" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.3495, 0, -0.9369, 0, 1, 0, 0.9369, 0, 0.3495, 5.8602, 0, -38.0444)
+length = 2.1688
+
+[node name="BendRail10" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2126, 0, -0.9771, 0, 1, 0, 0.9771, 0, 0.2126, 7.836, 0, -38.7813)
+length = 2.1688
+
+[node name="BendRail11" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0713, 0, -0.9975, 0, 1, 0, 0.9975, 0, 0.0713, 9.8966, 0, -39.2296)
+length = 2.1688
+
+[node name="BendABranch12" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.2079, 0, 0.9781, 0, 1, 0, -0.9781, 0, 0.2079, 7.9896, -1.5, -25.4524)
+length = 8.6
+radius = 0.8
+end_radius = 0.45
+
+[node name="BendABranch48" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.7431, 0, 0.6691, 0, 1, 0, -0.6691, 0, 0.7431, 9.2566, -1.5, -27.6469)
+length = 8.6
+radius = 0.8
+end_radius = 0.45
+
+[node name="TreeA" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -24.6)
+radius = 4.6
+height = 20
+depth = 60
+crown_radius = 11
+tree_seed = 11
+
+[node name="StepA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.8, -1, -36.6)
+length = 9
+width = 5.4
+thickness = 1
+
+[node name="Stump2" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.8, -2.95, -36.6)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="StepALeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.8, -1, -39.4)
+length = 9
+
+[node name="StepARight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.8, -1, -33.8)
+length = 9
+
+[node name="BendB" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22.8, -1, -36.6)
+length = 25.1327
+width = 4.8
+thickness = 1
+turn_degrees = -120
+segments_per_90_degrees = 14
+
+[node name="BendRail12" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0673, 0, -0.9977, 0, 1, 0, 0.9977, 0, 0.0673, 22.8, -1, -34.12)
+length = 2.0081
+
+[node name="BendRail13" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2006, 0, -0.9797, 0, 1, 0, 0.9797, 0, 0.2006, 24.7437, -1, -34.251)
+length = 2.0081
+
+[node name="BendRail14" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.3303, 0, -0.9439, 0, 1, 0, 0.9439, 0, 0.3303, 26.6522, -1, -34.6418)
+length = 2.0081
+
+[node name="BendRail15" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.454, 0, -0.891, 0, 1, 0, 0.891, 0, 0.454, 28.491, -1, -35.2852)
+length = 2.0081
+
+[node name="BendRail16" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5695, 0, -0.822, 0, 1, 0, 0.822, 0, 0.5695, 30.2268, -1, -36.1697)
+length = 2.0081
+
+[node name="BendRail17" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.6747, 0, -0.7381, 0, 1, 0, 0.7381, 0, 0.6747, 31.8281, -1, -37.2791)
+length = 2.0081
+
+[node name="BendRail18" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7676, 0, -0.6409, 0, 1, 0, 0.6409, 0, 0.7676, 33.2661, -1, -38.5934)
+length = 2.0081
+
+[node name="BendBBranch12" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.9781, 0, -0.2079, 0, 1, 0, 0.2079, 0, -0.9781, 23.6524, -2.5, -44.5896)
+length = 8.6
+radius = 0.8
+end_radius = 0.45
+
+[node name="BendBBranch48" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.6691, 0, -0.7431, 0, 1, 0, 0.7431, 0, -0.6691, 25.8469, -2.5, -45.8566)
+length = 8.6
+radius = 0.8
+end_radius = 0.45
+
+[node name="BendBBranch84" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.1045, 0, -0.9945, 0, 1, 0, 0.9945, 0, -0.1045, 26.8775, -2.5, -48.1714)
+length = 8.6
+radius = 0.8
+end_radius = 0.45
+
+[node name="TreeB" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.8, -1, -48.6)
+radius = 4.6
+height = 20
+depth = 60
+crown_radius = 11
+tree_seed = 12
+
+[node name="LogWalk" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 33.1923, -1, -54.6)
+length = 17
+width = 5.2
+thickness = 1
+
+[node name="LogWalkLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 30.854, -1, -53.25)
+length = 17
+
+[node name="LogWalkRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 35.5306, -1, -55.95)
+length = 17
+
+[node name="Stump3" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.6923, -2.95, -57.1981)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="Stump4" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.6923, -2.95, -67.5904)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="LogA" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 28.9423, -1, -61.9612)
+start_share = 0.1
+swing_degrees = 40
+period = 4.4
+
+[node name="LogATree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.416, -1, -56.4612)
+radius = 1.6
+height = 14
+depth = 60
+crown_radius = 6
+tree_seed = 11
+
+[node name="LogABranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 20.1954, 8.35, -56.9112)
+length = 11.9
+radius = 0.8
+end_radius = 0.45
+
+[node name="Mushroom" parent="Stage" instance=ExtResource("mushroom")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 25.5423, -0.4, -67.8502)
+radius = 2.4
+height = 0.6
+rise = 4.4
+carry = 10.5
+clearance = 2
+landing_speed = 7
+
+[node name="Ring1" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 21.9923, 4, -73.999)
+length = 11.7984
+width = 5
+thickness = 1
+turn_degrees = 52
+segments_per_90_degrees = 14
+
+[node name="BendRail19" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9013, 0, 0.4331, 0, 1, 0, -0.4331, 0, 0.9013, 19.758, 4, -72.709)
+length = 2.4144
+
+[node name="BendRail20" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9563, 0, 0.2924, 0, 1, 0, -0.2924, 0, 0.9563, 18.7382, 4, -74.8311)
+length = 2.4144
+
+[node name="BendRail21" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9894, 0, 0.1449, 0, 1, 0, -0.1449, 0, 0.9894, 18.0498, 4, -77.0826)
+length = 2.4144
+
+[node name="BendRail22" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, -0.0058, 0, 1, 0, 0.0058, 0, 1, 17.7086, 4, -79.4122)
+length = 2.4144
+
+[node name="BendRail23" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9877, 0, -0.1564, 0, 1, 0, 0.1564, 0, 0.9877, 17.7223, 4, -81.7665)
+length = 2.4144
+
+[node name="BendRail24" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9528, 0, -0.3035, 0, 1, 0, 0.3035, 0, 0.9528, 18.0906, 4, -84.092)
+length = 2.4144
+
+[node name="Ring1Branch12" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.309, 0, 0.9511, 0, 1, 0, -0.9511, 0, -0.309, 28.5905, 2.5, -78.9848)
+length = 8.8
+radius = 0.8
+end_radius = 0.45
+
+[node name="Ring2" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.8625, 0, -0.506, 0, 1, 0, 0.506, 0, 0.8625, 22.038, 3.1, -87.0774)
+length = 9.0757
+width = 5
+thickness = 1
+turn_degrees = 40
+segments_per_90_degrees = 14
+
+[node name="Ring2Branch12" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.6743, 0, 0.7385, 0, 1, 0, -0.7385, 0, 0.6743, 29.6322, 1.6, -83.8031)
+length = 8.8
+radius = 0.8
+end_radius = 0.45
+
+[node name="Ring3" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.1942, 0, -0.981, 0, 1, 0, 0.981, 0, 0.1942, 30.7256, 2.2, -93.2514)
+length = 9.0757
+width = 5
+thickness = 1
+turn_degrees = 40
+segments_per_90_degrees = 14
+
+[node name="Ring3Branch12" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.9999, 0, -0.014, 0, 1, 0, 0.014, 0, 0.9999, 33.319, 0.7, -85.3985)
+length = 8.8
+radius = 0.8
+end_radius = 0.45
+
+[node name="Ring4" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.6046, 0, -0.7965, 0, 1, 0, 0.7965, 0, -0.6046, 41.1104, 1.3, -90.8539)
+length = 9.9833
+width = 5
+thickness = 1
+turn_degrees = 44
+segments_per_90_degrees = 14
+
+[node name="Ring4Branch12" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.6534, 0, -0.757, 0, 1, 0, 0.757, 0, 0.6534, 36.9599, -0.2, -83.7007)
+length = 8.8
+radius = 0.8
+end_radius = 0.45
+
+[node name="GiantTree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.2506, 1.3, -80.499)
+radius = 5.4
+height = 26
+depth = 70
+crown_radius = 13
+tree_seed = 13
+
+[node name="Rest" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.9882, 0, -0.153, 0, 1, 0, 0.153, 0, -0.9882, 46.0976, 1.3, -82.4878)
+length = 8
+width = 5.2
+thickness = 1
+
+[node name="RestLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9882, 0, -0.153, 0, 1, 0, 0.153, 0, -0.9882, 48.7658, 1.3, -82.9008)
+length = 8
+
+[node name="RestRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9882, 0, -0.153, 0, 1, 0, 0.153, 0, -0.9882, 43.4294, 1.3, -82.0747)
+length = 8
+
+[node name="Stump5" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.8625, -0.65, -77.5466)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="BendD" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.9882, 0, -0.153, 0, 1, 0, 0.153, 0, -0.9882, 47.3215, 1.3, -74.582)
+length = 35.6047
+width = 3.4
+thickness = 1
+turn_degrees = -170
+segments_per_90_degrees = 14
+
+[node name="BendRail25" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8371, 0, -0.5471, 0, 1, 0, 0.5471, 0, -0.8371, 50.259, 1.3, -71.4319)
+length = 1.474
+
+[node name="BendRail26" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7536, 0, -0.6574, 0, 1, 0, 0.6574, 0, -0.7536, 51.0325, 1.3, -70.2483)
+length = 1.474
+
+[node name="BendRail27" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.6556, 0, -0.7551, 0, 1, 0, 0.7551, 0, -0.6556, 51.962, 1.3, -69.1828)
+length = 1.474
+
+[node name="BendRail28" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5451, 0, -0.8384, 0, 1, 0, 0.8384, 0, -0.5451, 53.0297, 1.3, -68.2557)
+length = 1.474
+
+[node name="BendRail29" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4242, 0, -0.9056, 0, 1, 0, 0.9056, 0, -0.4242, 54.2151, 1.3, -67.4849)
+length = 1.474
+
+[node name="BendRail30" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2952, 0, -0.9555, 0, 1, 0, 0.9555, 0, -0.2952, 55.4955, 1.3, -66.8851)
+length = 1.474
+
+[node name="BendDBranch12" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.3551, 0, 0.9348, 0, 1, 0, -0.9348, 0, -0.3551, 55.5344, -0.2, -75.0329)
+length = 8.8
+radius = 0.8
+end_radius = 0.45
+
+[node name="BendDBranch48" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.8368, 0, 0.5476, 0, 1, 0, -0.5476, 0, -0.8368, 57.0447, -0.2, -73.1544)
+length = 8.8
+radius = 0.8
+end_radius = 0.45
+
+[node name="BendDBranch84" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.9988, 0, -0.0488, 0, 1, 0, 0.0488, 0, -0.9988, 59.3707, -0.2, -72.5224)
+length = 8.8
+radius = 0.8
+end_radius = 0.45
+
+[node name="BendDBranch120" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.7793, 0, -0.6266, 0, 1, 0, 0.6266, 0, -0.7793, 61.624, -0.2, -73.3784)
+length = 8.8
+radius = 0.8
+end_radius = 0.45
+
+[node name="BendDBranch156" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.2622, 0, -0.965, 0, 1, 0, 0.965, 0, -0.2622, 62.9438, -0.2, -75.3953)
+length = 8.8
+radius = 0.8
+end_radius = 0.45
+
+[node name="TreeD" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.1802, 1.3, -76.4178)
+radius = 4.4
+height = 20
+depth = 60
+crown_radius = 11
+tree_seed = 14
+
+[node name="TileStart" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 71.1776, 1.3, -76.1665)
+length = 3.5
+width = 4.6
+thickness = 1
+
+[node name="Stump6" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.2153, -0.65, -77.9661)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="Tile1" parent="Stage" instance=ExtResource("tile")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 71.2834, 1.3, -81.2154)
+size = Vector2(3.8, 3)
+thickness = 0.5
+crumble_delay = 0.9
+
+[node name="Tile2" parent="Stage" instance=ExtResource("tile")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 71.3483, 1.3, -84.3147)
+size = Vector2(3.8, 3)
+thickness = 0.5
+crumble_delay = 0.9
+
+[node name="Tile3" parent="Stage" instance=ExtResource("tile")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 71.4132, 1.3, -87.414)
+size = Vector2(3.8, 3)
+thickness = 0.5
+crumble_delay = 0.9
+
+[node name="Tile4" parent="Stage" instance=ExtResource("tile")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 71.4781, 1.3, -90.5133)
+size = Vector2(3.8, 3)
+thickness = 0.5
+crumble_delay = 0.9
+
+[node name="Tile5" parent="Stage" instance=ExtResource("tile")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 71.543, 1.3, -93.6127)
+size = Vector2(3.8, 3)
+thickness = 0.5
+crumble_delay = 0.9
+
+[node name="Tile6" parent="Stage" instance=ExtResource("tile")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 71.608, 1.3, -96.712)
+size = Vector2(3.8, 3)
+thickness = 0.5
+crumble_delay = 0.9
+
+[node name="TileEnd" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 71.6404, 1.3, -98.2616)
+length = 4
+width = 5
+thickness = 1
+
+[node name="Stump7" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.6823, -0.65, -100.2612)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="BendE" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 71.7242, 1.3, -102.2608)
+length = 12.5664
+width = 5
+thickness = 1
+turn_degrees = -60
+segments_per_90_degrees = 14
+
+[node name="BendRail31" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.999, 0, 0.0445, 0, 1, 0, -0.0445, 0, 0.999, 74.3036, 1.3, -102.2067)
+length = 1.9672
+
+[node name="BendRail32" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9847, 0, 0.1745, 0, 1, 0, -0.1745, 0, 0.9847, 74.2188, 1.3, -104.112)
+length = 1.9672
+
+[node name="BendRail33" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9535, 0, 0.3015, 0, 1, 0, -0.3015, 0, 0.9535, 73.886, 1.3, -105.9899)
+length = 1.9672
+
+[node name="BendRail34" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9059, 0, 0.4234, 0, 1, 0, -0.4234, 0, 0.9059, 73.3109, 1.3, -107.8083)
+length = 1.9672
+
+[node name="BendRail35" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8429, 0, 0.538, 0, 1, 0, -0.538, 0, 0.8429, 72.5034, 1.3, -109.536)
+length = 1.9672
+
+[node name="BendRail36" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7655, 0, 0.6435, 0, 1, 0, -0.6435, 0, 0.7655, 71.4773, 1.3, -111.1436)
+length = 1.9672
+
+[node name="BendRail37" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.6749, 0, 0.7379, 0, 1, 0, -0.7379, 0, 0.6749, 70.2501, 1.3, -112.6035)
+length = 1.9672
+
+[node name="BendRail38" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5729, 0, 0.8197, 0, 1, 0, -0.8197, 0, 0.5729, 68.8429, 1.3, -113.8907)
+length = 1.9672
+
+[node name="BendEBranch12" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.1874, 0, -0.9823, 0, 1, 0, 0.9823, 0, 0.1874, 63.1648, -0.2, -103.1679)
+length = 9.2
+radius = 0.8
+end_radius = 0.45
+
+[node name="BendEBranch48" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.729, 0, -0.6845, 0, 1, 0, 0.6845, 0, 0.729, 62.1227, -0.2, -105.0635)
+length = 9.2
+radius = 0.8
+end_radius = 0.45
+
+[node name="TreeE" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.7268, 1.3, -102.5121)
+radius = 4
+height = 20
+depth = 60
+crown_radius = 11
+tree_seed = 15
+
+[node name="LogBridge" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.518, 0, 0.8554, 0, 1, 0, -0.8554, 0, 0.518, 65.9432, 1.3, -112.7764)
+length = 27
+width = 4.2
+thickness = 1
+
+[node name="Stump8" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.6601, -0.65, -113.5535)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="Stump9" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.6788, -0.65, -118.9928)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="Stump10" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.559, -0.65, -125.7271)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="LogB" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.518, 0, 0.8554, 0, 1, 0, -0.8554, 0, 0.518, 59.1002, 1.3, -116.9207)
+start_share = 0.35
+swing_degrees = 40
+period = 4.4
+
+[node name="LogBTree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.7985, 1.3, -126.3297)
+radius = 1.6
+height = 14
+depth = 60
+crown_radius = 6
+tree_seed = 13
+
+[node name="LogBBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.8554, 0, 0.518, 0, 1, 0, -0.518, 0, -0.8554, 64.3323, 10.65, -125.5598)
+length = 11.9
+radius = 0.8
+end_radius = 0.45
+
+[node name="LogC" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.518, 0, 0.8554, 0, 1, 0, -0.8554, 0, 0.518, 48.8359, 1.3, -123.137)
+start_share = 0.486
+swing_degrees = 40
+period = 4.4
+
+[node name="LogCTree" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.1376, 1.3, -113.728)
+radius = 1.6
+height = 14
+depth = 60
+crown_radius = 6
+tree_seed = 11
+
+[node name="LogCBranch" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(0.8554, 0, -0.518, 0, 1, 0, 0.518, 0, 0.8554, 43.6038, 10.65, -114.4978)
+length = 11.9
+radius = 0.8
+end_radius = 0.45
+
+[node name="BendF" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.518, 0, 0.8554, 0, 1, 0, -0.8554, 0, 0.518, 42.8483, 1.3, -126.7632)
+length = 12.5664
+width = 5
+thickness = 1
+turn_degrees = 60
+segments_per_90_degrees = 14
+
+[node name="BendRail39" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5729, 0, 0.8197, 0, 1, 0, -0.8197, 0, 0.5729, 41.5118, 1.3, -124.5563)
+length = 1.9672
+
+[node name="BendRail40" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.6749, 0, 0.7379, 0, 1, 0, -0.7379, 0, 0.6749, 39.9486, 1.3, -125.6489)
+length = 1.9672
+
+[node name="BendRail41" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7655, 0, 0.6435, 0, 1, 0, -0.6435, 0, 0.7655, 38.5414, 1.3, -126.9361)
+length = 1.9672
+
+[node name="BendRail42" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8429, 0, 0.538, 0, 1, 0, -0.538, 0, 0.8429, 37.3142, 1.3, -128.396)
+length = 1.9672
+
+[node name="BendRail43" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9059, 0, 0.4234, 0, 1, 0, -0.4234, 0, 0.9059, 36.2881, 1.3, -130.0036)
+length = 1.9672
+
+[node name="BendRail44" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9535, 0, 0.3015, 0, 1, 0, -0.3015, 0, 0.9535, 35.4806, 1.3, -131.7313)
+length = 1.9672
+
+[node name="BendRail45" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9847, 0, 0.1745, 0, 1, 0, -0.1745, 0, 0.9847, 34.9055, 1.3, -133.5497)
+length = 1.9672
+
+[node name="BendRail46" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.999, 0, 0.0445, 0, 1, 0, -0.0445, 0, 0.999, 34.5727, 1.3, -135.4276)
+length = 1.9672
+
+[node name="BendFBranch12" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.729, 0, 0.6845, 0, 1, 0, -0.6845, 0, -0.729, 46.6687, -0.2, -134.4761)
+length = 9.2
+radius = 0.8
+end_radius = 0.45
+
+[node name="BendFBranch48" parent="Stage" instance=ExtResource("branch")]
+transform = Transform3D(-0.1874, 0, 0.9823, 0, 1, 0, -0.9823, 0, -0.1874, 45.6266, -0.2, -136.3717)
+length = 9.2
+radius = 0.8
+end_radius = 0.45
+
+[node name="TreeF" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.0646, 1.3, -137.0275)
+radius = 4
+height = 20
+depth = 60
+crown_radius = 11
+tree_seed = 16
+
+[node name="LastSlope" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 37.0673, 1.3, -137.2788)
+length = 20
+width = 5.4
+thickness = 1
+angle_degrees = -12
+
+[node name="LastSlopeLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9998, 0.0044, -0.0205, 0, 0.9781, 0.2079, 0.0209, -0.2079, 0.9779, 34.2679, 1.3, -137.3375)
+length = 20
+
+[node name="LastSlopeRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9998, 0.0044, -0.0205, 0, 0.9781, 0.2079, 0.0209, -0.2079, 0.9779, 39.8667, 1.3, -137.2202)
+length = 20
+
+[node name="Stump11" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.0987, -0.9688, -138.7785)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="Stump12" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.2767, -2.7756, -147.2767)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="LastEdge" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 37.477, -2.8582, -156.8375)
+length = 4
+width = 5.4
+thickness = 1
+
+[node name="LastEdgeLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 34.6776, -2.8582, -156.8961)
+length = 4
+
+[node name="LastEdgeRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 40.2764, -2.8582, -156.7789)
+length = 4
+
+[node name="Stump13" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5189, -4.8082, -158.8371)
+radius = 1.1
+height = 1
+depth = 60
+crown_radius = 0
+tree_seed = 1
+
+[node name="HollowFloor" parent="Stage" instance=ExtResource("round")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.9963, -5.8582, -181.6321)
+radius = 15.8
+thickness = 2
+
+[node name="HollowTree" parent="Stage" instance=ExtResource("hollow")]
+transform = Transform3D(0.9998, 0, -0.0209, 0, 1, 0, 0.0209, 0, 0.9998, 37.9963, -5.8582, -181.6321)
+radius = 15
+height = 30
+depth = 50
+opening = Vector2(9.5, 9)
+
+[node name="HollowCrown" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.9963, 24.1418, -181.6321)
+radius = 15
+height = 2
+depth = 1.5
+crown_radius = 26
+tree_seed = 17
+
+[node name="Tree1" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.0596, 0, -156.7504)
+radius = 2.9445
+height = 17.7483
+depth = 60
+crown_radius = 11.7838
+tree_seed = 41
+
+[node name="Tree2" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3616, 0, 36.4856)
+radius = 3.0516
+height = 26.5671
+depth = 60
+crown_radius = 11.2884
+tree_seed = 42
+
+[node name="Tree3" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.1778, 0, -20.2566)
+radius = 1.9715
+height = 22.6686
+depth = 60
+crown_radius = 11.4811
+tree_seed = 43
+
+[node name="Tree4" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.316, 0, -106.7989)
+radius = 2.4319
+height = 21.4009
+depth = 60
+crown_radius = 11.9845
+tree_seed = 44
+
+[node name="Tree5" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.359, 0, -48.9482)
+radius = 2.5791
+height = 24.7167
+depth = 60
+crown_radius = 9.542
+tree_seed = 45
+
+[node name="Tree6" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.9681, 0, -134.8156)
+radius = 3.0266
+height = 18.2721
+depth = 60
+crown_radius = 9.208
+tree_seed = 46
+
+[node name="Tree7" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.024, 0, -93.9006)
+radius = 2.0389
+height = 16.9723
+depth = 60
+crown_radius = 10.0142
+tree_seed = 47
+
+[node name="Tree8" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84.5829, 0, -50.7396)
+radius = 2.3965
+height = 24.136
+depth = 60
+crown_radius = 11.548
+tree_seed = 48
+
+[node name="Tree9" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3362, 0, -66.6506)
+radius = 2.1864
+height = 26.7556
+depth = 60
+crown_radius = 9.0307
+tree_seed = 49
+
+[node name="Tree10" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.8281, 0, -40.6492)
+radius = 2.9924
+height = 24.1808
+depth = 60
+crown_radius = 9.7716
+tree_seed = 50
+
+[node name="Tree11" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.1015, 0, -24.7391)
+radius = 3.0234
+height = 26.8395
+depth = 60
+crown_radius = 11.3722
+tree_seed = 51
+
+[node name="Tree12" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.0481, 0, -123.4631)
+radius = 2.5044
+height = 23.6907
+depth = 60
+crown_radius = 11.8447
+tree_seed = 52
+
+[node name="Tree13" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.4111, 0, -50.7814)
+radius = 2.5115
+height = 26.284
+depth = 60
+crown_radius = 11.9013
+tree_seed = 53
+
+[node name="Tree14" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.7671, 0, -109.1717)
+radius = 2.2453
+height = 29.905
+depth = 60
+crown_radius = 9.3228
+tree_seed = 54
+
+[node name="Tree15" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.4737, 0, -40.4621)
+radius = 2.4197
+height = 23.244
+depth = 60
+crown_radius = 10.1682
+tree_seed = 55
+
+[node name="Tree16" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8429, 0, -152.1131)
+radius = 2.3385
+height = 19.8136
+depth = 60
+crown_radius = 9.5654
+tree_seed = 56
+
+[node name="Tree17" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0001, 0, 18.843)
+radius = 2.3181
+height = 17.8893
+depth = 60
+crown_radius = 11.3751
+tree_seed = 57
+
+[node name="Tree18" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0423, 0, -97.8369)
+radius = 2.5727
+height = 19.1517
+depth = 60
+crown_radius = 11.4071
+tree_seed = 58
+
+[node name="Tree19" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.1028, 0, -122.7601)
+radius = 2.6779
+height = 28.462
+depth = 60
+crown_radius = 9.213
+tree_seed = 59
+
+[node name="Tree20" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.426, 0, -155.9494)
+radius = 1.9458
+height = 29.0321
+depth = 60
+crown_radius = 10.6157
+tree_seed = 60
+
+[node name="Tree21" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.3043, 0, -66.9069)
+radius = 3.0719
+height = 29.5825
+depth = 60
+crown_radius = 10.1704
+tree_seed = 61
+
+[node name="Tree22" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84.7533, 0, -107.4782)
+radius = 1.9159
+height = 21.678
+depth = 60
+crown_radius = 9.5348
+tree_seed = 62
+
+[node name="Tree23" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.0737, 0, -141.7819)
+radius = 2.761
+height = 20.6914
+depth = 60
+crown_radius = 10.9478
+tree_seed = 63
+
+[node name="Tree24" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.9485, 0, -55.0897)
+radius = 1.9215
+height = 22.8615
+depth = 60
+crown_radius = 9.4952
+tree_seed = 64
+
+[node name="Tree25" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.791, 0, 11.8994)
+radius = 2.3952
+height = 25.6719
+depth = 60
+crown_radius = 10.8831
+tree_seed = 65
+
+[node name="Tree26" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6638, 0, -76.1259)
+radius = 2.2263
+height = 20.6212
+depth = 60
+crown_radius = 9.5596
+tree_seed = 66
+
+[node name="Tree27" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.6579, 0, -92.4848)
+radius = 2.0803
+height = 16.4442
+depth = 60
+crown_radius = 9.6427
+tree_seed = 67
+
+[node name="Tree28" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0316, 0, -12.2839)
+radius = 1.8679
+height = 24.9137
+depth = 60
+crown_radius = 9.334
+tree_seed = 68
+
+[node name="Tree29" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.0512, 0, -165.9985)
+radius = 2.2885
+height = 25.8255
+depth = 60
+crown_radius = 11.5048
+tree_seed = 69
+
+[node name="Tree30" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2119, 0, 22.9019)
+radius = 2.0233
+height = 21.7548
+depth = 60
+crown_radius = 9.9405
+tree_seed = 70
+
+[node name="Tree31" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4236, 0, -109.8303)
+radius = 2.5523
+height = 17.6248
+depth = 60
+crown_radius = 10.5997
+tree_seed = 71
+
+[node name="Tree32" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.1151, 0, -43.2762)
+radius = 3.0991
+height = 19.6977
+depth = 60
+crown_radius = 11.0147
+tree_seed = 72
+
+[node name="Tree33" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.3318, 0, -33.2616)
+radius = 2.1654
+height = 25.6937
+depth = 60
+crown_radius = 10.2937
+tree_seed = 73
+
+[node name="Tree34" parent="Stage" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.0078, 0, -76.4116)
+radius = 2.3825
+height = 19.178
+depth = 60
+crown_radius = 9.8287
+tree_seed = 74
+
+[node name="Fern1" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 1)
+size = 1.8
+fern_seed = 1
+
+[node name="Fern2" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 0)
+size = 1.8
+fern_seed = 2
+
+[node name="Fern3" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 6)
+size = 1.8
+fern_seed = 3
+
+[node name="Fern4" parent="Stage" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 7)
+size = 1.8
+fern_seed = 4
