@@ -4,6 +4,7 @@ extends SceneTree
 ## start or the checkpoint; and every real respawn point has room above it.
 ## Run: godot --headless --path . --script res://tests/test_respawn_sequence.gd
 
+const LEAST_ROOM: float = 4.4
 const Stages := preload("res://tests/stage_fixtures.gd")
 const STAGE_COUNT := 5
 
@@ -94,6 +95,7 @@ func _watch(what: String, expected: Vector3) -> void:
 		"%s: lands on the respawn point, play starts" % what)
 
 
+## Under a roof the ball starts lower, but no lower than the top edge of the view.
 func _test_room_above() -> void:
 	for number in range(1, STAGE_COUNT + 1):
 		var level: Level = load("res://scenes/levels/stage_%02d.tscn" % number).instantiate()
@@ -102,15 +104,9 @@ func _test_room_above() -> void:
 		var points: Array[Vector3] = [level.spawn_point.global_position]
 		for checkpoint: Checkpoint in level._checkpoints:
 			points.append(checkpoint.get_respawn_transform(level.ball.ball_radius).origin)
-		var query := PhysicsShapeQueryParameters3D.new()
-		query.shape = SphereShape3D.new()
-		(query.shape as SphereShape3D).radius = level.ball.ball_radius
-		query.collision_mask = 2
 		var clear: bool = level.respawn_sequence != null
 		for point: Vector3 in points:
-			query.transform = Transform3D(Basis.IDENTITY, point + Vector3.UP * 0.1)
-			query.motion = Vector3.UP * level.respawn_sequence.drop_height
-			clear = clear and level.get_world_3d().direct_space_state.cast_motion(query)[0] >= 1.0
+			clear = clear and level.respawn_sequence._get_room_above(level.ball, point) >= LEAST_ROOM
 		_check(clear, "stage %d: room to drop in at all %d respawn point(s)" % [number, points.size()])
 		level.free()
 
