@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/clock_wall.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/stone_color = Color(0.97, 0.88, 0.82, 1)
+shader_parameter/joint_color = Color(0.8, 0.62, 0.68, 1)
+shader_parameter/window_color = Color(0.4, 0.2, 0.42, 1)

@@ -13,7 +13,6 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/guard_rail.tscn" id="12_rail"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/narrow_bridge.tscn" id="14_bridge"]
 [ext_resource type="PackedScene" path="res://scenes/items/coin.tscn" id="15_coin"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="16_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/bumper.tscn" id="42_bumper"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/section_gate.tscn" id="43_section_gate"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="44_checkpoint"]
@@ -32,7 +31,7 @@
 [ext_resource type="Material" path="res://materials/stages/floor_04.tres" id="floor"]
 [ext_resource type="Material" path="res://materials/stages/rail_04.tres" id="rail"]
 
-[node name="Stage04" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "checkpoint_dialogue")]
+[node name="Stage04" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer")]
 script = ExtResource("1_level")
 ball = NodePath("Ball")
 tilt_controller = NodePath("TiltController")
@@ -47,7 +46,6 @@ level_timer = NodePath("LevelTimer")
 s_rank_time = 55.0
 stage_id = "stage_04"
 next_level_path = "res://scenes/levels/stage_05.tscn"
-checkpoint_dialogue = NodePath("CheckpointDialogue")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("sky")
@@ -80,11 +78,6 @@ time_limit = 130.0
 [node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
 level = NodePath("..")
 level_timer = NodePath("../LevelTimer")
-
-[node name="CheckpointDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "Checkpoint!"
-pages = PackedStringArray("Fall off after this and you'll pop right back up at the [color=#7ab8ff]checkpoint[/color], coins and all. Each one even gives you some HP back! And no, the shard doesn't get a checkpoint. If you grab a shard and fall, you will need to collect it again!")
-close_text = "Sweet!"
 
 [node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
 

@@ -9,7 +9,6 @@ const STAGE_PATH := "res://scenes/levels/stage_04.tscn"
 
 var _failures: int = 0
 var _top_speed: float = 0.0
-var _dialogue_seen: bool = false
 
 
 func _initialize() -> void:
@@ -64,15 +63,7 @@ func _run(with_shard: bool) -> void:
 	await bot.go(Vector3(-1.5, 0.0, -56.0))
 	await bot.go(Vector3(0.0, 0.0, -59.4))
 	bot.speed = 3.5
-	if with_shard:
-		level.checkpoint_dialogue.pages.clear()  # its pause is checked in the other run
-		level._checkpoint_dialogue_shown = true
-		await bot.go(Vector3(8.0, 0.0, -59.4))
-	else:
-		physics_frame.connect(_close_dialogue.bind(level))
-		await bot.go(Vector3(8.0, 0.0, -59.4))
-		physics_frame.disconnect(_close_dialogue.bind(level))
-		_check(_dialogue_seen, "first checkpoint shows its message")
+	await bot.go(Vector3(8.0, 0.0, -59.4))
 	# Precise: thin bridge, rocking platform, slider.
 	await bot.go(coins[2])
 	await bot.go(Vector3(17.5, 0.0, -59.4))
@@ -145,12 +136,6 @@ func _fetch_shard(level: Level, bot: StageBot) -> void:
 	for point: Vector3 in path:
 		await bot.go(point)
 	bot.speed = 5.0
-
-
-func _close_dialogue(level: Level) -> void:
-	if level.checkpoint_dialogue.visible and paused:
-		_dialogue_seen = true
-		level.checkpoint_dialogue.close()
 
 
 func _track_speed(ball: Ball) -> void:

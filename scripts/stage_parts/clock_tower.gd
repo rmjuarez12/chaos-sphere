@@ -18,6 +18,11 @@ extends StagePiece
 	set(value):
 		depth = value
 		queue_rebuild()
+## Without the point below, for one that stands on something.
+@export var floats: bool = true:
+	set(value):
+		floats = value
+		queue_rebuild()
 @export var trim_material: Material = preload("res://materials/stages/clock_brass.tres")
 @export var roof_material: Material = preload("res://materials/stages/clock_roof.tres")
 @export var face_material: Material = preload("res://materials/stages/clock_face.tres")
@@ -29,7 +34,8 @@ func _build() -> void:
 	_block(width, -depth, height, _material())
 	# Its foot, and the point below that it floats on.
 	_block(width + ledge * 3.0, -depth - ledge * 2.0, -depth, trim_material)
-	_spike(width * 0.62, width * 0.9, -depth - ledge * 2.0, true, roof_material)
+	if floats:
+		_spike(width * 0.62, width * 0.9, -depth - ledge * 2.0, true, roof_material)
 	_block(width + ledge * 2.0, -ledge, ledge, trim_material)
 	# The part with the faces is a bit wider than what's below.
 	var face_part: float = width * 1.14

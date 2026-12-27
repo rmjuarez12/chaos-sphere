@@ -6,11 +6,12 @@ extends RefCounted
 const TOOTH: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.2, 0.0), Vector2(0.34, 1.0), Vector2(0.66, 1.0), Vector2(0.8, 0.0)]
 
 
-## Its middle is the origin and it turns around Z. `radius` goes to the tips.
-static func create(radius: float, thickness: float, teeth: int, spokes: int, material: Material) -> ArrayMesh:
-	var tooth_height: float = minf(TAU * radius / teeth * 0.42, radius * 0.25)
+## Its middle is the origin and it turns around Z. `radius` goes to the tips; `hole` is
+## the radius of the hole, if it should have another one than usual.
+static func create(radius: float, thickness: float, teeth: int, spokes: int, material: Material, hole: float = 0.0) -> ArrayMesh:
+	var tooth_height: float = minf(TAU * radius / teeth * 0.42, (radius - hole) * 0.25 if hole == 0.0 else (radius - hole) * 0.5)
 	var foot: float = radius - tooth_height
-	var inside: float = foot * (0.72 if spokes > 0 else 0.0)
+	var inside: float = hole if hole > 0.0 else foot * (0.72 if spokes > 0 else 0.0)
 	var half: float = thickness * 0.5
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
