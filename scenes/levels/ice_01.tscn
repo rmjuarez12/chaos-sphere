@@ -29,6 +29,18 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/snowfall.tscn" id="snow"]
 [ext_resource type="PackedScene" path="res://scenes/items/health_item.tscn" id="60_health_item"]
 [ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snow_isle.tscn" id="snow_isle"]
+[ext_resource type="Material" path="res://materials/stages/camp_blue.tres" id="tent_blue"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snow_pine.tscn" id="snow_pine"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/log_cabin.tscn" id="log_cabin"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/camp_tent.tscn" id="camp_tent"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/campfire.tscn" id="campfire"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snowman.tscn" id="snowman"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/camp_flag.tscn" id="camp_flag"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/camp_sled.tscn" id="camp_sled"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/camp_lantern.tscn" id="camp_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/ice_crystals.tscn" id="ice_crystals"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snowy_isles.tscn" id="snowy_isles"]
 
 [node name="Ice01" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue", "time_attack_dialogue")]
 script = ExtResource("1_level")
@@ -73,7 +85,7 @@ tilt_controller = NodePath("../TiltController")
 [node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
-time_limit = 90.0
+time_limit = 120.0
 
 [node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
 level = NodePath("..")
@@ -141,7 +153,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.4106, -0.6624, -42.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0.8, -28.6)
 
 [node name="StarShard" parent="." instance=ExtResource("shard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 1.05, -41)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.05, -61.5)
 
 [node name="Stage" type="Node3D" parent="."]
 script = ExtResource("look")
@@ -348,19 +360,6 @@ length = 3.0
 width = 4.0
 thickness = 1.0
 
-[node name="ShardPath" parent="Stage" instance=ExtResource("14_bridge")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -41)
-length = 7.0
-width = 3.0
-thickness = 1.0
-floor_surface = ExtResource("ice")
-
-[node name="ShardPad" parent="Stage" instance=ExtResource("14_bridge")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19, 0, -41)
-length = 4.0
-width = 4.0
-thickness = 1.0
-
 [node name="ShardStepNear" parent="Stage" instance=ExtResource("12_rail")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.2, 0, -38.9)
 length = 2.8
@@ -369,14 +368,322 @@ length = 2.8
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.2, 0, -43.1)
 length = 2.8
 
+[node name="SidePad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -41)
+length = 4.0
+width = 4.0
+thickness = 1.0
+
+[node name="SidePadNear" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -38.9)
+length = 4.2
+
+[node name="SidePadBack" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.1, 0, -39)
+length = 4.0
+
+[node name="SideIce" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -43)
+length = 16.5
+width = 2.4
+thickness = 1.0
+floor_surface = ExtResource("ice")
+
+[node name="SideCorner" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -59.5)
+length = 4.0
+width = 4.0
+thickness = 1.0
+
+[node name="SideCornerLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.1, 0, -59.5)
+length = 4.0
+
+[node name="SideCornerFar" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16.2, 0, -63.6)
+length = 4.2
+
+[node name="BehindIce" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12, 0, -61.5)
+length = 7.0
+width = 2.0
+thickness = 1.0
+floor_surface = ExtResource("ice")
+
+[node name="ShardPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 0, -61.5)
+length = 4.0
+width = 4.0
+thickness = 1.0
+
 [node name="ShardPadNear" parent="Stage" instance=ExtResource("12_rail")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19, 0, -38.9)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 0, -59.4)
 length = 4.0
 
 [node name="ShardPadFar" parent="Stage" instance=ExtResource("12_rail")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19, 0, -43.1)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 0, -63.6)
 length = 4.0
 
 [node name="ShardPadBack" parent="Stage" instance=ExtResource("12_rail")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 0, -39)
-length = 4.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, -59.4)
+length = 4.2
+
+[node name="Camp" type="Node3D" parent="."]
+
+[node name="LodgeIsle" parent="Camp" instance=ExtResource("snow_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -0.8, -52.6)
+radius = 7.1
+depth = 11.0
+
+[node name="Lodge" parent="Camp" instance=ExtResource("log_cabin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -0.6, -52.6)
+size = Vector3(11, 5, 7)
+roof_height = 3.6
+storeys = 2
+
+[node name="CampFlag1" parent="Camp" instance=ExtResource("camp_flag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, -0.9, -49.5)
+height = 9.0
+flag_size = Vector2(3, 1.7)
+
+[node name="SnowPine1" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, -1, -55.2)
+height = 6.5
+
+[node name="TentIsle" parent="Camp" instance=ExtResource("snow_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -0.7, -28.5)
+radius = 7.6
+depth = 9.0
+
+[node name="Campfire1" parent="Camp" instance=ExtResource("campfire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, -0.9, -28.5)
+
+[node name="CampTent1" parent="Camp" instance=ExtResource("camp_tent")]
+transform = Transform3D(0.54076, 0, 0.84118, 0, 1, 0, -0.84118, 0, 0.54076, -19.6, -0.9, -32.3)
+
+[node name="CampTent2" parent="Camp" instance=ExtResource("camp_tent")]
+transform = Transform3D(0.04994, 0, 0.99875, 0, 1, 0, -0.99875, 0, 0.04994, -21, -0.9, -27)
+
+[node name="CampTent3" parent="Camp" instance=ExtResource("camp_tent")]
+transform = Transform3D(-0.92848, 0, 0.37139, 0, 1, 0, -0.37139, 0, -0.92848, -17.6, -0.95, -23.8)
+surface_material = ExtResource("tent_blue")
+
+[node name="SnowPine2" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.2, -1.25101, -31.5)
+height = 5.5
+
+[node name="SnowPine3" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.8, -1.24611, -24.9)
+height = 4.4
+
+[node name="SnowPine4" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, -1.22969, -34.5)
+height = 3.6
+
+[node name="CabinIsle" parent="Camp" instance=ExtResource("snow_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, -0.7, -28.5)
+radius = 7.6
+depth = 9.0
+
+[node name="LogCabin2" parent="Camp" instance=ExtResource("log_cabin")]
+transform = Transform3D(0.24254, 0, -0.97014, 0, 1, 0, 0.97014, 0, 0.24254, 18.4, -0.8, -29.2)
+size = Vector3(5.5, 2.8, 4.6)
+
+[node name="CampSled1" parent="Camp" instance=ExtResource("camp_sled")]
+transform = Transform3D(0.85749, 0, 0.5145, 0, 1, 0, -0.5145, 0, 0.85749, 13.2, -1, -25)
+
+[node name="SnowPine5" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.4, -1.19832, -24.3)
+height = 5.2
+
+[node name="SnowPine6" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -1.21031, -30)
+height = 6.2
+
+[node name="SnowPine7" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.3, -1.18166, -22.5)
+height = 3.8
+
+[node name="SnowPine8" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.8, -1.20241, -34.7)
+height = 4.2
+
+[node name="SnowmanIsle" parent="Camp" instance=ExtResource("snow_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, -0.6, -7)
+radius = 4.6
+depth = 6.0
+
+[node name="Snowman1" parent="Camp" instance=ExtResource("snowman")]
+transform = Transform3D(0.57346, 0, 0.81923, 0, 1, 0, -0.81923, 0, 0.57346, -9.6, -0.75, -6.6)
+
+[node name="SnowPine9" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9, -0.82228, -8.4)
+height = 5.2
+
+[node name="SnowPine10" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.1, -0.83076, -4.6)
+height = 3.6
+
+[node name="StoreIsle" parent="Camp" instance=ExtResource("snow_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, -0.6, -11)
+radius = 5
+depth = 6.5
+
+[node name="CampSled2" parent="Camp" instance=ExtResource("camp_sled")]
+transform = Transform3D(0.95783, 0, -0.28735, 0, 1, 0, 0.28735, 0, 0.95783, 9.6, -0.75, -9.6)
+
+[node name="CampFlag2" parent="Camp" instance=ExtResource("camp_flag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, -0.75, -13.2)
+height = 5.0
+
+[node name="SnowPine11" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -0.8489, -13.2)
+height = 5.4
+
+[node name="SnowPine12" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, -0.872, -9.4)
+height = 4.2
+
+[node name="LowIsle" parent="Camp" instance=ExtResource("snow_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, -2.6, -53.3)
+radius = 7.2
+depth = 9.0
+
+[node name="LogCabin3" parent="Camp" instance=ExtResource("log_cabin")]
+transform = Transform3D(0.98894, 0, 0.14834, 0, 1, 0, -0.14834, 0, 0.98894, 33, -2.8, -53.8)
+size = Vector3(6, 2.8, 4.6)
+
+[node name="Snowman2" parent="Camp" instance=ExtResource("snowman")]
+transform = Transform3D(0.98058, 0, 0.19612, 0, 1, 0, -0.19612, 0, 0.98058, 28.4, -3, -49.6)
+height = 2.0
+
+[node name="SnowPine13" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.4, -3.02272, -55.9)
+height = 6
+
+[node name="SnowPine14" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.4, -3.07275, -50.9)
+height = 4.2
+
+[node name="SnowPine15" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, -3.06593, -51.7)
+height = 4.2
+
+[node name="PineIsle" parent="Camp" instance=ExtResource("snow_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, -2.6, -29)
+radius = 6
+depth = 8.0
+
+[node name="SnowPine16" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.4, -2.88307, -31.4)
+height = 4.8
+
+[node name="SnowPine17" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.4, -2.87943, -32.2)
+height = 3.6
+
+[node name="SnowPine18" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, -2.84475, -28.4)
+height = 5.6
+
+[node name="SnowPine19" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, -2.77889, -27)
+height = 6.4
+
+[node name="IceCrystals1" parent="Camp" instance=ExtResource("ice_crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, -2.9, -26.6)
+height = 2.8
+
+[node name="CrystalIsle" parent="Camp" instance=ExtResource("snow_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, -2.8, -51.5)
+radius = 5
+depth = 7.0
+
+[node name="IceCrystals2" parent="Camp" instance=ExtResource("ice_crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, -2.9, -51.5)
+height = 5.0
+count = 7
+
+[node name="GoalIsle" parent="Camp" instance=ExtResource("snow_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.5, -2.4, -41)
+radius = 8
+depth = 11.0
+
+[node name="LogCabin4" parent="Camp" instance=ExtResource("log_cabin")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 81.5, -2.5, -41)
+size = Vector3(8, 3.4, 5.6)
+roof_height = 2.8
+
+[node name="CampFlag3" parent="Camp" instance=ExtResource("camp_flag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.6, -2.8, -36.6)
+height = 7.0
+flag_size = Vector2(2.4, 1.4)
+
+[node name="CampFlag4" parent="Camp" instance=ExtResource("camp_flag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.6, -2.8, -45.4)
+height = 7.0
+flag_size = Vector2(2.4, 1.4)
+
+[node name="SnowPine20" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, -2.94146, -47.6)
+height = 6.2
+
+[node name="SnowPine21" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, -2.94146, -34.4)
+height = 5.6
+
+[node name="SnowPine22" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.5, -2.96817, -37.2)
+height = 7
+
+[node name="SnowPine23" parent="Camp" instance=ExtResource("snow_pine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.5, -2.96817, -44.8)
+height = 7.4
+
+[node name="CampLantern1" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -4.3)
+
+[node name="CampLantern2" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -4.3)
+
+[node name="CampLantern3" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 0, -26.7)
+
+[node name="CampLantern4" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 0, -26.7)
+
+[node name="CampLantern5" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 0, -45.3)
+
+[node name="CampLantern6" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 0, -45.3)
+
+[node name="CampLantern7" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6, -1.4624, -36.7)
+
+[node name="CampLantern8" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6, -1.4624, -45.3)
+
+[node name="CampLantern9" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.2, -1.4624, -36.7)
+
+[node name="CampLantern10" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.2, -1.4624, -45.3)
+
+[node name="CampLantern11" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.6, -1.4624, -34.7)
+
+[node name="CampLantern12" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.6, -1.4624, -47.3)
+
+[node name="CampLantern13" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 0, -38.7)
+
+[node name="CampLantern14" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 0, -63.8)
+
+[node name="CampLantern15" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, -63.8)
+
+[node name="SnowyIsles" parent="." instance=ExtResource("snowy_isles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -4, -30)

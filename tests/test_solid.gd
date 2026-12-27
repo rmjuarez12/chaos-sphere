@@ -13,6 +13,7 @@ const PASSABLE: PackedStringArray = [
 	# To be picked up.
 	"coin.tscn:", "health_item.tscn:", "star_shard.tscn:",
 	# Too thin and too high up to matter.
+	"camp_flag.tscn:Cloth",
 	"swinging_log.tscn:Log/Ropes",
 	# Lines to cross, and light.
 	"goal.tscn:Ribbon", "checkpoint.tscn:Line",
@@ -27,7 +28,7 @@ const PASSABLE: PackedStringArray = [
 	# The head while it moves: swallows, too, or strikes. Stuck in the floor it is solid (see test_jungle_05).
 	"serpent_head.tscn:",
 	# Far away.
-	"crater_wall.tscn:", "jungle_forest.tscn:", "lost_temple.tscn:", "clockwork_isles.tscn:",
+	"crater_wall.tscn:", "jungle_forest.tscn:", "lost_temple.tscn:", "clockwork_isles.tscn:", "snowy_isles.tscn:",
 ]
 const DIRECTIONS: int = 12
 ## Machines may let the ball through for a moment while they move.
