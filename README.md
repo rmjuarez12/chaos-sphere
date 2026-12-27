@@ -14,12 +14,12 @@ Made with [Godot 4.8](https://godotengine.org) and GDScript.
 
 ## The game
 
-Collect every coin to unlock the portal, then roll into it before the time runs out. Stages come in worlds of five, each with its own theme. World 1 is Clockwork Skies. World 2, Frozen Peaks, is all slick ice where the ball hardly slows down, and ends with an avalanche on your heels. World 3, Molten Crater, is still being built: you wind down into a volcano past jets of fire and over rocks that sink into the lava, then ride geysers back up through a cavern.
+Collect every coin to unlock the portal, then roll into it before the time runs out. Stages come in worlds of five, each with its own theme. World 1 is Clockwork Skies. World 2, Frozen Peaks, is all slick ice where the ball hardly slows down, and ends with an avalanche on your heels. World 3, Molten Crater, is a volcano: you climb the outside of a volcano, past jets of fire and over rocks that sink into the lava, up to the rim of its crater, then ride geysers from cave to cave through its lava tubes, follow a river of lava upstream on drifting rocks, and climb the chimney on columns of lava, past a wheel of fire, to the golem that waits in the crater. Its curse disables your character's ability, and once it falls, you outrun the lava through a tunnel to the outside. World 4, Overgrown Ruins, is a jungle that has swallowed an old city: you go up through it on bouncy mushrooms and giant leaves that tip over, then through hollow logs, beside a waterfall and past plants that snap shut, round and round one giant tree to its very top, past logs that swing across the way, and up a ruined temple whose stone serpents send boulders rolling down the ramps. Then a real one, as long as a street, chases you into a hollow tree. Beat it in there, without your ability once more, get out before the tree comes down, and climb up into the sun.
 
 - **Health:** you start with 100 HP. Falls, running out of time, bumpers, scythes and fire cost some. Checkpoints, health items and clearing a stage give some back. What's left carries over to the next stage, each world starts at full health, and at 0 it's game over.
 - **Worlds:** clearing a stage opens the next one, and clearing a world's last stage opens the next world. Left and right switch worlds on the stage select.
 - **Ranks:** each clear is graded S, A, B or C by its time and the HP lost on the way.
-- **Star Shards:** some stages hide one (stages 3 to 5 in World 1, every stage from World 2 on). To keep it, carry it to the portal without falling.
+- **Star Shards:** some stages hide one (stages 2 to 5 in World 1, every stage from World 2 on). To keep it, carry it to the portal without falling.
 - **Time Attack:** finding every shard of a world unlocks it there. All of its stages in a row, with no coins or checkpoints and the clock counting up.
 
 ### Characters
@@ -27,7 +27,7 @@ Collect every coin to unlock the portal, then roll into it before the time runs 
 | | Speed | Brake | Weight | Air | Ability |
 |---|---|---|---|---|---|
 | **Bolt** | 5 | 2 | 4 | 3 | **Charge:** a boost forward that also breaks a fall |
-| **Pip** | 3 | 4 | 1 | 5 | **Wind:** lifts the ball up while held, then has to recharge fully after landing |
+| **Pip** | 3 | 4 | 1 | 5 | **Wind:** lifts the ball up while held, then has to recharge fully, starting 2 seconds after landing |
 
 ### Controls
 

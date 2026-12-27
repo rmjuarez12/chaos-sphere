@@ -35,6 +35,19 @@
 [ext_resource type="Script" path="res://scripts/stage_parts/stage_look.gd" id="look"]
 [ext_resource type="Material" path="res://materials/stages/floor_05.tres" id="floor"]
 [ext_resource type="Material" path="res://materials/stages/rail_05.tres" id="rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/clock_tower.tscn" id="tower"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/clock_gate.tscn" id="house"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/clock_gear.tscn" id="gear"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/ring_gear.tscn" id="ring"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/clock_dial.tscn" id="dial"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/main_spring.tscn" id="spring"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/winding_key.tscn" id="key"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/gear_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/sky_engine.tscn" id="engine"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/windmill.tscn" id="mill"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/clockwork_isles.tscn" id="isles"]
+[ext_resource type="Material" path="res://materials/stages/clock_roof_05.tres" id="roof"]
+[ext_resource type="Material" path="res://materials/stages/clock_wall_05.tres" id="wall"]
 
 [node name="Stage05" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue")]
 script = ExtResource("1_level")
@@ -74,13 +87,16 @@ target = NodePath("../Ball")
 tilt_controller = NodePath("../TiltController")
 
 [node name="StartSequence" parent="." instance=ExtResource("70_start")]
+circle_degrees = 120.0
+start_distance = 32.0
+start_height = 24.0
 
 [node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
 
 [node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
-time_limit = 180.0
+time_limit = 220.0
 
 [node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
 level = NodePath("..")
@@ -308,7 +324,7 @@ thickness = 1.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.92404, -14.32, -12.1557)
 width = 4.0
 respawn_turn_degrees = 0.0
-min_time = 130.0
+min_time = 160.0
 
 [node name="Pad1Left" parent="Stage" instance=ExtResource("12_rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.024, -14.32, -9.5557)
@@ -422,7 +438,7 @@ section = NodePath("../../Coins/Section2")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.92404, -14.32, -59.1557)
 width = 10.0
 respawn_turn_degrees = 0.0
-min_time = 100.0
+min_time = 140.0
 
 [node name="Launcher1" parent="Stage" instance=ExtResource("43_boost_pad")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.92404, -14.32, -64.3557)
@@ -486,7 +502,7 @@ section = NodePath("../../Coins/Section3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.92404, -3.32004, -90.4057)
 width = 10.0
 respawn_turn_degrees = 0.0
-min_time = 70.0
+min_time = 110.0
 
 [node name="TopLeft" parent="Stage" instance=ExtResource("12_rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.024, -3.32004, -83.4057)
@@ -550,13 +566,8 @@ length = 8.0
 width = 1.6
 turn_degrees = 90
 
-[node name="ShardIsland" parent="Stage" instance=ExtResource("14_bridge")]
-transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 21.5689, -3.32004, -89.5627)
-length = 3.0
-width = 3.0
-
 [node name="StarShard" parent="." instance=ExtResource("52_star_shard")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5689, -2.27004, -87.9627)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.4, -2.27004, -87.2)
 
 [node name="Boost3" parent="Stage" instance=ExtResource("43_boost_pad")]
 transform = Transform3D(1, -0, 0, 0, 0.9205, 0.39073, -0, -0.39073, 0.9205, -8.92404, -4.29687, -103.707)
@@ -757,3 +768,380 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92404, -7.92004, -92.4557)
 
 [node name="HealthItem2" parent="." instance=ExtResource("60_health_item")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.076, -28.0146, -214.6)
+
+[node name="GreatClock" parent="Stage" instance=ExtResource("house")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92404, -3.32004, -108.6)
+opening_width = 9.0
+opening_height = 9.0
+leg_width = 8.0
+thickness = 14.0
+storey_height = 7.0
+depth = 16.0
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="GreatTower" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92404, 13.3, -108.6)
+width = 16.0
+height = 8.0
+depth = 0.0
+floats = false
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="GreatGearLeft" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.92404, 2, -108.6)
+radius = 10.5
+thickness = 2.0
+teeth = 28
+spokes = 6
+degrees_per_second = 8.0
+
+[node name="GreatGearRight" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.27596, 2, -109.6)
+radius = 9.0
+thickness = 2.0
+teeth = 24
+spokes = 6
+degrees_per_second = -9.0
+
+[node name="WorksTower" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -8, -17.1557)
+width = 5.0
+height = 20.0
+depth = 10.0
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="WorksGearLarge" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 18, -13.5, -17.1557)
+radius = 11.0
+thickness = 1.4
+teeth = 32
+spokes = 6
+degrees_per_second = 14.0
+
+[node name="WorksGearMiddle" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 18, -5, -17.1557)
+radius = 8.5
+thickness = 1.2
+teeth = 24
+spokes = 6
+degrees_per_second = -20.0
+
+[node name="WorksGearSmall" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 18, 3, -17.1557)
+radius = 6.0
+thickness = 1.0
+teeth = 18
+spokes = 5
+degrees_per_second = 28.0
+
+[node name="ArenaDial" parent="Stage" instance=ExtResource("dial")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92404, -14.32, 0.8443)
+radius = 9.3
+
+[node name="GoalDial" parent="Stage" instance=ExtResource("dial")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.076, -28.9146, -266.641)
+radius = 9.3
+
+[node name="MiddleGatehouse" parent="Stage" instance=ExtResource("house")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92404, -14.32, -34.6)
+opening_width = 6.0
+opening_height = 4.6
+leg_width = 5.0
+thickness = 3.6
+storey_height = 3.6
+depth = 5.0
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="MiddleTower" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92404, -5.52, -34.6)
+width = 7.0
+height = 9.0
+depth = 0.0
+floats = false
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="MiddleGearLeft" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, -8, -34.6)
+radius = 5.6
+thickness = 1.0
+teeth = 18
+spokes = 5
+degrees_per_second = 16.0
+
+[node name="TurntableGear" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -8.92404, -16.1, -40.7557)
+radius = 5.2
+thickness = 0.7
+teeth = 20
+spokes = 6
+degrees_per_second = 80.0
+
+[node name="SideWalk" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 21.5689, -3.32004, -89.5627)
+length = 7.96
+width = 1.6
+
+[node name="SideBack" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22.3689, -3.32004, -82.4)
+length = 10.83
+width = 1.6
+
+[node name="SideEnd" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.4, -3.32004, -83.2)
+length = 5.2
+width = 1.6
+
+[node name="SideTower" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -16, -88.4)
+width = 8.0
+height = 22.0
+depth = 4.0
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="StraightRing" parent="Stage" instance=ExtResource("ring")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 21.076, -16.6, -160.874)
+radius = 13.5
+hole_radius = 10.6
+teeth = 36
+thickness = 1.6
+degrees_per_second = 16.0
+
+[node name="LeapRing" parent="Stage" instance=ExtResource("ring")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.076, -20.6, -211)
+radius = 13.0
+hole_radius = 10.2
+teeth = 34
+thickness = 1.6
+degrees_per_second = -16.0
+
+[node name="BendTower" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -20, -133)
+width = 10.0
+height = 16.0
+depth = 5.0
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="BendWorks" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, -24, -188)
+width = 9.0
+height = 18.0
+depth = 5.0
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="BendGear" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 29, -18, -188)
+radius = 11.0
+thickness = 1.4
+teeth = 30
+spokes = 6
+degrees_per_second = -14.0
+
+[node name="PathSpring" parent="Stage" instance=ExtResource("spring")]
+transform = Transform3D(0.65493, 0, 0.75569, 0, 1, 0, -0.75569, 0, 0.65493, -24, -13, -50)
+radius = 5.5
+
+[node name="LedgeSpring" parent="Stage" instance=ExtResource("spring")]
+transform = Transform3D(0.65493, 0, -0.75569, 0, 1, 0, 0.75569, 0, 0.65493, 7, -9, -74)
+radius = 5.5
+
+[node name="TopSpring" parent="Stage" instance=ExtResource("spring")]
+transform = Transform3D(0.65493, 0, 0.75569, 0, 1, 0, -0.75569, 0, 0.65493, -25, -4, -88)
+radius = 6.0
+
+[node name="ArenaMill" parent="Stage" instance=ExtResource("mill")]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, -30, -16, -8)
+radius = 3.8
+height = 11.0
+depth = 3.0
+sail_length = 6.0
+roof_material = ExtResource("roof")
+
+[node name="ClimbMill" parent="Stage" instance=ExtResource("mill")]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, -26, -14, -70)
+radius = 3.4
+height = 9.0
+depth = 3.0
+sail_length = 5.2
+roof_material = ExtResource("roof")
+
+[node name="PlazaMill" parent="Stage" instance=ExtResource("mill")]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 30, -29, -240)
+radius = 3.8
+height = 11.0
+depth = 3.0
+sail_length = 6.0
+roof_material = ExtResource("roof")
+
+[node name="PlazaGear" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 70, -26, -245)
+radius = 8.0
+thickness = 1.4
+teeth = 24
+spokes = 6
+degrees_per_second = 12.0
+
+[node name="PlazaGearSmall" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 70, -20.6, -256.6)
+radius = 5.0
+thickness = 1.4
+teeth = 15
+spokes = 5
+degrees_per_second = -19.2
+
+[node name="GoalTowerLeft" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -29, -292)
+width = 8.0
+height = 15.0
+depth = 5.0
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="GoalTowerRight" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, -29, -292)
+width = 8.0
+height = 15.0
+depth = 5.0
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="GoalTowerMiddle" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.076, -29, -300)
+width = 11.0
+height = 22.0
+depth = 5.0
+surface_material = ExtResource("wall")
+roof_material = ExtResource("roof")
+
+[node name="StartKeyLeft" parent="Stage" instance=ExtResource("key")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4, -0.5, 0)
+size = 2.6
+
+[node name="StartKeyRight" parent="Stage" instance=ExtResource("key")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4, -0.5, 0)
+size = 2.6
+
+[node name="LedgeKey" parent="Stage" instance=ExtResource("key")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.92404, -9.32, -78)
+size = 2.8
+
+[node name="TopKey" parent="Stage" instance=ExtResource("key")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.92404, -3.82, -93)
+size = 3.0
+
+[node name="PlazaKeyLeft" parent="Stage" instance=ExtResource("key")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 41.076, -29.41, -236)
+size = 3.2
+
+[node name="PlazaKeyRight" parent="Stage" instance=ExtResource("key")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 61.076, -29.41, -236)
+size = 3.2
+
+[node name="StartEngine" parent="Stage" instance=ExtResource("engine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+size = 4.5
+
+[node name="ArenaEngine" parent="Stage" instance=ExtResource("engine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92404, -15.32, 0.84)
+size = 7.0
+
+[node name="TowerEngine" parent="Stage" instance=ExtResource("engine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92404, -15.32, -60)
+size = 4.5
+
+[node name="LedgeEngine" parent="Stage" instance=ExtResource("engine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92404, -9.82, -79)
+size = 3.6
+
+[node name="TopEngine" parent="Stage" instance=ExtResource("engine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.92404, -4.32, -96)
+size = 4.0
+
+[node name="PlazaEngineA" parent="Stage" instance=ExtResource("engine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.076, -29.9146, -236)
+size = 6.0
+
+[node name="PlazaEngineB" parent="Stage" instance=ExtResource("engine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.076, -29.9146, -264)
+size = 6.0
+
+[node name="StartLampA" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 0, 3.7)
+
+[node name="StartLampB" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0, 3.7)
+
+[node name="ArenaLampA" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, -14.32, 10.3)
+
+[node name="ArenaLampB" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, -14.32, -8.7)
+
+[node name="ArenaLampC" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -14.32, 10.3)
+
+[node name="ArenaLampD" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -14.32, -8.7)
+
+[node name="TowerLampA" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.42404, -14.32, -66.7)
+
+[node name="TowerLampB" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.42404, -14.32, -66.7)
+
+[node name="LedgeLampA" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.42404, -8.82004, -84.7)
+
+[node name="TopLampA" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.42404, -3.32004, -100.7)
+
+[node name="TopLampB" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.42404, -3.32004, -100.7)
+
+[node name="PlazaLampA" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.6, -28.9146, -235)
+
+[node name="PlazaLampB" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.6, -28.9146, -235)
+
+[node name="PlazaLampC" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.6, -28.9146, -257.5)
+
+[node name="PlazaLampD" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.6, -28.9146, -257.5)
+
+[node name="GoalLampA" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.6, -28.9146, -280.1)
+
+[node name="GoalLampB" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.6, -28.9146, -280.1)
+
+[node name="Isles" parent="." instance=ExtResource("isles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -14, -130)
+inner_radius = 200.0
+outer_radius = 340.0
+isle_count = 34
+airship_count = 6
+isle_seed = 5
+height_range = Vector2(-26, 26)
+haze_color = Color(0.1, 0.35, 0.72, 1)
+stone_color = Color(0.62, 0.76, 0.96, 1)
+rock_color = Color(0.13, 0.25, 0.55, 1)
+roof_color = Color(0.1, 0.4, 0.62, 1)
+brass_color = Color(0.75, 0.66, 0.5, 1)
+grass_color = Color(0.25, 0.55, 0.72, 1)
+
+[node name="SpiralMill" parent="Stage" instance=ExtResource("mill")]
+transform = Transform3D(0.8, 0, -0.6, 0, 1, 0, 0.6, 0, 0.8, 22.6, -5, -62)
+radius = 4.2
+height = 11.0
+depth = 3.0
+sail_length = 6.0
+roof_material = ExtResource("roof")

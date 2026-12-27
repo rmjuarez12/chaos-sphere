@@ -5,7 +5,8 @@ extends CharacterPower
 ## fall is first slowed down and only then turned into rising.
 ##
 ## In the air it can be used again and again while there is energy left. Touching
-## the ground ends that: from then on it takes a full charge to use it again.
+## the ground ends that: from then on it takes a full charge to use it again, and
+## that only starts after a while, so a little wind can't be used over and over.
 
 @export_group("Wind")
 ## Upward push. Has to beat Ball.gravity_strength (24) to lift the ball.
@@ -18,7 +19,9 @@ extends CharacterPower
 @export_group("Energy")
 ## How long a full charge lasts.
 @export_range(0.1, 10.0, 0.05, "suffix:s") var duration: float = 1.0
-## Time on the ground to fill up again. It doesn't refill in the air.
+## Time on the ground after using it before it starts to fill up.
+@export_range(0.0, 20.0, 0.1, "suffix:s") var refill_delay: float = 2.0
+## Then the time on the ground to fill up from empty. It doesn't refill in the air.
 @export_range(0.1, 20.0, 0.1, "suffix:s") var refill_duration: float = 1.5
 ## Touching the ground ends the wind only after this long in the air, so a bump
 ## while taking off doesn't cut it short.
@@ -37,6 +40,8 @@ var _swirl_strength: float = 0.0
 ## Landed without a full charge: no wind until it is full.
 var _is_recharging: bool = false
 var _air_time: float = 0.0
+## On the ground since it was last used.
+var _rest_time: float = 0.0
 
 @onready var _particles: GPUParticles3D = $Particles
 @onready var _puffs: GPUParticles3D = $Puffs
@@ -74,9 +79,12 @@ func _physics_process(delta: float) -> void:
 		_stop()
 	if not is_active:
 		if on_ground:
-			energy = minf(energy + delta / refill_duration, 1.0)
+			_rest_time += delta
+			if _rest_time >= refill_delay:
+				energy = minf(energy + delta / refill_duration, 1.0)
 			_is_recharging = energy < 1.0
 		return
+	_rest_time = 0.0
 	energy = maxf(energy - delta / duration, 0.0)
 	if energy <= 0.0 or not Input.is_action_pressed(ACTION) or not _is_in_play():
 		_stop()

@@ -1,0 +1,765 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="2_ball"]
+[ext_resource type="PackedScene" path="res://scenes/systems/tilt_controller.tscn" id="3_tilt"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/goal.tscn" id="6_goal"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="7_fall"]
+[ext_resource type="PackedScene" path="res://scenes/systems/goal_sequence.tscn" id="8_sequence"]
+[ext_resource type="PackedScene" path="res://scenes/systems/level_timer.tscn" id="9_timer"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/guard_rail.tscn" id="12_rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/narrow_bridge.tscn" id="14_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/items/coin.tscn" id="15_coin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="16_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/systems/start_sequence.tscn" id="70_start"]
+[ext_resource type="PackedScene" path="res://scenes/systems/respawn_sequence.tscn" id="71_respawn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="72_pause"]
+[ext_resource type="PackedScene" path="res://scenes/systems/stage_sounds.tscn" id="75_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="73_results"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_menu.tscn" id="74_gameover"]
+[ext_resource type="Environment" path="res://resources/skies/volcano_04.tres" id="sky"]
+[ext_resource type="Script" path="res://scripts/stage_parts/stage_look.gd" id="look"]
+[ext_resource type="Material" path="res://materials/stages/floor_volcano_05.tres" id="floor"]
+[ext_resource type="Material" path="res://materials/stages/rail_volcano_04.tres" id="rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/embers.tscn" id="embers"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/lava_pool.tscn" id="lava"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/crater_wall.tscn" id="crater"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/rock_block.tscn" id="rockblock"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/lava_fall.tscn" id="lavafall"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/slope.tscn" id="11_slope"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/round_floor.tscn" id="round"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/lava_golem.tscn" id="golem"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/boss_door.tscn" id="door"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/arena_gate.tscn" id="arenagate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/lava_leak.tscn" id="leak"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/winding_tunnel.tscn" id="tunnel"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/rock_pillar.tscn" id="pillar"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/falling_rock.tscn" id="fallrock"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/lava_flood.tscn" id="flood"]
+[ext_resource type="PackedScene" path="res://scenes/systems/flood_intro.tscn" id="floodintro"]
+[ext_resource type="Script" path="res://scripts/levels/chase_finale.gd" id="finale"]
+[ext_resource type="Script" path="res://scripts/bosses/golem_intro.gd" id="golemintro"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/section_gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/items/health_item.tscn" id="60_health_item"]
+[ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
+
+[sub_resource type="Curve3D" id="TunnelWay"]
+bake_interval = 0.4
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 24.1139, 0, -74.6139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -75.8639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -77.1139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -78.3639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -79.6139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -80.8639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -82.1139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -83.3639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -84.6139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -85.8639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -87.1139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -88.3639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -89.6139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -90.8639, 0, 0, 0, 0, 0, 0, 24.1139, -0.0019, -92.1139, 0, 0, 0, 0, 0, 0, 24.1139, -0.0255, -93.3639, 0, 0, 0, 0, 0, 0, 24.1139, -0.0759, -94.6139, 0, 0, 0, 0, 0, 0, 24.159, -0.153, -95.8628, 0, 0, 0, 0, 0, 0, 24.2905, -0.2569, -97.1056, 0, 0, 0, 0, 0, 0, 24.5078, -0.3876, -98.3363, 0, 0, 0, 0, 0, 0, 24.8099, -0.537, -99.549, 0, 0, 0, 0, 0, 0, 25.1953, -0.687, -100.7379, 0, 0, 0, 0, 0, 0, 25.6622, -0.837, -101.8971, 0, 0, 0, 0, 0, 0, 26.2083, -0.987, -103.0213, 0, 0, 0, 0, 0, 0, 26.831, -1.137, -104.1048, 0, 0, 0, 0, 0, 0, 27.5273, -1.287, -105.1426, 0, 0, 0, 0, 0, 0, 28.2938, -1.437, -106.1297, 0, 0, 0, 0, 0, 0, 29.1269, -1.587, -107.0613, 0, 0, 0, 0, 0, 0, 30.0226, -1.737, -107.9329, 0, 0, 0, 0, 0, 0, 30.9765, -1.887, -108.7403, 0, 0, 0, 0, 0, 0, 31.9825, -2.037, -109.4819, 0, 0, 0, 0, 0, 0, 32.9713, -2.187, -110.2462, 0, 0, 0, 0, 0, 0, 33.9047, -2.337, -111.0772, 0, 0, 0, 0, 0, 0, 34.7783, -2.487, -111.9709, 0, 0, 0, 0, 0, 0, 35.5879, -2.637, -112.923, 0, 0, 0, 0, 0, 0, 36.3296, -2.787, -113.9289, 0, 0, 0, 0, 0, 0, 36.9997, -2.937, -114.9837, 0, 0, 0, 0, 0, 0, 37.5952, -3.087, -116.0825, 0, 0, 0, 0, 0, 0, 38.113, -3.237, -117.2199, 0, 0, 0, 0, 0, 0, 38.5508, -3.387, -118.3905, 0, 0, 0, 0, 0, 0, 38.9064, -3.537, -119.5886, 0, 0, 0, 0, 0, 0, 39.1782, -3.687, -120.8084, 0, 0, 0, 0, 0, 0, 39.3647, -3.837, -122.0442, 0, 0, 0, 0, 0, 0, 39.4651, -3.987, -123.2899, 0, 0, 0, 0, 0, 0, 39.479, -4.137, -124.5396, 0, 0, 0, 0, 0, 0, 39.4062, -4.287, -125.7872, 0, 0, 0, 0, 0, 0, 39.2472, -4.437, -127.0268, 0, 0, 0, 0, 0, 0, 39.0026, -4.587, -128.2524, 0, 0, 0, 0, 0, 0, 38.6737, -4.737, -129.458, 0, 0, 0, 0, 0, 0, 38.2619, -4.887, -130.638, 0, 0, 0, 0, 0, 0, 37.7695, -5.037, -131.7866, 0, 0, 0, 0, 0, 0, 37.1985, -5.187, -132.8984, 0, 0, 0, 0, 0, 0, 36.552, -5.337, -133.9679, 0, 0, 0, 0, 0, 0, 35.8328, -5.487, -134.99, 0, 0, 0, 0, 0, 0, 35.0446, -5.637, -135.9598, 0, 0, 0, 0, 0, 0, 34.191, -5.787, -136.8726, 0, 0, 0, 0, 0, 0, 33.2762, -5.937, -137.7241, 0, 0, 0, 0, 0, 0, 32.3046, -6.087, -138.5102, 0, 0, 0, 0, 0, 0, 31.287, -6.237, -139.2359, 0, 0, 0, 0, 0, 0, 30.263, -6.387, -139.9529, 0, 0, 0, 0, 0, 0, 29.2391, -6.537, -140.6699, 0, 0, 0, 0, 0, 0, 28.2152, -6.687, -141.3868, 0, 0, 0, 0, 0, 0, 27.1912, -6.837, -142.1038, 0, 0, 0, 0, 0, 0, 26.1797, -6.987, -142.838, 0, 0, 0, 0, 0, 0, 25.2191, -7.137, -143.6374, 0, 0, 0, 0, 0, 0, 24.3162, -7.2898, -144.5015, 0, 0, 0, 0, 0, 0, 23.4754, -7.4485, -145.4261, 0, 0, 0, 0, 0, 0, 22.7007, -7.613, -146.4068, 0, 0, 0, 0, 0, 0, 21.9958, -7.7834, -147.4388, 0, 0, 0, 0, 0, 0, 21.3641, -7.9597, -148.5171, 0, 0, 0, 0, 0, 0, 20.8087, -8.1418, -149.6367, 0, 0, 0, 0, 0, 0, 20.3322, -8.3287, -150.792, 0, 0, 0, 0, 0, 0, 19.9369, -8.5162, -151.9776, 0, 0, 0, 0, 0, 0, 19.6247, -8.7038, -153.1877, 0, 0, 0, 0, 0, 0, 19.3971, -8.8913, -154.4166, 0, 0, 0, 0, 0, 0, 19.2553, -9.0788, -155.6582, 0, 0, 0, 0, 0, 0, 19.1998, -9.2663, -156.9068, 0, 0, 0, 0, 0, 0, 19.231, -9.4538, -158.1561, 0, 0, 0, 0, 0, 0, 19.3487, -9.6413, -159.4003, 0, 0, 0, 0, 0, 0, 19.5524, -9.8288, -160.6334, 0, 0, 0, 0, 0, 0, 19.841, -10.0163, -161.8493, 0, 0, 0, 0, 0, 0, 20.2132, -10.2038, -163.0424, 0, 0, 0, 0, 0, 0, 20.6672, -10.3913, -164.2067, 0, 0, 0, 0, 0, 0, 21.2008, -10.5788, -165.3369, 0, 0, 0, 0, 0, 0, 21.8114, -10.7663, -166.4273, 0, 0, 0, 0, 0, 0, 22.4961, -10.9538, -167.4728, 0, 0, 0, 0, 0, 0, 23.2517, -11.1413, -168.4683, 0, 0, 0, 0, 0, 0, 24.0744, -11.3268, -169.409, 0, 0, 0, 0, 0, 0, 24.9603, -11.5016, -170.2905, 0, 0, 0, 0, 0, 0, 25.9052, -11.6648, -171.1084, 0, 0, 0, 0, 0, 0, 26.9045, -11.8162, -171.859, 0, 0, 0, 0, 0, 0, 27.9285, -11.9558, -172.5759, 0, 0, 0, 0, 0, 0, 28.9524, -12.0838, -173.2929, 0, 0, 0, 0, 0, 0, 29.9763, -12.2003, -174.0099, 0, 0, 0, 0, 0, 0, 31.0003, -12.3134, -174.7268, 0, 0, 0, 0, 0, 0, 32.0242, -12.4273, -175.4438, 0, 0, 0, 0, 0, 0, 33.0482, -12.5421, -176.1608, 0, 0, 0, 0, 0, 0, 34.0721, -12.6578, -176.8777, 0, 0, 0, 0, 0, 0, 35.096, -12.7744, -177.5947, 0, 0, 0, 0, 0, 0, 36.12, -12.8918, -178.3117, 0, 0, 0, 0, 0, 0, 37.1439, -13.0101, -179.0287, 0, 0, 0, 0, 0, 0, 38.1679, -13.1293, -179.7456, 0, 0, 0, 0, 0, 0, 39.1918, -13.2493, -180.4626, 0, 0, 0, 0, 0, 0, 40.2157, -13.3702, -181.1796, 0, 0, 0, 0, 0, 0, 41.2397, -13.492, -181.8965, 0, 0, 0, 0, 0, 0, 42.2636, -13.6146, -182.6135, 0, 0, 0, 0, 0, 0, 43.2876, -13.7381, -183.3305, 0, 0, 0, 0, 0, 0, 44.3115, -13.8625, -184.0475, 0, 0, 0, 0, 0, 0, 45.3314, -13.9899, -184.77, 0, 0, 0, 0, 0, 0, 46.3123, -14.1249, -185.5445, 0, 0, 0, 0, 0, 0, 47.2429, -14.2677, -186.3788, 0, 0, 0, 0, 0, 0, 48.1196, -14.4183, -187.2695, 0, 0, 0, 0, 0, 0, 48.939, -14.5768, -188.2133, 0, 0, 0, 0, 0, 0, 49.6978, -14.743, -189.2063, 0, 0, 0, 0, 0, 0, 50.393, -14.9165, -190.2449, 0, 0, 0, 0, 0, 0, 51.0221, -15.0915, -191.3248, 0, 0, 0, 0, 0, 0, 51.5825, -15.2665, -192.4419, 0, 0, 0, 0, 0, 0, 52.0721, -15.4415, -193.5919, 0, 0, 0, 0, 0, 0, 52.4888, -15.6165, -194.7701, 0, 0, 0, 0, 0, 0, 52.8312, -15.7915, -195.9721, 0, 0, 0, 0, 0, 0, 53.0978, -15.9665, -197.1931, 0, 0, 0, 0, 0, 0, 53.2876, -16.1415, -198.4284, 0, 0, 0, 0, 0, 0, 53.4, -16.3165, -199.6732, 0, 0, 0, 0, 0, 0, 53.4345, -16.4915, -200.9225, 0, 0, 0, 0, 0, 0, 53.4345, -16.6665, -202.1725, 0, 0, 0, 0, 0, 0, 53.4345, -16.8415, -203.4225, 0, 0, 0, 0, 0, 0, 53.4345, -17.0165, -204.6725, 0, 0, 0, 0, 0, 0, 53.4345, -17.1915, -205.9225, 0, 0, 0, 0, 0, 0, 53.4345, -17.3665, -207.1725, 0, 0, 0, 0, 0, 0, 53.4345, -17.5415, -208.4225, 0, 0, 0, 0, 0, 0, 53.4345, -17.7165, -209.6725, 0, 0, 0, 0, 0, 0, 53.4345, -17.8915, -210.9225, 0, 0, 0, 0, 0, 0, 53.4345, -18.0665, -212.1725, 0, 0, 0, 0, 0, 0, 53.4345, -18.241, -213.4225, 0, 0, 0, 0, 0, 0, 53.4345, -18.3948, -214.6725, 0, 0, 0, 0, 0, 0, 53.4345, -18.5173, -215.9225, 0, 0, 0, 0, 0, 0, 53.4345, -18.6085, -217.1725, 0, 0, 0, 0, 0, 0, 53.4345, -18.6685, -218.4225, 0, 0, 0, 0, 0, 0, 53.4345, -18.6973, -219.6725, 0, 0, 0, 0, 0, 0, 53.4345, -18.7, -220.9225, 0, 0, 0, 0, 0, 0, 53.4345, -18.7, -222.1725, 0, 0, 0, 0, 0, 0, 53.4345, -18.7, -223.4225, 0, 0, 0, 0, 0, 0, 53.4345, -18.7, -224.8725),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 143
+
+[sub_resource type="Curve3D" id="FloodWay"]
+bake_interval = 0.4
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 24.1139, 0, -52.6139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -63.6139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -74.6139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -75.8639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -77.1139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -78.3639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -79.6139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -80.8639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -82.1139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -83.3639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -84.6139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -85.8639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -87.1139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -88.3639, 0, 0, 0, 0, 0, 0, 24.1139, 0, -89.6139, 0, 0, 0, 0, 0, 0, 24.1139, 0, -90.8639, 0, 0, 0, 0, 0, 0, 24.1139, -0.0019, -92.1139, 0, 0, 0, 0, 0, 0, 24.1139, -0.0255, -93.3639, 0, 0, 0, 0, 0, 0, 24.1139, -0.0759, -94.6139, 0, 0, 0, 0, 0, 0, 24.159, -0.153, -95.8628, 0, 0, 0, 0, 0, 0, 24.2905, -0.2569, -97.1056, 0, 0, 0, 0, 0, 0, 24.5078, -0.3876, -98.3363, 0, 0, 0, 0, 0, 0, 24.8099, -0.537, -99.549, 0, 0, 0, 0, 0, 0, 25.1953, -0.687, -100.7379, 0, 0, 0, 0, 0, 0, 25.6622, -0.837, -101.8971, 0, 0, 0, 0, 0, 0, 26.2083, -0.987, -103.0213, 0, 0, 0, 0, 0, 0, 26.831, -1.137, -104.1048, 0, 0, 0, 0, 0, 0, 27.5273, -1.287, -105.1426, 0, 0, 0, 0, 0, 0, 28.2938, -1.437, -106.1297, 0, 0, 0, 0, 0, 0, 29.1269, -1.587, -107.0613, 0, 0, 0, 0, 0, 0, 30.0226, -1.737, -107.9329, 0, 0, 0, 0, 0, 0, 30.9765, -1.887, -108.7403, 0, 0, 0, 0, 0, 0, 31.9825, -2.037, -109.4819, 0, 0, 0, 0, 0, 0, 32.9713, -2.187, -110.2462, 0, 0, 0, 0, 0, 0, 33.9047, -2.337, -111.0772, 0, 0, 0, 0, 0, 0, 34.7783, -2.487, -111.9709, 0, 0, 0, 0, 0, 0, 35.5879, -2.637, -112.923, 0, 0, 0, 0, 0, 0, 36.3296, -2.787, -113.9289, 0, 0, 0, 0, 0, 0, 36.9997, -2.937, -114.9837, 0, 0, 0, 0, 0, 0, 37.5952, -3.087, -116.0825, 0, 0, 0, 0, 0, 0, 38.113, -3.237, -117.2199, 0, 0, 0, 0, 0, 0, 38.5508, -3.387, -118.3905, 0, 0, 0, 0, 0, 0, 38.9064, -3.537, -119.5886, 0, 0, 0, 0, 0, 0, 39.1782, -3.687, -120.8084, 0, 0, 0, 0, 0, 0, 39.3647, -3.837, -122.0442, 0, 0, 0, 0, 0, 0, 39.4651, -3.987, -123.2899, 0, 0, 0, 0, 0, 0, 39.479, -4.137, -124.5396, 0, 0, 0, 0, 0, 0, 39.4062, -4.287, -125.7872, 0, 0, 0, 0, 0, 0, 39.2472, -4.437, -127.0268, 0, 0, 0, 0, 0, 0, 39.0026, -4.587, -128.2524, 0, 0, 0, 0, 0, 0, 38.6737, -4.737, -129.458, 0, 0, 0, 0, 0, 0, 38.2619, -4.887, -130.638, 0, 0, 0, 0, 0, 0, 37.7695, -5.037, -131.7866, 0, 0, 0, 0, 0, 0, 37.1985, -5.187, -132.8984, 0, 0, 0, 0, 0, 0, 36.552, -5.337, -133.9679, 0, 0, 0, 0, 0, 0, 35.8328, -5.487, -134.99, 0, 0, 0, 0, 0, 0, 35.0446, -5.637, -135.9598, 0, 0, 0, 0, 0, 0, 34.191, -5.787, -136.8726, 0, 0, 0, 0, 0, 0, 33.2762, -5.937, -137.7241, 0, 0, 0, 0, 0, 0, 32.3046, -6.087, -138.5102, 0, 0, 0, 0, 0, 0, 31.287, -6.237, -139.2359, 0, 0, 0, 0, 0, 0, 30.263, -6.387, -139.9529, 0, 0, 0, 0, 0, 0, 29.2391, -6.537, -140.6699, 0, 0, 0, 0, 0, 0, 28.2152, -6.687, -141.3868, 0, 0, 0, 0, 0, 0, 27.1912, -6.837, -142.1038, 0, 0, 0, 0, 0, 0, 26.1797, -6.987, -142.838, 0, 0, 0, 0, 0, 0, 25.2191, -7.137, -143.6374, 0, 0, 0, 0, 0, 0, 24.3162, -7.2898, -144.5015, 0, 0, 0, 0, 0, 0, 23.4754, -7.4485, -145.4261, 0, 0, 0, 0, 0, 0, 22.7007, -7.613, -146.4068, 0, 0, 0, 0, 0, 0, 21.9958, -7.7834, -147.4388, 0, 0, 0, 0, 0, 0, 21.3641, -7.9597, -148.5171, 0, 0, 0, 0, 0, 0, 20.8087, -8.1418, -149.6367, 0, 0, 0, 0, 0, 0, 20.3322, -8.3287, -150.792, 0, 0, 0, 0, 0, 0, 19.9369, -8.5162, -151.9776, 0, 0, 0, 0, 0, 0, 19.6247, -8.7038, -153.1877, 0, 0, 0, 0, 0, 0, 19.3971, -8.8913, -154.4166, 0, 0, 0, 0, 0, 0, 19.2553, -9.0788, -155.6582, 0, 0, 0, 0, 0, 0, 19.1998, -9.2663, -156.9068, 0, 0, 0, 0, 0, 0, 19.231, -9.4538, -158.1561, 0, 0, 0, 0, 0, 0, 19.3487, -9.6413, -159.4003, 0, 0, 0, 0, 0, 0, 19.5524, -9.8288, -160.6334, 0, 0, 0, 0, 0, 0, 19.841, -10.0163, -161.8493, 0, 0, 0, 0, 0, 0, 20.2132, -10.2038, -163.0424, 0, 0, 0, 0, 0, 0, 20.6672, -10.3913, -164.2067, 0, 0, 0, 0, 0, 0, 21.2008, -10.5788, -165.3369, 0, 0, 0, 0, 0, 0, 21.8114, -10.7663, -166.4273, 0, 0, 0, 0, 0, 0, 22.4961, -10.9538, -167.4728, 0, 0, 0, 0, 0, 0, 23.2517, -11.1413, -168.4683, 0, 0, 0, 0, 0, 0, 24.0744, -11.3268, -169.409, 0, 0, 0, 0, 0, 0, 24.9603, -11.5016, -170.2905, 0, 0, 0, 0, 0, 0, 25.9052, -11.6648, -171.1084, 0, 0, 0, 0, 0, 0, 26.9045, -11.8162, -171.859, 0, 0, 0, 0, 0, 0, 27.9285, -11.9558, -172.5759, 0, 0, 0, 0, 0, 0, 28.9524, -12.0838, -173.2929, 0, 0, 0, 0, 0, 0, 29.9763, -12.2003, -174.0099, 0, 0, 0, 0, 0, 0, 31.0003, -12.3134, -174.7268, 0, 0, 0, 0, 0, 0, 32.0242, -12.4273, -175.4438, 0, 0, 0, 0, 0, 0, 33.0482, -12.5421, -176.1608, 0, 0, 0, 0, 0, 0, 34.0721, -12.6578, -176.8777, 0, 0, 0, 0, 0, 0, 35.096, -12.7744, -177.5947, 0, 0, 0, 0, 0, 0, 36.12, -12.8918, -178.3117, 0, 0, 0, 0, 0, 0, 37.1439, -13.0101, -179.0287, 0, 0, 0, 0, 0, 0, 38.1679, -13.1293, -179.7456, 0, 0, 0, 0, 0, 0, 39.1918, -13.2493, -180.4626, 0, 0, 0, 0, 0, 0, 40.2157, -13.3702, -181.1796, 0, 0, 0, 0, 0, 0, 41.2397, -13.492, -181.8965, 0, 0, 0, 0, 0, 0, 42.2636, -13.6146, -182.6135, 0, 0, 0, 0, 0, 0, 43.2876, -13.7381, -183.3305, 0, 0, 0, 0, 0, 0, 44.3115, -13.8625, -184.0475, 0, 0, 0, 0, 0, 0, 45.3314, -13.9899, -184.77, 0, 0, 0, 0, 0, 0, 46.3123, -14.1249, -185.5445, 0, 0, 0, 0, 0, 0, 47.2429, -14.2677, -186.3788, 0, 0, 0, 0, 0, 0, 48.1196, -14.4183, -187.2695, 0, 0, 0, 0, 0, 0, 48.939, -14.5768, -188.2133, 0, 0, 0, 0, 0, 0, 49.6978, -14.743, -189.2063, 0, 0, 0, 0, 0, 0, 50.393, -14.9165, -190.2449, 0, 0, 0, 0, 0, 0, 51.0221, -15.0915, -191.3248, 0, 0, 0, 0, 0, 0, 51.5825, -15.2665, -192.4419, 0, 0, 0, 0, 0, 0, 52.0721, -15.4415, -193.5919, 0, 0, 0, 0, 0, 0, 52.4888, -15.6165, -194.7701, 0, 0, 0, 0, 0, 0, 52.8312, -15.7915, -195.9721, 0, 0, 0, 0, 0, 0, 53.0978, -15.9665, -197.1931, 0, 0, 0, 0, 0, 0, 53.2876, -16.1415, -198.4284, 0, 0, 0, 0, 0, 0, 53.4, -16.3165, -199.6732, 0, 0, 0, 0, 0, 0, 53.4345, -16.4915, -200.9225, 0, 0, 0, 0, 0, 0, 53.4345, -16.6665, -202.1725, 0, 0, 0, 0, 0, 0, 53.4345, -16.8415, -203.4225, 0, 0, 0, 0, 0, 0, 53.4345, -17.0165, -204.6725, 0, 0, 0, 0, 0, 0, 53.4345, -17.1915, -205.9225, 0, 0, 0, 0, 0, 0, 53.4345, -17.3665, -207.1725, 0, 0, 0, 0, 0, 0, 53.4345, -17.5415, -208.4225, 0, 0, 0, 0, 0, 0, 53.4345, -17.7165, -209.6725, 0, 0, 0, 0, 0, 0, 53.4345, -17.8915, -210.9225, 0, 0, 0, 0, 0, 0, 53.4345, -18.0665, -212.1725, 0, 0, 0, 0, 0, 0, 53.4345, -18.241, -213.4225, 0, 0, 0, 0, 0, 0, 53.4345, -18.3948, -214.6725, 0, 0, 0, 0, 0, 0, 53.4345, -18.5173, -215.9225, 0, 0, 0, 0, 0, 0, 53.4345, -18.6085, -217.1725, 0, 0, 0, 0, 0, 0, 53.4345, -18.6685, -218.4225, 0, 0, 0, 0, 0, 0, 53.4345, -18.6973, -219.6725, 0, 0, 0, 0, 0, 0, 53.4345, -18.7, -220.9225, 0, 0, 0, 0, 0, 0, 53.4345, -18.7, -222.1725, 0, 0, 0, 0, 0, 0, 53.4345, -18.7, -223.4225, 0, 0, 0, 0, 0, 0, 53.4345, -18.7, -224.8725, 0, 0, 0, 0, 0, 0, 53.4345, -18.7, -229.8725, 0, 0, 0, 0, 0, 0, 53.4345, -18.0054, -233.8117, 0, 0, 0, 0, 0, 0, 53.4345, -17.9802, -234.4292, 0, 0, 0, 0, 0, 0, 53.4345, -18.3007, -235.0467, 0, 0, 0, 0, 0, 0, 53.4345, -18.9667, -235.6642, 0, 0, 0, 0, 0, 0, 53.4345, -19.9784, -236.2816, 0, 0, 0, 0, 0, 0, 53.4345, -21.3356, -236.8991, 0, 0, 0, 0, 0, 0, 53.4345, -23.0385, -237.5166, 0, 0, 0, 0, 0, 0, 53.4345, -25.0869, -238.1341, 0, 0, 0, 0, 0, 0, 53.4345, -27.4809, -238.7515, 0, 0, 0, 0, 0, 0, 53.4345, -30.2206, -239.369, 0, 0, 0, 0, 0, 0, 53.4345, -33.3058, -239.9865, 0, 0, 0, 0, 0, 0, 53.4345, -36.7367, -240.604, 0, 0, 0, 0, 0, 0, 53.4345, -40.5131, -241.2214, 0, 0, 0, 0, 0, 0, 53.4345, -44.6351, -241.8389, 0, 0, 0, 0, 0, 0, 53.4345, -49.1028, -242.4564),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 161
+
+[node name="TheHeart" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue")]
+script = ExtResource("1_level")
+ball = NodePath("Ball")
+tilt_controller = NodePath("TiltController")
+camera_rig = NodePath("CameraRig")
+spawn_point = NodePath("SpawnPoint")
+start_sequence = NodePath("StartSequence")
+respawn_sequence = NodePath("RespawnSequence")
+goal_sequence = NodePath("GoalSequence")
+results_screen = NodePath("ResultsScreen")
+game_over_menu = NodePath("GameOverMenu")
+level_timer = NodePath("LevelTimer")
+intro_dialogue = NodePath("IntroDialogue")
+s_rank_time = 135.0
+stage_id = "volcano_heart"
+next_level_path = "res://scenes/ui/ending_screen.tscn"
+next_button_text = "Continue"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("sky")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5736, 0.8192, 0, -0.8192, 0.5736, 0, 10, 0)
+shadow_enabled = true
+
+[node name="TiltController" parent="." node_paths=PackedStringArray("reference_camera") instance=ExtResource("3_tilt")]
+reference_camera = NodePath("../CameraRig")
+
+[node name="Ball" parent="." instance=ExtResource("2_ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target", "tilt_controller") instance=ExtResource("5_camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+target = NodePath("../Ball")
+tilt_controller = NodePath("../TiltController")
+
+[node name="StartSequence" parent="." instance=ExtResource("70_start")]
+circle_degrees = 60.0
+
+[node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
+
+[node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
+
+[node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
+time_limit = 300.0
+
+[node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "The Heart"
+pages = PackedStringArray("We're right inside the crater! There has to be a way out on the other side of that round floor... Did the lava just [color=#ff9a3d]move[/color]?")
+close_text = "Let's look"
+
+[node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
+
+[node name="GameOverMenu" parent="." instance=ExtResource("74_gameover")]
+
+[node name="StageSounds" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("75_sounds")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="PauseMenu" parent="." node_paths=PackedStringArray("level") instance=ExtResource("72_pause")]
+level = NodePath("..")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 2)
+
+[node name="Goal" parent="." groups=["hidden_in_menus"] instance=ExtResource("6_goal")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 102.1814, -28.5803, -292.1976)
+
+[node name="FallZone" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -58.7, -200)
+size = Vector3(900, 4, 900)
+
+[node name="Embers" parent="." instance=ExtResource("embers")]
+
+[node name="GolemDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "It's alive!"
+pages = PackedStringArray("It's guarding the way out! Look at its chest: that [color=#ffd94d]glowing core[/color] must be its weak spot.", "Watch the floor: it strikes wherever it turns [color=#ff5a3d]red[/color]. And when its fist gets stuck... roll [color=#ffd94d]up its arm[/color] and ram that core!", "Oh, and it just [color=#ff5a3d]closed the way back[/color]. It's us or him!")
+close_text = "Bring it on!"
+
+[node name="GolemIntro" type="Node" parent="." node_paths=PackedStringArray("golem", "camera_rig", "dialogue", "hud")]
+script = ExtResource("golemintro")
+golem = NodePath("../Stage/Golem")
+camera_rig = NodePath("../CameraRig")
+dialogue = NodePath("../GolemDialogue")
+curse_page = "Huh? The [color=#c98aff]golem's curse[/color] has [color=#ff5a3d]disabled your ability[/color]! It won't come back until that thing is beaten. We'll have to win this by rolling!"
+hud = NodePath("../Hud")
+
+[node name="LavaFlood" parent="." node_paths=PackedStringArray("ball") instance=ExtResource("flood")]
+ball = NodePath("../Ball")
+way = SubResource("FloodWay")
+reach = 7.0
+start_front = 9.0
+set_off_at = 35.2
+plunge = 33.2669
+speed = 9.0
+longest_lead = 24.0
+widths = PackedVector2Array(0, 10, 13, 10, 15, 5.4, 22, 6.7, 30, 7.7, 42, 8.7, 58, 9.7, 92, 9.7, 98, 7.2, 106, 7.2, 112, 5.3, 124, 5.3, 132, 8.7, 138, 13.7, 153, 13.7, 160, 8.7, 199.5, 8.7, 208.4392, 9, 241.7061, 14)
+
+[node name="FloodDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "The way out!"
+pages = PackedStringArray("Ha, that golem won't bother anyone again! This tunnel must lead [color=#ffd94d]outside[/color]. Nice and easy from here...", "...why is it getting so [color=#ff5a3d]hot[/color] in here?")
+close_text = "Uh-oh..."
+
+[node name="FloodIntro" parent="." node_paths=PackedStringArray("chase", "camera_rig", "ball", "dialogue", "hud") instance=ExtResource("floodintro")]
+chase = NodePath("../LavaFlood")
+camera_rig = NodePath("../CameraRig")
+ball = NodePath("../Ball")
+dialogue = NodePath("../FloodDialogue")
+hud = NodePath("../Hud")
+end_front = 21.0
+
+[node name="SafeDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "Fresh air!"
+pages = PackedStringArray("We made it out! And the [color=#ff5a3d]lava[/color] can't follow us across this gorge.", "Only the [color=#ffd94d]last five coins[/color] now, and we can roll out of here!")
+close_text = "Look back"
+
+[node name="ChaseFinale" type="Node" parent="." node_paths=PackedStringArray("checkpoint", "chase", "camera_rig", "ball", "dialogue", "hud")]
+script = ExtResource("finale")
+checkpoint = NodePath("../Stage/HavenCheckpoint")
+chase = NodePath("../LavaFlood")
+camera_rig = NodePath("../CameraRig")
+ball = NodePath("../Ball")
+dialogue = NodePath("../SafeDialogue")
+hud = NodePath("../Hud")
+
+[node name="Coins" type="Node3D" parent="."]
+
+[node name="Section1" type="Node3D" parent="Coins"]
+
+[node name="Coin1" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 6.8, -2.4)
+
+[node name="Coin2" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 5.3, -11.0569)
+
+[node name="Coin3" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 3.8, -26.5139)
+
+[node name="Coin4" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0569, 2.3, -25.1139)
+
+[node name="Coin5" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5139, 0.8, -19.7139)
+
+[node name="Section2" type="Node3D" parent="Coins" groups=["hidden_in_menus"]]
+
+[node name="Coin1" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.4345, -21.1, -260.4117)
+
+[node name="Coin2" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.0345, -22.6309, -274.3047)
+
+[node name="Coin3" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.4345, -24.1618, -297.1976)
+
+[node name="Coin4" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.3079, -25.9711, -289.7976)
+
+[node name="Coin5" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.1814, -27.7803, -300.6976)
+
+[node name="StarShard" parent="." instance=ExtResource("shard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.4345, -24.1766, -227.4725)
+
+[node name="HealthItem" parent="." instance=ExtResource("60_health_item")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5139, 0.85, -36.7139)
+
+[node name="CraterWall" parent="." instance=ExtResource("crater")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -1, -40)
+radius = 120.0
+height = 75.0
+lean = 30.0
+
+[node name="Mountain" parent="." groups=["hidden_in_menus"] instance=ExtResource("crater")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -4.7, -40)
+radius = 181.8725
+height = 100.0
+lean = -60.0
+faces_out = true
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("look")
+floor_material = ExtResource("floor")
+rail_material = ExtResource("rail")
+
+[node name="Lake" parent="Stage" instance=ExtResource("lava")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -1.2, 22.9431)
+size = Vector2(320, 194.1139)
+
+[node name="GorgeLake" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("lava")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -44.7, -464.8725)
+size = Vector2(700, 500)
+
+[node name="StartPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 6)
+length = 10
+width = 10
+thickness = 3
+
+[node name="StartBack" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 6, 6.1)
+length = 10
+
+[node name="StartLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 6, 6)
+length = 10
+
+[node name="StartRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 6, 6)
+length = 10
+
+[node name="StartFarA" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 6, -4.1)
+length = 1.5
+
+[node name="StartFarB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.5, 6, -4.1)
+length = 1.5
+
+[node name="RampA" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -4)
+length = 14.4292
+width = 7
+thickness = 1
+angle_degrees = -12
+
+[node name="RampALeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9781, 0.2079, 0, -0.2079, 0.9781, -3.6, 6, -4)
+length = 14.4292
+
+[node name="RampARight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9781, 0.2079, 0, -0.2079, 0.9781, 3.6, 6, -4)
+length = 14.4292
+
+[node name="CornerA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -18.1139)
+length = 10
+width = 10
+thickness = 3
+
+[node name="CornerANearA" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 3, -18.0139)
+length = 1.5
+
+[node name="CornerANearB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.5, 3, -18.0139)
+length = 1.5
+
+[node name="CornerALeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 3, -18.1139)
+length = 10
+
+[node name="CornerAFar" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 3, -28.2139)
+length = 10
+
+[node name="CornerARightA" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 3, -18.1139)
+length = 1.5
+
+[node name="CornerARightB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 3, -26.6139)
+length = 1.5
+
+[node name="RampB" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 3, -23.1139)
+length = 14.4292
+width = 7
+thickness = 1
+angle_degrees = -12
+
+[node name="RampBLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.2079, -0.9781, 0, 0.9781, 0.2079, 1, 0, 0, 5, 3, -26.7139)
+length = 14.4292
+
+[node name="RampBRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.2079, -0.9781, 0, 0.9781, 0.2079, 1, 0, 0, 5, 3, -19.5139)
+length = 14.4292
+
+[node name="CornerB" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -18.1139)
+length = 10
+width = 10
+thickness = 3
+
+[node name="CornerBNear" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.1139, 0, -18.0139)
+length = 10
+
+[node name="CornerBRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.2139, 0, -18.1139)
+length = 10
+
+[node name="CornerBLeftA" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.0139, 0, -18.1139)
+length = 1.5
+
+[node name="CornerBLeftB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.0139, 0, -26.6139)
+length = 1.5
+
+[node name="CornerBFarA" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.1139, 0, -28.2139)
+length = 1.5
+
+[node name="CornerBFarB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.6139, 0, -28.2139)
+length = 1.5
+
+[node name="GatePad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -28.1139)
+length = 10
+width = 7
+thickness = 3
+
+[node name="GateLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5139, 0, -28.1139)
+length = 10
+
+[node name="GateRight" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.7139, 0, -28.1139)
+length = 10
+
+[node name="GateFarA" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.6139, 0, -38.2139)
+length = 1.5
+
+[node name="GateFarB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26.1139, 0, -38.2139)
+length = 1.5
+
+[node name="Gate" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -30.7139)
+width = 7
+height = 3.6
+section = NodePath("../../Coins/Section1")
+
+[node name="Checkpoint" parent="Stage" instance=ExtResource("checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -34.1139)
+width = 7
+min_time = 180
+
+[node name="Causeway" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, -0.02, -38.1139)
+length = 6.2
+width = 4
+thickness = 2.4
+
+[node name="Arena" parent="Stage" instance=ExtResource("round")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -53.3139)
+radius = 9.2
+thickness = 3
+
+[node name="Golem" parent="Stage" node_paths=PackedStringArray("ball") instance=ExtResource("golem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -65.7139)
+ball = NodePath("../../Ball")
+
+[node name="ArenaGate" parent="Stage" node_paths=PackedStringArray("guardian") groups=["hidden_in_menus"] instance=ExtResource("arenagate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -42.9639)
+guardian = NodePath("../Golem")
+
+[node name="Ledge" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -69.0139)
+length = 5.6
+width = 8
+thickness = 3
+
+[node name="FaceLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.6361, -4, -73.1139)
+size = Vector3(132.5, 28, 3)
+
+[node name="FaceRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.3639, -4, -73.1139)
+size = Vector3(107.5, 28, 3)
+
+[node name="FaceTop" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 5, -73.1139)
+size = Vector3(5, 19, 3)
+
+[node name="Door" parent="Stage" groups=["hidden_in_menus"] node_paths=PackedStringArray("guardian") instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -72.8139)
+guardian = NodePath("../Golem")
+size = Vector3(5, 5, 1.2)
+
+[node name="Tunnel" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("tunnel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+way = SubResource("TunnelWay")
+widths = PackedVector2Array(0, 6, 8, 7, 20, 8, 36, 9, 70, 9, 76, 6.5, 84, 6.5, 90, 4.6, 102, 4.6, 110, 8, 116, 13, 131, 13, 138, 8, 177.5, 8)
+
+[node name="Pillar1" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("pillar")]
+transform = Transform3D(0.8614, 0, -0.5078, 0, 1, 0, 0.5078, 0, 0.8614, 38.8088, -2.937, -113.9173)
+radius = 1.1
+rock_seed = 1
+
+[node name="Pillar2" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("pillar")]
+transform = Transform3D(0.9554, 0, 0.2952, 0, 1, 0, -0.2952, 0, 0.9554, 36.6672, -4.737, -128.8382)
+radius = 1.1
+rock_seed = 2
+
+[node name="Pillar3" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("pillar")]
+transform = Transform3D(0.6649, 0, 0.7469, 0, 1, 0, -0.7469, 0, 0.6649, 26.283, -7.137, -144.8325)
+radius = 0.9
+rock_seed = 3
+
+[node name="Pillar4" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("pillar")]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, 0.5736, 29.9763, -12.2003, -174.0099)
+radius = 1.7
+rock_seed = 4
+
+[node name="Pillar5" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("pillar")]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, 0.5736, 32.0561, -12.7744, -181.9362)
+radius = 1.2
+rock_seed = 5
+
+[node name="Pillar6" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("pillar")]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, 0.5736, 38.136, -12.7744, -173.2532)
+radius = 1.2
+rock_seed = 6
+
+[node name="Pillar7" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.4345, -16.8415, -203.4225)
+radius = 1.1
+rock_seed = 7
+
+[node name="FallingRock1" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("fallrock")]
+transform = Transform3D(0.85, 0.0628, -0.5231, 0, 0.9929, 0.1191, 0.5268, -0.1013, 0.8439, 27.6809, -1.077, -103.578)
+trigger_distance = 20
+warning_time = 0.75
+
+[node name="FallingRock2" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("fallrock")]
+transform = Transform3D(0.8473, 0.0736, -0.526, 0, 0.9903, 0.1386, 0.5312, -0.1175, 0.8391, 49.2916, -14.8565, -190.9354)
+trigger_distance = 20
+warning_time = 0.75
+
+[node name="FallingRock3" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("fallrock")]
+transform = Transform3D(1, 0, 0, 0, 0.9964, 0.0847, 0, -0.0847, 0.9964, 54.6345, -18.4573, -215.9225)
+trigger_distance = 20
+warning_time = 0.75
+
+[node name="Leak1" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("leak")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 33.439, 4.4101, -107.4501)
+length = 6.0699
+
+[node name="Leak2" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("leak")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 32.9179, 0.891, -135.6002)
+length = 6.5372
+trigger_distance = 24
+
+[node name="Leak3" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("leak")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 20.6786, -3.3178, -158.0717)
+length = 5.5847
+
+[node name="Leak4" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("leak")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 26.0465, -5.5334, -167.5649)
+length = 4.9964
+trigger_distance = 24
+
+[node name="Leak5" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("leak")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 55.5459, -9.9446, -195.2862)
+length = 5.0923
+
+[node name="Leak6" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("leak")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 56.0345, -11.6618, -209.6725)
+length = 5.4505
+trigger_distance = 24
+
+[node name="TunnelCheckpoint" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -88.3639)
+width = 7
+min_time = 90
+
+[node name="Lip" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -18.7, -224.8725)
+length = 5
+width = 8
+thickness = 3
+
+[node name="LipRailLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.3345, -18.7, -224.8725)
+length = 5
+
+[node name="LipRailRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5345, -18.7, -224.8725)
+length = 5
+
+[node name="Kicker" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -18.7, -229.8725)
+length = 4
+width = 8
+thickness = 1.6
+angle_degrees = 10
+
+[node name="KickerRailLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9848, -0.1736, 0, 0.1736, 0.9848, 49.3345, -18.7, -229.8725)
+length = 4
+
+[node name="KickerRailRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9848, -0.1736, 0, 0.1736, 0.9848, 57.5345, -18.7, -229.8725)
+length = 4
+
+[node name="LipRock" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -46.7, -227.3725)
+size = Vector3(8, 25, 6)
+
+[node name="Haven" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -21.9, -239.4117)
+length = 24
+width = 12
+thickness = 3
+
+[node name="HavenRock" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -46.7, -251.4117)
+size = Vector3(11.2, 21.8, 23.2)
+
+[node name="HavenLeftA" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.3345, -21.9, -247.4117)
+length = 6
+
+[node name="HavenLeftB" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.3345, -21.9, -257.4117)
+length = 6
+
+[node name="HavenRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.5345, -21.9, -247.4117)
+length = 16
+
+[node name="HavenFarA" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 47.4345, -21.9, -263.5117)
+length = 2
+
+[node name="HavenFarB" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 57.4345, -21.9, -263.5117)
+length = 2
+
+[node name="HavenCheckpoint" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -21.9, -247.4117)
+width = 12
+min_time = 60
+
+[node name="RampC" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -21.9, -263.4117)
+length = 22
+width = 8
+thickness = 1
+angle_degrees = -8
+
+[node name="RampCLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9903, 0.1392, 0, -0.1392, 0.9903, 49.3345, -21.9, -263.4117)
+length = 22
+
+[node name="RampCRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9903, 0.1392, 0, -0.1392, 0.9903, 57.5345, -21.9, -263.4117)
+length = 22
+
+[node name="Turn" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -24.9618, -285.1976)
+length = 14
+width = 14
+thickness = 3
+
+[node name="TurnRock" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -46.7, -292.1976)
+size = Vector3(13.2, 18.7382, 13.2)
+
+[node name="TurnNearA" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.4345, -24.9618, -285.0976)
+length = 3
+
+[node name="TurnNearB" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 57.4345, -24.9618, -285.0976)
+length = 3
+
+[node name="TurnLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.3345, -24.9618, -285.1976)
+length = 14
+
+[node name="TurnFar" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.4345, -24.9618, -299.2976)
+length = 14
+
+[node name="TurnRightA" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5345, -24.9618, -285.1976)
+length = 3
+
+[node name="TurnRightB" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5345, -24.9618, -296.1976)
+length = 3
+
+[node name="RampD" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 60.4345, -24.9618, -292.1976)
+length = 26
+width = 8
+thickness = 1
+angle_degrees = -8
+
+[node name="RampDLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.1392, -0.9903, 0, 0.9903, 0.1392, 1, 0, 0, 60.4345, -24.9618, -296.2976)
+length = 26
+
+[node name="RampDRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.1392, -0.9903, 0, 0.9903, 0.1392, 1, 0, 0, 60.4345, -24.9618, -288.0976)
+length = 26
+
+[node name="Plaza" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.1814, -28.5803, -281.1976)
+length = 22
+width = 22
+thickness = 3
+
+[node name="PlazaRock" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.1814, -46.7, -292.1976)
+size = Vector3(21.2, 15.1197, 21.2)
+
+[node name="PlazaNear" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.1814, -28.5803, -281.0976)
+length = 22
+
+[node name="PlazaFar" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.1814, -28.5803, -303.2976)
+length = 22
+
+[node name="PlazaRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.2814, -28.5803, -281.1976)
+length = 22
+
+[node name="PlazaLeftA" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.0814, -28.5803, -281.1976)
+length = 7
+
+[node name="PlazaLeftB" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.0814, -28.5803, -296.1976)
+length = 7
+
+[node name="ShardWalk" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.4345, -21.91, -253.4117)
+length = 4
+width = 14
+thickness = 1.2
+
+[node name="ShardWalkRock" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.4345, -46.7, -255.4117)
+size = Vector3(3.2, 23.6, 3.2)
+
+[node name="ShardRamp" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("11_slope")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 35.4345, -21.91, -253.4117)
+length = 16
+width = 4
+thickness = 1
+angle_degrees = -12
+
+[node name="ShardPath" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.4345, -25.2366, -230.3725)
+length = 7.3889
+width = 4
+thickness = 1.2
+
+[node name="ShardLedge" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.4345, -25.2366, -224.5725)
+length = 5.8
+width = 16
+thickness = 1.2
+
+[node name="ShardLedgeRock" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.6345, -46.7, -227.4225)
+size = Vector3(15.6, 20.2734, 5.1)
+
+[node name="CliffLeft" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.8655, -47.7, -221.2225)
+size = Vector3(225.4, 45, 6.7)
+
+[node name="CliffRight" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140.7345, -47.7, -221.2225)
+size = Vector3(165.4, 45, 6.7)
+
+[node name="CliffTop" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -11.5, -221.2225)
+size = Vector3(9.2, 8.8, 6.7)
+
+[node name="CliffBelow" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -47.7, -221.2225)
+size = Vector3(9.2, 27.8, 6.7)
+
+[node name="CliffFall1" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("lavafall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.4345, -2.8, -224.7225)
+size = Vector2(6, 42.9)
+
+[node name="CliffFall2" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("lavafall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 77.4345, -2.8, -224.7225)
+size = Vector2(5, 42.9)
+
+[node name="CliffFall3" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("lavafall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 103.4345, -2.8, -224.7225)
+size = Vector2(9, 42.9)
+
+[node name="CliffFall4" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("lavafall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16.5655, -2.8, -224.7225)
+size = Vector2(10, 42.9)

@@ -1,0 +1,234 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/tree_fall_finale.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ice_break.wav" id="crack"]
+[ext_resource type="AudioStream" path="res://assets/audio/golem_roar.wav" id="groan"]
+[ext_resource type="AudioStream" path="res://assets/audio/wind_gust.wav" id="rush"]
+[ext_resource type="AudioStream" path="res://assets/audio/golem_slam.wav" id="crash"]
+[ext_resource type="AudioStream" path="res://assets/audio/avalanche.wav" id="rumble"]
+
+[sub_resource type="StandardMaterial3D" id="M_chip"]
+shading_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+
+[sub_resource type="QuadMesh" id="Q_splinter"]
+material = SubResource("M_chip")
+size = Vector2(0.7, 2.6)
+
+[sub_resource type="QuadMesh" id="Q_leaf"]
+material = SubResource("M_chip")
+size = Vector2(1.7, 1.1)
+
+[sub_resource type="Gradient" id="G_wood"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.45, 0.75)
+colors = PackedColorArray(0.5, 0.31, 0.16, 1, 0.78, 0.6, 0.35, 1, 0.92, 0.78, 0.5, 1)
+
+[sub_resource type="GradientTexture1D" id="T_wood"]
+gradient = SubResource("G_wood")
+
+[sub_resource type="Gradient" id="G_leaf"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.4, 0.75)
+colors = PackedColorArray(0.25, 0.56, 0.27, 1, 0.47, 0.75, 0.3, 1, 0.72, 0.86, 0.38, 1)
+
+[sub_resource type="GradientTexture1D" id="T_leaf"]
+gradient = SubResource("G_leaf")
+
+[sub_resource type="Gradient" id="G_dot"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.84, 0.97)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="T_dot"]
+gradient = SubResource("G_dot")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="M_dot"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("T_dot")
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Q_dot"]
+material = SubResource("M_dot")
+size = Vector2(1, 1)
+
+[sub_resource type="Curve" id="C_puff"]
+_data = [Vector2(0, 0.25), 0.0, 5.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CT_puff"]
+curve = SubResource("C_puff")
+
+[sub_resource type="ParticleProcessMaterial" id="P_splinters"]
+particle_flag_rotate_y = true
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 10.0
+emission_ring_radius = 16.0
+emission_ring_inner_radius = 15.0
+direction = Vector3(0, 1, 0)
+spread = 80.0
+initial_velocity_min = 8.0
+initial_velocity_max = 24.0
+angular_velocity_min = -400.0
+angular_velocity_max = 400.0
+gravity = Vector3(0, -22, 0)
+scale_min = 0.5
+scale_max = 1.4
+color_initial_ramp = SubResource("T_wood")
+
+[sub_resource type="ParticleProcessMaterial" id="P_leaves"]
+particle_flag_rotate_y = true
+emission_shape = 1
+emission_sphere_radius = 27.0
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 1.0
+initial_velocity_max = 6.0
+angular_velocity_min = -220.0
+angular_velocity_max = 220.0
+gravity = Vector3(0, -5, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 1.5
+turbulence_noise_scale = 6.0
+scale_min = 0.5
+scale_max = 1.3
+color_initial_ramp = SubResource("T_leaf")
+
+[sub_resource type="ParticleProcessMaterial" id="P_burst"]
+particle_flag_rotate_y = true
+emission_shape = 3
+emission_box_extents = Vector3(26, 4, 30)
+direction = Vector3(0, 1, 0)
+spread = 55.0
+initial_velocity_min = 14.0
+initial_velocity_max = 46.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+gravity = Vector3(0, -17, 0)
+damping_min = 2.0
+damping_max = 9.0
+scale_min = 0.7
+scale_max = 1.9
+color_initial_ramp = SubResource("T_leaf")
+
+[sub_resource type="Gradient" id="G_dust"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.35, 0.7)
+colors = PackedColorArray(0.62, 0.68, 0.5, 1, 0.71, 0.75, 0.57, 1, 0.8, 0.82, 0.66, 1)
+
+[sub_resource type="GradientTexture1D" id="T_dust"]
+gradient = SubResource("G_dust")
+
+[sub_resource type="ParticleProcessMaterial" id="P_dust"]
+emission_shape = 3
+emission_box_extents = Vector3(18, 3, 50)
+direction = Vector3(0, 0.35, 0)
+spread = 85.0
+initial_velocity_min = 5.0
+initial_velocity_max = 34.0
+gravity = Vector3(0, 1.5, 0)
+damping_min = 9.0
+damping_max = 16.0
+scale_min = 5.0
+scale_max = 15.0
+scale_curve = SubResource("CT_puff")
+color_initial_ramp = SubResource("T_dust")
+
+[node name="TreeFallFinale" type="Node"]
+script = ExtResource("1")
+run_up = 25.0
+duration = 8.6
+approach = 7.0
+shake = 1.3
+
+[node name="Crack" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("crack")
+volume_db = 2.0
+bus = &"Sounds"
+
+[node name="Groan" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("groan")
+volume_db = -6.0
+pitch_scale = 0.5
+bus = &"Sounds"
+
+[node name="Rush" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("rush")
+volume_db = -2.0
+pitch_scale = 0.8
+bus = &"Sounds"
+
+[node name="Crash" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("crash")
+volume_db = 4.0
+pitch_scale = 0.55
+bus = &"Sounds"
+
+[node name="Rumble" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("rumble")
+volume_db = -8.0
+pitch_scale = 0.75
+bus = &"Sounds"
+
+[node name="Splinters" type="GPUParticles3D" parent="."]
+process_mode = 3
+cast_shadow = 0
+emitting = false
+amount = 90
+lifetime = 2.4
+one_shot = true
+explosiveness = 0.95
+visibility_aabb = AABB(-60, -80, -60, 120, 140, 120)
+process_material = SubResource("P_splinters")
+draw_pass_1 = SubResource("Q_splinter")
+
+[node name="Leaves" type="GPUParticles3D" parent="."]
+process_mode = 3
+cast_shadow = 0
+emitting = false
+amount = 260
+lifetime = 3.2
+visibility_aabb = AABB(-90, -110, -90, 180, 200, 180)
+process_material = SubResource("P_leaves")
+draw_pass_1 = SubResource("Q_leaf")
+
+[node name="Burst" type="GPUParticles3D" parent="."]
+process_mode = 3
+cast_shadow = 0
+emitting = false
+amount = 420
+lifetime = 4.0
+one_shot = true
+explosiveness = 0.97
+visibility_aabb = AABB(-130, -80, -130, 260, 200, 260)
+process_material = SubResource("P_burst")
+draw_pass_1 = SubResource("Q_leaf")
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+process_mode = 3
+cast_shadow = 0
+emitting = false
+amount = 240
+lifetime = 3.4
+one_shot = true
+explosiveness = 0.95
+visibility_aabb = AABB(-130, -60, -130, 260, 160, 260)
+process_material = SubResource("P_dust")
+draw_pass_1 = SubResource("Q_dot")

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/clock_face.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/face_color = Color(0.72, 0.83, 0.97, 1)
+shader_parameter/gear_color = Color(0.56, 0.71, 0.93, 1)
+shader_parameter/mark_color = Color(0.13, 0.25, 0.55, 1)
+shader_parameter/has_hands = false

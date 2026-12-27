@@ -67,8 +67,15 @@ func _test_wind() -> void:
 	_check(not _power.is_active, "stops on letting go")
 	_check((_power.get_node("Sound") as AudioStreamPlayer).playing, "but its sound plays on")
 	var energy: float = _power.energy
+	var rested: int = 0
+	for _i in 600:
+		rested += int(_ball.is_on_ground())
+		await physics_frame
+		if _power.energy != energy:
+			break
+	var delay: float = (_power as WindPower).refill_delay
+	_check(energy < 0.7 and _power.energy > energy and absf(rested / 60.0 - delay) < 0.1, "starts to refill after %.1f s on the ground" % (rested / 60.0))
 	await _steps(150)
-	_check(energy < 0.7 and _power.energy > energy and _ball.is_on_ground(), "refills on the ground")
 	await _test_wind_limits()
 	_level.state = Level.State.INTRO
 	_press(true)
@@ -94,6 +101,9 @@ func _test_wind_limits() -> void:
 	await _drop(1.5, -2.0)
 	_power.energy = 0.05
 	_check(_power.can_use(), "the last bit of it works in the air")
+	_press(true)
+	await _steps(2)
+	_press(false)
 	_power.energy = 0.6
 	await _until_grounded()
 	await _steps(2)
@@ -103,13 +113,25 @@ func _test_wind_limits() -> void:
 	_check(not _power.is_active, "pressing it does nothing")
 	_press(false)
 	var steps: int = 0
-	while _power.energy < 1.0 and steps < 200:
+	while _power.energy < 1.0 and steps < 400:
 		if steps % 30 == 0:
 			_check(not _power.can_use(), "not yet at %d%%" % roundi(_power.energy * 100.0))
 		await physics_frame
 		steps += 1
 	await _steps(1)
-	_check(_power.can_use(), "ready once it's full (after %.1f s)" % (steps / 60.0))
+	_check(_power.can_use() and steps > 120, "ready once it's full (after %.1f s)" % (steps / 60.0))
+
+	# A tap costs next to nothing, but as much of a wait.
+	_press(true)
+	await _steps(3)
+	_press(false)
+	await _steps(20)
+	await _until_grounded()
+	_check(_power.energy > 0.9 and not _power.can_use(), "a tap has to recharge too")
+	await _steps(80)
+	_check(not _power.can_use(), "and can't be spammed")
+	await _steps(60)
+	_check(_power.can_use(), "ready again after the wait")
 
 	# Held while touching down.
 	await _drop(3.0, -14.0)
@@ -118,7 +140,7 @@ func _test_wind_limits() -> void:
 	await _steps(2)
 	_check(not _power.is_active and not _power.can_use(), "landing ends it, even when held")
 	_press(false)
-	await _steps(120)
+	await _steps(230)
 
 
 func _until_grounded() -> void:

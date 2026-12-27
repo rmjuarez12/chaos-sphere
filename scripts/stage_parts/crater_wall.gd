@@ -3,6 +3,7 @@ class_name CraterWall
 extends MeshInstance3D
 ## The inside of a volcano's crater: a ring of rock around the stage, with lava
 ## running down it. Only scenery, so keep it well away from where the ball goes.
+## With faces_out it's the outside of the mountain instead.
 ## Origin: middle of the ring, at the height of the lava.
 
 const COLUMNS: int = 96
@@ -24,6 +25,11 @@ const BULGE: float = 3.0
 	set(value):
 		lean = value
 		_queue_rebuild()
+## Seen from outside instead of from inside.
+@export var faces_out: bool = false:
+	set(value):
+		faces_out = value
+		_queue_rebuild()
 @export var rock_material: Material = preload("res://materials/stages/crater_rock.tres")
 
 var _rebuild_queued: bool = false
@@ -44,6 +50,11 @@ func surround(distance: float) -> void:
 	lean = absf(lean)
 
 
+## Whether a place is within the ring, seen from above.
+func is_around(place: Vector3) -> bool:
+	return ((place - global_position) * Vector3(1.0, 0.0, 1.0)).length() < radius
+
+
 func _queue_rebuild() -> void:
 	if not is_node_ready() or _rebuild_queued:
 		return
@@ -58,7 +69,10 @@ func _rebuild() -> void:
 	surface.set_smooth_group(-1)  # flat faces
 	for row in ROWS:
 		for column in COLUMNS:
-			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+			var corners: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]
+			if faces_out:
+				corners.reverse()
+			for corner: Vector2i in corners:
 				_add_point(surface, column + corner.x, row + corner.y)
 	surface.generate_normals()
 	surface.set_material(rock_material)

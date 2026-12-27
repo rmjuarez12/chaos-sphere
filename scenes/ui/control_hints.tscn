@@ -29,7 +29,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 56
+theme_override_constants/separation = 44
 alignment = 1
 
 [node name="Move" type="HBoxContainer" parent="Row"]
@@ -64,6 +64,24 @@ actions = Array[StringName]([&"camera_left", &"camera_right"])
 [node name="Label" type="Label" parent="Row/Camera"]
 layout_mode = 2
 text = "Camera"
+label_settings = SubResource("Hint_text")
+
+[node name="ResetCamera" type="HBoxContainer" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="ResetCameraGlyph" type="Control" parent="Row/ResetCamera"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_glyph")
+actions = Array[StringName]([&"camera_center"])
+
+[node name="Label" type="Label" parent="Row/ResetCamera"]
+layout_mode = 2
+text = "Reset Camera"
 label_settings = SubResource("Hint_text")
 
 [node name="Ability" type="HBoxContainer" parent="Row"]

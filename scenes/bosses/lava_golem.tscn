@@ -1,0 +1,243 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/lava_golem.gd" id="1_golem"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fire_jet.tscn" id="jet"]
+[ext_resource type="Shader" path="res://materials/slam_mark.gdshader" id="mark"]
+[ext_resource type="Script" path="res://scripts/ui/stat_pips.gd" id="pips"]
+[ext_resource type="Material" path="res://materials/stages/lava.tres" id="lava"]
+[ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="font"]
+
+[sub_resource type="Gradient" id="Gradient_dot"]
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_dot"]
+gradient = SubResource("Gradient_dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_shrink"]
+curve = SubResource("Curve_shrink")
+
+[sub_resource type="StandardMaterial3D" id="M_spark"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.72, 0.22, 1)
+albedo_texture = SubResource("Texture_dot")
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Mesh_spark"]
+material = SubResource("M_spark")
+size = Vector2(0.24, 0.24)
+
+[sub_resource type="ParticleProcessMaterial" id="Process_splash"]
+emission_shape = 1
+emission_sphere_radius = 2.2
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 5.0
+initial_velocity_max = 13.0
+gravity = Vector3(0, -20, 0)
+scale_min = 0.8
+scale_max = 6.0
+scale_curve = SubResource("CurveTexture_shrink")
+
+[sub_resource type="StandardMaterial3D" id="M_core"]
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.35, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_core"]
+material = SubResource("M_core")
+radius = 1.5
+height = 3.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="BoxMesh" id="Mesh_eye"]
+material = SubResource("M_core")
+size = Vector3(0.65, 0.28, 0.3)
+
+[sub_resource type="SphereShape3D" id="Shape_core"]
+radius = 2.2
+
+[sub_resource type="PlaneMesh" id="Mesh_mark"]
+size = Vector2(8, 18)
+center_offset = Vector3(0, 0.05, 11)
+
+[sub_resource type="ShaderMaterial" id="M_mark"]
+render_priority = 1
+shader = ExtResource("mark")
+
+[sub_resource type="CylinderMesh" id="Mesh_magma"]
+material = ExtResource("lava")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.06
+radial_segments = 48
+cap_bottom = false
+
+[node name="LavaGolem" type="Node3D"]
+script = ExtResource("1_golem")
+
+[node name="Torso" type="AnimatableBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Core" type="MeshInstance3D" parent="Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, 2.6)
+mesh = SubResource("Mesh_core")
+
+[node name="CoreTrigger" type="Area3D" parent="Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 3.4)
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Torso/CoreTrigger"]
+shape = SubResource("Shape_core")
+
+[node name="Head" type="Node3D" parent="Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0)
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Torso/Head"]
+transform = Transform3D(0.9659, 0.2588, 0, -0.2588, 0.9659, 0, 0, 0, 1, -0.65, 1.25, 2.02)
+mesh = SubResource("Mesh_eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Torso/Head"]
+transform = Transform3D(0.9659, -0.2588, 0, 0.2588, 0.9659, 0, 0, 0, 1, 0.65, 1.25, 2.02)
+mesh = SubResource("Mesh_eye")
+
+[node name="Voice" type="AudioStreamPlayer3D" parent="Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 3)
+volume_db = -4.0
+unit_size = 20.0
+max_distance = 120.0
+bus = &"Sounds"
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("M_mark")
+mesh = SubResource("Mesh_mark")
+
+[node name="Wheel" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 12.4)
+
+[node name="FlameA" parent="Wheel" instance=ExtResource("jet")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 1.9, 0, 0)
+length = 7.2
+radius = 0.75
+calm_time = 0.05
+warning_time = 1.0
+burn_time = 6.0
+
+[node name="FlameB" parent="Wheel" instance=ExtResource("jet")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -1.9, 0, 0)
+length = 7.2
+radius = 0.75
+calm_time = 0.05
+warning_time = 1.0
+burn_time = 6.0
+
+[node name="Magma" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 12.4)
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_magma")
+
+[node name="FloorJets" type="Node3D" parent="."]
+
+[node name="Jet1" parent="FloorJets" instance=ExtResource("jet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, 8.0)
+length = 3.2
+radius = 1.1
+calm_time = 1.4
+start_time = 0.0
+
+[node name="Jet2" parent="FloorJets" instance=ExtResource("jet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 8.0)
+length = 3.2
+radius = 1.1
+calm_time = 1.4
+start_time = 1.7
+
+[node name="Jet3" parent="FloorJets" instance=ExtResource("jet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, 16.6)
+length = 3.2
+radius = 1.1
+calm_time = 1.4
+start_time = 1.7
+
+[node name="Jet4" parent="FloorJets" instance=ExtResource("jet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, 16.6)
+length = 3.2
+radius = 1.1
+calm_time = 1.4
+start_time = 0.0
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 60
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("Process_splash")
+draw_pass_1 = SubResource("Mesh_spark")
+
+[node name="Impact" type="AudioStreamPlayer3D" parent="Dust"]
+unit_size = 20.0
+max_distance = 120.0
+bus = &"Sounds"
+
+[node name="BossBar" type="CanvasLayer" parent="."]
+
+[node name="Name" type="Label" parent="BossBar"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -100.0
+offset_right = 300.0
+offset_bottom = -62.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.62, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 22
+text = "MAGMA GOLEM"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pips" type="Control" parent="BossBar"]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -56.0
+offset_right = 170.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("pips")
+max_value = 3
+lit_color = Color(1, 0.5, 0.12, 1)
+unlit_color = Color(0.2, 0.1, 0.14, 1)
+gap = 8.0
+slant = 10.0

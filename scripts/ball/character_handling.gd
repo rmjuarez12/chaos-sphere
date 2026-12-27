@@ -26,6 +26,12 @@ const AVERAGE_STAT := 3
 var power: CharacterPower
 
 
+## The power of that ball's character, or null.
+static func find_power(of_ball: Ball) -> CharacterPower:
+	var handling := of_ball.get_node_or_null(^"Handling") as CharacterHandling
+	return handling.power if handling != null else null
+
+
 func _ready() -> void:
 	if ball == null:
 		ball = get_parent() as Ball

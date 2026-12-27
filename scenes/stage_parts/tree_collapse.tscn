@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/tree_collapse.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/snow_edges.gdshader" id="3_edges"]
+[ext_resource type="AudioStream" path="res://assets/audio/avalanche.wav" id="4_rumble"]
+
+[sub_resource type="Gradient" id="G_dot"]
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.8, 0.95)
+colors = PackedColorArray(0.86, 0.72, 0.5, 1, 0.7, 0.54, 0.34, 1, 0.7, 0.54, 0.34, 0)
+
+[sub_resource type="GradientTexture2D" id="T_dot"]
+gradient = SubResource("G_dot")
+width = 48
+height = 48
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="M_dot"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("T_dot")
+billboard_mode = 1
+billboard_keep_scale = true
+distance_fade_mode = 1
+distance_fade_min_distance = 2.5
+distance_fade_max_distance = 5.0
+
+[sub_resource type="QuadMesh" id="Q_dot"]
+material = SubResource("M_dot")
+size = Vector2(1, 1)
+
+[sub_resource type="Curve" id="C_size"]
+_data = [Vector2(0, 0.5), 0.0, 2.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CT_size"]
+curve = SubResource("C_size")
+
+[sub_resource type="ParticleProcessMaterial" id="P_dust"]
+emission_shape = 3
+emission_box_extents = Vector3(2.6, 0.4, 2)
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 1.5
+initial_velocity_max = 5.0
+gravity = Vector3(0, -2, 0)
+scale_min = 0.8
+scale_max = 2.2
+scale_curve = SubResource("CT_size")
+
+[sub_resource type="StandardMaterial3D" id="M_chip"]
+shading_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+billboard_mode = 0
+
+[sub_resource type="QuadMesh" id="Q_chip"]
+material = SubResource("M_chip")
+size = Vector2(0.34, 0.2)
+
+[sub_resource type="Gradient" id="G_chip"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.5, 0.75)
+colors = PackedColorArray(0.36, 0.62, 0.24, 1, 0.5, 0.31, 0.16, 1, 0.78, 0.6, 0.35, 1)
+
+[sub_resource type="GradientTexture1D" id="T_chip"]
+gradient = SubResource("G_chip")
+
+[sub_resource type="ParticleProcessMaterial" id="P_chip"]
+particle_flag_rotate_y = true
+emission_shape = 3
+emission_box_extents = Vector3(11, 1, 14)
+direction = Vector3(0, -1, 0)
+spread = 25.0
+initial_velocity_min = 2.0
+initial_velocity_max = 6.0
+angular_velocity_min = -300.0
+angular_velocity_max = 300.0
+gravity = Vector3(0, -7, 0)
+scale_min = 0.6
+scale_max = 2.0
+color_initial_ramp = SubResource("T_chip")
+
+[sub_resource type="ShaderMaterial" id="M_edges"]
+shader = ExtResource("3_edges")
+shader_parameter/color = Color(0.72, 0.54, 0.33, 1)
+shader_parameter/shade_color = Color(0.4, 0.25, 0.13, 1)
+
+[node name="TreeCollapse" type="Area3D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("1")
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 50
+lifetime = 1.1
+visibility_aabb = AABB(-20, -20, -20, 40, 40, 40)
+process_material = SubResource("P_dust")
+draw_pass_1 = SubResource("Q_dot")
+
+[node name="Debris" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 70
+lifetime = 2.2
+visibility_aabb = AABB(-30, -40, -30, 60, 60, 60)
+process_material = SubResource("P_chip")
+draw_pass_1 = SubResource("Q_chip")
+
+[node name="Warning" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Edges" type="ColorRect" parent="Warning"]
+visible = false
+material = SubResource("M_edges")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Rumble" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_rumble")
+pitch_scale = 0.85
+bus = &"Sounds"
+
+[node name="Voice1" type="AudioStreamPlayer3D" parent="."]
+unit_size = 14.0
+bus = &"Sounds"
+
+[node name="Voice2" type="AudioStreamPlayer3D" parent="."]
+unit_size = 14.0
+bus = &"Sounds"
+
+[node name="Voice3" type="AudioStreamPlayer3D" parent="."]
+unit_size = 14.0
+bus = &"Sounds"

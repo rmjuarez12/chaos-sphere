@@ -4,7 +4,7 @@ extends Control
 ## in use. Takes them from the input map, so it stays right if they change there.
 ## Everything is drawn here: no image files.
 
-## One action: its key or button. Four (up, left, down, right): the key cluster
+## One action: its key or button, which can be a pressed stick. Four (up, left, down, right): the key cluster
 ## or the stick. Two (left, right): their keys or shoulder buttons side by side.
 @export var actions: Array[StringName] = []
 
@@ -73,6 +73,8 @@ func _draw() -> void:
 		_draw_stick(size * 0.5)
 	elif actions.size() == 2:
 		_draw_shoulders(size * 0.5)
+	elif _get_button(actions[0]) in [JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK]:
+		_draw_stick_press(size * 0.5, "L" if _get_button(actions[0]) == JOY_BUTTON_LEFT_STICK else "R")
 	else:
 		_draw_button(size * 0.5, FACE_BUTTONS.find(_get_button(actions[0])))
 
@@ -147,6 +149,22 @@ func _draw_stick(center: Vector2) -> void:
 	_draw_disc(center, button_radius * 0.56, button_border_color)
 	_draw_disc(center, button_radius * 0.56 - 2.5, button_color.lightened(0.2))
 	_draw_text(center, "L", 22, button_border_color)
+
+
+## A stick with an arrow that pushes it in, and the name it has on that controller.
+func _draw_stick_press(center: Vector2, side: String) -> void:
+	_draw_disc(center, button_radius + OUTLINE, outline_color)
+	_draw_disc(center, button_radius, button_border_color)
+	_draw_disc(center, button_radius - 2.5, button_color)
+	var tip: Vector2 = center + Vector2.UP * (button_radius - 14.0)
+	draw_colored_polygon(PackedVector2Array([tip + Vector2(-6.0, -7.0), tip + Vector2(6.0, -7.0), tip]), button_border_color)
+	var text: String = side
+	match _device:
+		ActiveInput.Device.XBOX:
+			text += "S"
+		ActiveInput.Device.PLAYSTATION:
+			text += "3"
+	_draw_text(center + Vector2.DOWN * 5.0, text, 22, button_border_color)
 
 
 func _draw_shoulders(center: Vector2) -> void:

@@ -1,12 +1,10 @@
 extends SceneTree
 ## Headless check for the opening shot: hidden ball, camera circling in from far
 ## away, ball dropping in from above, only once per load, skippable, and clear
-## of stage geometry in every real stage.
+## of stage geometry in every real stage, with nothing between it and the spawn.
 ## Run: godot --headless --path . --script res://tests/test_start_sequence.gd
 
 const Stages := preload("res://tests/stage_fixtures.gd")
-const STAGE_COUNT := 5
-
 var _failures: int = 0
 var _respawns: int = 0
 
@@ -15,8 +13,9 @@ func _initialize() -> void:
 	await process_frame  # nothing is in the tree before the first frame
 	await _test_shot()
 	await _test_skip()
-	for number in range(1, STAGE_COUNT + 1):
-		await _test_stage(number)
+	for stage: StageData in WorldCatalog.get_stages():
+		if stage.id not in ["ice_05", "jungle_serpent"]:  # they open with what chases the ball instead
+			await _test_stage(stage)
 	for _i in 10:
 		await process_frame  # let sounds finish releasing before quitting
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -95,8 +94,8 @@ func _test_skip() -> void:
 	level.free()
 
 
-func _test_stage(number: int) -> void:
-	var level: Level = load("res://scenes/levels/stage_%02d.tscn" % number).instantiate()
+func _test_stage(stage: StageData) -> void:
+	var level: Level = load(stage.scene_path).instantiate()
 	root.add_child(level)
 	var sequence: StartSequence = level.start_sequence
 	var camera: Camera3D = level.camera_rig.get_node("TiltPivot/Camera3D")
@@ -105,19 +104,26 @@ func _test_stage(number: int) -> void:
 	(query.shape as SphereShape3D).radius = 0.4
 	query.collision_mask = level.camera_rig.wall_collision_mask
 	var inside: int = 0
+	var hidden: int = 0
+	var ticks: int = 0
 	for _i in 5:
 		await physics_frame
 	while sequence != null and sequence.is_playing:
 		query.transform = Transform3D(Basis.IDENTITY, camera.global_position)
 		if not level.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
 			inside += 1
+		ticks += 1
+		var sight := PhysicsRayQueryParameters3D.create(camera.global_position, level.spawn_point.global_position, StagePiece.STAGE_LAYER)
+		if not level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+			hidden += 1
 		await physics_frame
 	for _i in 3:
 		await physics_frame
 	var expected: Level.State = Level.State.INTRO if level.intro_dialogue != null else Level.State.PLAYING
-	_check(sequence != null and inside == 0, "stage %d: shot never passes through the stage" % number)
+	_check(sequence != null and inside == 0, "%s: shot never passes through the stage" % stage.id)
+	_check(hidden < 15, "%s: nothing gets in the way (%d of %d frames)" % [stage.id, hidden, ticks])
 	_check(level.state == expected and level.ball.global_position.distance_to(level.spawn_point.global_position) < 0.15,
-		"stage %d: %s follows" % [number, "intro message" if level.intro_dialogue != null else "play"])
+		"%s: %s follows" % [stage.id, "intro message" if level.intro_dialogue != null else "play"])
 	level.free()
 
 

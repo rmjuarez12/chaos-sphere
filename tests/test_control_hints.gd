@@ -1,6 +1,6 @@
 extends SceneTree
-## Headless check for the control hints: only on stage 1 of the normal game and
-## while playing, and their pictures follow the device in use.
+## Headless check for the control hints: while playing only on stage 1 of the
+## normal game, in the pause menu everywhere, and their pictures follow the device in use.
 ## Run: godot --headless --path . --script res://tests/test_control_hints.gd
 
 const Device := ActiveInput.Device
@@ -76,6 +76,7 @@ func _test_stage() -> void:
 	level.intro_dialogue.close()
 	await _until(func() -> bool: return level.state == Level.State.PLAYING)
 	_check(hints.is_visible_in_tree() and (hints.get_node("%Ability") as Control).visible, "there once the ball can roll")
+	_check(not (hints.get_node("%ResetCamera") as Control).visible, "just the basics, without the camera reset")
 
 	var move: InputGlyph = hints.get_node("%MoveGlyph")
 	var ability: InputGlyph = hints.get_node("%AbilityGlyph")
@@ -102,6 +103,12 @@ func _test_stage() -> void:
 		var screen: Rect2 = hints.get_viewport_rect()
 		_check(screen.encloses(move.get_global_rect()) and screen.encloses(ability.get_global_rect()) and screen.encloses(camera.get_global_rect()), "%s fits" % Device.keys()[device])
 
+	var menu: PauseMenu = level.find_children("*", "PauseMenu", true, false)[0]
+	menu.open()
+	_check(hints.modulate.a == 0.0 and (menu.get_node("%ControlHints") as Control).modulate.a == 1.0, "the pause menu's take their place")
+	menu.close()
+	_check(hints.modulate.a == 1.0 and hints.is_visible_in_tree(), "and they're back after it")
+
 	level._on_ball_fell(level.ball)
 	_check(hints.visible, "stays through a fall")
 	await _until(func() -> bool: return level.state == Level.State.PLAYING)
@@ -121,7 +128,7 @@ func _test_elsewhere() -> void:
 	print("  -- not anywhere else")
 	for i in range(2, 6):
 		var level: Level = await _open("res://scenes/levels/stage_0%d.tscn" % i)
-		_check(level.find_children("*", "ControlHints", true, false).is_empty(), "stage %d has none" % i)
+		_check(level.get_node("Hud").find_children("*", "ControlHints", true, false).is_empty(), "stage %d has none" % i)
 	_progress.is_time_attack = true
 	var run: Level = await _open("res://scenes/levels/stage_01.tscn")
 	run.time_attack_dialogue = null
@@ -129,7 +136,42 @@ func _test_elsewhere() -> void:
 	run.start_sequence.skip()
 	await _until(func() -> bool: return run.state == Level.State.PLAYING)
 	_check(run.state == Level.State.PLAYING and not (run.get_node("Hud/ControlHints") as Control).visible, "nor in Time Attack")
+	await _test_pause_menu(run, false)
+	_progress.is_time_attack = false
+	_progress.selected_character = "pip"
+	var stage: Level = await _open("res://scenes/levels/volcano_02.tscn")
+	stage.intro_dialogue = null
+	stage.start_sequence.skip()
+	await _until(func() -> bool: return stage.state == Level.State.PLAYING)
+	await _test_pause_menu(stage, true)
 	unload_current_scene()
+
+
+func _test_pause_menu(level: Level, has_ability: bool) -> void:
+	print("  -- in the pause menu")
+	var menu: PauseMenu = level.find_children("*", "PauseMenu", true, false)[0]
+	var hints: ControlHints = menu.get_node("%ControlHints")
+	_check(not hints.is_visible_in_tree(), "not before it opens")
+	menu.open()
+	_check(menu.is_open and hints.is_visible_in_tree() and (hints.get_node("%Ability") as Control).visible == has_ability, "there while paused, %s the ability" % ("with" if has_ability else "without"))
+	var glyphs: Array = ["%MoveGlyph", "%CameraGlyph", "%ResetCameraGlyph", "%AbilityGlyph"].map(func(path: String) -> Node: return hints.get_node(path))
+	var reset: InputGlyph = hints.get_node("%ResetCameraGlyph")
+	_check(reset.is_visible_in_tree() and InputGlyph.get_key_name(reset.actions[0]) == "R" and InputGlyph._get_button(reset.actions[0]) == JOY_BUTTON_RIGHT_STICK, "with the camera reset: R or the right stick")
+	var row: Control = hints.get_node("Row")
+	var panel: Rect2 = (menu.get_node("%Panel") as Control).get_global_rect()
+	for device: Device in Device.values():
+		for glyph: InputGlyph in glyphs:
+			glyph.show_device(device)
+		await process_frame
+		await process_frame
+		_check(glyphs.all(func(glyph: InputGlyph) -> bool:
+			return not glyph.is_visible_in_tree() or (hints.get_viewport_rect().encloses(glyph.get_global_rect()) and not panel.intersects(glyph.get_global_rect()))) and row.get_combined_minimum_size().x < hints.get_viewport_rect().size.x - 20.0, "%s fits below the menu" % Device.keys()[device])
+	menu._on_options_pressed()
+	_check(not hints.visible, "out of the way of the options")
+	(menu.get_node("%OptionsMenu") as OptionsMenu).closed.emit()
+	_check(hints.visible, "back after them")
+	menu.close()
+	_check(not hints.is_visible_in_tree(), "gone with the menu")
 
 
 func _open(path: String) -> Level:

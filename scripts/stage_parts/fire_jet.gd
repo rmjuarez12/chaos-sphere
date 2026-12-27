@@ -69,6 +69,17 @@ func _ready() -> void:
 		_show_flame()
 
 
+## Turns it off, or on again from the start of its rhythm. The nozzle stays.
+func set_running(on: bool) -> void:
+	_time = start_time
+	_cooldown_left = 0.0
+	_flame_size = 0.0
+	_set_phase(Phase.CALM)
+	_show_flame()
+	set_physics_process(on)
+	set_process(on)
+
+
 ## Time until the next flame; 0 while it's burning.
 func get_time_to_fire() -> float:
 	return 0.0 if phase == Phase.BURNING else calm_time + warning_time - _time

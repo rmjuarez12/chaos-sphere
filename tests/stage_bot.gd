@@ -142,3 +142,38 @@ func _distance_to(point: Vector3) -> float:
 func _set_axis(negative: StringName, positive: StringName, value: float) -> void:
 	Input.action_press(positive, maxf(value, 0.0))
 	Input.action_press(negative, maxf(-value, 0.0))
+
+
+## Takes off at full speed with the character's power held, to see which shortcuts
+## Pip can fly. Returns where the ball lands, or INF if it doesn't.
+func fly(from: Vector3, to: Vector3, delay: float) -> Vector3:
+	var way: Vector3 = ((to - from) * Vector3(1.0, 0.0, 1.0)).normalized()
+	var power: CharacterPower = (_ball.get_node("Handling") as CharacterHandling).power
+	_level.tilt_controller.input_enabled = false
+	_ball.reset_to(Transform3D(Basis.IDENTITY, from + Vector3.UP * 0.7))
+	await _ball.teleported
+	_press_power(false)
+	power.reset()
+	# As if he had come over the rails.
+	_ball.linear_velocity = way * 14.0 + Vector3.UP * 3.0
+	var landed := Vector3.INF
+	for i in 400:
+		if i == int(delay * 60.0) + 2:
+			_press_power(true)
+		_ball.set_gravity_direction(Vector3.DOWN.rotated(Vector3.UP.cross(way).normalized(), -deg_to_rad(23.0)))
+		await _tree.physics_frame
+		if _ball.global_position.y < from.y - 3.0:
+			break
+		if i > 60 + int(delay * 60.0) and _ball.is_on_ground():
+			landed = _ball.global_position
+			break
+	_press_power(false)
+	return landed
+
+
+func _press_power(pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = &"power"
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()

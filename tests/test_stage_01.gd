@@ -95,10 +95,40 @@ func _initialize() -> void:
 	await _wait_until(func() -> bool: return _respawns >= 3, 300)
 	_check(_level.state == Level.State.PLAYING and not dialogue.visible, "no intro on restart")
 
+	# 8. The clock tower and its cogwheels are in the way of flying straight to the goal.
+	await _test_flying()
+
 	for _i in 10:
 		await process_frame  # let sounds finish releasing before quitting
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	quit(0 if _failures == 0 else 1)
+
+
+## Pip takes off at full speed from each side of the start and of the path after it.
+func _test_flying() -> void:
+	_level.free()
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "pip"
+	_level = load(STAGE_PATH).instantiate()
+	_level.start_sequence = null
+	_level.intro_dialogue = null
+	root.add_child(_level)
+	_ball = _level.get_node("Ball")
+	await _wait_physics(30)
+	var goal: Vector3 = (_level.get_node("Goal") as Node3D).global_position
+	var nearest: float = INF
+	for from: Vector3 in [Vector3(-4.5, 0.0, 4.5), Vector3(4.5, 0.0, 4.5), Vector3(4.5, 0.0, -4.5), Vector3(0.0, 0.0, -12.0)] as Array[Vector3]:
+		for aside: float in [-8.0, -4.0, 0.0, 4.0]:
+			for delay: float in [0.0, 0.3]:
+				var landed: Vector3 = await StageBot.new(_level, self).fly(from, goal + Vector3(aside, 0.0, -aside) * 0.5, delay)
+				if landed != Vector3.INF:
+					var distance: float = Vector2(landed.x - goal.x, landed.z - goal.z).length()
+					if distance < 12.0:
+						print("       from %s, %.0f aside, he lands %.0f m from the goal" % [from, aside, distance])
+					nearest = minf(nearest, distance)
+	_check(nearest > 12.0, "Pip can't fly from the first part to the goal (%.0f m from it at best)" % nearest)
+	progress.selected_character = chosen
 
 
 func _press_accept() -> void:

@@ -74,13 +74,13 @@ func _test_stage_4() -> void:
 	var lift: OscillatingPlatform = level.get_node("Stage/Elevator2")
 	var bot := StageBot.new(level, self)
 	var low: Vector3 = lift.rest_transform.origin
-	await _place(level, Vector3(low.x, -3.4, -65.5))
-	await bot.wait_for(lift, low, Vector3(low.x, 0.0, -63.9))
-	await bot.go(Vector3(low.x, 0.0, -57.0))
+	await _place(level, Vector3(low.x, -3.4, -53.3))
+	await bot.wait_for(lift, low, Vector3(low.x, 0.0, -54.9))
+	await bot.go(Vector3(low.x, 0.0, -61.8))
 	bot.speed = 3.0
 	await bot.go(item.global_position)
 	_check(item.is_collected and level.health == 70, "stage 4: under the top platform")
-	await bot.wait_for(lift, low, Vector3(low.x, 0.0, -57.0))
+	await bot.wait_for(lift, low, Vector3(low.x, 0.0, -61.8))
 	bot.speed = 5.0
 	await bot.ride(lift, func() -> bool: return lift.global_position.y > low.y + 4.95)
 	_check(level.ball.global_position.y > low.y + 5.0, "and back onto the lift")

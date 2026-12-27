@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/ui/menu_cursor.gd" id="4_cursor"]
 [ext_resource type="PackedScene" path="res://scenes/ui/options_menu.tscn" id="6_options"]
 [ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
+[ext_resource type="PackedScene" path="res://scenes/ui/control_hints.tscn" id="hints"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -134,6 +135,10 @@ theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 20
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="ControlHints" parent="." instance=ExtResource("hints")]
+unique_name_in_owner = true
+is_always_shown = true
 
 [node name="OptionsMenu" parent="." instance=ExtResource("6_options")]
 unique_name_in_owner = true

@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/serpent_chase.gd" id="1_serpent"]
+[ext_resource type="Shader" path="res://shaders/snow_edges.gdshader" id="3_edges"]
+[ext_resource type="AudioStream" path="res://assets/audio/avalanche.wav" id="4_rumble"]
+[ext_resource type="Script" path="res://scripts/bosses/serpent_tube.gd" id="5_tube"]
+[ext_resource type="Material" path="res://materials/stages/serpent_skin.tres" id="6_skin"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/serpent_head.tscn" id="7_head"]
+
+[sub_resource type="ShaderMaterial" id="M_edges"]
+shader = ExtResource("3_edges")
+shader_parameter/color = Color(0.04, 0.16, 0.12, 1)
+shader_parameter/shade_color = Color(0.1, 0.36, 0.22, 1)
+
+[node name="SerpentChase" type="Area3D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("1_serpent")
+length = 44.0
+
+[node name="Body" type="MeshInstance3D" parent="."]
+visible = false
+material_override = ExtResource("6_skin")
+custom_aabb = AABB(-1000, -1000, -1000, 2000, 2000, 2000)
+script = ExtResource("5_tube")
+
+[node name="Head" parent="." instance=ExtResource("7_head")]
+visible = false
+
+[node name="Warning" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Edges" type="ColorRect" parent="Warning"]
+visible = false
+material = SubResource("M_edges")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Rumble" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_rumble")
+bus = &"Sounds"
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+volume_db = -6.0
+bus = &"Sounds"

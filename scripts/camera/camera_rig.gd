@@ -70,6 +70,9 @@ extends Node3D
 ## When true the rig stops moving (it still turns), e.g. to watch the ball float away.
 ## Cleared by snap_to_target().
 var hold_position: bool = false
+## The rig doesn't follow the ball further down than this, e.g. to stay above lava
+## it sinks into. Cleared by snap_to_target().
+var lowest_height: float = -INF
 
 var _yaw: float = 0.0
 ## Rolling time since the player last turned the camera.
@@ -84,6 +87,9 @@ var _is_scripted: bool = false
 ## Share of the full follow offset the camera currently uses (1 = no wall).
 var _wall_fraction: float = 1.0
 var _probe_query: PhysicsShapeQueryParameters3D
+var _shake_distance: float = 0.0
+var _shake_duration: float = 1.0
+var _shake_left: float = 0.0
 
 @onready var _tilt_pivot: Node3D = $TiltPivot
 @onready var _camera: Camera3D = $TiltPivot/Camera3D
@@ -110,6 +116,7 @@ func snap_to_target(face_yaw: float = NAN) -> void:
 	stop_orbit()
 	_is_scripted = false
 	hold_position = false
+	lowest_height = -INF
 	global_position = target.get_global_transform_interpolated().origin
 	_visual_tilt = _target_visual_tilt()
 	_apply_pose(1.0)
@@ -153,11 +160,20 @@ func show_scripted_view(center: Vector3, yaw: float, distance: float, height: fl
 	_place_camera(Vector3(0.0, look_height, 0.0), Vector3(0.0, height, distance))
 
 
+## A blow nearby: shakes the view this far (metres), less and less.
+func shake(distance: float, duration: float) -> void:
+	_shake_distance = distance
+	_shake_duration = maxf(duration, 0.01)
+	_shake_left = _shake_duration
+
+
 func _process(delta: float) -> void:
+	_apply_shake(delta)
 	if target == null or _is_scripted:
 		return
 	if not hold_position:
 		var ball_position: Vector3 = target.get_global_transform_interpolated().origin
+		ball_position.y = maxf(ball_position.y, lowest_height)
 		global_position = global_position.lerp(ball_position, _smooth(position_follow_rate, delta))
 	if _is_orbiting:
 		_yaw = wrapf(_yaw + _orbit_yaw_speed * delta, -PI, PI)
@@ -165,6 +181,13 @@ func _process(delta: float) -> void:
 		_update_yaw(delta)
 	_visual_tilt = _visual_tilt.slerp(_target_visual_tilt(), _smooth(tilt_smoothing_rate, delta))
 	_apply_pose(_smooth(wall_release_rate, delta))
+
+
+func _apply_shake(delta: float) -> void:
+	_shake_left = maxf(_shake_left - delta, 0.0)
+	var strength: float = _shake_distance * _shake_left / _shake_duration
+	_camera.h_offset = randf_range(-1.0, 1.0) * strength
+	_camera.v_offset = randf_range(-1.0, 1.0) * strength
 
 
 func _update_yaw(delta: float) -> void:

@@ -73,6 +73,7 @@ target = NodePath("../Ball")
 tilt_controller = NodePath("../TiltController")
 
 [node name="StartSequence" parent="." instance=ExtResource("70_start")]
+circle_degrees = 90.0
 
 [node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
 

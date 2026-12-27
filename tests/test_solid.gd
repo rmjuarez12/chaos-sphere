@@ -3,7 +3,7 @@ extends SceneTree
 ## something has to be in the way of every part you can see. What is meant to be
 ## rolled through (coins, marks on the floor, lava, ...) is listed in PASSABLE.
 ## Run: godot --headless --path . --script res://tests/test_solid.gd
-## Add "-- volcano_02" to check only the stages you name.
+## Add "-- volcano_01" to check only the stages you name.
 
 const LEVELS := "res://scenes/levels/"
 ## Scenes, or parts of them ("scene.tscn:Node"), that the ball may roll through.
@@ -12,14 +12,22 @@ const PASSABLE: PackedStringArray = [
 	"ball.tscn:", "ball_character.tscn:", "ink_outline.tscn:",
 	# To be picked up.
 	"coin.tscn:", "health_item.tscn:", "star_shard.tscn:",
+	# Too thin and too high up to matter.
+	"swinging_log.tscn:Log/Ropes",
 	# Lines to cross, and light.
 	"goal.tscn:Ribbon", "checkpoint.tscn:Line",
-	# Flat on the floor, or loose.
-	"snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "boost_pad.tscn:Panel",
+	# Flat on the floor, loose, or just thin leaves.
+	"jungle_fern.tscn:", "river.tscn:", "waterfall.tscn:", "river_rock.tscn:Foam",
+	"snapping_plant.tscn:Leaves",
+	"clock_dial.tscn:", "snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "lava_leak.tscn:", "geyser.tscn:Spring", "boost_pad.tscn:Panel",
 	# They cut, instead of being in the way.
 	"sweeper.tscn:Blades",
+	# It swallows the ball as soon as it touches it.
+	"serpent_chase.tscn:",
+	# The head while it moves: swallows, too, or strikes. Stuck in the floor it is solid (see test_jungle_05).
+	"serpent_head.tscn:",
 	# Far away.
-	"crater_wall.tscn:",
+	"crater_wall.tscn:", "jungle_forest.tscn:", "lost_temple.tscn:", "clockwork_isles.tscn:",
 ]
 const DIRECTIONS: int = 12
 ## Machines may let the ball through for a moment while they move.
@@ -99,7 +107,8 @@ func _is_solid(box: AABB, space: PhysicsDirectSpaceState3D) -> bool:
 	for i: int in DIRECTIONS:
 		# From just outside of it, so that nothing else is in between.
 		var way := Vector3(cos(i * TAU / DIRECTIONS), 0.15, sin(i * TAU / DIRECTIONS))
-		var query := PhysicsRayQueryParameters3D.create(center + way * (_distance_to_side(box, way) + 0.2), center, StagePiece.STAGE_LAYER)
+		var query := PhysicsRayQueryParameters3D.create(center + way * (_distance_to_side(box, way) + 0.2),
+			center - way * 0.01, StagePiece.STAGE_LAYER)  # a line along a floor's edge ends exactly at the top of it
 		query.hit_from_inside = true
 		var found: Dictionary = space.intersect_ray(query)
 		if not found.is_empty() and box.grow(0.3).has_point(found["position"]):

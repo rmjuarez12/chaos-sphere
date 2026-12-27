@@ -32,7 +32,7 @@ func _initialize() -> void:
 		var distance: float = bounds.size.length()
 		StageBackdrop.surround(backdrop, bounds.get_center(), distance)
 		for wall: Node in backdrop.find_children("*", "MeshInstance3D", true, false):
-			if wall is CraterWall:
+			if wall is CraterWall and (wall as CraterWall).is_around(bounds.get_center()):
 				_check((wall as CraterWall).radius > distance and (wall as CraterWall).lean >= 0.0, "with the camera inside its crater")
 		backdrop.free()
 		await process_frame

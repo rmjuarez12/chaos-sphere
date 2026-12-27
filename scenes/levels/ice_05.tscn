@@ -32,7 +32,7 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/gust.tscn" id="gust"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/avalanche.tscn" id="avalanche"]
-[ext_resource type="Script" path="res://scripts/levels/avalanche_finale.gd" id="finale"]
+[ext_resource type="Script" path="res://scripts/levels/chase_finale.gd" id="finale"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/falling_icicle.tscn" id="falling"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/thin_ice.tscn" id="thin"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/half_pipe.tscn" id="pipe"]
@@ -382,10 +382,10 @@ title = "Safe!"
 pages = PackedStringArray("Whoa, that was close! The [color=#7ab8ff]avalanche[/color] can't follow you across this gap.", "Listen... here it comes!")
 close_text = "Look back"
 
-[node name="AvalancheFinale" type="Node" parent="." node_paths=PackedStringArray("checkpoint", "avalanche", "camera_rig", "ball", "dialogue", "hud")]
+[node name="ChaseFinale" type="Node" parent="." node_paths=PackedStringArray("checkpoint", "chase", "camera_rig", "ball", "dialogue", "hud")]
 script = ExtResource("finale")
 checkpoint = NodePath("../Stage/Checkpoint1")
-avalanche = NodePath("../Avalanche")
+chase = NodePath("../Avalanche")
 camera_rig = NodePath("../CameraRig")
 ball = NodePath("../Ball")
 dialogue = NodePath("../CheckpointDialogue")

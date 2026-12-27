@@ -107,7 +107,7 @@ enum State { STARTING, INTRO, PLAYING, FALLEN, GOAL_REACHED, TIME_OVER, GAME_OVE
 @export_range(0, 1000, 1) var bumper_damage: int = 5
 ## HP lost by every cut from a scythe.
 @export_range(0, 1000, 1) var scythe_damage: int = 10
-## HP lost by every burn from a fire jet.
+## HP lost by every burn from a fire jet, or bite from a snapping plant.
 @export_range(0, 1000, 1) var fire_damage: int = 10
 ## HP recovered at each checkpoint reached (once per stage start).
 @export_range(0, 1000, 1) var checkpoint_heal: int = 25
@@ -119,6 +119,9 @@ enum State { STARTING, INTRO, PLAYING, FALLEN, GOAL_REACHED, TIME_OVER, GAME_OVE
 @export_range(0.0, 30.0, 0.1, "suffix:s") var game_over_menu_delay: float = 1.0
 ## The same without a menu, before the stage restarts.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var game_over_delay: float = 3.0
+## A retry goes back to the last checkpoint instead of the start, with full health.
+## For long stages with a boss. The damage taken still counts for the rank.
+@export var retries_from_checkpoint: bool = false
 
 @export_group("Rank")
 ## Slowest clear (falls and retries included) that gets an S for time.
@@ -201,6 +204,8 @@ func _ready() -> void:
 			(node as ScytheBlades).cut.connect(_on_cut)
 		elif node is FireJet:
 			(node as FireJet).burned.connect(_on_burned)
+		elif node is SnappingPlant:
+			(node as SnappingPlant).bitten.connect(_on_burned)
 		elif node is Coin:
 			(node as Coin).collected.connect(_on_coin_collected)
 			_coins.append(node as Coin)
@@ -225,6 +230,17 @@ func _ready() -> void:
 			_gates.append(node as SectionGate)
 		elif node is Bumper:
 			(node as Bumper).bumped.connect(_on_bumped)
+		elif node is LavaFall:
+			(node as LavaFall).burned.connect(_on_burned)
+	for node: Node in find_children("*", "AnimatableBody3D", true, false):
+		if node is LavaLift and not node.is_queued_for_deletion():
+			(node as LavaLift).burned.connect(_on_burned)
+	for node: Node in find_children("*", "BoulderRun", true, false):
+		(node as BoulderRun).struck.connect(_on_burned)
+	for node: Node in find_children("*", "LavaGolem", true, false):
+		(node as LavaGolem).struck.connect(_on_burned)
+	for node: Node in find_children("*", "TreeSerpent", true, false):
+		(node as TreeSerpent).struck.connect(_on_burned)
 	_reset_coins()
 	_reset_shard()
 	_set_entry_health(get_first_health())
@@ -695,14 +711,22 @@ func _end_game() -> void:
 	else:
 		await get_tree().create_timer(game_over_menu_delay, false, true).timeout
 		end_menu_shown.emit()
-		if await game_over_menu.ask(max_health, is_time_attack()) == GameOverMenu.Choice.BACK_TO_TITLE:
+		if await game_over_menu.ask(max_health, is_time_attack(), _can_retry_from_checkpoint()) == GameOverMenu.Choice.BACK_TO_TITLE:
 			go_to_title()
 			return
 		if is_time_attack():
 			restart_run()
 			return
 		game_over_menu.close()
+	if _can_retry_from_checkpoint():
+		_set_health(max_health)
+		respawn_ball()
+		return
 	restart_stage(max_health)
+
+
+func _can_retry_from_checkpoint() -> bool:
+	return retries_from_checkpoint and has_reached_checkpoint()
 
 
 func _stop_timer() -> void:

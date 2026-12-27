@@ -2,8 +2,8 @@ class_name StageSounds
 extends Node
 ## Plays the sounds of stage events that don't come from a place in the stage
 ## (those bring their own, e.g. coins), and starts the stage music, which then
-## carries on through every stage of the world, except while an avalanche chases
-## the ball. Listens only; never changes the game.
+## carries on through every stage of the world, except while something chases
+## the ball or a boss fights it. Listens only; never changes the game.
 
 @export_group("References")
 @export var level: Level
@@ -49,9 +49,18 @@ func _ready() -> void:
 		level.game_over.connect(_on_game_over)
 		level.respawn_started.connect(_on_respawn_started)
 		for node: Node in level.find_children("*", "Area3D", true, false):
-			if node is Avalanche:
-				(node as Avalanche).has_set_off.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
-				(node as Avalanche).escaped.connect(play_stage_music)
+			if node is Chase:
+				(node as Chase).has_set_off.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
+				(node as Chase).escaped.connect(play_stage_music)
+				(node as Chase).called_off.connect(play_stage_music)
+		for golem: Node in level.find_children("*", "LavaGolem", true, false):
+			(golem as LavaGolem).woke.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
+			(golem as LavaGolem).defeated.connect(play_stage_music)
+			(golem as LavaGolem).went_dormant.connect(play_stage_music)
+		for serpent: Node in level.find_children("*", "TreeSerpent", true, false):
+			(serpent as TreeSerpent).woke.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
+			(serpent as TreeSerpent).resumed.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
+			(serpent as TreeSerpent).defeated.connect(play_stage_music)
 	if level_timer != null:
 		level_timer.state_changed.connect(_on_timer_state_changed)
 		level_timer.time_changed.connect(_on_time_changed)

@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/platforms/fire_wheel.gd" id="1_wheel"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fire_jet.tscn" id="jet"]
+[ext_resource type="Material" path="res://materials/hazard_iron.tres" id="iron"]
+[ext_resource type="Material" path="res://materials/goal_gold.tres" id="gold"]
+
+[sub_resource type="CylinderShape3D" id="Shape_hub"]
+height = 2.0
+radius = 1.3
+
+[sub_resource type="CylinderMesh" id="Mesh_hub"]
+material = ExtResource("iron")
+top_radius = 1.1
+bottom_radius = 1.3
+height = 1.7
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="Mesh_cap"]
+material = ExtResource("gold")
+top_radius = 0.5
+bottom_radius = 1.15
+height = 0.3
+radial_segments = 24
+
+[node name="FireWheel" type="AnimatableBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_wheel")
+degrees_per_second = 40.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("Shape_hub")
+
+[node name="Hub" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("Mesh_hub")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+mesh = SubResource("Mesh_cap")
+
+[node name="FlameA" parent="." instance=ExtResource("jet")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 1.15, 0.75, 0)
+length = 7.0
+radius = 0.75
+calm_time = 0.0
+warning_time = 0.0
+burn_time = 20.0
+fire_sound = null
+
+[node name="FlameB" parent="." instance=ExtResource("jet")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -1.15, 0.75, 0)
+length = 7.0
+radius = 0.75
+calm_time = 0.0
+warning_time = 0.0
+burn_time = 20.0
+fire_sound = null

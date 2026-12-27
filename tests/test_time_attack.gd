@@ -50,10 +50,10 @@ func _initialize() -> void:
 	await _choose_on_title("%StartButton")
 	_check(not _progress.is_time_attack, "Start turns it off")
 	unload_current_scene()
-	var level: Level = load("res://scenes/levels/stage_04.tscn").instantiate()
+	var level: Level = load("res://scenes/levels/stage_03.tscn").instantiate()
 	root.add_child(level)
 	await process_frame
-	_check(level.get_coins_total() == 10 and level.has_shard() and level.checkpoint_dialogue != null
+	_check(level.get_coins_total() == 7 and level.has_shard() and level.checkpoint_dialogue != null
 		and _leftovers(level).any(func(n: Node) -> bool: return n is SectionGate), "everything is back")
 	level.free()
 
