@@ -23,10 +23,15 @@ extends CampPiece
 		storeys = value
 		queue_rebuild()
 
+const WINDOW: Material = preload("res://materials/stages/camp_window.tres")
+const DOOR: Material = preload("res://materials/stages/camp_door.tres")
+## Barely out of the wall, so that the ink outline doesn't catch their edges.
+const OPENING_DEPTH: float = 0.004
+
 
 func _build() -> void:
-	# Down into the snow.
-	_box(Vector3(size.x + 0.4, 1.4, size.z + 0.4), Vector3.DOWN * 0.55, ROCK)
+	# Down into the snow, and a bit wider than the corner posts.
+	_box(Vector3(size.x + 0.56, 1.4, size.z + 0.56), Vector3.DOWN * 0.55, ROCK)
 	_box(size, Vector3.UP * size.y * 0.5, _material())
 	_gable(size.x, roof_height, size.z, size.y, _material())
 	for x: float in [-0.5, 0.5]:
@@ -43,8 +48,7 @@ func _build() -> void:
 		var out: float = (size.z if side % 2 == 0 else size.x) * 0.5
 		var has_door: bool = side == (1 if door_on_side else 0)
 		if has_door:
-			_box(Vector3(1.5, 2.2, 0.16), turn * Vector3(0.0, 1.1, out), DARK_WOOD, turn)
-			_box(Vector3(1.1, 1.9, 0.24), turn * Vector3(0.0, 0.95, out), RED, turn)
+			_box(Vector3(1.5, 2.2, OPENING_DEPTH), turn * Vector3(0.0, 1.1, out), DOOR, turn)
 		var storey: float = size.y / storeys
 		var count: int = maxi(1, int(wide / 3.0))
 		for row: int in storeys:
@@ -57,9 +61,7 @@ func _build() -> void:
 
 
 func _window(turn: Basis, at: Vector3) -> void:
-	_box(Vector3(1.2, 1.1, 0.14), turn * at, DARK_WOOD, turn)
-	_box(Vector3(0.42, 0.8, 0.22), turn * (at + Vector3.LEFT * 0.25), LIGHT, turn)
-	_box(Vector3(0.42, 0.8, 0.22), turn * (at + Vector3.RIGHT * 0.25), LIGHT, turn)
+	_box(Vector3(1.2, 1.1, OPENING_DEPTH), turn * at, WINDOW, turn)
 	_box(Vector3(1.3, 0.14, 0.4), turn * (at + Vector3.DOWN * 0.58), SNOW, turn)
 
 
