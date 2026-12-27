@@ -11,6 +11,8 @@ uniform vec4 mark_color : source_color = vec4(0.24, 0.27, 0.45, 1.0);
 uniform vec4 gear_color : source_color = vec4(0.97, 0.86, 0.6, 1.0);
 // Seconds it takes the long hand to go round once.
 uniform float round_time : hint_range(1.0, 600.0) = 60.0;
+// Off for a dial with something else as its hands.
+uniform bool has_hands = true;
 
 varying vec2 dial;
 varying float is_front;
@@ -45,10 +47,12 @@ void fragment() {
 		float quarter = abs(fract(turn * 4.0 + 0.5) - 0.5) / 4.0 * TAU * r;
 		color = mix(color, mark_color.rgb, fill(max(hour - 0.02, abs(r - 0.76) - 0.07), pixel));
 		color = mix(color, mark_color.rgb, fill(max(quarter - 0.045, abs(r - 0.74) - 0.1), pixel));
-		// It ticks: 60 small jumps for every round.
-		float now = floor(TIME / round_time * 60.0) / 60.0;
-		color = mix(color, mark_color.rgb, fill(hand(p, 0.83 + now / 12.0, 0.45, 0.06), pixel));
-		color = mix(color, mark_color.rgb, fill(hand(p, now, 0.68, 0.045), pixel));
+		if (has_hands) {
+			// It ticks: 60 small jumps for every round.
+			float now = floor(TIME / round_time * 60.0) / 60.0;
+			color = mix(color, mark_color.rgb, fill(hand(p, 0.83 + now / 12.0, 0.45, 0.06), pixel));
+			color = mix(color, mark_color.rgb, fill(hand(p, now, 0.68, 0.045), pixel));
+		}
 		color = mix(color, ring_color.rgb, fill(r - 0.07, pixel));
 	}
 	ALBEDO = color;

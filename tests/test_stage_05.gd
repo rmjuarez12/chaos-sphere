@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless check for stage 5, the finale: spiral and sweeper arena, crumbling
 ## path, launchers, then bobsled bends and the big leap. A bot clears it twice:
-## flat out, and carrying the shard.
+## flat out, and carrying the shard from behind the tower. That one can't be seen
+## from the way, and Pip can't fly past the gatehouse on the path or the Great Clock.
 ## Run: godot --headless --path . --script res://tests/test_stage_05.gd
 
 const StageBot := preload("res://tests/stage_bot.gd")
@@ -14,12 +15,14 @@ var _crumbled: int = 0
 
 func _initialize() -> void:
 	await StageBot.choose_character(self)
-	# Add "-- flat" or "-- shard" to run just one of them.
+	await process_frame
 	var only: PackedStringArray = OS.get_cmdline_user_args()
-	if not only.has("shard"):
-		await _run(false)
-	if not only.has("flat"):
-		await _run(true)
+	var tests: Dictionary[String, Callable] = {
+		"flat": _run.bind(false), "shard": _run.bind(true), "hidden": _test_hidden, "fly": _test_flying,
+	}
+	var chosen: Array = tests.keys().filter(func(n: String) -> bool: return only.has(n))
+	for test: String in tests.keys() if chosen.is_empty() else chosen:
+		await tests[test].call()
 	(root.get_node(^"GameProgress") as PlayerProgress).clear()
 	for _i in 10:
 		await process_frame  # let sounds finish releasing before quitting
@@ -27,9 +30,7 @@ func _initialize() -> void:
 	quit(0 if _failures == 0 else 1)
 
 
-func _run(with_shard: bool) -> void:
-	print("  -- %s" % ("with the shard" if with_shard else "flat out"))
-	_crumbled = 0
+func _open() -> Level:
 	var level: Level = load(STAGE_PATH).instantiate()
 	level.intro_dialogue.queue_free()
 	level.intro_dialogue = null
@@ -39,6 +40,13 @@ func _run(with_shard: bool) -> void:
 	root.add_child(level)
 	for _i in 10:
 		await physics_frame
+	return level
+
+
+func _run(with_shard: bool) -> void:
+	print("  -- %s" % ("with the shard" if with_shard else "flat out"))
+	_crumbled = 0
+	var level: Level = await _open()
 	_check(level.has_shard() and level.get_coins_total() == 12, "12 coins and a shard")
 	physics_frame.connect(_track_speed.bind(level.ball))
 	var stage: Node = level.get_node("Stage")
@@ -239,6 +247,9 @@ func _fetch_shard(level: Level, bot: StageBot, stage: Node) -> void:
 	var walkway: Array[Vector3] = []
 	for i in range(0, 7):
 		walkway.append(bridge.to_global(bridge._centre_line_transform(bridge.length * i / 6.0).origin))
+	# Around the tower.
+	walkway.append(Vector3(21.57, 0.0, -82.4))
+	walkway.append(Vector3(32.4, 0.0, -82.4))
 	walkway.append((level.get_node("StarShard") as Node3D).global_position)
 	var start: Vector3 = tiles[0] + Vector3(-2.2, 0.0, 0.0)
 	await bot.go(start)
@@ -262,6 +273,42 @@ func _fetch_shard(level: Level, bot: StageBot, stage: Node) -> void:
 	for point: Vector3 in tiles:
 		await bot.dash(point, 3.5)
 	await bot.go(start)
+
+
+## The camera is a few metres behind the ball and above it.
+func _test_hidden() -> void:
+	print("  -- hidden")
+	var level: Level = await _open()
+	var shard: Vector3 = (level.get_node("StarShard") as Node3D).global_position
+	for from: Vector3 in [Vector3(0.0, 3.8, 6.0), Vector3(0.0, 0.0, -12.0), Vector3(-9.0, -10.0, -10.0), Vector3(-9.0, -10.5, -30.0), Vector3(-9.0, -10.5, -55.0),
+			Vector3(-9.0, -5.0, -70.0), Vector3(-5.0, -5.0, -80.0), Vector3(-9.0, 0.5, -84.0), Vector3(-5.0, 0.5, -92.0), Vector3(-9.0, 0.5, -98.0),
+			Vector3(0.0, 0.5, -94.6), Vector3(9.0, 0.5, -94.6), Vector3(-9.0, -3.0, -112.0), Vector3(-9.0, -12.0, -134.0)] as Array[Vector3]:
+		var sight := PhysicsRayQueryParameters3D.create(from, shard, StagePiece.STAGE_LAYER)
+		_check(not level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty(), "no shard to be seen from %s" % from)
+	level.free()
+
+
+func _test_flying() -> void:
+	print("  -- fly")
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "pip"
+	var level: Level = await _open()
+	var bot := StageBot.new(level, self)
+	# Where he takes off, where to, and what he must not get past.
+	for way: Array in [
+			[Vector3(-2.0, 0.0, 1.0), Vector3(-9.0, 0.0, -60.0), -36.0], [Vector3(0.0, 0.0, -3.0), Vector3(-9.0, 0.0, -78.0), -36.0],
+			[Vector3(-1.5, -4.0, -15.0), Vector3(-9.0, 0.0, -60.0), -36.0], [Vector3(-9.0, -14.3, -12.0), Vector3(-9.0, 0.0, -60.0), -36.0],
+			[Vector3(-9.0, -3.3, -98.0), Vector3(15.0, 0.0, -161.0), -116.0], [Vector3(-9.0, -3.3, -92.0), Vector3(-9.0, 0.0, -137.0), -116.0],
+			[Vector3(15.0, -20.5, -161.0), Vector3(51.0, 0.0, -230.0), -205.0], [Vector3(24.0, -20.5, -161.0), Vector3(51.0, 0.0, -230.0), -205.0]]:
+		for aside: float in [-5.0, 0.0, 5.0]:
+			for delay: float in [0.0, 0.3]:
+				var landed: Vector3 = await bot.fly(way[0], (way[1] as Vector3) + Vector3(aside, 0.0, 0.0), delay)
+				if landed != Vector3.INF and landed.z < way[2]:
+					_check(false, "from %s to %s, %.0f aside, he lands at %s" % [way[0], way[1], aside, landed])
+	_check(_failures == 0, "Pip can't fly past the landmarks")
+	progress.selected_character = chosen
+	level.free()
 
 
 ## Goes to a point out of a scythe's reach by way of the corners around it, never

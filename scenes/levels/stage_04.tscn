@@ -844,7 +844,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.3, -10.20402, -59.4)
 size = 4.5
 
 [node name="TopEngine" parent="Stage" instance=ExtResource("engine")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.4, -0.20402, -70)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.4, -0.20402, -74)
 size = 4.5
 
 [node name="Landing2Engine" parent="Stage" instance=ExtResource("engine")]
