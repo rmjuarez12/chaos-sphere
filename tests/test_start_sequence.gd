@@ -14,7 +14,7 @@ func _initialize() -> void:
 	await _test_shot()
 	await _test_skip()
 	for stage: StageData in WorldCatalog.get_stages():
-		if stage.id != "ice_05":  # opens with the avalanche instead
+		if stage.id not in ["ice_05", "jungle_serpent"]:  # they open with what chases the ball instead
 			await _test_stage(stage)
 	for _i in 10:
 		await process_frame  # let sounds finish releasing before quitting

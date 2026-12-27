@@ -44,6 +44,9 @@ static func surround(stage: Node3D, center: Vector3, distance: float) -> void:
 		if node is JungleForest:
 			var forest := node as JungleForest
 			forest.surround(((center - forest.global_position) * Vector3(1.0, 0.0, 1.0)).length() + distance)
+		elif node is ClockworkIsles:
+			var isles := node as ClockworkIsles
+			isles.surround(((center - isles.global_position) * Vector3(1.0, 0.0, 1.0)).length() + distance)
 
 
 ## The space the stage takes up. It has to be in the tree.

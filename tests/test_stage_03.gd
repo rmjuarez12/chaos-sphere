@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for stage 3: shard intro, bumpers, seesaw and speed. A bot
+## Headless check for stage 3: shard, bumpers, seesaw and speed. A bot
 ## clears it twice without falling: flat out, and carrying the shard.
 ## Run: godot --headless --path . --script res://tests/test_stage_03.gd
 
@@ -31,10 +31,6 @@ func _run(with_shard: bool) -> void:
 	root.add_child(level)
 	for _i in 10:
 		await physics_frame
-	_check(level.state == Level.State.INTRO and level.intro_dialogue.pages[0].contains("Star Shard"),
-		"intro introduces the shard")
-	level.intro_dialogue.close()
-	await physics_frame
 	_check(level.has_shard() and level.get_coins_total() == 7, "7 coins and a shard")
 	physics_frame.connect(_track_speed.bind(level.ball))
 

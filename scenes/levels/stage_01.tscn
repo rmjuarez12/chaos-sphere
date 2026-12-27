@@ -25,6 +25,12 @@
 [ext_resource type="Script" path="res://scripts/stage_parts/stage_look.gd" id="look"]
 [ext_resource type="Material" path="res://materials/stages/floor_01.tres" id="floor"]
 [ext_resource type="Material" path="res://materials/stages/rail_01.tres" id="rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/clock_tower.tscn" id="tower"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/clock_gear.tscn" id="gear"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/winding_key.tscn" id="key"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/gear_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/sky_engine.tscn" id="engine"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/clockwork_isles.tscn" id="isles"]
 
 [node name="Stage01" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue", "time_attack_dialogue")]
 script = ExtResource("1_level")
@@ -63,6 +69,8 @@ target = NodePath("../Ball")
 tilt_controller = NodePath("../TiltController")
 
 [node name="StartSequence" parent="." instance=ExtResource("70_start")]
+start_distance = 40.0
+start_height = 20.0
 
 [node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
 
@@ -247,3 +255,85 @@ length = 3.5
 [node name="GoalFrontFar" parent="Stage" instance=ExtResource("12_rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.8027, 1.3917, -28.5)
 length = 3.5
+
+[node name="ClockTower" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -11.5)
+width = 8.0
+height = 13.0
+depth = 5.0
+
+[node name="BigGear" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 10, 3, -16.6)
+radius = 5.6
+teeth = 18
+degrees_per_second = 10.0
+
+[node name="SmallGear" parent="Stage" instance=ExtResource("gear")]
+transform = Transform3D(0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.766, 22.2, 1.5, -6.2)
+radius = 4.2
+teeth = 14
+degrees_per_second = -11.5
+
+[node name="StartLampA" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 0, 6.1)
+
+[node name="StartLampB" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0, 6.1)
+
+[node name="StartLampC" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 0, -6.1)
+
+[node name="StartLampD" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0, -6.1)
+
+[node name="CornerLampA" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 0, -19.9)
+
+[node name="CornerLampB" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 0, -32.1)
+
+[node name="CornerLampC" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0, -32.1)
+
+[node name="CornerLampD" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0, -19.9)
+
+[node name="GoalLampA" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.8, 1.3917, -19.9)
+
+[node name="GoalLampB" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.8, 1.3917, -32.1)
+
+[node name="GoalLampC" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 1.3917, -32.1)
+
+[node name="GoalLampD" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 1.3917, -19.9)
+
+[node name="StartEngine" parent="Stage" instance=ExtResource("engine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+size = 5.0
+
+[node name="CornerEngine" parent="Stage" instance=ExtResource("engine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, -26)
+size = 5.0
+degrees_per_second = -200.0
+
+[node name="GoalEngine" parent="Stage" instance=ExtResource("engine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.9, 0.3917, -26)
+size = 5.0
+
+[node name="StartKey" parent="Stage" instance=ExtResource("key")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6, -0.5, 0)
+size = 3.2
+
+[node name="CornerKey" parent="Stage" instance=ExtResource("key")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.5, -32)
+size = 3.2
+
+[node name="GoalKey" parent="Stage" instance=ExtResource("key")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.9, 0.8917, -32)
+size = 3.2
+
+[node name="Isles" parent="." instance=ExtResource("isles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -12)

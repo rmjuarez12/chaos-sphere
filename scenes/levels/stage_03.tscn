@@ -13,7 +13,6 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/guard_rail.tscn" id="12_rail"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/narrow_bridge.tscn" id="14_bridge"]
 [ext_resource type="PackedScene" path="res://scenes/items/coin.tscn" id="15_coin"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="16_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/bumper.tscn" id="43_bumper"]
 [ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="44_star_shard"]
 [ext_resource type="PackedScene" path="res://scenes/platforms/seesaw.tscn" id="45_seesaw"]
@@ -29,7 +28,7 @@
 [ext_resource type="Material" path="res://materials/stages/floor_03.tres" id="floor"]
 [ext_resource type="Material" path="res://materials/stages/rail_03.tres" id="rail"]
 
-[node name="Stage03" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue")]
+[node name="Stage03" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer")]
 script = ExtResource("1_level")
 ball = NodePath("Ball")
 tilt_controller = NodePath("TiltController")
@@ -41,7 +40,6 @@ goal_sequence = NodePath("GoalSequence")
 results_screen = NodePath("ResultsScreen")
 game_over_menu = NodePath("GameOverMenu")
 level_timer = NodePath("LevelTimer")
-intro_dialogue = NodePath("IntroDialogue")
 s_rank_time = 24.0
 stage_id = "stage_03"
 next_level_path = "res://scenes/levels/stage_04.tscn"
@@ -77,11 +75,6 @@ time_limit = 40.0
 [node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
 level = NodePath("..")
 level_timer = NodePath("../LevelTimer")
-
-[node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "The Star Shard"
-pages = PackedStringArray("Rumor has it a [color=#7ab8ff]Star Shard[/color] is hiding in every stage from here on. You don't need it to open the portal, but it can yield rewards in the long run. It only counts if you carry it to the goal in [color=#7ab8ff]one go[/color], so fall off and back it flies! Now quit reading and floor it!")
-close_text = "Floor It!"
 
 [node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
 

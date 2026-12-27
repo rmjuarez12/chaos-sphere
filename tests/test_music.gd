@@ -34,6 +34,7 @@ func _initialize() -> void:
 
 	# 3. Quieter while paused.
 	var level := current_scene as Level
+	level.intro_dialogue = null
 	level.start_sequence.skip()
 	await _until(func() -> bool: return level.state == Level.State.PLAYING)
 	var menu: PauseMenu = level.get_node("PauseMenu")
