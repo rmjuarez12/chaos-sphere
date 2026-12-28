@@ -3,14 +3,24 @@ extends SceneTree
 ## the other side. A bot clears it three times without falling out: down the
 ## chute, carrying the shard, and as fast as it dares in Time Attack, where
 ## there are no coins to follow. Also checks that a fall from the climb only
-## costs a level.
+## costs a level, that the shard can't be seen from the way, and that Pip can't
+## fly past half of the stage.
 ## Run: godot --headless --path . --script res://tests/test_ice_03.gd
-## Add "-- chute", "-- shard" or "-- time" to play just one of them.
+## Add "-- chute", "-- shard", "-- time", "-- falls", "-- hidden", "-- fly_climb",
+## "-- fly_high", "-- fly_summit" or "-- fly_drop" to run just one of them.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/ice_03.tscn"
 ## How fast it takes the icy ramps.
 const RUN_UP_SPEED: float = 10.0
+
+## Where Pip takes off, near the edges of these floors.
+const FLY_FROM: Dictionary[String, Array] = {
+	"fly_climb": [["StartPad", Vector3(3.0, 0.0, -1.0)], ["FirstPad", Vector3(5.0, 0.0, -1.0)]],
+	"fly_high": [["LandingOne", Vector3(2.0, 0.0, -1.0)], ["LandingTwo", Vector3(2.0, 0.0, -1.0)], ["HighPad", Vector3(0.0, 0.0, -1.0)]],
+	"fly_summit": [["Summit", Vector3(-4.0, 0.0, -1.0)], ["Summit", Vector3(4.0, 0.0, -1.0)]],
+	"fly_drop": [["DropPad", Vector3(0.0, 0.0, -1.0)]],
+}
 
 enum Way { CHUTE, SHARD, TIME_ATTACK }
 
@@ -26,10 +36,15 @@ func _initialize() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var names: Array[String] = ["chute", "shard", "time"]
 	var chosen: Array[String] = names.filter(func(n: String) -> bool: return only.has(n))
-	for way: String in names if chosen.is_empty() else chosen:
+	for way: String in names if only.is_empty() else chosen:
 		await _play(names.find(way) as Way)
-	if chosen.is_empty():
+	if only.is_empty() or only.has("falls"):
 		await _test_falls()
+	if only.is_empty() or only.has("hidden"):
+		await _test_hidden()
+	for part: String in FLY_FROM:
+		if only.is_empty() or only.has(part):
+			await _test_flying(FLY_FROM[part])
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -191,11 +206,34 @@ func _take_secret_way(with_shard: bool) -> void:
 	await _bot.go(_at("SecretIce", Vector3(0.0, 0.0, -3.0)))
 	await _bot.wait_at(_at("SecretIce", Vector3.ZERO), _is_below.bind(_at("ShardLedge", Vector3.UP * 2.0).y))
 	if with_shard:
-		await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
-		_check(_level.shard_held, "thin ice leads to the shard")
+		await _visit_cave()
 	await _bot.go(_at("Shortcut", Vector3(0.0, 0.0, -1.0)))
 	await _through(_at("Shortcut", Vector3(0.0, 0.0, 8.0)))
 	await _bot.go(_at("Shortcut", Vector3(0.0, 0.0, 12.5)))
+
+
+## Behind the waterfall, over thin ice to the shard and back again.
+func _visit_cave() -> void:
+	var normal_speed: float = _bot.speed
+	await _bot.go(_at("CavePath", Vector3(0.0, 0.0, -15.8)))
+	_bot.speed = 6.0
+	for ice: String in ["CaveIceA", "CaveIceB", "CaveIceC", "CaveIceD"]:
+		await _through(_at(ice, Vector3(0.0, 0.0, 0.7 if ice in ["CaveIceB", "CaveIceD"] else -0.7)))
+	await _bot.go(_at("CaveRest", Vector3(-2.5, 0.0, 0.0)))
+	for ice: String in ["CaveIceE", "CaveIceF"]:
+		await _through(_at(ice, Vector3(0.0, 0.0, 0.7 if ice == "CaveIceE" else -0.7)))
+	await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
+	_check(_level.shard_held, "the cave behind the waterfall leads to the shard")
+	await _bot.go(_at("ShardPad", Vector3(-1.5, 0.0, 0.0)))
+	for ice: String in ["CaveIceF", "CaveIceE"]:
+		await _through(_at(ice, Vector3(0.0, 0.0, 0.7 if ice == "CaveIceE" else -0.7)))
+	await _bot.go(_at("CaveRest", Vector3(-2.5, 0.0, 0.0)))
+	for ice: String in ["CaveIceD", "CaveIceC", "CaveIceB", "CaveIceA"]:
+		await _through(_at(ice, Vector3(0.0, 0.0, 0.7 if ice in ["CaveIceB", "CaveIceD"] else -0.7)))
+	await _bot.go(_at("CavePath", Vector3(0.0, 0.0, -15.0)))
+	_bot.speed = normal_speed
+	await _bot.go(_at("ShardLedge", Vector3(0.0, 0.0, -8.0)))
+	_note("back from the cave")
 
 
 func _finish(way: Way) -> void:
@@ -212,9 +250,14 @@ func _finish(way: Way) -> void:
 	await _bot.go(_at("LastStop", Vector3(0.0, 0.0, 1.5)))
 	await _through(_at("LastIceA", Vector3(0.9, 0.0, 0.0)))
 	await _collect(11, _at("LastIceB", Vector3(-0.9, 0.0, 0.0)))
-	await _collect(12, _at("LastIceC", Vector3(0.9, 0.0, 0.0)))
+	await _through(_at("LastIceC", Vector3(0.9, 0.0, 0.0)))
 	await _through(_at("LastIceD", Vector3(-0.9, 0.0, 0.0)))
 	await _through(_at("LastIceE", Vector3(0.9, 0.0, 0.0)))
+	await _bot.go(_at("ShipStop", Vector3(0.0, 0.0, 2.5)))
+	await _through(_at("LastIceF", Vector3(0.7, 0.0, 0.0)))
+	await _collect(12, _at("LastIceG", Vector3(-0.7, 0.0, 0.0)))
+	await _through(_at("LastIceH", Vector3(0.7, 0.0, 0.0)))
+	await _through(_at("LastIceI", Vector3(-0.7, 0.0, 0.0)))
 	await _bot.go((_level.get_node("Goal") as Node3D).global_position + Vector3(0.0, 0.0, 1.0))
 
 
@@ -236,7 +279,75 @@ func _test_falls() -> void:
 	await _leave_pool()
 	_bot.release()
 	_check(_level.ball.global_position.y > 0.5, "the ramp leads out of the pool")
+	await _test_water()
 	await _close()
+
+
+## From all over the way, with the camera's height above the floor.
+func _test_hidden() -> void:
+	await _open(false)
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	for spot: Array in [["StartPad", Vector3(0.0, 0.0, -4.0)], ["FirstPad", Vector3(0.0, 0.0, -5.0)], ["LandingOne", Vector3(0.0, 0.0, -5.0)],
+			["MidPad", Vector3(0.0, 0.0, -5.0)], ["CatchLedge", Vector3(0.0, 0.0, -2.0)], ["LandingTwo", Vector3(0.0, 0.0, -5.0)], ["HighPad", Vector3(0.0, 0.0, -2.0)],
+			["Summit", Vector3(-4.0, 0.0, -4.5)], ["Summit", Vector3(4.0, 0.0, -4.5)], ["SecretIce", Vector3.ZERO], ["ShardLedge", Vector3(0.0, 0.0, -2.0)],
+			["DropPad", Vector3(0.0, 0.0, -4.0)], ["LowPad", Vector3(0.0, 0.0, -4.0)], ["LastStop", Vector3(0.0, 0.0, 2.0)], ["GoalPad", Vector3(0.0, 0.0, 5.0)]]:
+		for height: float in [0.5, 2.7]:
+			var sight := PhysicsRayQueryParameters3D.create(_at(spot[0], (spot[1] as Vector3) + Vector3.UP * height), shard, StagePiece.STAGE_LAYER)
+			_check(not _level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty(), "no shard to be seen from %s" % spot[0])
+	_bot.release()
+	await _close()
+
+
+## Pip can neither fly past the ship nor find a place to rest on it.
+func _test_flying(take_offs: Array) -> void:
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "pip"
+	await _open(true)
+	var goals: Array[Vector3] = [_at("LastStop", Vector3(0.0, 0.0, 2.0)), _at("ShipStop", Vector3(0.0, 0.0, 2.5)), _at("GoalPad", Vector3(-3.0, 0.0, 5.0)),
+		_at("GoalPad", Vector3(3.0, 0.0, 5.0)), Vector3(18.0, 0.0, 37.0), Vector3(30.0, 0.0, 36.0), Vector3(52.0, 0.0, 37.0)]
+	for take_off: Array in take_offs:
+		var from: Vector3 = _at(take_off[0], take_off[1])
+		var is_far: bool = false
+		for to: Vector3 in goals:
+			for delay: float in [0.0, 0.3]:
+				var landed: Vector3 = await _bot.fly(from, to, delay)
+				if landed == Vector3.INF or landed.z < 23.0:
+					continue
+				var rest: Vector3 = await _roll_on()
+				print("       from %s to %s: at %s, then at %s" % [take_off[0], to, landed, rest])
+				is_far = is_far or rest.y > -2.5
+		_check(not is_far, "Pip can't fly past the ship from %s" % take_off[0])
+	progress.selected_character = chosen
+	_bot.release()
+	await _close()
+
+
+## Where he is by the time that he could fly again, if he heads for the goal.
+func _roll_on() -> Vector3:
+	var lowest: Vector3 = _level.ball.global_position
+	for _i in 150:
+		_level.ball.set_gravity_direction(Vector3.DOWN.rotated(Vector3.RIGHT, -deg_to_rad(23.0)))
+		await physics_frame
+		if _level.ball.global_position.y < lowest.y:
+			lowest = _level.ball.global_position
+	return lowest
+
+
+## Beside the way there is only water: the ball goes under, and comes back.
+## Three times at most: a fourth fall would be the end of its HP.
+func _test_water() -> void:
+	var surface: float = (_level.get_node("Camp/Lake") as LavaPool).global_position.y
+	for spot: Vector3 in [Vector3(20.0, 0.0, 5.0), _at("LastIceG", Vector3(5.0, 0.0, 0.0)), _at("CaveIceB", Vector3(0.0, 0.0, 3.0))]:
+		var respawns: int = _respawns
+		_level.ball.reset_to(Transform3D(Basis.IDENTITY, Vector3(spot.x, surface + 4.0, spot.z)))
+		await _level.ball.teleported
+		await _wait_until(func() -> bool: return _level.state == Level.State.FALLEN, 200)
+		var is_at_surface: bool = absf(_level.ball.global_position.y - surface) < 1.0
+		await _wait_until(func() -> bool: return _level.ball.global_position.y < surface - _level.ball.ball_radius, 90)
+		_check(is_at_surface and _level.ball.global_position.y < surface - _level.ball.ball_radius, "the ball splashes in at %s and sinks" % spot)
+		await _wait_until(func() -> bool: return _respawns > respawns and _level.state == Level.State.PLAYING, 600)
+		_check(_respawns > respawns and _level.state == Level.State.PLAYING, "and comes back")
 
 
 ## Full tilt from the foot of a ramp, without a run-up.
