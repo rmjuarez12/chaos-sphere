@@ -13,7 +13,7 @@ const PASSABLE: PackedStringArray = [
 	# To be picked up.
 	"coin.tscn:", "health_item.tscn:", "star_shard.tscn:",
 	# Too thin and too high up to matter.
-	"camp_flag.tscn:Cloth", "cable_car.tscn:Cable",
+	"camp_flag.tscn:Cloth", "castle_banner.tscn:Cloth", "windsock.tscn:Sock", "cable_car.tscn:Cable",
 	"swinging_log.tscn:Log/Ropes",
 	# Lines to cross, and light.
 	"goal.tscn:Ribbon", "checkpoint.tscn:Line",

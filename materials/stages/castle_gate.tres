@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/castle_window.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/inner_color = Color(0.07, 0.11, 0.3, 1)
+shader_parameter/bar_color = Color(0.5, 0.64, 0.86, 1)
+shader_parameter/glow = 0.0
+shader_parameter/frame_width = 0.45
+shader_parameter/bar_distance = 1.0
+shader_parameter/bar_width = 0.1
