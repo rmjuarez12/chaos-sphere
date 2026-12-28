@@ -38,7 +38,7 @@ func _hull(corners: PackedVector3Array, material: Material) -> void:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_smooth_group(-1)
 	for face: Array in [[0, 1, 5, 4], [3, 2, 6, 7], [2, 0, 4, 6], [1, 3, 7, 5], [4, 5, 7, 6], [2, 3, 1, 0]]:
-		for index: int in [0, 1, 2, 0, 2, 3]:
+		for index: int in [0, 2, 1, 0, 3, 2]:  # clockwise from outside, or it is see-through
 			surface.add_vertex(corners[face[index]])
 	surface.generate_normals()
 	surface.set_material(material)
