@@ -36,6 +36,20 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/items/health_item.tscn" id="60_health_item"]
 [ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/great_anvil.tscn" id="great_anvil"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/wall_furnace.tscn" id="wall_furnace"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/forge_bellows.tscn" id="forge_bellows"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/casting_mould.tscn" id="casting_mould"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/forge_arms.tscn" id="forge_arms"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/forge_chain.tscn" id="forge_chain"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/mine_lantern.tscn" id="mine_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/anvil.tscn" id="anvil"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/brazier.tscn" id="brazier"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/forge_crane.tscn" id="forge_crane"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/basalt_isle.tscn" id="basalt_isle"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/ore_cart.tscn" id="ore_cart"]
+[ext_resource type="Material" path="res://materials/stages/forge_brick.tres" id="forge_brick"]
+[ext_resource type="Material" path="res://materials/stages/forge_bronze.tres" id="forge_bronze"]
 
 [node name="TheChimney" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue")]
 script = ExtResource("1_level")
@@ -80,7 +94,7 @@ circle_degrees = 60.0
 [node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
-time_limit = 240.0
+time_limit = 280.0
 
 [node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
 level = NodePath("..")
@@ -88,7 +102,7 @@ level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "Up the Chimney!"
-pages = PackedStringArray("It goes all the way up to the crater! See those rocks on top of the lava? The lava [color=#ffd94d]lifts[/color] them up and lets them down again. Hop on when they're low and ride! The rock is safe, but the [color=#ff9a3d]column[/color] under it burns. And if a lift goes down instead of up... aren't you curious?")
+pages = PackedStringArray("It goes all the way up to the crater! See those rocks on top of the lava? The lava [color=#ffd94d]lifts[/color] them up and lets them down again. Hop on when they're low and ride! The rock is safe, but the [color=#ff9a3d]column[/color] under it burns. And if you find a [color=#8fd3ff]furnace[/color] whose fire went out... aren't you curious?")
 close_text = "Going up!"
 
 [node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
@@ -169,7 +183,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 60.8, -1.6)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 52.85, 2.8)
 
 [node name="StarShard" parent="." instance=ExtResource("shard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.05, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9, 33.05, -11.5)
 
 [node name="CraterWall" parent="." instance=ExtResource("crater")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
@@ -188,10 +202,6 @@ size = Vector2(420, 420)
 
 [node name="MountainLeft" parent="Stage" instance=ExtResource("rockblock")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, -4, 0)
-size = Vector3(14, 65, 30)
-
-[node name="MountainRight" parent="Stage" instance=ExtResource("rockblock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -4, 0)
 size = Vector3(14, 65, 30)
 
 [node name="MountainFar" parent="Stage" instance=ExtResource("rockblock")]
@@ -231,10 +241,6 @@ length = 12
 [node name="Magma" parent="Stage" instance=ExtResource("lava")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
 size = Vector2(24, 24)
-
-[node name="Column" parent="Stage" instance=ExtResource("rockblock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -3, 3.2)
-size = Vector3(4, 24.5, 2.4)
 
 [node name="LiftA" parent="Stage" instance=ExtResource("lift")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 5.45)
@@ -317,24 +323,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.2, 16, 9.4)
 rise = 8
 carry = 8.2
 
-[node name="LiftS" parent="Stage" instance=ExtResource("lift")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -3.9)
-size = Vector2(4, 4)
-rise = 8
-cycle_duration = 6.4
-pause_duration = 1.2
-
-[node name="Islet" parent="Stage" instance=ExtResource("14_bridge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
-length = 3.8
-width = 8
-thickness = 2
-
-[node name="JetS" parent="Stage" instance=ExtResource("jet")]
-transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 0.9, 0.75, 1.95)
-length = 3.6
-radius = 0.75
-
 [node name="SlabB" parent="Stage" instance=ExtResource("rockblock")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21.5, -2.75)
 size = Vector3(24, 2, 18.5)
@@ -366,14 +354,17 @@ length = 7.8
 [node name="PierLeft" parent="Stage" instance=ExtResource("rockblock")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 24, 0)
 size = Vector3(4.4, 13, 2.8)
+surface_material = ExtResource("forge_brick")
 
 [node name="PierRight" parent="Stage" instance=ExtResource("rockblock")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 24, 0)
 size = Vector3(4.4, 13, 2.8)
+surface_material = ExtResource("forge_brick")
 
 [node name="Overhang" parent="Stage" instance=ExtResource("rockblock")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
 size = Vector3(15.2, 7, 2.8)
+surface_material = ExtResource("forge_brick")
 
 [node name="FireWheel" parent="Stage" instance=ExtResource("wheel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0)
@@ -417,8 +408,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 37, -9.2)
 size = Vector3(16.2, 1.2, 5.6)
 
 [node name="HoleCurb" parent="Stage" instance=ExtResource("rockblock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 37, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 37, -6.02)
 size = Vector3(7.8, 3.5, 0.8)
+surface_material = ExtResource("forge_brick")
 
 [node name="Basin" parent="Stage" instance=ExtResource("lava")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 39.4, 3)
@@ -471,7 +463,7 @@ radius = 1.2
 start_time = 1.9
 
 [node name="LiftG" parent="Stage" instance=ExtResource("lift")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 52, 5.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.02, 52, 5.8)
 size = Vector2(4, 3.6)
 rise = 4
 cycle_duration = 4.7
@@ -479,7 +471,7 @@ pause_duration = 0.75
 depth = 13.6
 
 [node name="LiftH" parent="Stage" instance=ExtResource("lift")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 56, 2.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.02, 56, 2.1)
 size = Vector2(4, 3.6)
 rise = 4
 cycle_duration = 4.7
@@ -517,3 +509,301 @@ length = 12
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 60, -5.9)
 degrees_per_second = -48
 flame_length = 5
+
+[node name="City" type="Node3D" parent="."]
+
+[node name="GreatAnvil" parent="City" instance=ExtResource("great_anvil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, -0.6, 0.2)
+ceiling = 22.1
+
+[node name="MountainRight" parent="Stage" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -4, 0)
+size = Vector3(14, 26, 30)
+
+[node name="MountainRightTop" parent="Stage" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 38.5, 0)
+size = Vector3(14, 22.5, 30)
+
+[node name="MountainRightNear" parent="Stage" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 22, 7)
+size = Vector3(14, 16.5, 16)
+
+[node name="MountainRightFar" parent="Stage" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 22, -14.25)
+size = Vector3(14, 16.5, 1.5)
+
+[node name="FurnaceWest" parent="Stage" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 22, -9.6)
+size = Vector3(1.5, 16.5, 7.8)
+
+[node name="FurnaceWestNear" parent="Stage" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 22, -1.55)
+size = Vector3(1.5, 16.5, 1.1)
+
+[node name="FurnaceOver" parent="Stage" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 28, -3.9)
+size = Vector3(1.5, 10.5, 3.6)
+
+[node name="FurnaceEast" parent="Stage" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.4, 22, -7.25)
+size = Vector3(1.2, 16.5, 12.5)
+surface_material = ExtResource("forge_brick")
+
+[node name="FurnaceBaffle" parent="Stage" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.2, 22, -7)
+size = Vector3(7.4, 16.5, 0.8)
+surface_material = ExtResource("forge_brick")
+
+[node name="FurnaceLava" parent="Stage" instance=ExtResource("lava")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.15, 23, -7.25)
+size = Vector2(11.3, 12.5)
+depth = 0.95
+
+[node name="ColdFurnace" parent="City" instance=ExtResource("wall_furnace")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 24, -3.9)
+width = 3.6
+height = 4.0
+is_lit = false
+
+[node name="DoorStep" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 24, -3.9)
+length = 5.2
+width = 3.56
+thickness = 1.6
+
+[node name="LiftS" parent="Stage" instance=ExtResource("lift")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, 24, -3.9)
+size = Vector2(4, 3.6)
+rise = 8
+cycle_duration = 6.4
+pause_duration = 1.0
+depth = 1.6
+
+[node name="LedgeS" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.1, 32, -2.1)
+length = 11.2
+width = 3.4
+thickness = 1.2
+
+[node name="JetS" parent="Stage" instance=ExtResource("jet")]
+transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 24.8, 32.75, -7.4)
+length = 3.4
+radius = 0.75
+
+[node name="LiftT" parent="Stage" instance=ExtResource("lift")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.2, 24, -11.5)
+size = Vector2(4, 3.4)
+rise = 8
+cycle_duration = 6.4
+pause_duration = 1.2
+depth = 1.6
+
+[node name="ShardPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.1, 32, -11.5)
+length = 3.6
+width = 3.4
+thickness = 1.2
+
+[node name="DoorPillarL" parent="City" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, -4, 15.89)
+size = Vector3(2.2, 13.3, 1.82)
+surface_material = ExtResource("forge_brick")
+
+[node name="DoorPillarR" parent="City" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, -4, 15.89)
+size = Vector3(2.2, 13.3, 1.82)
+surface_material = ExtResource("forge_brick")
+
+[node name="DoorBeam" parent="City" instance=ExtResource("rockblock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.3, 16.04)
+size = Vector3(15.6, 1.2, 2.12)
+surface_material = ExtResource("forge_bronze")
+
+[node name="ForgeArms1" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.5, 15)
+height = 9.0
+
+[node name="WallFurnace2" parent="City" instance=ExtResource("wall_furnace")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, -1.2, 15)
+width = 6.0
+height = 7.5
+
+[node name="WallFurnace3" parent="City" instance=ExtResource("wall_furnace")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, -1.2, 15)
+width = 6.0
+height = 7.5
+
+[node name="BasaltIsle1" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, -0.8, 23.5)
+radius = 5.4
+depth = 7.2
+
+[node name="BasaltIsle2" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, -0.8, 23.5)
+radius = 5.4
+depth = 7.2
+
+[node name="ForgeBellows1" parent="City" instance=ExtResource("forge_bellows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.5, -0.85, 21.4)
+length = 4.4
+
+[node name="ForgeCrane1" parent="City" instance=ExtResource("forge_crane")]
+transform = Transform3D(0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, 0.28735, -17, -0.85, 25.2)
+height = 8.0
+reach = 4.0
+
+[node name="Anvil1" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(0.95783, 0, -0.28735, 0, 1, 0, 0.28735, 0, 0.95783, 12.4, -0.85, 25.2)
+
+[node name="CastingMould1" parent="City" instance=ExtResource("casting_mould")]
+transform = Transform3D(0.89443, 0, 0.44721, 0, 1, 0, -0.44721, 0, 0.89443, 15.6, -0.85, 22)
+length = 3.6
+
+[node name="CastingMould2" parent="City" instance=ExtResource("casting_mould")]
+transform = Transform3D(0.89443, 0, 0.44721, 0, 1, 0, -0.44721, 0, 0.89443, 17, -0.85, 25.6)
+length = 3.0
+
+[node name="WallFurnace4" parent="City" instance=ExtResource("wall_furnace")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 8, -12)
+width = 3.6
+height = 4.2
+
+[node name="ForgeArms2" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.98, 20, 5.5)
+height = 2.6
+
+[node name="ForgeArms3" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.98, 13.6, -0.4)
+height = 3.4
+
+[node name="ForgeChain1" parent="City" instance=ExtResource("forge_chain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 21.5, 2.5)
+length = 5.0
+
+[node name="ForgeChain2" parent="City" instance=ExtResource("forge_chain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 21.5, -3)
+length = 6.6
+
+[node name="ForgeChain3" parent="City" instance=ExtResource("forge_chain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 21.5, 2.8)
+length = 5.4
+
+[node name="MineLantern1" parent="City" instance=ExtResource("mine_lantern")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.98, 11.4, 6)
+
+[node name="MineLantern2" parent="City" instance=ExtResource("mine_lantern")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.98, 18.8, -6.4)
+
+[node name="MineLantern3" parent="City" instance=ExtResource("mine_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 11.6, -11.98)
+
+[node name="WallFurnace5" parent="City" instance=ExtResource("wall_furnace")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 24, 4.6)
+width = 3.6
+height = 4.0
+
+[node name="WallFurnace6" parent="City" instance=ExtResource("wall_furnace")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 24, 4)
+width = 3.6
+height = 4.0
+
+[node name="WallFurnace7" parent="City" instance=ExtResource("wall_furnace")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 24, -12)
+width = 3.6
+height = 4.0
+
+[node name="ForgeBellows2" parent="City" instance=ExtResource("forge_bellows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10.4, 24, 10.4)
+length = 2.4
+
+[node name="CastingMould3" parent="City" instance=ExtResource("casting_mould")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.4, 24, 10.95)
+length = 3.0
+
+[node name="ForgeArms4" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 29.4, 1.4)
+height = 3.4
+
+[node name="ForgeArms5" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 29.4, 1.4)
+height = 3.4
+
+[node name="ForgeArms6" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 33.5, 1.4)
+height = 5.0
+
+[node name="ForgeArms7" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 28, -11.98)
+height = 3.0
+
+[node name="ForgeChain4" parent="City" instance=ExtResource("forge_chain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 37, 7.6)
+length = 6.0
+
+[node name="ForgeChain5" parent="City" instance=ExtResource("forge_chain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 37, 10.4)
+length = 4.4
+
+[node name="MineLantern4" parent="City" instance=ExtResource("mine_lantern")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.98, 27.6, -5.4)
+
+[node name="ForgeArms8" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 34.7, -11.98)
+height = 2.4
+
+[node name="ForgeArms9" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 34.7, -11.98)
+height = 2.4
+
+[node name="ForgeArms10" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 34.7, -11.98)
+height = 2.4
+
+[node name="MineLantern5" parent="City" instance=ExtResource("mine_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 35, -11.98)
+
+[node name="WallFurnace8" parent="City" instance=ExtResource("wall_furnace")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 40, -12)
+width = 3.6
+height = 4.0
+
+[node name="ForgeArms11" parent="City" instance=ExtResource("forge_arms")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 48, -11.98)
+height = 4.0
+
+[node name="ForgeChain6" parent="City" instance=ExtResource("forge_chain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 57.5, -8.6)
+length = 7.0
+
+[node name="ForgeChain7" parent="City" instance=ExtResource("forge_chain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 57.5, -8.8)
+length = 9.0
+
+[node name="ForgeChain8" parent="City" instance=ExtResource("forge_chain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 57.5, -2.2)
+length = 5.0
+
+[node name="MineLantern6" parent="City" instance=ExtResource("mine_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 43.6, -11.98)
+
+[node name="MineLantern7" parent="City" instance=ExtResource("mine_lantern")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.98, 55.4, 8.6)
+
+[node name="Anvil2" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(0.85749, 0, 0.5145, 0, 1, 0, -0.5145, 0, 0.85749, 15.4, 61, -6)
+height = 3.4
+
+[node name="ForgeCrane2" parent="City" instance=ExtResource("forge_crane")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.5, 61, 3)
+height = 9.0
+reach = 4.5
+
+[node name="ForgeBellows3" parent="City" instance=ExtResource("forge_bellows")]
+transform = Transform3D(0.35112, 0, -0.93633, 0, 1, 0, 0.93633, 0, 0.35112, 16.5, 61, 0.5)
+length = 4.0
+
+[node name="Brazier1" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 61, -9.5)
+
+[node name="Brazier2" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 61, -11)
