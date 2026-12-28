@@ -5,12 +5,21 @@ extends SceneTree
 ## from the checkpoint, like a player, but not run out of HP. Also checks the
 ## opening scene, the music, and that waiting around gets the ball caught.
 ## Run: godot --headless --path . --script res://tests/test_ice_05.gd
-## Add "-- main", "-- shard" or "-- time" to play just one of them, "-- chase"
-## for the rest.
+## Also that the shard can't be seen from the way, and that Pip can't fly across
+## the bends.
+## Add "-- main", "-- shard" or "-- time" to play just one of them, or "-- chase",
+## "-- hidden", "-- fly_escape", "-- fly_slide" or "-- fly_calm" for the rest.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/ice_05.tscn"
 const MOST_FALLS: int = 2
+
+## Where Pip takes off, and the floors past the bend that he must not reach.
+const FLY_FROM: Dictionary[String, Array] = {
+	"fly_escape": [["JumpOne", ["BendOneEnd", "RunThree", "RunFour"]], ["LandOne", ["RunFour", "BigRun"]]],
+	"fly_slide": [["RunFour", ["BendTwoOut", "BendTwoEnd", "LastSlide", "Kicker", "Haven", "CornerOne"]], ["BendOneEnd", ["BendTwoOut", "BendTwoEnd", "LastSlide"]]],
+	"fly_calm": [["Overlook", ["Ridge", "Shelf", "ShelfEnd"]], ["CornerTwo", ["NeedleEnd", "LastFoot"]], ["FootThree", ["GoalPad"]]],
+}
 
 enum Way { MAIN, SHARD, TIME_ATTACK }
 
@@ -22,12 +31,17 @@ const FIRST_LEG: Array[Array] = [
 	["IceField", 1.0, 14.0, 3.5], ["ThinBA", 0.5, 0.0, 3.5], ["ThinBB", 0.0, 0.0, 3.5], ["ThinBC", 0.0, 0.0, 4.0],
 	["Overlook", 0.0, 7.0, 4.0], ["RestTwo", 0.0, 4.0, 4.0], ["RestTwo", 0.0, 10.0, 0.0]]
 const RIDGE: Array[Array] = [["CornerTwo", 0.0, 6.0, 0.0], ["Ridge", 0.0, 13.0, 4.0], ["Ridge", 0.0, 22.0, 4.0]]
-const LEDGE: Array[Array] = [
-	["CornerTwo", 0.0, 3.0, 0.0], ["CornerTwo", -4.5, 1.1, 0.0], ["ShardLedge", 0.0, 10.0, 2.5], ["ShardLedge", 0.0, 20.0, 2.5], ["ShardLedge", 0.0, 25.0, 3.0],
-	["Shelf", -1.5, 2.0, 0.0], ["Shelf", 0.0, 1.0, 0.0], ["Ridge", 0.0, 13.0, 0.0], ["Ridge", 0.0, 22.0, 4.0]]
+## Down into the crevasse below the shelf, and back up.
+const CREVASSE: Array[Array] = [
+	["FootThree", 3.0, 2.0, 0.0], ["CaveCorner", 0.0, 2.2, 0.0], ["CaveRamp", 0.0, 5.0, 3.0], ["CaveTurn", 0.0, 2.3, 0.0],
+	["ThinDA", 0.0, 0.0, 4.0], ["ThinDB", 0.0, 0.0, 4.0], ["CrevasseFloor", 0.0, 1.5, 0.0], ["CrevasseFloor", 0.0, 7.8, 0.0], ["CrevasseFloor", 0.0, 2.5, 0.0],
+	["ThinDB", 0.0, 0.0, 4.0], ["ThinDA", 0.0, 0.0, 4.0], ["CaveTurn", 0.0, 2.3, 0.0], ["CaveRamp", 0.0, 4.0, 4.0], ["CaveCorner", 0.0, 2.2, 0.0],
+	["FootThree", 3.0, 2.0, 0.0]]
 const SECOND_LEG: Array[Array] = [
 	["Shelf", -1.5, 3.5, 0.0], ["Shelf", -4.6, 7.0, 0.0], ["Shelf", 0.0, 7.0, 0.0], ["Shelf", 4.6, 9.0, 0.0],
 	["Shelf", 1.0, 11.0, 0.0], ["Shelf", 1.2, 14.0, 0.0], ["ShelfEnd", 0.0, 2.0, 0.0], ["ShelfEnd", 0.0, 7.0, 4.0],
+	["FootThree", 0.0, 5.0, 0.0]]
+const LAST_LEG: Array[Array] = [
 	["FootThree", 0.0, 5.0, 0.0], ["ThinCA", 0.2, 0.0, 4.0], ["ThinCB", 0.0, 0.0, 4.0], ["ThinCC", 0.0, 0.0, 4.0],
 	["ThinCD", -0.6, 0.0, 4.0], ["Needle", 0.0, 2.0, 3.0], ["Needle", 0.0, 8.0, 3.0], ["Needle", 0.0, 14.0, 3.0],
 	["NeedleEnd", 0.0, 7.0, 4.0], ["LastFoot", 0.0, 4.0, 5.0], ["LastFoot", 0.0, 9.0, 8.0], ["LastRun", 0.6, 7.0, 11.0],
@@ -51,14 +65,20 @@ func _initialize() -> void:
 	var names: Array[String] = ["main", "shard", "time"]
 	var chosen: Array[String] = names.filter(func(n: String) -> bool: return only.has(n))
 	var only_chase: bool = only.has("chase")
-	for way: String in ([] if only_chase else names) if chosen.is_empty() else chosen:
+	for way: String in names if only.is_empty() else chosen:
 		# One bad bounce can cost a run here, so it gets a second try.
 		if not await _play(names.find(way) as Way):
 			print("       once more")
 			_check(await _play(names.find(way) as Way), "clears it at the second try")
-	if chosen.is_empty():
+	if only.is_empty() or only_chase:
 		await _test_opening()
 		await _test_chase()
+		await _test_camp()
+	if only.is_empty() or only.has("hidden"):
+		await _test_hidden()
+	for part: String in FLY_FROM:
+		if only.is_empty() or only.has(part):
+			await _test_flying(FLY_FROM[part])
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -86,6 +106,9 @@ func _play(way: Way) -> bool:
 			await _climb_down(way)
 	_bot.release()
 	var has_cleared: bool = _completed == 1 and _level.coins_collected == _level.get_coins_total() and _falls <= MOST_FALLS
+	var timer: LevelTimer = _level.level_timer
+	if way != Way.TIME_ATTACK and _completed > 0:
+		print("       with %.1f s of %.0f s left" % [timer.time_remaining, timer.time_limit])
 	if way == Way.SHARD:
 		has_cleared = has_cleared and _level.is_shard_obtained()
 	print("  %s cleared with %d coins, %d falls, %d damage, at %.1f s" % ["ok  " if has_cleared else "not", _level.coins_collected, _falls, _level.damage_taken, _level.level_timer.elapsed_time])
@@ -142,8 +165,11 @@ func _climb_down(way: Way) -> void:
 	var is_past_first: bool = _level.ball.global_position.y < _at("Overlook", 0.0, 0.0).y - 4.0
 	if not is_past_first:
 		stops.append_array(FIRST_LEG)
-	stops.append_array(LEDGE if way == Way.SHARD and not _level.shard_held else RIDGE)
+	stops.append_array(RIDGE)
 	stops.append_array(SECOND_LEG)
+	if way == Way.SHARD and not _is_shard_taken():
+		stops.append_array(CREVASSE)
+	stops.append_array(LAST_LEG)
 	var falls: int = _falls
 	if falls != _falls_before:
 		_next_stop = 0
@@ -346,3 +372,89 @@ func _check(condition: bool, label: String) -> void:
 	print(("  ok   " if condition else "  FAIL ") + label)
 	if not condition:
 		_failures += 1
+
+
+func _is_shard_taken() -> bool:
+	var shard: Node = _level.get_node_or_null("StarShard")
+	return _level.shard_held or shard == null or shard.is_queued_for_deletion()
+
+
+## The avalanche takes the last camp along, and a respawn puts it back.
+func _test_camp() -> void:
+	print("  -- the camp at the top")
+	await _open(false)
+	var avalanche: Avalanche = _level.get_node("Avalanche")
+	var camp: SweptAway = _level.get_node("LastCamp")
+	var tents: Array[Node3D] = []
+	var homes: Array[Transform3D] = []
+	for thing: Node3D in camp.get_children():
+		if thing.global_position.z > 20.0:
+			tents.append(thing)
+			homes.append(thing.global_transform)
+	_check(tents.size() > 15 and tents.all(func(t: Node3D) -> bool: return t.visible and (t as CollisionObject3D).collision_layer > 0), "%d things stand there" % tents.size())
+	_check(await _wait_until(func() -> bool: return avalanche.front > 62.0, 900), "the avalanche comes through")
+	_check(tents.all(func(t: Node3D) -> bool: return not t.visible and (t as CollisionObject3D).collision_layer == 0), "and takes it all along")
+	_check(await _wait_until(func() -> bool: return _falls == 1, 1800), "(caught)")
+	await _wait_until(func() -> bool: return not avalanche.is_moving, 600)
+	await _wait(3)
+	var are_back: bool = true
+	for i: int in tents.size():
+		are_back = are_back and tents[i].visible and tents[i].global_transform.is_equal_approx(homes[i])
+	_check(are_back, "back in its place for the respawn")
+	await _close()
+
+
+## Neither from the floors before it nor from the ones after it.
+func _test_hidden() -> void:
+	print("  -- the shard's hiding place")
+	await _open(false)
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	for piece: String in ["Haven", "CornerOne", "IceField", "Overlook", "RestTwo", "CornerTwo", "Ridge", "Shelf", "ShelfEnd", "FootThree", "CaveOut", "CaveCorner", "Needle", "NeedleEnd", "LastFoot", "GoalPad"]:
+		var floor_piece: Node3D = _level.get_node("Stage/" + piece)
+		var is_hidden: bool = true
+		for across: float in [-0.4, 0.0, 0.4]:
+			for along: float in [0.1, 0.5, 0.9]:
+				for height: float in [0.5, 3.3]:
+					var from: Vector3 = floor_piece.to_global(Vector3(across * floor_piece.get("width"), height, -along * floor_piece.get("length")))
+					var sight := PhysicsRayQueryParameters3D.create(from, shard, StagePiece.STAGE_LAYER)
+					if _level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+						is_hidden = false
+						print("       seen from %s" % from)
+		_check(is_hidden, "no shard to be seen from %s" % piece)
+	await _close()
+
+
+func _test_flying(routes: Array) -> void:
+	print("  -- Pip")
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "pip"
+	await _open(true)
+	var avalanche: Avalanche = _level.get_node("Avalanche")
+	avalanche.process_mode = Node.PROCESS_MODE_DISABLED
+	var bot := StageBot.new(_level, self)
+	for route: Array in routes:
+		var pad: Node3D = _level.get_node("Stage/" + route[0])
+		var from: Vector3 = pad.to_global(Vector3(0.0, 0.0, -float(pad.get("length")) * 0.5))
+		var reached: PackedStringArray = []
+		for piece: String in route[1]:
+			var target: Node3D = _level.get_node("Stage/" + piece)
+			for share: float in [0.1, 0.5, 0.9]:
+				for start: Vector3 in [from, pad.to_global(Vector3(0.0, 0.0, -float(pad.get("length")) * 0.85))]:
+					var landed: Vector3 = await bot.fly(start, target.to_global(Vector3(0.0, 0.0, -float(target.get("length")) * share)), 0.0, 45.0)
+					if landed != Vector3.INF and _is_above_any(landed, route[1]):
+						reached.append("%s towards %s (%s)" % [landed, piece, start])
+		for place: String in reached:
+			print("       from %s he lands at %s" % [route[0], place])
+		_check(reached.is_empty(), "Pip can't fly from %s to %s" % [route[0], ", ".join(route[1])])
+	progress.selected_character = chosen
+	bot.release()
+	await _close()
+
+
+func _is_above_any(place: Vector3, pieces: Array) -> bool:
+	return pieces.any(func(piece: String) -> bool:
+		var target: Node3D = _level.get_node("Stage/" + piece)
+		var local: Vector3 = target.to_local(place)
+		var length: float = target.get("length")
+		return local.y > -length * 0.35 and local.y < 3.0 and absf(local.x) < float(target.get("width")) * 0.5 + 0.6 and local.z < 0.6 and local.z > -length - 0.6)
