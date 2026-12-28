@@ -131,7 +131,8 @@ func _add_bars() -> void:
 		bars.append_from(upright, 0, Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 0.0)))
 		tips.append_from(tip, 0, Transform3D(Basis.IDENTITY, Vector3(x, (height + tip.height) * 0.5, 0.0)))
 	var crossbar := BoxMesh.new()
-	crossbar.size = Vector3(width, BAR_THICKNESS, BAR_THICKNESS * 1.4)
+	# Its ends lie just inside the outer bars, or they would flicker.
+	crossbar.size = Vector3(width - 0.0004, BAR_THICKNESS, BAR_THICKNESS * 1.4)
 	for share: float in [-0.4, 0.4]:
 		bars.append_from(crossbar, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, height * share, 0.0)))
 	bars.set_material(IRON_MATERIAL)
@@ -151,7 +152,8 @@ func _box_shape() -> BoxShape3D:
 
 func _box_mesh() -> BoxMesh:
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(width, height, BARRIER_THICKNESS)  # thin, so the bars stand out from it
+	# Thin, so the bars stand out from it, and it ends inside the outer ones.
+	mesh.size = Vector3(width - 0.02, height, BARRIER_THICKNESS)
 	mesh.material = _material()
 	return mesh
 

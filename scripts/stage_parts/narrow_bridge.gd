@@ -57,6 +57,22 @@ func _build() -> void:
 		var segment: MeshInstance3D = _add_floor_box(Vector3(width, thickness, segment_length), box_transform)
 		# As if endless: no border where one segment goes over into the next.
 		segment.set_instance_shader_parameter(&"half_size", Vector3(width, thickness, 1000.0) * 0.5)
+		segment.mesh = _create_wedge(segment.mesh as BoxMesh, radius, signf(turn_degrees))
+
+
+## The boxes overlap on the inside of the bend, where their patterns would flicker.
+## What you see is cut to a wedge that ends where the next one starts.
+func _create_wedge(box: BoxMesh, radius: float, turn_sign: float) -> ArrayMesh:
+	var arrays: Array = box.get_mesh_arrays()
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in vertices.size():
+		# Shorter the closer it is to the middle of the circle.
+		vertices[i].z *= maxf(radius - turn_sign * vertices[i].x, 0.0) / (radius + width * 0.5)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	var wedge := ArrayMesh.new()
+	wedge.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	wedge.surface_set_material(0, box.material)
+	return wedge
 
 
 ## Pose on the centre line after travelling `distance` along it.

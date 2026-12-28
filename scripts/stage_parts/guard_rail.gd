@@ -7,6 +7,10 @@ extends StagePiece
 
 const CAP_HEIGHT: float = 0.1
 const CAP_OVERHANG: float = 0.05
+## Drawn this much longer at each end: where two rails meet in a corner, the end of
+## one would lie exactly in the side of the other and flicker. The cap sticks out
+## twice as far. Much more, and the ink outline would draw dashes there.
+const END_OVERLAP: float = 0.0002
 
 @export_range(0.2, 200.0, 0.1, "suffix:m") var length: float = 8.0:
 	set(value):
@@ -37,8 +41,9 @@ const CAP_OVERHANG: float = 0.05
 
 func _build() -> void:
 	_apply_surface()
-	_add_box(Vector3(thickness, height, length),
+	var wall: MeshInstance3D = _add_box(Vector3(thickness, height, length),
 		Transform3D(Basis.IDENTITY, Vector3(0.0, height * 0.5, -length * 0.5)))
+	(wall.mesh as BoxMesh).size.z = length + END_OVERLAP * 2.0
 	_add_cap()
 
 
@@ -46,7 +51,7 @@ func _build() -> void:
 ## the ball still rolls on the rail itself.
 func _add_cap() -> void:
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(thickness + CAP_OVERHANG * 2.0, CAP_HEIGHT, length)
+	mesh.size = Vector3(thickness + CAP_OVERHANG * 2.0, CAP_HEIGHT, length + END_OVERLAP * 4.0)
 	mesh.material = _material()
 	var cap := MeshInstance3D.new()
 	cap.mesh = mesh

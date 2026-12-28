@@ -1,8 +1,11 @@
 extends SceneTree
 ## Headless check for World 2's second stage: snow lies on the ice before
-## corners and in the way uphill, and the stage can be cleared by playing it, with its shard. A simple
-## bot steers with the real tilt inputs through every coin and into the goal.
+## corners and in the way uphill, and the stage can be cleared by playing it, with
+## or without its shard. A simple bot steers with the real tilt inputs through every
+## coin and into the goal. The shard can't be seen from the way, and Pip can't fly
+## to the goal from the floors before the climb.
 ## Run: godot --headless --path . --script res://tests/test_ice_02.gd
+## Add "-- shard" (or main, hidden, fly) to run only that part.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/ice_02.tscn"
@@ -18,6 +21,23 @@ var _respawns: int = 0
 
 func _initialize() -> void:
 	await StageBot.choose_character(self)
+	await process_frame
+	var only: PackedStringArray = OS.get_cmdline_user_args()
+	var tests: Dictionary[String, Callable] = {
+		"main": _play.bind(false), "shard": _play.bind(true), "hidden": _test_hidden, "fly": _test_flying,
+	}
+	var chosen: Array = tests.keys().filter(func(n: String) -> bool: return only.has(n))
+	for test: String in tests.keys() if chosen.is_empty() else chosen:
+		print("  -- %s" % test)
+		await tests[test].call()
+	for _i in 10:
+		await process_frame  # let sounds finish releasing before quitting
+	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
+	quit(0 if _failures == 0 else 1)
+
+
+func _open() -> void:
+	_respawns = 0
 	_level = load(STAGE_PATH).instantiate()
 	_check(ResourceLoader.exists(_level.next_level_path), "leads on")
 	_level.next_level_path = ""  # restart instead, so the test stays here
@@ -32,6 +52,9 @@ func _initialize() -> void:
 	root.add_child(_level)
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 200)
 
+
+func _play(with_shard: bool) -> void:
+	await _open()
 	_check(_level.get_coins_total() == 10 and _level.has_shard(), "10 coins and a shard")
 	var patches: Array[Node] = _level.find_children("Snow*", "Area3D", true, false)
 	_check(_gate_guards_checkpoint(), "a gate before the checkpoint")
@@ -53,22 +76,19 @@ func _initialize() -> void:
 		if point == FOOT:
 			await bot.attempt(_climb.bind(bot, coins[5], coins[6]), func() -> bool: return _level.ball.global_position.y > TOP and (_level.get_node("Stage/Gate") as SectionGate).is_open)
 			print("       tries for the climb: %d" % bot.tries)
-		if point == LAST_STOP:
+		if with_shard and point == LAST_STOP:
 			await _fetch_shard(bot)
 	bot.release()
 	_check(bot.falls == 0, "bot never falls out")
 	_check(_level.coins_collected == 10 and bot.completed == 1, "bot collects all coins and clears the stage (%d coins)" % _level.coins_collected)
-	_check(_level.is_shard_obtained(), "shard secured")
+	_check(_level.is_shard_obtained() == with_shard, "shard secured" if with_shard else "without the shard")
 	var timer: LevelTimer = _level.level_timer
 	print("       cleared with %.1f s of %.0f s left, %d damage" % [timer.time_remaining, timer.time_limit, _level.damage_taken])
 	_check(timer.time_remaining > timer.time_limit * 0.4, "with time to spare")
 
 	await _wait_until(func() -> bool: return _respawns >= 2, 300)
 	_check(_level.state == Level.State.PLAYING, "starts over")
-	for _i in 10:
-		await process_frame  # let sounds finish releasing before quitting
-	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
-	quit(0 if _failures == 0 else 1)
+	_level.free()
 
 
 ## With a run-up, and without slowing down on the way.
@@ -79,14 +99,48 @@ func _climb(bot: StageBot, first_coin: Vector3, second_coin: Vector3) -> void:
 	await bot.go(Vector3(23.4, TOP, -42.0))
 
 
-## Out along the narrow ice, around the snowy corner and back.
+## Out along the narrow ice, around the snowy corner behind the hall, and back.
 func _fetch_shard(bot: StageBot) -> void:
+	var before: float = _level.level_timer.time_remaining
 	var corner: Vector3 = (_level.get_node("Stage/SnowShard") as Node3D).global_position
 	await bot.go(corner)
 	await bot.go((_level.get_node("StarShard") as Node3D).global_position)
-	_check(_level.shard_held, "snowy corner leads to the shard")
+	_check(_level.shard_held, "snowy corner leads to the shard behind the hall")
 	await bot.go(corner)
 	await bot.go(LAST_STOP)
+	print("       %.1f s there and back" % (before - _level.level_timer.time_remaining))
+
+
+## The camera is a few metres behind the ball and above it.
+func _test_hidden() -> void:
+	await _open()
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	for from: Vector3 in [Vector3(0.0, 3.8, 8.5), Vector3(-3.0, 3.8, 4.0), Vector3(3.0, 3.8, 4.0), Vector3(0.0, 3.8, -8.0), Vector3(-2.0, 3.8, -16.0),
+			Vector3(3.0, 3.8, -20.0), Vector3(12.0, 3.8, -20.0), Vector3(20.0, 3.8, -18.0), Vector3(23.5, 5.0, -26.0), Vector3(23.5, 7.2, -40.0),
+			Vector3(23.4, 7.2, -46.0), Vector3(21.0, 7.2, -54.0), Vector3(15.0, 7.2, -58.6), Vector3(2.0, 7.2, -58.6), Vector3(-5.0, 7.2, -58.6)] as Array[Vector3]:
+		var sight := PhysicsRayQueryParameters3D.create(from, shard, StagePiece.STAGE_LAYER)
+		_check(not _level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty(), "no shard to be seen from %s" % from)
+	_level.free()
+
+
+## Not even in Time Attack, where no gate is in the way.
+func _test_flying() -> void:
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "pip"
+	await _open()
+	var bot := StageBot.new(_level, self)
+	var furthest: float = INF
+	for from: Vector3 in [Vector3(-3.0, 0.0, 3.0), Vector3(3.0, 0.0, 3.0), Vector3(-2.0, 0.0, -17.0), Vector3(2.0, 0.0, -21.5), Vector3(12.0, 0.0, -21.5), Vector3(22.0, 0.0, -21.0)] as Array[Vector3]:
+		for to: Vector3 in [Vector3(-14.0, 0.0, -58.6), Vector3(-9.5, 0.0, -56.0), Vector3(-4.0, 0.0, -58.6), Vector3(5.0, 0.0, -58.6), Vector3(9.5, 0.0, -58.6)] as Array[Vector3]:
+			for delay: float in [0.0, 0.3]:
+				var landed: Vector3 = await bot.fly(from, to, delay)
+				if landed != Vector3.INF and landed.y > TOP - 0.5 and landed.z < -53.0:
+					print("       from %s to %s he lands at %s" % [from, to, landed])
+					furthest = minf(furthest, landed.x)
+	_check(furthest == INF, "Pip can't fly past the climb to the last floors (x = %.0f at best)" % furthest)
+	progress.selected_character = chosen
+	_level.free()
 
 
 ## Seven coins open it, and it stands right before the checkpoint.

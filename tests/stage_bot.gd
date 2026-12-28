@@ -145,8 +145,9 @@ func _set_axis(negative: StringName, positive: StringName, value: float) -> void
 
 
 ## Takes off at full speed with the character's power held, to see which shortcuts
-## Pip can fly. Returns where the ball lands, or INF if it doesn't.
-func fly(from: Vector3, to: Vector3, delay: float) -> Vector3:
+## Pip can fly. Returns where the ball lands, or INF if it doesn't, or only more
+## than `most_drop` metres further down.
+func fly(from: Vector3, to: Vector3, delay: float, most_drop: float = 3.0) -> Vector3:
 	var way: Vector3 = ((to - from) * Vector3(1.0, 0.0, 1.0)).normalized()
 	var power: CharacterPower = (_ball.get_node("Handling") as CharacterHandling).power
 	_level.tilt_controller.input_enabled = false
@@ -162,7 +163,7 @@ func fly(from: Vector3, to: Vector3, delay: float) -> Vector3:
 			_press_power(true)
 		_ball.set_gravity_direction(Vector3.DOWN.rotated(Vector3.UP.cross(way).normalized(), -deg_to_rad(23.0)))
 		await _tree.physics_frame
-		if _ball.global_position.y < from.y - 3.0:
+		if _ball.global_position.y < from.y - most_drop:
 			break
 		if i > 60 + int(delay * 60.0) and _ball.is_on_ground():
 			landed = _ball.global_position

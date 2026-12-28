@@ -33,9 +33,28 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/gust.tscn" id="gust"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/updraft.tscn" id="updraft"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/bumper.tscn" id="bumper"]
-[ext_resource type="Script" path="res://scripts/stage_parts/frozen_waterfall.gd" id="waterfall"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/section_gate.tscn" id="gate"]
 [ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snow_pine.tscn" id="snow_pine"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/log_cabin.tscn" id="log_cabin"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/camp_tent.tscn" id="camp_tent"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/campfire.tscn" id="campfire"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snowman.tscn" id="snowman"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/camp_flag.tscn" id="camp_flag"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/camp_sled.tscn" id="camp_sled"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/camp_lantern.tscn" id="camp_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/ice_crystals.tscn" id="ice_crystals"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snowy_isles.tscn" id="snowy_isles"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snow_peak.tscn" id="snow_peak"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/rock_block.tscn" id="rock_block"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_tower.tscn" id="castle_tower"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_wall.tscn" id="castle_wall"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_window.tscn" id="castle_window"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_banner.tscn" id="castle_banner"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_hill.tscn" id="castle_hill"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/windsock.tscn" id="windsock"]
+[ext_resource type="Material" path="res://materials/stages/castle_brick.tres" id="castle_brick"]
+[ext_resource type="Material" path="res://materials/stages/castle_gate.tres" id="castle_gate"]
 
 [node name="Ice04" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue")]
 script = ExtResource("1_level")
@@ -73,14 +92,16 @@ target = NodePath("../Ball")
 tilt_controller = NodePath("../TiltController")
 
 [node name="StartSequence" parent="." instance=ExtResource("70_start")]
-circle_degrees = 90.0
+circle_degrees = -90.0
+start_distance = 38.0
+start_height = 30.0
 
 [node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
 
 [node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
-time_limit = 160.0
+time_limit = 185.0
 
 [node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
 level = NodePath("..")
@@ -159,77 +180,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 24.7159, 9.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 16.8076, 10)
 
 [node name="StarShard" parent="." instance=ExtResource("shard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 28.7659, -15.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 28.7659, -37.6)
 
 [node name="Stage" type="Node3D" parent="."]
 script = ExtResource("look")
 floor_material = ExtResource("floor")
 rail_material = ExtResource("rail")
 icicle_material = ExtResource("icicle")
-
-[node name="LowerWallSouth" type="StaticBody3D" parent="Stage"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.9576, 11.6)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("waterfall")
-size = Vector2(24, 20.9576)
-bulge = 0.4
-
-[node name="UpperWallSouth" type="StaticBody3D" parent="Stage"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 26.2159, 6.6)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("waterfall")
-size = Vector2(14, 15.2582)
-bulge = 0.4
-
-[node name="LowerWallEast" type="StaticBody3D" parent="Stage"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.6, 15.9576, 0)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("waterfall")
-size = Vector2(24, 20.9576)
-bulge = 0.4
-
-[node name="UpperWallEast" type="StaticBody3D" parent="Stage"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.6, 26.2159, 0)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("waterfall")
-size = Vector2(14, 15.2582)
-bulge = 0.4
-
-[node name="LowerWallNorth" type="StaticBody3D" parent="Stage"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 15.9576, -11.6)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("waterfall")
-size = Vector2(24, 20.9576)
-bulge = 0.4
-
-[node name="UpperWallNorth" type="StaticBody3D" parent="Stage"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 26.2159, -6.6)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("waterfall")
-size = Vector2(14, 15.2582)
-bulge = 0.4
-
-[node name="LowerWallWest" type="StaticBody3D" parent="Stage"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.6, 15.9576, 0)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("waterfall")
-size = Vector2(24, 20.9576)
-bulge = 0.4
-
-[node name="UpperWallWest" type="StaticBody3D" parent="Stage"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.6, 26.2159, 0)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("waterfall")
-size = Vector2(14, 15.2582)
-bulge = 0.4
 
 [node name="LowerTop" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.0076, 11.8)
@@ -242,56 +199,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6, 16.0076, 12.1)
 length = 1
 width = 1
 thickness = 16.5076
-surface_material = ExtResource("icicle")
+surface_material = ExtResource("castle_brick")
 
 [node name="LowerCornerB" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 16.0076, 12.1)
 length = 1
 width = 1
 thickness = 16.5076
-surface_material = ExtResource("icicle")
+surface_material = ExtResource("castle_brick")
 
 [node name="LowerCornerC" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 16.0076, -11.1)
 length = 1
 width = 1
 thickness = 16.5076
-surface_material = ExtResource("icicle")
+surface_material = ExtResource("castle_brick")
 
 [node name="LowerCornerD" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6, 16.0076, -11.1)
 length = 1
 width = 1
 thickness = 16.5076
-surface_material = ExtResource("icicle")
+surface_material = ExtResource("castle_brick")
 
 [node name="UpperCornerA" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 26.1159, 7.1)
 length = 1
 width = 1
 thickness = 10.6582
-surface_material = ExtResource("icicle")
+surface_material = ExtResource("castle_brick")
 
 [node name="UpperCornerB" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 26.1159, 7.1)
 length = 1
 width = 1
 thickness = 10.6582
-surface_material = ExtResource("icicle")
+surface_material = ExtResource("castle_brick")
 
 [node name="UpperCornerC" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 26.1159, -6.1)
 length = 1
 width = 1
 thickness = 10.6582
-surface_material = ExtResource("icicle")
+surface_material = ExtResource("castle_brick")
 
 [node name="UpperCornerD" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 26.1159, -6.1)
 length = 1
 width = 1
 thickness = 10.6582
-surface_material = ExtResource("icicle")
+surface_material = ExtResource("castle_brick")
 
 [node name="FootStart" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 26)
@@ -358,7 +315,7 @@ push = 7
 [node name="RampOne" parent="Stage" instance=ExtResource("11_slope")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -3)
 length = 10
-width = 5
+width = 4.992
 thickness = 2
 angle_degrees = 12
 floor_surface = ExtResource("ice")
@@ -397,7 +354,7 @@ start_time = 1.2
 [node name="RampTwo" parent="Stage" instance=ExtResource("11_slope")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.5, 2.0791, -15)
 length = 12
-width = 5.6
+width = 5.592
 thickness = 3
 angle_degrees = 13
 floor_surface = ExtResource("ice")
@@ -458,7 +415,7 @@ start_time = 0.6
 [node name="RampThree" parent="Stage" instance=ExtResource("11_slope")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.8, 9.4785, 3)
 length = 10
-width = 5.4
+width = 5.392
 thickness = 2
 angle_degrees = 12
 floor_surface = ExtResource("ice")
@@ -565,7 +522,7 @@ length = 2
 [node name="RampFour" parent="Stage" instance=ExtResource("11_slope")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 16.5576, 3)
 length = 10
-width = 5
+width = 4.992
 thickness = 2
 angle_degrees = 12
 floor_surface = ExtResource("ice")
@@ -629,7 +586,7 @@ size = Vector3(3.8, 15.2791, 3.8)
 [node name="RampFive" parent="Stage" instance=ExtResource("11_slope")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.5, 18.6368, -7)
 length = 10
-width = 5
+width = 4.992
 thickness = 5
 angle_degrees = 12
 floor_surface = ExtResource("ice")
@@ -756,7 +713,7 @@ thickness = 1
 
 [node name="ShardFar" parent="Stage" instance=ExtResource("12_rail")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.7, 27.7159, -17.6)
-length = 6
+length = 2.6
 
 [node name="ShardRight" parent="Stage" instance=ExtResource("12_rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 27.7159, -11.7)
@@ -769,3 +726,514 @@ width = 2
 thickness = 0.6
 angle_degrees = -5.9265
 floor_surface = ExtResource("ice")
+
+[node name="LowerWalls" parent="Stage" instance=ExtResource("rock_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, 0)
+size = Vector3(23.96, 21.4876, 23.96)
+surface_material = ExtResource("castle_brick")
+casts_shadow = true
+
+[node name="UpperWalls" parent="Stage" instance=ExtResource("rock_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.8076, 0)
+size = Vector3(13.96, 9.6883, 13.96)
+surface_material = ExtResource("castle_brick")
+casts_shadow = true
+
+[node name="BalconyBridge" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 27.7159, -17.5)
+length = 17.0
+width = 3.4
+thickness = 1.0
+
+[node name="BalconyTurn" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 27.7159, -34.5)
+length = 5.5
+width = 5.0
+thickness = 1.0
+
+[node name="BalconyWalk" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18.5, 27.7159, -37.4)
+length = 7.5
+width = 3.0
+thickness = 1.0
+floor_surface = ExtResource("ice")
+
+[node name="ShardBalcony" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 27.7159, -34)
+length = 6.2
+width = 9.0
+thickness = 1.0
+
+[node name="BalconyTurnLeft" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.4, 27.7159, -34.5)
+length = 5.5
+
+[node name="BalconyTurnFar" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.5, 27.7159, -40.1)
+length = 5.0
+
+[node name="ShardBalconyFar" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26, 27.7159, -40.3)
+length = 9.0
+
+[node name="ShardBalconyEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.1, 27.7159, -34)
+length = 6.2
+
+[node name="GustI" parent="Stage" instance=ExtResource("gust")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16, 27.7159, -22.5)
+size = Vector3(3.6, 4, 5)
+push = 5
+calm_time = 2.0
+show_vent = false
+
+[node name="GustJ" parent="Stage" instance=ExtResource("gust")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16, 27.7159, -29.8)
+size = Vector3(3.6, 4, 5)
+push = 5
+calm_time = 2.0
+start_time = 1.8
+show_vent = false
+
+[node name="Camp" type="Node3D" parent="."]
+
+[node name="Hill" parent="Camp" instance=ExtResource("castle_hill")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.05, 0)
+half_width = 28.5
+depth = 70.0
+
+[node name="WallWest" parent="Camp" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.2, 0, 27)
+length = 54.0
+height = 2.2
+depth = 3.0
+thickness = 1.8
+
+[node name="WallEast" parent="Camp" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.2, 0, 27)
+length = 54.0
+height = 2.2
+depth = 3.0
+thickness = 1.8
+
+[node name="WallNorth" parent="Camp" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27, 0, -27.2)
+length = 54.0
+height = 2.2
+depth = 3.0
+thickness = 1.8
+
+[node name="WallSouth" parent="Camp" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27, 0, 27.2)
+length = 54.0
+height = 2.2
+depth = 3.0
+thickness = 1.8
+
+[node name="TowerNE" parent="Camp" instance=ExtResource("castle_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -30.5)
+radius = 5.0
+height = 36.0
+depth = 38.0
+roof_height = 10.0
+window_rows = 3
+
+[node name="TowerNW" parent="Camp" instance=ExtResource("castle_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -30)
+radius = 4.4
+height = 21.0
+depth = 38.0
+roof_height = 8.0
+window_rows = 2
+
+[node name="TowerSW" parent="Camp" instance=ExtResource("castle_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 30)
+radius = 4.0
+height = 13.0
+depth = 38.0
+roof_height = 7.0
+window_rows = 1
+
+[node name="TowerSE" parent="Camp" instance=ExtResource("castle_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 30)
+radius = 4.4
+height = 17.0
+depth = 38.0
+roof_height = 8.0
+window_rows = 2
+
+[node name="CastleTower5" parent="Camp" instance=ExtResource("castle_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 28.4)
+radius = 2.1
+height = 7.5
+depth = 22.0
+roof_height = 4.0
+window_rows = 1
+
+[node name="CastleTower6" parent="Camp" instance=ExtResource("castle_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, 0, 28.4)
+radius = 2.1
+height = 7.5
+depth = 22.0
+roof_height = 4.0
+window_rows = 1
+
+[node name="Gatehouse" parent="Camp" instance=ExtResource("rock_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -4, 28.4)
+size = Vector3(7.4, 11.2, 3)
+surface_material = ExtResource("castle_brick")
+
+[node name="GatehouseTop" parent="Camp" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.6, 7.2, 28.4)
+length = 6.8
+height = 0.4
+depth = 0.3
+thickness = 3.4
+merlon = 1.1
+
+[node name="CastleGate" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9, 2.7, 26.86)
+size = Vector2(4.4, 5.4)
+surface_material = ExtResource("castle_gate")
+
+[node name="CastleTower7" parent="Camp" instance=ExtResource("castle_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, 26.7159, -8.1)
+radius = 1.2
+height = 3.2
+depth = 2.7159
+roof_height = 3.6
+hangs = true
+window_rows = 0
+
+[node name="CastleTower8" parent="Camp" instance=ExtResource("castle_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, 26.7159, 8.1)
+radius = 1.2
+height = 3.2
+depth = 4.7159
+roof_height = 3.6
+hangs = true
+window_rows = 0
+
+[node name="CastleTower9" parent="Camp" instance=ExtResource("castle_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 26.7159, 8.1)
+radius = 1.2
+height = 3.2
+depth = -0.2841
+roof_height = 3.6
+hangs = true
+window_rows = 0
+
+[node name="CastleWall6" parent="Camp" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.55, 26.7159, 6.6)
+length = 13.2
+height = 0.3
+depth = 1.6
+thickness = 0.6
+merlon = 0.9
+
+[node name="CastleWall7" parent="Camp" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.6, 26.7159, -7.55)
+length = 10.2
+height = 0.3
+depth = 1.6
+thickness = 0.6
+merlon = 0.9
+
+[node name="HallSouth" parent="Camp" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.2, 20.7159, 12.72)
+length = 17.9
+height = 3.2
+depth = 4.6
+thickness = 0.9
+merlon = 1.1
+
+[node name="HallWest" parent="Camp" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.72, 20.7159, 12.2)
+length = 5.3
+height = 3.16
+depth = 4.56
+thickness = 0.94
+merlon = 1.1
+
+[node name="CastleWindow2" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.4, 22.3659, 12.25)
+size = Vector2(1.1, 2.3)
+
+[node name="CastleWindow3" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 22.3659, 13.19)
+size = Vector2(1.1, 2.3)
+
+[node name="CastleWindow4" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.6, 22.3659, 12.25)
+size = Vector2(1.1, 2.3)
+
+[node name="CastleWindow5" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 22.3659, 13.19)
+size = Vector2(1.1, 2.3)
+
+[node name="CastleWindow6" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7.6, 22.3659, 12.25)
+size = Vector2(1.1, 2.3)
+
+[node name="CastleWindow7" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 22.3659, 13.19)
+size = Vector2(1.1, 2.3)
+
+[node name="CastleBanner1" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 23.6159, 13.36)
+size = Vector2(1.5, 3.6)
+
+[node name="CastleBanner2" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 23.6159, 13.36)
+size = Vector2(1.5, 3.6)
+
+[node name="CastleWindow8" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 5.4, 11.96)
+
+[node name="CastleWindow9" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 5.4, 11.96)
+
+[node name="CastleWindow10" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 5.4, 11.96)
+
+[node name="CastleWindow11" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 5.4, 11.96)
+
+[node name="CastleBanner3" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.6, 12.14)
+
+[node name="CastleBanner4" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 8.6, 12.14)
+
+[node name="CastleBanner5" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 8.6, 12.14)
+
+[node name="CastleWindow12" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.96, 9.4, -6)
+
+[node name="CastleWindow13" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.96, 9.4, 6)
+
+[node name="CastleWindow14" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.96, 9.4, 0)
+
+[node name="CastleBanner6" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.14, 11.4, 3)
+
+[node name="CastleBanner7" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.14, 11.4, -3)
+
+[node name="CastleWindow15" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 10.8, -11.96)
+
+[node name="CastleWindow16" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.5, 10.8, -11.96)
+
+[node name="CastleBanner8" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.7, 13.2, -12.14)
+
+[node name="CastleBanner9" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9, 12.6, -12.14)
+
+[node name="CastleWindow17" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.96, 2.6, -7)
+
+[node name="CastleWindow18" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.96, 5, 7)
+
+[node name="CastleWindow19" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.96, 5, 1.5)
+
+[node name="CastleBanner10" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.14, 7.2, 4.2)
+
+[node name="CastleWindow20" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 23.4, 6.96)
+size = Vector2(1.2, 2.4)
+
+[node name="CastleWindow21" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.96, 24, -4)
+size = Vector2(1.2, 2.4)
+
+[node name="CastleWindow22" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.96, 21.4, 3.6)
+size = Vector2(1.2, 2.4)
+
+[node name="CastleBanner11" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7.14, 25.4, 0)
+size = Vector2(1.5, 3.2)
+
+[node name="CastleWindow23" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 23.4, -6.96)
+size = Vector2(1.2, 2.4)
+
+[node name="CastleWindow24" parent="Camp" instance=ExtResource("castle_window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.96, 23, -3.6)
+size = Vector2(1.2, 2.4)
+
+[node name="CastleBanner12" parent="Camp" instance=ExtResource("castle_banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.14, 25.4, 0)
+size = Vector2(1.5, 3)
+
+[node name="SockGustA" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.3, 0, -2.4)
+wind = NodePath("../../Stage/GustA")
+
+[node name="SockGustB" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 2.0791, -18.3)
+wind = NodePath("../../Stage/GustB")
+
+[node name="SockTailWind" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.7785, -18.3)
+wind = NodePath("../../Stage/TailWind")
+
+[node name="SockGustC" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 9.4785, -5.3)
+wind = NodePath("../../Stage/GustC")
+
+[node name="SockGustD" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 11.5576, 18)
+wind = NodePath("../../Stage/GustD")
+
+[node name="SockGustE" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 11.5576, 18)
+wind = NodePath("../../Stage/GustE")
+
+[node name="SockGustF" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 16.5576, 3.2)
+wind = NodePath("../../Stage/GustF")
+
+[node name="SockGustG" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 18.6368, -12.5)
+wind = NodePath("../../Stage/GustG")
+
+[node name="SockGustH" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 18.6368, -12.5)
+wind = NodePath("../../Stage/GustH")
+
+[node name="SockHeadWind" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 18.6368, -7)
+wind = NodePath("../../Stage/HeadWind")
+
+[node name="SockGustI" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 27.7159, -18.1)
+wind = NodePath("../../Stage/GustI")
+
+[node name="SockGustJ" parent="Camp" node_paths=PackedStringArray("wind") instance=ExtResource("windsock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, 27.7159, -34.1)
+wind = NodePath("../../Stage/GustJ")
+
+[node name="CampTent1" parent="Camp" instance=ExtResource("camp_tent")]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 23, 0, -22.6)
+
+[node name="CampTent2" parent="Camp" instance=ExtResource("camp_tent")]
+transform = Transform3D(0.99504, 0, -0.0995, 0, 1, 0, 0.0995, 0, 0.99504, 18.2, 0, -23.4)
+
+[node name="CampTent3" parent="Camp" instance=ExtResource("camp_tent")]
+transform = Transform3D(0.0995, 0, -0.99504, 0, 1, 0, 0.99504, 0, 0.0995, 23.4, 0, -17.4)
+
+[node name="Campfire1" parent="Camp" instance=ExtResource("campfire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 0, -19)
+
+[node name="CampSled1" parent="Camp" instance=ExtResource("camp_sled")]
+transform = Transform3D(0.95783, 0, 0.28735, 0, 1, 0, -0.28735, 0, 0.95783, 22.4, 0, -13.6)
+
+[node name="CampFlag1" parent="Camp" instance=ExtResource("camp_flag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -20.2)
+height = 6.0
+flag_size = Vector2(2.2, 1.3)
+
+[node name="Snowman1" parent="Camp" instance=ExtResource("snowman")]
+transform = Transform3D(0.92848, 0, 0.37139, 0, 1, 0, -0.37139, 0, 0.92848, 16.2, 0, -21.6)
+height = 2.0
+
+[node name="CampSled2" parent="Camp" instance=ExtResource("camp_sled")]
+transform = Transform3D(0.98058, 0, 0.19612, 0, 1, 0, -0.19612, 0, 0.98058, -24, 0, 22.6)
+
+[node name="IceCrystals1" parent="Camp" instance=ExtResource("ice_crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2, 0, 8)
+height = 3
+count = 5
+
+[node name="IceCrystals2" parent="Camp" instance=ExtResource("ice_crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.4, 0, -4)
+height = 2.4
+count = 5
+
+[node name="IceCrystals3" parent="Camp" instance=ExtResource("ice_crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.4, 0, -24.2)
+height = 3.4
+count = 6
+
+[node name="IceCrystals4" parent="Camp" instance=ExtResource("ice_crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 24.2)
+height = 3.2
+count = 6
+
+[node name="IceCrystals5" parent="Camp" instance=ExtResource("ice_crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.6, 0, 3)
+height = 2.2
+count = 4
+
+[node name="IceCrystals6" parent="Camp" instance=ExtResource("ice_crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 24.6)
+height = 2
+count = 4
+
+[node name="Snowman2" parent="Camp" instance=ExtResource("snowman")]
+transform = Transform3D(0.78087, 0, 0.6247, 0, 1, 0, -0.6247, 0, 0.78087, -22.5, 0, -8)
+height = 1.9
+
+[node name="CampLantern1" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.9, 2.0791, -18.2)
+
+[node name="CampLantern2" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 4.7785, -18.2)
+
+[node name="CampLantern3" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 11.5576, 17.9)
+
+[node name="CampLantern4" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.9, 11.5576, 17.9)
+
+[node name="CampLantern5" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.9, 16.5576, 4.7)
+
+[node name="CampLantern6" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 18.6368, -12.4)
+
+[node name="CampLantern7" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 18.6368, -12.4)
+
+[node name="CampLantern8" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 27.7159, -17.9)
+
+[node name="CampLantern9" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 27.7159, -11.4)
+
+[node name="CampLantern10" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 27.7159, -40.4)
+
+[node name="CampLantern11" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.4, 27.7159, -40.6)
+
+[node name="CampLantern12" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.7, 27.7159, -40.6)
+
+[node name="CampLantern13" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.4, 0, 25.4)
+
+[node name="CampLantern14" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.4, 0, 16)
+
+[node name="CampLantern15" parent="Camp" instance=ExtResource("camp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.4, 0, -14)
+
+[node name="SnowyIsles" parent="." instance=ExtResource("snowy_isles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+isle_seed = 4
+haze_color = Color(0.17, 0.4, 0.62, 1)
+snow_color = Color(0.62, 0.74, 0.95, 1)
+rock_color = Color(0.2, 0.3, 0.56, 1)
+pine_color = Color(0.1, 0.27, 0.42, 1)
+wood_color = Color(0.3, 0.24, 0.36, 1)

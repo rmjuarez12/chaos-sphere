@@ -2,14 +2,22 @@ extends SceneTree
 ## Headless check for World 2's fourth stage: around a tower and up it, through
 ## gusts and updrafts. A bot clears it three times without falling out: the
 ## whole way round, by the leap to the shard, and by the same leap in Time
-## Attack, where there are no coins to follow.
+## Attack, where there are no coins to follow. Also checks that the shard can't be
+## seen from the way, and that Pip can't fly up the castle.
 ## Run: godot --headless --path . --script res://tests/test_ice_04.gd
-## Add "-- round", "-- shard" or "-- time" to play just one of them.
+## Add "-- round", "-- shard", "-- time", "-- layout", "-- hidden", "-- fly_low"
+## or "-- fly_high" to run just one of them.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/ice_04.tscn"
 ## How fast it takes the icy ramps.
 const RUN_UP_SPEED: float = 10.0
+
+## Where Pip takes off, and the floor above that he must not reach from there.
+const FLY_FROM: Dictionary[String, Array] = {
+	"fly_low": [["CornerNW", "EastPorch"], ["CornerNE", "SouthStop"], ["FootSouth", "SouthStop"]],
+	"fly_high": [["WestPorch", "UpperSouth"], ["WestPorch", "UpperSE"], ["UpperNW", "Summit"]],
+}
 
 enum Way { ROUND, SHARD, TIME_ATTACK }
 
@@ -24,10 +32,15 @@ func _initialize() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var names: Array[String] = ["round", "shard", "time"]
 	var chosen: Array[String] = names.filter(func(n: String) -> bool: return only.has(n))
-	for way: String in names if chosen.is_empty() else chosen:
+	for way: String in names if only.is_empty() else chosen:
 		await _play(names.find(way) as Way)
-	if chosen.is_empty():
+	if only.is_empty() or only.has("layout"):
 		await _test_layout()
+	if only.is_empty() or only.has("hidden"):
+		await _test_hidden()
+	for part: String in FLY_FROM:
+		if only.is_empty() or only.has(part):
+			await _test_flying(FLY_FROM[part])
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -213,14 +226,38 @@ func _leap(with_shard: bool) -> void:
 	await _bot.go(_at("ShardLedge", Vector3(0.0, 0.0, -2.5)))
 	_bot.speed = 5.0
 	if with_shard:
-		await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
-		_check(_level.shard_held, "the leap leads to the shard")
+		await _visit_balcony()
 	_note("ledge")
 	await _bot.go(_at("Shortcut", Vector3(0.3, 0.0, -0.3)))
 	_bot.speed = 4.0
 	await _bot.go(_at("Shortcut", Vector3(-7.6, 0.0, 6.8)))
 	await _bot.go(_at("Summit", Vector3(3.0, 0.0, -13.0)))
 	_bot.speed = 5.0
+
+
+## Over the bridge in the side winds and around the back of the tower.
+func _visit_balcony() -> void:
+	await _bot.settle(_at("BalconyBridge", Vector3(0.0, 0.0, 1.0)))
+	await _cross("GustI", _at("BalconyBridge", Vector3(0.0, 0.0, -8.6)))
+	await _cross("GustJ", _at("BalconyTurn", Vector3(0.0, 0.0, -2.9)))
+	await _bot.go(_at("BalconyWalk", Vector3(1.0, 0.0, 0.0)))
+	await _bot.go(_at("ShardBalcony", Vector3(-2.5, 0.0, -3.7)))
+	await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
+	_check(_level.shard_held, "the balcony has the shard")
+	_note("shard")
+	await _bot.go(_at("ShardBalcony", Vector3(-2.5, 0.0, -3.4)))
+	await _bot.go(_at("BalconyTurn", Vector3(0.0, 0.0, -2.9)))
+	await _cross("GustJ", _at("BalconyBridge", Vector3(0.0, 0.0, -8.6)))
+	await _cross("GustI", _at("ShardLedge", Vector3(1.3, 0.0, -4.0)))
+
+
+## Past a gust right after it has blown.
+func _cross(gust: String, to: Vector3) -> void:
+	var zone: WindZone = _level.get_node("Stage/" + gust)
+	var here: Vector3 = _level.ball.global_position
+	for phase: WindZone.Phase in [WindZone.Phase.BLOWING, WindZone.Phase.CALM] as Array[WindZone.Phase]:
+		await _bot.wait_at(here, func() -> bool: return zone.phase == phase)
+	await _bot.go(to)
 
 
 func _test_layout() -> void:
@@ -237,12 +274,76 @@ func _test_layout() -> void:
 	for gust: String in ["GustA", "GustB", "GustC", "GustD", "GustE", "GustF", "GustG", "GustH", "HeadWind", "TailWind"]:
 		var zone: WindZone = _level.get_node("Stage/" + gust)
 		_check(zone.warning_time >= 0.7 and zone.calm_time >= 1.5, "%s warns, and leaves time to get by" % gust)
-	# A piece with the name of another would quietly replace it.
-	for wall: String in ["LowerWall", "UpperWall"]:
-		for side: String in ["North", "East", "South", "West"]:
-			_check(_level.get_node_or_null("Stage/" + wall + side) is FrozenWaterfall, "%s%s is there" % [wall, side])
+	await _test_windsocks()
 	await _close()
 
+
+## Every gust has a windsock that hangs while it's calm and stands out in it.
+func _test_windsocks() -> void:
+	for zone: WindZone in _level.get_node("Stage").find_children("*", "Area3D", false, false).filter(func(n: Node) -> bool: return n is WindZone and not (n as WindZone).is_steady()):
+		var sock := _level.get_node_or_null("Camp/Sock" + zone.name) as Windsock
+		_check(sock != null and sock.wind == zone, "%s has a windsock" % zone.name)
+		if sock == null:
+			continue
+		await _wait_until(func() -> bool: return zone.phase == WindZone.Phase.CALM, 400)
+		await _wait_until(func() -> bool: return zone.phase == WindZone.Phase.WARNING, 400)
+		var calm: Vector3 = _get_sock_way(sock)
+		await _wait_until(func() -> bool: return zone.phase == WindZone.Phase.BLOWING, 100)
+		await _wait_until(func() -> bool: return _get_sock_way(sock).dot(zone.get_wind_direction()) > 0.9, 60)
+		_check(calm.y < -0.75 and _get_sock_way(sock).dot(zone.get_wind_direction()) > 0.9, "and it shows the wind (%.2f, %.2f)" % [calm.y, _get_sock_way(sock).dot(zone.get_wind_direction())])
+
+
+func _get_sock_way(sock: Windsock) -> Vector3:
+	return -(sock.find_child("Joint0", true, false) as Node3D).global_basis.z
+
+
+## From all over the way, near the floor and from the camera's height.
+func _test_hidden() -> void:
+	await _open(false)
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	for piece: String in ["FootStart", "FootWest", "FootEast", "FootSouth", "FootNorth", "CornerNW", "CornerNE", "EastPorch", "CornerSE", "CornerSW", "WestPorch",
+			"UpperNW", "NorthBridge", "UpperNE", "UpperSE", "UpperSouth", "Summit", "ShardLedge"]:
+		var floor_piece: NarrowBridge = _level.get_node("Stage/" + piece)
+		var is_hidden: bool = true
+		for across: float in [-0.4, 0.0, 0.4]:
+			for along: float in [0.1, 0.5, 0.9]:
+				for height: float in [0.5, 3.3]:
+					var from: Vector3 = floor_piece.to_global(Vector3(across * floor_piece.width, height, -along * floor_piece.length))
+					var sight := PhysicsRayQueryParameters3D.create(from, shard, StagePiece.STAGE_LAYER)
+					if _level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+						is_hidden = false
+						print("       seen from %s" % from)
+		_check(is_hidden, "no shard to be seen from %s" % piece)
+	_bot.release()
+	await _close()
+
+
+func _test_flying(routes: Array) -> void:
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "pip"
+	await _open(true)
+	for route: Array in routes:
+		var pad: NarrowBridge = _level.get_node("Stage/" + route[0])
+		var from: Vector3 = pad.to_global(Vector3(0.0, 0.0, -pad.length * 0.5))
+		var above: NarrowBridge = _level.get_node("Stage/" + route[1])
+		var goals: Array[Vector3] = [above.to_global(Vector3(0.0, 0.0, -above.length * 0.5))]
+		for i: int in 8:
+			goals.append(from + Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 8.0) * 10.0)
+		var is_up_there: bool = false
+		for goal: Vector3 in goals:
+			var landed: Vector3 = await _bot.fly(from, goal, 0.0)
+			if landed == Vector3.INF:
+				continue
+			# On the floor itself, or on the rails around it.
+			var local: Vector3 = above.to_local(landed)
+			if local.y > 0.0 and absf(local.x) < above.width * 0.5 + 0.8 and local.z < 0.8 and local.z > -above.length - 0.8:
+				is_up_there = true
+				print("       from %s he lands at %s" % [route[0], landed])
+		_check(not is_up_there, "Pip can't fly from %s up to %s" % [route[0], route[1]])
+	progress.selected_character = chosen
+	_bot.release()
+	await _close()
 
 ## On this floor, or at least right above it.
 func _is_on(pad: String) -> bool:

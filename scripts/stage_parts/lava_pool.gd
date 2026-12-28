@@ -3,7 +3,8 @@ class_name LavaPool
 extends Node3D
 ## Lava, from a small pool to a whole lake. The ball splashes into it, bobs up
 ## once and slowly sinks, while the camera watches from above. It is lost, which
-## the FallZone inside reports to the level.
+## the FallZone inside reports to the level. icy_lake.tscn is the same with cold
+## water.
 ## Origin: middle of the surface.
 
 @export var size: Vector2 = Vector2(10.0, 10.0):
