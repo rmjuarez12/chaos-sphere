@@ -2,10 +2,12 @@ extends SceneTree
 ## Headless check for World 3's third stage: up a river of lava, over sinking and
 ## drifting rocks and past lavafalls. A bot clears it three times without falling
 ## into the lava or getting burned: with every coin, by way of the shard, and in
-## Time Attack along the shortcuts of small rocks. Also checks the ways back for a
+## Time Attack. Also checks the ways back for a
 ## coin left behind, and that Pip can't fly past a lavafall.
 ## Run: godot --headless --path . --script res://tests/test_volcano_03.gd
-## Add "-- coins", "-- shard", "-- time", "-- back", "-- fly" or "-- geysers" to run just one of them.
+## Add "-- coins", "-- shard", "-- time", "-- back", "-- hidden", "-- fly" or "-- geysers"
+## to run just one of them, and after the last two where Pip starts, like "fly LedgeA",
+## to try only that.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/volcano_03.tscn"
@@ -23,11 +25,13 @@ func _initialize() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var names: Array[String] = ["coins", "shard", "time"]
 	var chosen: Array[String] = names.filter(func(n: String) -> bool: return only.has(n))
-	var plays_all: bool = chosen.is_empty() and not only.has("back") and not only.has("fly") and not only.has("geysers")
+	var plays_all: bool = chosen.is_empty() and not only.has("back") and not only.has("fly") and not only.has("geysers") and not only.has("hidden")
 	for way: String in names if plays_all else chosen:
 		await _play(names.find(way) as Way)
 	if plays_all or only.has("back"):
 		await _test_way_back()
+	if plays_all or only.has("hidden"):
+		await _test_hidden()
 	if plays_all or only.has("fly"):
 		await _test_flying()
 	if plays_all or only.has("geysers"):
@@ -46,15 +50,15 @@ func _play(way: Way) -> void:
 		var gate: SectionGate = _level.get_node("Stage/Gate")
 		_check(_level.get_coins_total() == 16 and _level.has_shard(), "16 coins and a shard")
 		_check(not gate.is_open and gate.section.get_child_count() == 8 and (_level.get_node("Stage/Checkpoint") as Checkpoint).is_locked, "8 coins open the gate before the checkpoint")
-	await _up_the_first_fall()
+	await _up_the_first_fall(way)
 	_note("canyon")
-	await _through_the_canyon(way)
+	await _through_the_canyon()
 	_note("gate")
 	if not is_time_attack:
 		_check((_level.get_node("Stage/Gate") as SectionGate).is_open, "the gate opens%s" % _missed_coins())
 	await _up_the_second_fall()
 	_note("rapids")
-	await _up_the_rapids(way)
+	await _up_the_rapids()
 	_note("spring")
 	await _to_the_goal()
 	_bot.release()
@@ -70,7 +74,7 @@ func _play(way: Way) -> void:
 	await _close()
 
 
-func _up_the_first_fall() -> void:
+func _up_the_first_fall(way: Way) -> void:
 	await _bot.go(_at("StartBank", 0.0, 7.5))
 	for rock: String in ["RockA", "RockB", "RockC"]:
 		await _hop(rock)
@@ -83,30 +87,22 @@ func _up_the_first_fall() -> void:
 	await _bot.go(_coin(3, _at("IsletB", 0.0, 1.5)))
 	await _ride_geyser("GeyserA", "LedgeA")
 	await _bot.go(_coin(4, _at("LedgeA", 1.0, 7.5)))
+	if way == Way.SHARD:
+		await _fetch_the_shard()
 
 
-func _through_the_canyon(way: Way) -> void:
+func _through_the_canyon() -> void:
 	var start: Vector3 = _at("ShoreB", 0.0, 3.0)
 	await _bot.go(start)
 	await _bot.wait_at(start, func() -> bool: return _jet("JetC").get_time_to_fire() > 2.3)
 	for rock: String in ["RockD", "RockE", "RockF"]:
 		await _hop(rock)
 	await _bot.go(_coin(6, _at("IsletC", 1.4, 1.5)))
-	if way == Way.TIME_ATTACK:
-		var before: Vector3 = _at("IsletC", _across("IsletC", _piece("SmallB1").global_position), 2.0)
-		await _bot.go(before)
-		await _bot.wait_at(before, func() -> bool: return _jet("JetD").get_time_to_fire() > 2.3)
-		for i in 3:
-			await _bot.dash(_at("SmallB%d" % (i + 1), 0.0), 5.5)
-		await _bot.go(_at("IsletDNose", 0.0, 1.5))
-	else:
-		await _bot.go(_coin(5, _at("IsletC", -3.0, 1.2)))
-		if way == Way.SHARD:
-			await _fetch_the_shard()
-		await _bot.go(_at("IsletC", -2.0, 2.2))
-		await _over_the_twin_ferries()
-		await _bot.go(_coin(7, _at("IsletD", -2.0, 1.5)))
-		await _bot.go(_coin(8, _at("IsletD", 6.0, 2.5)))
+	await _bot.go(_coin(5, _at("IsletC", -3.0, 1.2)))
+	await _bot.go(_at("IsletC", -2.0, 2.2))
+	await _over_the_twin_ferries()
+	await _bot.go(_coin(7, _at("IsletD", -3.0, 1.5)))
+	await _bot.go(_coin(8, _at("IsletD", 4.0, 2.5)))
 	await _bot.go(_at("GatePad", 0.0, -1.5))
 
 
@@ -118,24 +114,43 @@ func _over_the_twin_ferries() -> void:
 	await _bot.dash(_at("IsletD", _across("IsletD", _piece("FerryC").global_position), 1.2), 5.0)
 
 
-## Back downstream from the islet, to a grotto that leads nowhere else.
+## Off the first ledge, around a lavafall and into the cave behind it, where a
+## rock drifts to an islet with a jet and small rocks on. It leads nowhere else.
 func _fetch_the_shard() -> void:
-	await _bot.go(_at("IsletC", -3.5, 1.0))
-	for rock: String in ["RockS1", "RockS2"]:
-		await _hop(rock)
-	await _bot.go(_at("Grotto", 3.6, 3.6))
-	var spot: Vector3 = _at("Grotto", _across("Grotto", _piece("JetS").global_position) + 2.0, 3.1)
+	await _bot.go(_at("LedgeSpur", 0.0, 1.9))
+	await _hop("RockS1")
+	await _bot.go(_at("RockS2", 0.0))  # slower: the way turns here
+	await _bot.go(_at("BehindLedge", 0.0, 1.5))
+	await _bot.go(_at("BehindLedge", 0.0, 4.0))
+	await _bot.go(_at("CaveDoor", 0.0, 4.0))
+	await _board("FerryS", _at("CaveDoor", 0.0, 8.9))
+	await _bot.ride(_piece("FerryS"), func() -> bool: return _drifted("FerryS") > 0.95)
+	await _bot.go(_at("IsletS", 0.0, 1.8))
+	var spot: Vector3 = _at("IsletS", -2.7, 4.0)
 	await _bot.go(spot)
-	await _bot.wait_at(spot, func() -> bool: return _jet("JetS").get_time_to_fire() > 1.9)
+	await _bot.wait_at(spot, func() -> bool: return _jet("JetS").get_time_to_fire() > 2.2)
+	for rock: String in ["SmallS1", "SmallS2", "SmallS3"]:
+		await _hop(rock)
 	await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
-	_check(_level.shard_held, "the shard is in the grotto")
-	var inside: Vector3 = _at("Grotto", _across("Grotto", _piece("JetS").global_position) - 2.0, 3.1)
-	await _bot.wait_at(inside, func() -> bool: return _jet("JetS").get_time_to_fire() > 1.9)
+	_check(_level.shard_held, "the shard is in the cave behind the lavafall")
+	spot = _at("ShardPad", 1.8, 0.9)
 	await _bot.go(spot)
-	await _bot.go(_at("Grotto", 3.6, 4.6))
-	for rock: String in ["RockS2", "RockS1"]:
+	await _bot.wait_at(spot, func() -> bool: return _jet("JetS").phase == FireJet.Phase.BURNING)
+	await _bot.wait_at(spot, func() -> bool: return _jet("JetS").phase != FireJet.Phase.BURNING)
+	for rock: String in ["SmallS3", "SmallS2", "SmallS1"]:
 		await _hop(rock)
-	await _bot.go(_at("IsletC", -3.0, 1.2))
+	await _bot.go(_at("IsletS", -1.5, 3.0))
+	var edge: Vector3 = _at("IsletS", 0.0, 0.9)
+	await _bot.go(edge)
+	await _bot.wait_at(edge, func() -> bool: return _drifted("FerryS") < 0.5)
+	await _bot.wait_at(edge, func() -> bool: return _drifted("FerryS") > 0.97)
+	await _bot.ride(_piece("FerryS"), func() -> bool: return _drifted("FerryS") < 0.04)
+	await _bot.go(_at("CaveDoor", 0.0, 8.0))
+	await _bot.go(_at("CaveDoor", 0.0, 0.0) + Vector3.RIGHT * 1.7)
+	await _bot.go(_at("BehindLedge", 0.0, 1.2))
+	await _bot.go(_at("RockS2", 0.0))
+	await _through(_at("LedgeSpur", -0.6, 1.9))  # straight over the other rock
+	await _bot.go(_at("LedgeA", -1.0, 7.5))
 	_check(_bot.falls == 0, "and the way back is the way in")
 
 
@@ -144,34 +159,27 @@ func _up_the_second_fall() -> void:
 	await _ride_geyser("GeyserB", "LedgeB")
 
 
-func _up_the_rapids(way: Way) -> void:
+func _up_the_rapids() -> void:
 	var start: Vector3 = _at("RockG", 0.0) + Vector3(0.0, 0.0, 3.2)
 	await _bot.go(start)
 	for rock: String in ["RockG", "RockH", "RockI", "RockJ"]:
 		await _hop(rock)
-	var lane: String = "JetG" if way == Way.TIME_ATTACK else "JetE"
+	var lane: String = "JetE"
 	var before: Vector3 = _at("IsletE", _across("IsletE", _piece(lane).global_position), 1.4)
 	await _bot.go(before)
 	await _bot.wait_at(before, func() -> bool: return _jet(lane).get_time_to_fire() > 1.6)
-	await _through(_at("IsletE", _across("IsletE", before), 5.6))
-	if way == Way.TIME_ATTACK:
-		var edge: Vector3 = _at("IsletE", 3.5, 6.0)
-		await _bot.go(edge)
-		await _bot.wait_at(edge, func() -> bool: return _jet("JetH").phase == FireJet.Phase.BURNING and _jet("JetH")._time > 3.3)
-		for i in 9:
-			await _bot.dash(_at("SmallC%d" % (i + 1), 0.0), 5.5)
-	else:
-		await _bot.go(_coin(9, before))
-		await _bot.go(_coin(10, before))
-		await _board("FerryD", _at("IsletE", -2.3, 6.7))
-		await _bot.ride(_piece("FerryD"), func() -> bool: return _drifted("FerryD") > 0.7)
-		await _bot.go(_at("IsletF", 0.8, 1.2))
-		await _bot.go(_coin(11, _at("IsletF", 0.0, 1.2)))
-		var edge: Vector3 = _at("IsletF", 0.0, 3.0)
-		await _bot.go(edge)
-		await _bot.wait_at(edge, func() -> bool: return _drifted("FerryE") > 0.5)
-		await _bot.wait_at(edge, func() -> bool: return _drifted("FerryE") < 0.03)
-		await _bot.ride(_piece("FerryE"), func() -> bool: return _drifted("FerryE") > 0.97)
+	await _bot.dash(_at("IsletE", _across("IsletE", before), 5.6), 5.0)  # little room to brake
+	await _bot.go(_coin(9, _at("IsletE", -2.3, 5.6)))
+	await _bot.go(_coin(10, _at("IsletE", -2.3, 5.6)))
+	await _board("FerryD", _at("IsletE", -2.3, 6.7))
+	await _bot.ride(_piece("FerryD"), func() -> bool: return _drifted("FerryD") > 0.7)
+	await _bot.go(_at("IsletF", 0.8, 1.2))
+	await _bot.go(_coin(11, _at("IsletF", 0.0, 1.2)))
+	var edge: Vector3 = _at("IsletF", 0.0, 3.0)
+	await _bot.go(edge)
+	await _bot.wait_at(edge, func() -> bool: return _drifted("FerryE") > 0.5)
+	await _bot.wait_at(edge, func() -> bool: return _drifted("FerryE") < 0.03)
+	await _bot.ride(_piece("FerryE"), func() -> bool: return _drifted("FerryE") > 0.97)
 	await _bot.go(_at("IsletG", _across("IsletG", _level.ball.global_position), 1.5))
 	await _bot.go(_coin(13, _at("IsletG", 2.0, 1.5)))
 	await _ride_geyser("GeyserC", "Pillar")
@@ -236,6 +244,24 @@ func _test_way_back() -> void:
 	await _close()
 
 
+func _test_hidden() -> void:
+	print("  -- the shard's hiding place")
+	await _open(false)
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	for piece: String in ["StartBank", "IsletA", "IsletB", "LedgeA", "ShoreB", "IsletC", "IsletD", "GatePad", "LedgeB", "IsletE", "IsletF", "IsletG", "Pillar", "Summit", "Spring"]:
+		var is_hidden: bool = true
+		for across: float in [-0.45, 0.0, 0.45]:
+			for along: float in [0.05, 0.5, 0.95]:
+				for height: float in [0.5, 3.3]:
+					var from: Vector3 = _at(piece, across * float(_piece(piece).get("width")), along * float(_piece(piece).get("length"))) + Vector3.UP * height
+					var sight := PhysicsRayQueryParameters3D.create(from, shard, StagePiece.STAGE_LAYER)
+					if _level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+						is_hidden = false
+						print("       seen from %s" % from)
+		_check(is_hidden, "no shard to be seen from %s" % piece)
+	await _close()
+
+
 ## Pip leaves each place at speed, tilting all the way in any direction with the
 ## wind at the best moment, and rides each geyser the same way. He may skip a few
 ## rocks and take one step by himself, but never gets above the next lavafall.
@@ -251,6 +277,8 @@ func _test_flying() -> void:
 	for geyser: Node in _level.find_children("Geyser*", "Area3D", true, false):
 		geyser.queue_free()  # without their help
 	for from: PackedStringArray in [["StartBank", "LedgeA"], ["IsletB", "LedgeA"], ["LedgeA", "LedgeB"], ["GatePad", "LedgeB"], ["LedgeB", "Pillar"], ["IsletG", "Summit"]] as Array[PackedStringArray]:
+		if not _is_wanted(from[0]):
+			continue
 		var above: float = _at(from[1], 0.0).y
 		var end := Vector3.ZERO
 		var highest: float = -INF
@@ -275,6 +303,8 @@ func _test_flying_from_geysers() -> void:
 	for jet: Node in _level.find_children("Jet*", "Area3D", true, false):
 		jet.queue_free()  # only the layout counts here
 	for from: PackedStringArray in [["GeyserA", "LedgeB"], ["GeyserB", "Pillar"], ["GeyserC", "Summit"], ["GeyserD", ""]] as Array[PackedStringArray]:
+		if not _is_wanted(from[0]):
+			continue
 		var above: float = _at(from[1], 0.0).y if from[1] != "" else INF
 		var highest: float = -INF
 		var end: float = -INF
@@ -284,12 +314,17 @@ func _test_flying_from_geysers() -> void:
 				var flight: PackedVector3Array = await _fly(_piece(from[0]).global_position + Vector3.UP * 0.7, TAU * turn / 12.0, delay, _piece(from[0]) as Geyser)
 				highest = maxf(highest, flight[0].y)
 				end = maxf(end, flight[1].y)
-				if flight[1].y < _piece(from[0]).global_position.y - 10.0 or flight[1].y > _at("Summit", 0.0).y + 3.0:
+				if flight[1].y < _piece(from[0]).global_position.y - 10.0 or flight[1].y > _at("Summit", 0.0).y + 7.0:  # as high as the wheel up there
 					print("       ends at %s" % flight[1])
 					outside += 1
 		_check(end < above and outside == 0, "from %s he stays in the canyon, a lavafall at a time (up to %.1f m, landing at %.1f m)" % [from[0], highest, end])
 	progress.selected_character = chosen
 	await _close()
+
+
+func _is_wanted(from: String) -> bool:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	return args.size() < 2 or args.has(from)
 
 
 ## The highest point of the flight, and where it ends. With a geyser, that throws it.
