@@ -5,8 +5,8 @@ extends SceneTree
 ## Attack. Also checks the ways back for a coin left behind, and that Pip can't
 ## fly past a whole section, let alone from the start to the goal.
 ## Run: godot --headless --path . --script res://tests/test_volcano_01.gd
-## Add "-- coins", "-- shard", "-- time", "-- back" or "-- fly" to run just one of
-## them, and "log" to see where each flight lands.
+## Add "-- coins", "-- shard", "-- time", "-- back", "-- hidden" or "-- fly" to run
+## just one of them, and "log" to see where each flight lands.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/volcano_01.tscn"
@@ -27,11 +27,13 @@ func _initialize() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var names: Array[String] = ["coins", "shard", "time"]
 	var chosen: Array[String] = names.filter(func(n: String) -> bool: return only.has(n))
-	var plays_all: bool = chosen.is_empty() and not only.has("back") and not only.has("fly")
+	var plays_all: bool = chosen.is_empty() and not only.has("back") and not only.has("fly") and not only.has("hidden")
 	for way: String in names if plays_all else chosen:
 		await _play(names.find(way) as Way)
 	if plays_all or only.has("back"):
 		await _test_way_back()
+	if plays_all or only.has("hidden"):
+		await _test_hidden()
 	if plays_all or only.has("fly"):
 		await _test_flying()
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -118,8 +120,14 @@ func _through_the_furnace(way: Way) -> void:
 		var jet: FireJet = _level.get_node("Stage/JetH")
 		var spot: Vector3 = _at("ShardIslet", 2.3, 1.75)
 		await _bot.wait_at(spot, func() -> bool: return jet.get_time_to_fire() > 1.9)
+		await _bot.go(_at("ShardIslet", -2.0, 1.75))
+		await _bot.go(_at("ShardWay", 0.0, 5.2))
+		await _past_ledge_jet(_at("ShardLedge", 0.0, -0.9), _at("ShardLedge", 0.0, 4.6))
 		await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
-		_check(_level.shard_held, "past the fire to the shard")
+		_check(_level.shard_held, "past two fires to the shard")
+		await _past_ledge_jet(_at("ShardLedge", 0.0, 5.0), _at("ShardLedge", 0.0, -0.6))
+		await _bot.go(_at("ShardWay", 0.0, 5.2))
+		await _bot.go(_at("ShardWay", 0.0, 1.0))
 		await _bot.wait_at(_at("ShardIslet", -2.0, 1.75), func() -> bool: return jet.get_time_to_fire() > 1.9)
 		await _through(spot)
 		await _hop("RockI")
@@ -131,6 +139,13 @@ func _through_the_furnace(way: Way) -> void:
 	await _hop("RockG")
 	await _hop("RockH")
 	await _bot.go(_coin(13, _at("CornerC", 0.0, 4.0)))
+
+
+## Along the ledge behind the statue, when the jet there has just died down.
+func _past_ledge_jet(from: Vector3, to: Vector3) -> void:
+	await _bot.go(from)
+	await _bot.wait_at(from, func() -> bool: return (_level.get_node("Stage/JetK") as FireJet).get_time_to_fire() > 2.0)
+	await _bot.go(to)
 
 
 func _to_the_rim() -> void:
@@ -168,6 +183,27 @@ func _test_way_back() -> void:
 	await _hop("RockA")
 	await _bot.go(_at("GatePad", 0.0, 7.5))
 	_check(_bot.falls == 0 and _is_near(_at("GatePad", 0.0, 7.5)), "and over the basin")
+	await _close()
+
+
+func _test_hidden() -> void:
+	print("  -- the shard's hiding place")
+	await _open(false)
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	for piece: String in ["StartPad", "RampA", "JetTerrace", "RampB", "CornerA", "FlameWalk", "RampC", "CornerB", "GatePad", "IsletA", "ShoreB", "RampD", "ShoreC", "IsletB", "ShardIslet", "CornerC", "RampE", "CornerD", "RimWalk", "RimPad"]:
+		var floor_piece: Node3D = _level.get_node("Stage/" + piece)
+		var is_hidden: bool = true
+		for across: float in [-0.4, 0.0, 0.4]:
+			for along: float in [0.1, 0.5, 0.9]:
+				for height: float in [0.5, 3.3]:
+					var from: Vector3 = floor_piece.to_global(Vector3(across * float(floor_piece.get("width")), height, -along * float(floor_piece.get("length"))))
+					var up: float = tan(deg_to_rad(float(floor_piece.get("angle_degrees")))) if floor_piece is Slope else 0.0
+					from.y += up * along * float(floor_piece.get("length"))
+					var sight := PhysicsRayQueryParameters3D.create(from, shard, StagePiece.STAGE_LAYER)
+					if _level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+						is_hidden = false
+						print("       seen from %s" % from)
+		_check(is_hidden, "no shard to be seen from %s" % piece)
 	await _close()
 
 
