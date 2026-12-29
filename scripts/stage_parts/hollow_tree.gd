@@ -7,6 +7,9 @@ extends StagePiece
 ## toward +Z, where the ball comes from.
 
 const COLUMNS: int = 72
+## The doorstep of an opening is this far below the floor inside: at the same height the
+## two would flicker.
+const STEP_DEPTH: float = 0.12
 
 ## Outside.
 @export_range(2.0, 60.0, 0.1, "suffix:m") var radius: float = 15.0:
@@ -73,13 +76,13 @@ func _add_opening(outside: SurfaceTool, inside: SurfaceTool, turn: float, size: 
 		var to: float = turn + lerpf(-half, half, float(i + 1) / across)
 		var from_top: float = _get_arch(size.y, 2.0 * i / across - 1.0)
 		var to_top: float = _get_arch(size.y, 2.0 * (i + 1) / across - 1.0)
-		_add_wall(outside, radius, from, to, Vector2(-depth, -depth), Vector2.ZERO, false)
+		_add_wall(outside, radius, from, to, Vector2(-depth, -depth), Vector2.ONE * -STEP_DEPTH, false)
 		_add_wall(outside, radius, from, to, Vector2(from_top, to_top), Vector2(height, height), false)
-		_add_wall(inside, inner, from, to, Vector2(-depth, -depth), Vector2.ZERO, true)
+		_add_wall(inside, inner, from, to, Vector2(-depth, -depth), Vector2.ONE * -STEP_DEPTH, true)
 		_add_wall(inside, inner, from, to, Vector2(from_top, to_top), Vector2(height, height), true)
 		# The thickness of the wall, above the opening and below it.
 		_add_quad(inside, _at(radius, from, from_top), _at(radius, to, to_top), _at(inner, to, to_top), _at(inner, from, from_top))
-		_add_quad(inside, _at(inner, from, 0.0), _at(inner, to, 0.0), _at(radius, to, 0.0), _at(radius, from, 0.0))
+		_add_quad(inside, _at(inner, from, -STEP_DEPTH), _at(inner, to, -STEP_DEPTH), _at(radius, to, -STEP_DEPTH), _at(radius, from, -STEP_DEPTH))
 	return half
 
 
