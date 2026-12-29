@@ -44,6 +44,18 @@
 [ext_resource type="Material" path="res://materials/stages/jungle_moss.tres" id="moss"]
 [ext_resource type="Material" path="res://materials/stages/jungle_cliff.tres" id="cliff_rock"]
 [ext_resource type="Resource" path="res://resources/surfaces/river.tres" id="river_surface"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/mossy_isle.tscn" id="mossy_isle"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/tribe_totem.tscn" id="tribe_totem"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/temple_ruin.tscn" id="temple_ruin"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_vine.tscn" id="jungle_vine"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_flower.tscn" id="jungle_flower"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/stilt_walk.tscn" id="stilt_walk"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/tribe_hut.tscn" id="tribe_hut"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/tribe_torch.tscn" id="tribe_torch"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/tribe_drum.tscn" id="tribe_drum"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fish_rack.tscn" id="fish_rack"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/canoe.tscn" id="canoe"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/rock_block.tscn" id="rock_block"]
 
 [node name="TheWaterfallGarden" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue", "time_attack_dialogue")]
 script = ExtResource("1_level")
@@ -88,7 +100,7 @@ tilt_controller = NodePath("../TiltController")
 [node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
-time_limit = 320.0
+time_limit = 350.0
 
 [node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
 level = NodePath("..")
@@ -209,7 +221,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.2896, 24.8211, -201.8486)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3104, 22.7391, -127.5472)
 
 [node name="StarShard" parent="." instance=ExtResource("shard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4104, 15.9391, -112.4472)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.1, 15.9391, -112.9)
 
 [node name="Forest" parent="." instance=ExtResource("forest")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -17, -122.6532)
@@ -333,7 +345,7 @@ transform = Transform3D(0.7771, 0.0767, 0.6246, 0, 0.9925, -0.1219, -0.6293, 0.0
 length = 35
 
 [node name="Rest" parent="Stage" instance=ExtResource("round")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9104, 8.8891, -71.3472)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9104, 8.8791, -71.3472)
 radius = 5.5
 thickness = 14
 
@@ -361,7 +373,7 @@ section = NodePath("../../Coins/Section1")
 [node name="Checkpoint" parent="Stage" instance=ExtResource("checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9104, 8.8891, -82.5472)
 width = 7
-min_time = 190
+min_time = 215
 
 [node name="Foot" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9104, 8.8891, -86.5472)
@@ -375,7 +387,7 @@ length = 12.5
 
 [node name="FootRight" parent="Stage" instance=ExtResource("12_rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0104, 8.8891, -86.5472)
-length = 12.5
+length = 4
 
 [node name="FootNearA" parent="Stage" instance=ExtResource("12_rail")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.9104, 8.8891, -86.4472)
@@ -405,11 +417,7 @@ length = 17
 
 [node name="LedgeARightA" parent="Stage" instance=ExtResource("12_rail")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0104, 14.8891, -99.0472)
-length = 11.6
-
-[node name="LedgeARightB" parent="Stage" instance=ExtResource("12_rail")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0104, 14.8891, -114.2472)
-length = 1.8
+length = 17
 
 [node name="MushroomB" parent="Stage" instance=ExtResource("mushroom")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9104, 15.5891, -108.8472)
@@ -446,10 +454,6 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.9104, 14.8891, -112.4472)
 length = 13.5
 width = 3.6
 thickness = 1
-
-[node name="BehindEnd" parent="Stage" instance=ExtResource("12_rail")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.5104, 14.8891, -114.2472)
-length = 3.6
 
 [node name="PathA" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9104, 21.8891, -130.0472)
@@ -836,11 +840,11 @@ depth = 44
 
 [node name="UpperLipRight" parent="Stage" instance=ExtResource("cliff")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 20.3891, -114.2472)
-length = 4.2
-offset = 7
-thickness = 2.4
+length = 4.23
+offset = 5.7
+thickness = 3.7
 height = 1
-depth = 1
+depth = 1.03
 
 [node name="UpperLipLeft" parent="Stage" instance=ExtResource("cliff")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 20.3891, -114.2472)
@@ -851,13 +855,13 @@ height = 1
 depth = 1
 
 [node name="Waterfall" parent="Stage" instance=ExtResource("falls")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 20.6291, -110.0472)
-width = 14
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.65, 20.6291, -110.0472)
+width = 12.7
 height = 26.3891
 reach = 1.6
 
 [node name="CliffTop" parent="Stage" instance=ExtResource("14_bridge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 19.3891, -114.2472)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 19.3891, -114.2672)
 length = 14
 width = 18
 thickness = 35.3891
@@ -963,8 +967,8 @@ size = 1.6
 fern_seed = 12
 
 [node name="Fern13" parent="Stage" instance=ExtResource("fern")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6104, 14.8891, -111.2472)
-size = 1.2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 14.8891, -114)
+size = 0.9
 fern_seed = 13
 
 [node name="Tree1" parent="Stage" instance=ExtResource("tree")]
@@ -1032,7 +1036,7 @@ crown_radius = 11
 tree_seed = 27
 
 [node name="Tree9" parent="Stage" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.9104, 14.8891, -103.0472)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 14.8891, -106)
 radius = 3.4
 height = 30
 depth = 60
@@ -1110,3 +1114,631 @@ height = 20
 depth = 60
 crown_radius = 11
 tree_seed = 37
+
+[node name="FootRightB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0104, 8.8891, -93.5)
+length = 5.5
+
+[node name="VillageBridge" parent="Stage" instance=ExtResource("stilt_walk")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.9, 8.8771, -92)
+length = 17.1
+width = 2.2
+stilts = 0
+
+[node name="DeckA" parent="Stage" instance=ExtResource("stilt_walk")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29, 8.8891, -92)
+length = 9.0
+width = 9.0
+stilts = 3
+
+[node name="SnapWalk" parent="Stage" instance=ExtResource("stilt_walk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.4, 8.8791, -96.5)
+length = 12.0
+width = 4.6
+stilts = 4
+
+[node name="PlantV" parent="Stage" instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.4, 8.8891, -102.5)
+radius = 2.15
+start_time = 1.5
+
+[node name="DeckB" parent="Stage" instance=ExtResource("stilt_walk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.4, 8.8891, -108.5)
+length = 8.0
+width = 9.0
+stilts = 3
+
+[node name="MushroomV" parent="Stage" instance=ExtResource("mushroom")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.2, 9.5891, -112.4)
+radius = 1.5
+height = 0.7
+rise = 5.3
+carry = 8.6
+clearance = 2
+
+[node name="Perch" parent="Stage" instance=ExtResource("stilt_walk")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29.6, 14.8771, -112.4)
+length = 4.1
+width = 4.4
+stilts = 2
+
+[node name="PerchNear" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29.6, 14.8891, -110.1)
+length = 2.0
+
+[node name="PerchFar" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29.6, 14.8891, -114.7)
+length = 4.0
+
+[node name="FallsRock" parent="Stage" instance=ExtResource("rock_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, 14.8391, -112.4)
+size = Vector3(2.1, 4.6, 3.75)
+surface_material = ExtResource("cliff_rock")
+
+[node name="Tribe" type="Node3D" parent="."]
+
+[node name="TribeHut1" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(0.0995, 0, -0.99504, 0, 1, 0, 0.99504, 0, 0.0995, 43.2, 8.8891, -92.5)
+radius = 3.0
+depth = 25.8891
+
+[node name="TribeHut2" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(-0.95783, 0, -0.28735, 0, 1, 0, 0.28735, 0, -0.95783, 35.2, 8.8891, -81.6)
+radius = 2.8
+depth = 25.8891
+
+[node name="TribeHut3" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(0.14834, 0, -0.98894, 0, 1, 0, 0.98894, 0, 0.14834, 43.4, 8.8891, -103.6)
+radius = 2.9
+depth = 25.8891
+
+[node name="ChiefHut" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(0.5145, 0, -0.85749, 0, 1, 0, 0.85749, 0, 0.5145, 47.4, 10.3891, -117.5)
+radius = 4.4
+depth = 27.3891
+is_chief = true
+wall_height = 3.6
+
+[node name="TribeHut5" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(0.19612, 0, -0.98058, 0, 1, 0, 0.98058, 0, 0.19612, 44.6, 6.8891, -77.6)
+radius = 2.7
+depth = 23.8891
+
+[node name="TribeHut6" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(0.19612, 0, -0.98058, 0, 1, 0, 0.98058, 0, 0.19612, 35.8, 5.2891, -69.4)
+radius = 3.0
+depth = 22.2891
+
+[node name="TribeHut7" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(0.0995, 0, -0.99504, 0, 1, 0, 0.99504, 0, 0.0995, 46, 5.8891, -62)
+radius = 2.8
+depth = 22.8891
+
+[node name="TribeHut8" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(-0.19612, 0, -0.98058, 0, 1, 0, 0.98058, 0, -0.19612, 36, 3.4891, -56)
+radius = 2.6
+depth = 20.4891
+
+[node name="TribeHut9" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(-0.0995, 0, -0.99504, 0, 1, 0, 0.99504, 0, -0.0995, 54, 8.8891, -88)
+radius = 3.0
+depth = 25.8891
+
+[node name="TribeHut10" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(0.19612, 0, -0.98058, 0, 1, 0, 0.98058, 0, 0.19612, 55.5, 7.8891, -71)
+radius = 3.0
+depth = 24.8891
+
+[node name="TribeTorch1" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.65, 8.8891, -90.3)
+
+[node name="TribeTorch2" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.65, 8.8891, -93.7)
+
+[node name="TribeTorch3" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, 8.8891, -87.2)
+
+[node name="TribeTorch4" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, 8.8891, -96.8)
+
+[node name="TribeTorch5" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.3, 8.8891, -96.8)
+
+[node name="TribeTorch6" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.7, 8.8891, -117)
+
+[node name="TribeTorch7" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.2, 8.8891, -117)
+
+[node name="FishRackA" parent="Tribe" instance=ExtResource("fish_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.4, 8.8891, -88.4)
+length = 3.4
+
+[node name="FishRackB" parent="Tribe" instance=ExtResource("fish_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 8.8891, -115.6)
+length = 2.0
+
+[node name="TribeDrum1" parent="Tribe" instance=ExtResource("tribe_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 8.8891, -95.4)
+height = 1.4
+paint = 0
+
+[node name="TribeDrum2" parent="Tribe" instance=ExtResource("tribe_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.4, 8.8891, -95.7)
+height = 1.0
+paint = 1
+
+[node name="TribeDrum3" parent="Tribe" instance=ExtResource("tribe_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.9, 8.8891, -109.5)
+height = 1.4
+paint = 2
+
+[node name="JungleVine1" parent="Tribe" instance=ExtResource("jungle_vine")]
+transform = Transform3D(-0.5704, 0, -0.82137, 0, 1, 0, 0.82137, 0, -0.5704, 41.6, 14.4891, -90.4)
+length = 8.76584
+rise = -0.2
+sag = 1.0
+thickness = 0.12
+vine_seed = 1
+
+[node name="JungleVine2" parent="Tribe" instance=ExtResource("jungle_vine")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 41.8, 14.4891, -94.6)
+length = 7
+rise = -0.2
+sag = 0.9
+thickness = 0.12
+vine_seed = 2
+
+[node name="JungleVine3" parent="Tribe" instance=ExtResource("jungle_vine")]
+transform = Transform3D(0.21951, 0, 0.97561, 0, 1, 0, -0.97561, 0, 0.21951, 42.6, 14.2891, -105.6)
+length = 8.2
+rise = 1.8
+sag = 1.0
+thickness = 0.12
+vine_seed = 3
+
+[node name="Canoe1" parent="Tribe" instance=ExtResource("canoe")]
+transform = Transform3D(0.99288, 0, 0.11915, 0, 1, 0, -0.11915, 0, 0.99288, 23.4, -5.95, -78)
+paint = 0
+
+[node name="Canoe2" parent="Tribe" instance=ExtResource("canoe")]
+transform = Transform3D(0.98894, 0, -0.14834, 0, 1, 0, 0.14834, 0, 0.98894, 13.6, -5.95, -56)
+paint = 1
+
+[node name="Canoe3" parent="Tribe" instance=ExtResource("canoe")]
+transform = Transform3D(0.99875, 0, 0.04994, 0, 1, 0, -0.04994, 0, 0.99875, 23.6, -5.95, -62)
+paint = 2
+length = 6.0
+
+[node name="Canoe4" parent="Tribe" instance=ExtResource("canoe")]
+transform = Transform3D(0.99504, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.99504, 13.4, -5.95, -24)
+paint = 0
+
+[node name="Canoe5" parent="Tribe" instance=ExtResource("canoe")]
+transform = Transform3D(0.99504, 0, -0.0995, 0, 1, 0, 0.0995, 0, 0.99504, 23, -5.95, -6)
+paint = 1
+length = 8.0
+
+[node name="MossyIsle1" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, -1, -3)
+radius = 5
+depth = 47
+
+[node name="TribeTotem1" parent="Tribe" instance=ExtResource("tribe_totem")]
+transform = Transform3D(0.85749, 0, 0.5145, 0, 1, 0, -0.5145, 0, 0.85749, -11.6, -1, -3.6)
+totem_seed = 1
+
+[node name="JungleFlower1" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, -1, -0.4)
+size = 1.5
+blossoms = 5
+tint = 0
+flower_seed = 1
+
+[node name="Fern1" parent="Tribe" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, -1, -5.6)
+size = 1.8
+fern_seed = 20
+
+[node name="TribeDrum4" parent="Tribe" instance=ExtResource("tribe_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -1, -6.6)
+height = 1.5
+paint = 0
+
+[node name="MossyIsle2" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 1.4, -33)
+radius = 5.2
+depth = 49.4
+
+[node name="TribeHut11" parent="Tribe" instance=ExtResource("tribe_hut")]
+transform = Transform3D(0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, 0.28735, -14.2, 1.55, -33.6)
+radius = 2.3
+depth = 18.55
+
+[node name="JungleFlower2" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1.4, -30.2)
+size = 1.5
+blossoms = 5
+tint = 1
+flower_seed = 2
+
+[node name="TribeTorch8" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 1.4, -36.4)
+
+[node name="MossyIsle3" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, -1, -1)
+radius = 5.4
+depth = 47
+
+[node name="TribeTotem2" parent="Tribe" instance=ExtResource("tribe_totem")]
+transform = Transform3D(0.81923, 0, -0.57346, 0, 1, 0, 0.57346, 0, 0.81923, 30, -1, -1.6)
+totem_seed = 2
+faces = 4
+has_bird = true
+
+[node name="TempleRuin1" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.6, -1, -3.6)
+kind = 0
+height = 5.1
+
+[node name="JungleFlower3" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.4, -1, 1.8)
+size = 1.5
+blossoms = 5
+tint = 2
+flower_seed = 3
+
+[node name="Fern2" parent="Tribe" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.4, -1, 1.4)
+size = 1.8
+fern_seed = 1
+
+[node name="TribeDrum5" parent="Tribe" instance=ExtResource("tribe_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.4, 4.6237, -30.6)
+height = 1.5
+paint = 1
+
+[node name="TribeDrum6" parent="Tribe" instance=ExtResource("tribe_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 4.6237, -32.8)
+height = 1.1
+paint = 2
+
+[node name="TribeTorch9" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.6, 4.6237, -37.4)
+
+[node name="TribeTorch10" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 4.6237, -26.6)
+
+[node name="FishRack3" parent="Tribe" instance=ExtResource("fish_rack")]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 43.2, 4.6237, -38.8)
+length = 2.6
+
+[node name="MossyIsle4" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.4, 3.6237, -41)
+radius = 4.6
+depth = 51.6237
+
+[node name="TribeTotem3" parent="Tribe" instance=ExtResource("tribe_totem")]
+transform = Transform3D(0.5145, 0, -0.85749, 0, 1, 0, 0.85749, 0, 0.5145, 49.2, 3.6237, -40)
+totem_seed = 3
+
+[node name="JungleFlower4" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.6, 3.6237, -43)
+size = 1.5
+blossoms = 5
+tint = 0
+flower_seed = 4
+
+[node name="MossyIsle5" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 7.6, -76)
+radius = 4.8
+depth = 55.6
+
+[node name="TribeTotem4" parent="Tribe" instance=ExtResource("tribe_totem")]
+transform = Transform3D(0.89443, 0, 0.44721, 0, 1, 0, -0.44721, 0, 0.89443, -2.8, 7.6, -76.4)
+totem_seed = 4
+has_bird = true
+
+[node name="JungleFlower5" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 7.6, -73.6)
+size = 1.5
+blossoms = 5
+tint = 1
+flower_seed = 5
+
+[node name="Fern3" parent="Tribe" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 7.6, -78.4)
+size = 1.8
+fern_seed = 27
+
+[node name="MossyIsle6" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 7.6, -90)
+radius = 4.6
+depth = 55.6
+
+[node name="TempleRuin2" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 7.6, -91)
+kind = 0
+height = 6.8
+
+[node name="TempleRuin3" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 7.6, -88)
+kind = 0
+height = 3.4
+
+[node name="JungleFlower6" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 7.6, -88)
+size = 1.5
+blossoms = 5
+tint = 2
+flower_seed = 6
+
+[node name="JungleFlower7" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 14.8891, -100.6)
+size = 1.2
+blossoms = 5
+tint = 0
+flower_seed = 7
+
+[node name="JungleFlower8" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 21.8891, -117.2)
+size = 1.2
+blossoms = 5
+tint = 1
+flower_seed = 8
+
+[node name="JungleFlower9" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9, 21.8891, -117.4)
+size = 1.2
+blossoms = 5
+tint = 2
+flower_seed = 9
+
+[node name="MossyIsle7" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 20.4891, -138.4)
+radius = 6.4
+depth = 68.4891
+
+[node name="MossyIsle8" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 20.4891, -171.6)
+radius = 3.6
+depth = 68.4891
+
+[node name="MossyIsle9" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, 20.4891, -163.4)
+radius = 4.6
+depth = 68.4891
+
+[node name="JungleFlower10" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 20.4891, -136)
+size = 1.7
+blossoms = 6
+tint = 0
+flower_seed = 10
+
+[node name="JungleFlower11" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 20.4891, -140.6)
+size = 2.0
+blossoms = 6
+tint = 1
+flower_seed = 11
+
+[node name="JungleFlower12" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 20.4891, -133.6)
+size = 2.3
+blossoms = 6
+tint = 2
+flower_seed = 12
+
+[node name="JungleFlower13" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 20.4891, -137.4)
+size = 1.7
+blossoms = 6
+tint = 0
+flower_seed = 13
+
+[node name="JungleFlower14" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 20.4891, -143.2)
+size = 2.0
+blossoms = 6
+tint = 1
+flower_seed = 14
+
+[node name="JungleFlower15" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 20.4891, -140.4)
+size = 2.3
+blossoms = 6
+tint = 2
+flower_seed = 15
+
+[node name="JungleFlower16" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 20.4891, -134.8)
+size = 1.7
+blossoms = 6
+tint = 0
+flower_seed = 16
+
+[node name="TribeTotem5" parent="Tribe" instance=ExtResource("tribe_totem")]
+transform = Transform3D(0.44721, 0, 0.89443, 0, 1, 0, -0.89443, 0, 0.44721, -3.4, 20.4891, -140.6)
+totem_seed = 5
+faces = 4
+
+[node name="Fern4" parent="Tribe" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 20.4891, -138.4)
+size = 1.8
+fern_seed = 8
+
+[node name="TribeTotem6" parent="Tribe" instance=ExtResource("tribe_totem")]
+transform = Transform3D(0.5145, 0, 0.85749, 0, 1, 0, -0.85749, 0, 0.5145, -26, 20.4891, -163)
+totem_seed = 6
+has_bird = true
+
+[node name="JungleFlower17" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.6, 20.4891, -160.4)
+size = 1.7
+blossoms = 5
+tint = 1
+flower_seed = 17
+
+[node name="JungleFlower18" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 20.4891, -166.2)
+size = 1.7
+blossoms = 5
+tint = 2
+flower_seed = 18
+
+[node name="TempleRuin4" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 20.4891, -165.4)
+kind = 0
+height = 5.1
+
+[node name="JungleFlower19" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 20.4891, -170)
+size = 1.8
+blossoms = 5
+tint = 0
+flower_seed = 19
+
+[node name="Fern5" parent="Tribe" instance=ExtResource("fern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 20.4891, -173)
+size = 1.8
+fern_seed = 25
+
+[node name="MossyIsle10" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.6, 23.8159, -216.6)
+radius = 4.4
+depth = 71.8159
+
+[node name="TribeTotem7" parent="Tribe" instance=ExtResource("tribe_totem")]
+transform = Transform3D(0.78087, 0, 0.6247, 0, 1, 0, -0.6247, 0, 0.78087, -30.4, 23.8159, -217)
+totem_seed = 7
+
+[node name="JungleFlower20" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.4, 23.8159, -214)
+size = 1.6
+blossoms = 5
+tint = 1
+flower_seed = 20
+
+[node name="TribeDrum7" parent="Tribe" instance=ExtResource("tribe_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 23.8159, -219.4)
+height = 1.5
+paint = 0
+
+[node name="MossyIsle11" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 23.8159, -219)
+radius = 4.6
+depth = 71.8159
+
+[node name="TempleRuin5" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 23.8159, -220.6)
+kind = 0
+height = 6.8
+is_broken = false
+
+[node name="TempleRuin6" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 23.8159, -217)
+kind = 0
+height = 3.4
+
+[node name="JungleFlower21" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 23.8159, -217.4)
+size = 1.6
+blossoms = 5
+tint = 2
+flower_seed = 21
+
+[node name="TempleGate" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0896, 27.5723, -254.4)
+kind = 1
+width = 15.4
+height = 8.6
+depth = 45.0
+
+[node name="MossyIsle12" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.6896, 26.3723, -242)
+radius = 4.4
+depth = 74.3723
+
+[node name="TribeTotem8" parent="Tribe" instance=ExtResource("tribe_totem")]
+transform = Transform3D(0.94386, 0, 0.33035, 0, 1, 0, -0.33035, 0, 0.94386, -31.4896, 26.3723, -240.4)
+totem_seed = 8
+faces = 4
+
+[node name="TempleRuin8" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8896, 26.3723, -244)
+kind = 0
+height = 8.5
+is_broken = true
+
+[node name="JungleFlower22" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6896, 26.3723, -243.6)
+size = 1.6
+blossoms = 5
+tint = 0
+flower_seed = 22
+
+[node name="TribeTorch11" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.7896, 27.5723, -235)
+
+[node name="TribeTorch12" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.7896, 27.5723, -251.6)
+
+[node name="MossyIsle13" parent="Tribe" instance=ExtResource("mossy_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4896, 26.3723, -242)
+radius = 4.4
+depth = 74.3723
+
+[node name="TribeTotem9" parent="Tribe" instance=ExtResource("tribe_totem")]
+transform = Transform3D(0.94386, 0, -0.33035, 0, 1, 0, 0.33035, 0, 0.94386, -6.6896, 26.3723, -240.4)
+totem_seed = 9
+faces = 4
+
+[node name="TempleRuin9" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2896, 26.3723, -244)
+kind = 0
+height = 8.5
+is_broken = false
+
+[node name="JungleFlower23" parent="Tribe" instance=ExtResource("jungle_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4896, 26.3723, -243.6)
+size = 1.6
+blossoms = 5
+tint = 1
+flower_seed = 23
+
+[node name="TribeTorch13" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.3896, 27.5723, -235)
+
+[node name="TribeTorch14" parent="Tribe" instance=ExtResource("tribe_torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.3896, 27.5723, -251.6)
+
+[node name="TempleRuin10" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(0.99875, 0, 0.04994, 0, 1, 0, -0.04994, 0, 0.99875, -46, 3, -30)
+kind = 3
+width = 15
+depth = 30.0
+
+[node name="TempleRuin11" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 4, -52)
+kind = 3
+width = 12
+depth = 30.0
+
+[node name="TempleRuin12" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(0.99875, 0, -0.04994, 0, 1, 0, 0.04994, 0, 0.99875, -48, 6, -76)
+kind = 3
+width = 16
+depth = 30.0
+
+[node name="TempleRuin13" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(0.99875, 0, 0.04994, 0, 1, 0, -0.04994, 0, 0.99875, -47, 8.6, -100)
+kind = 3
+width = 11
+depth = 30.0
+
+[node name="TempleRuin14" parent="Tribe" instance=ExtResource("temple_ruin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 12, -124)
+kind = 3
+width = 15
+depth = 30.0

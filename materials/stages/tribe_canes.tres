@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/tribe_planks.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/is_round = true
+shader_parameter/plank_width = 0.34
+shader_parameter/plank_color = Color(0.86, 0.71, 0.42, 1)
+shader_parameter/other_color = Color(0.76, 0.6, 0.34, 1)
+shader_parameter/gap_color = Color(0.42, 0.29, 0.18, 1)
