@@ -65,6 +65,7 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/wall_painting.tscn" id="painting"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/wall_torch.tscn" id="wall_torch"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/serpent_relief.tscn" id="relief"]
+[ext_resource type="Script" path="res://scripts/stage_parts/falling_village.gd" id="village"]
 
 [sub_resource type="Curve3D" id="SerpentWay"]
 bake_interval = 0.4
@@ -1146,6 +1147,165 @@ length = 24.85
 sag = 1.6
 spacing = 3.2
 
+[node name="TrunkHut1" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(0.809, 0, -0.5878, 0, 1, 0, 0.5878, 0, 0.809, -9.6397, 10.8, 13.2679)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkHut2" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(0.809, 0, 0.5878, 0, 1, 0, -0.5878, 0, 0.809, 9.6397, 10.8, 13.2679)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkHut3" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(0.1392, 0, 0.9903, 0, 1, 0, -0.9903, 0, 0.1392, 16.2404, 10.8, 2.2824)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkHut4" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(-0.6157, 0, 0.788, 0, 1, 0, -0.788, 0, -0.6157, 12.9234, 10.8, -10.0968)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkHut5" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(-0.8988, 0, 0.4384, 0, 1, 0, -0.4384, 0, -0.8988, 7.1893, 10.8, -14.7402)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkLanterns1_2" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(0.515, 0, 0.8572, 0, 1, 0, -0.8572, 0, 0.515, 10.8152, 12.4, 14.8859)
+length = 14.38
+sag = 1.3
+spacing = 2.4
+lantern_size = 0.7
+
+[node name="TrunkLanterns1_3" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, 18.2209, 12.4, 2.5608)
+length = 14.38
+sag = 1.3
+spacing = 2.4
+lantern_size = 0.7
+
+[node name="TrunkLanterns1_4" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(-0.7771, 0, 0.6293, 0, 1, 0, -0.6293, 0, -0.7771, 14.4994, 12.4, -11.3282)
+length = 8.28
+sag = 1.3
+spacing = 2.4
+lantern_size = 0.7
+
+[node name="TrunkHut6" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(-0.6428, 0, -0.766, 0, 1, 0, 0.766, 0, -0.6428, -12.5631, 17, -10.5417)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkHut7" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -15.8412, 17, -4.2446)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkHut8" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(0.515, 0, -0.8572, 0, 1, 0, 0.8572, 0, 0.515, -14.0575, 17, 8.4466)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkHut9" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(0.9703, 0, -0.2419, 0, 1, 0, 0.2419, 0, 0.9703, -3.9675, 17, 15.9128)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkHut10" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(0.9703, 0, 0.2419, 0, 1, 0, -0.2419, 0, 0.9703, 3.9675, 17, 15.9128)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkHut11" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(0.515, 0, 0.8572, 0, 1, 0, -0.8572, 0, 0.515, 14.0575, 17, 8.4466)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkHut12" parent="Stage/HollowTree" instance=ExtResource("house")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, 15.8412, 17, -4.2446)
+radius = 2.1
+wall_height = 2.3
+trunk_radius = 0.0
+deck_radius = 3.3
+lanterns = 3
+
+[node name="TrunkLanterns2_1" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(-0.4617, 0, -0.887, 0, 1, 0, 0.887, 0, -0.4617, -14.0952, 18.6, -11.8273)
+length = 7.96
+sag = 1.3
+spacing = 2.4
+lantern_size = 0.7
+
+[node name="TrunkLanterns2_2" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(0.1392, 0, -0.9903, 0, 1, 0, 0.9903, 0, 0.1392, -17.773, 18.6, -4.7623)
+length = 14.38
+sag = 1.3
+spacing = 2.4
+lantern_size = 0.7
+
+[node name="TrunkLanterns2_3" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(0.8039, 0, -0.5948, 0, 1, 0, 0.5948, 0, 0.8039, -15.7719, 18.6, 9.4767)
+length = 14.08
+sag = 1.3
+spacing = 2.4
+lantern_size = 0.7
+
+[node name="TrunkLanterns2_4" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4514, 18.6, 17.8534)
+length = 8.90
+sag = 1.3
+spacing = 2.4
+lantern_size = 0.7
+
+[node name="TrunkLanterns2_5" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(0.8039, 0, 0.5948, 0, 1, 0, -0.5948, 0, 0.8039, 4.4514, 18.6, 17.8534)
+length = 14.08
+sag = 1.3
+spacing = 2.4
+lantern_size = 0.7
+
+[node name="TrunkLanterns2_6" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(0.1392, 0, 0.9903, 0, 1, 0, -0.9903, 0, 0.1392, 15.7719, 18.6, 9.4767)
+length = 14.38
+sag = 1.3
+spacing = 2.4
+lantern_size = 0.7
+
 [node name="HollowCrown" parent="Stage" instance=ExtResource("tree")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.9963, 24.1418, -181.6321)
 radius = 14.9
@@ -1625,6 +1785,169 @@ height = 1
 depth = 60
 crown_radius = 0
 tree_seed = 1
+
+[node name="Village" type="Node3D" parent="Stage" node_paths=PackedStringArray("collapse")]
+script = ExtResource("village")
+collapse = NodePath("../../TreeCollapse")
+
+[node name="House40" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(0.3412, 0, 0.94, 0, 1, 0, -0.94, 0, 0.3412, 33.8489, -11.2, -249.1364)
+radius = 3.00
+trunk_radius = 1.9
+deck_radius = 5.0
+lanterns = 5
+openings = PackedFloat32Array(89.2)
+
+[node name="House39" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(0.2811, 0, 0.9597, 0, 1, 0, -0.9597, 0, 0.2811, 40.3633, -10.4, -266.2877)
+radius = 3.40
+trunk_radius = 2.3
+deck_radius = 5.2
+lanterns = 5
+openings = PackedFloat32Array(265.5, 75.9)
+
+[node name="House49" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(0.7924, 0, 0.61, 0, 1, 0, -0.61, 0, 0.7924, 49.5717, -11, -281.9497)
+radius = 3.60
+trunk_radius = 2.5
+deck_radius = 5.2
+lanterns = 5
+openings = PackedFloat32Array(292.0)
+
+[node name="House3A" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(-0.2449, 0, -0.9695, 0, 1, 0, 0.9695, 0, -0.2449, 69.313, -9.4, -264.8892)
+radius = 5.60
+trunk_radius = 4.4
+deck_radius = 7.4
+lanterns = 5
+
+[node name="House42" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(-0.9921, 0, 0.1254, 0, 1, 0, -0.1254, 0, -0.9921, 92.7233, -9.4, -254.986)
+radius = 3.80
+trunk_radius = 2.7
+deck_radius = 5.4
+lanterns = 5
+openings = PackedFloat32Array(280.7)
+
+[node name="House37" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(-0.8765, 0, -0.4814, 0, 1, 0, 0.4814, 0, -0.8765, 120.4082, -9, -256.6904)
+radius = 3.10
+trunk_radius = 2.0
+deck_radius = 5.0
+lanterns = 5
+openings = PackedFloat32Array(64.7)
+
+[node name="House3B" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(0.9611, 0, 0.2761, 0, 1, 0, -0.2761, 0, 0.9611, 108.29, -7.2, -284.9151)
+radius = 5.60
+trunk_radius = 4.4
+deck_radius = 7.4
+lanterns = 5
+
+[node name="House50" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(-0.2333, 0, -0.9724, 0, 1, 0, 0.9724, 0, -0.2333, 133.7388, -10.4, -279.9438)
+radius = 4.00
+trunk_radius = 2.9
+deck_radius = 5.4
+lanterns = 5
+openings = PackedFloat32Array(228.3)
+
+[node name="House41" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(0.546, 0, -0.8378, 0, 1, 0, 0.8378, 0, 0.546, 146.1088, -8.8, -288.5439)
+radius = 3.50
+trunk_radius = 2.4
+deck_radius = 5.0
+lanterns = 5
+openings = PackedFloat32Array(1.7)
+
+[node name="House43" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(0.614, 0, -0.7893, 0, 1, 0, 0.7893, 0, 0.614, 127.2319, -11.6, -310.0701)
+radius = 3.10
+trunk_radius = 2.0
+deck_radius = 5.0
+lanterns = 5
+openings = PackedFloat32Array(103.5)
+
+[node name="House57" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(-0.6139, 0, -0.7894, 0, 1, 0, 0.7894, 0, -0.6139, 138.9696, -10.2, -300.6915)
+radius = 3.30
+trunk_radius = 2.2
+deck_radius = 5.0
+lanterns = 5
+openings = PackedFloat32Array(359.2)
+
+[node name="House48" parent="Stage/Village" instance=ExtResource("house")]
+transform = Transform3D(0.718, 0, -0.6961, 0, 1, 0, 0.6961, 0, 0.718, 111.2656, -14.6, -327.6521)
+radius = 3.60
+trunk_radius = 2.5
+deck_radius = 5.2
+lanterns = 5
+
+[node name="RopeBridge1" parent="Stage/Village" instance=ExtResource("ropebridge")]
+transform = Transform3D(0.9348, 0, -0.3551, 0, 1, 0, 0.3551, 0, 0.9348, 35.5532, -11.2, -253.6236)
+length = 8.55
+rise = 0.80
+sag = 0.4
+
+[node name="RopeBridge2" parent="Stage/Village" instance=ExtResource("ropebridge")]
+transform = Transform3D(0.862, 0, -0.5068, 0, 1, 0, 0.5068, 0, 0.862, 42.8975, -10.4, -270.5979)
+length = 8.17
+rise = -0.60
+sag = 0.4
+
+[node name="RopeBridge3" parent="Stage/Village" instance=ExtResource("ropebridge")]
+transform = Transform3D(0.0614, 0, -0.9981, 0, 1, 0, 0.9981, 0, 0.0614, 97.9135, -9.4, -255.3055)
+length = 17.74
+rise = 0.40
+sag = 0.4
+
+[node name="RopeBridge4" parent="Stage/Village" instance=ExtResource("ropebridge")]
+transform = Transform3D(0.5708, 0, -0.8211, 0, 1, 0, 0.8211, 0, 0.5708, 138.0083, -10.4, -282.9121)
+length = 5.07
+rise = 1.60
+sag = 0.4
+
+[node name="RopeBridge5" parent="Stage/Village" instance=ExtResource("ropebridge")]
+transform = Transform3D(0.6242, 0, 0.7812, 0, 1, 0, -0.7812, 0, 0.6242, 135.2196, -10.2, -303.6878)
+length = 5.42
+rise = -1.40
+sag = 0.4
+
+[node name="Lanterns1" parent="Stage/Village" instance=ExtResource("lantern")]
+transform = Transform3D(-0.3551, 0, -0.9348, 0, 1, 0, 0.9348, 0, -0.3551, 39.4224, -2.8, -263.8104)
+length = 13.70
+sag = 1.5
+spacing = 2.6
+
+[node name="Lanterns2" parent="Stage/Village" instance=ExtResource("lantern")]
+transform = Transform3D(-0.5068, 0, -0.862, 0, 1, 0, 0.862, 0, -0.5068, 48.1272, -3.2, -279.4929)
+length = 12.92
+sag = 1.5
+spacing = 2.6
+
+[node name="Lanterns3" parent="Stage/Village" instance=ExtResource("lantern")]
+transform = Transform3D(-0.9981, 0, -0.0614, 0, 1, 0, 0.0614, 0, -0.9981, 118.0626, -1.6, -256.546)
+length = 22.59
+sag = 1.5
+spacing = 2.6
+
+[node name="Lanterns4" parent="Stage/Village" instance=ExtResource("lantern")]
+transform = Transform3D(-0.6723, 0, 0.7403, 0, 1, 0, -0.7403, 0, -0.6723, 125.6521, -4.4, -311.8098)
+length = 18.80
+sag = 1.5
+spacing = 2.6
+
+[node name="Lanterns5" parent="Stage/Village" instance=ExtResource("lantern")]
+transform = Transform3D(0.8211, 0, 0.5708, 0, 1, 0, -0.5708, 0, 0.8211, 136.4073, -2.8, -281.799)
+length = 9.32
+sag = 1.5
+spacing = 2.6
+
+[node name="Lanterns6" parent="Stage/Village" instance=ExtResource("lantern")]
+transform = Transform3D(0.7812, 0, -0.6242, 0, 1, 0, 0.6242, 0, 0.7812, 129.0678, -2.6, -308.6032)
+length = 10.37
+sag = 1.5
+spacing = 2.6
 
 [node name="Haven" parent="Stage" instance=ExtResource("round")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.3092, -19.5438, -331.4339)

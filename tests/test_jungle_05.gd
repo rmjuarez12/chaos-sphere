@@ -28,6 +28,7 @@ var _bot: StageBot
 var _serpent: SerpentChase
 var _boss: TreeSerpent
 var _collapse: TreeCollapse
+var _village: FallingVillage
 var _strikes: int = 0
 ## Frames since the bot could see where the attack goes.
 var _seen_for: int = 0
@@ -516,6 +517,10 @@ func _test_escape(is_time_attack: bool) -> void:
 	await _run_out()
 	_check(_bot.falls == 0 and _collapse.has_escaped() and _level.damage_taken == damage, "bot gets out in %.1f s" % (_level.level_timer.elapsed_time - start))
 	_check(_least_lead < 12.0 and _least_lead > 2.0, "the tree keeps the pressure on (%.1f m behind at the least, at %s)" % [_least_lead, _least_at])
+	_check(_village.is_gone(), "all of the village has come down")
+	# In Time Attack there is no scene: as soon as it has all come down.
+	await _wait_until(func() -> bool: return not _collapse.is_moving, 1200)
+	_check_nothing_floats("after")
 	await _up_to_the_sun()
 	_check(_bot.completed == 1, "and reaches the goal")
 	await _close()
@@ -526,6 +531,8 @@ func _test_collapse() -> void:
 	await _open(false)
 	var music: GameMusic = root.get_node("MusicAudio")
 	_check(not (_level.get_node("Stage/Escape/Chunk1") as Node3D).visible and not _collapse.is_moving, "all in one piece at first")
+	_check(_village.is_standing(), "the village as well")
+	_check_village_is_aside()
 	await _go_to_way_out()
 	var checkpoint: Node3D = _level.get_node("Stage/WayOutCheckpoint")
 	await _put_ball(checkpoint.global_position + Vector3.UP * 0.8)
@@ -541,6 +548,7 @@ func _test_collapse() -> void:
 	_check(_flat(_level.ball.global_position - checkpoint.global_position) < 1.5 and _boss.state == TreeSerpent.State.DEFEATED, "and is back on the way out, the serpent stays beaten")
 	_check(_collapse._pieces.all(func(piece: TreeCollapse.Piece) -> bool: return piece.state == TreeCollapse.PieceState.SOLID and piece.body.collision_layer != 0 and piece.body.visible)
 		and _collapse._timbers.all(func(timber: FallingTimber) -> bool: return not timber.visible), "everything is back in place")
+	_check(_village.is_standing(), "and so is the village")
 	# What gives way ahead has gone before the ball is there, what comes down has landed.
 	for piece: TreeCollapse.Piece in _collapse._pieces:
 		if piece.early > 0.0:
@@ -591,6 +599,43 @@ func _test_shortcuts() -> void:
 	await _close()
 
 
+## Nothing of the village stands or falls onto the way: from above there's none over it.
+func _check_village_is_aside() -> void:
+	var space: PhysicsDirectSpaceState3D = _level.get_world_3d().direct_space_state
+	var in_the_way: Dictionary[String, bool] = {}
+	var end: float = _collapse.way.get_closest_offset(_collapse.get_edge())
+	for at: int in int(end):
+		var middle: Vector3 = _collapse.way.sample_baked(at)
+		for aside: float in [-3.0, -1.5, 0.0, 1.5, 3.0]:
+			var place: Vector3 = middle + _across(_collapse.way, at) * aside
+			for part: Node in _village.get_children():
+				if part is LanternLine:
+					var line := part as LanternLine
+					var from: Vector3 = line.global_position
+					var to: Vector3 = line.to_global(Vector3.RIGHT * line.length)
+					if Geometry2D.get_closest_point_to_segment(Vector2(place.x, place.z), Vector2(from.x, from.z), Vector2(to.x, to.z)).distance_to(Vector2(place.x, place.z)) < 1.0:
+						in_the_way[String(line.name)] = true
+			var ray := PhysicsRayQueryParameters3D.create(place + Vector3.UP * 40.0, place + Vector3.DOWN * 40.0)
+			while true:
+				var hit: Dictionary = space.intersect_ray(ray)
+				if hit.is_empty():
+					break
+				if _village.is_ancestor_of(hit.collider as Node):
+					in_the_way[String((hit.collider as Node).name)] = true
+				ray.exclude = ray.exclude + [hit.rid]
+	_check(in_the_way.is_empty(), "nothing of it hangs over the way %s" % ", ".join(in_the_way.keys()))
+
+
+## The logs, posts and lanterns, too: none of the way may be left hanging in the air.
+func _check_nothing_floats(when: String) -> void:
+	var left: PackedStringArray = []
+	for holder: Node in [_collapse.pieces_root, _village]:
+		for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
+			if (node as Node3D).is_visible_in_tree():
+				left.append(String(holder.get_path_to(node)))
+	_check(left.is_empty(), "nothing floats around %s the tree falls %s" % [when, ", ".join(left)])
+
+
 func _test_finale() -> void:
 	print("  -- the scenes around the escape")
 	await _open(false, false, true)
@@ -610,8 +655,10 @@ func _test_finale() -> void:
 	_check(await _wait_until(func() -> bool: return finale.is_playing, 30), "then a look back")
 	var rumble: AudioStreamPlayer = finale.get_node("Rumble")
 	_check(await _wait_until(func() -> bool: return rumble.playing, 500), "it rumbles as it falls")
+	_check_nothing_floats("while")
 	_check(await _wait_until(func() -> bool: return not paused, 800), "and play goes on")
 	_check(not rumble.playing, "without the rumble")
+	_check_nothing_floats("after")
 	await _wait(150)
 	_check(not (_collapse.get_node("Rumble") as AudioStreamPlayer).playing, "or that of the escape")
 	_check(_level.get_node("Stage").find_children("Tree*", "JungleTree", false, false).all(func(tree: Node3D) -> bool: return tree.visible), "with every tree in view again")
@@ -640,6 +687,7 @@ func _test_finale() -> void:
 	_level.restart_stage(100)
 	await _wait(60)
 	_check(_flat(_collapse.get_tree_middle() - (_level.get_node("Stage/HollowFloor") as Node3D).global_position) < 1.0, "and stands again when the stage starts over")
+	_check(_village.is_standing() and _collapse._pieces.all(func(piece: TreeCollapse.Piece) -> bool: return piece.body.visible and piece.body.collision_layer != 0), "with the way and the village back as well")
 	await _close()
 
 
@@ -1066,6 +1114,7 @@ func _open(time_attack: bool, with_opening: bool = false, with_scene: bool = fal
 	_serpent = _level.get_node("Serpent")
 	_boss = _level.get_node("Stage/Boss")
 	_collapse = _level.get_node("TreeCollapse")
+	_village = _level.get_node("Stage/Village")
 	(_level.get_node("CollapseIntro") as FloodIntro)._has_played = not with_scene
 	(_level.get_node("CollapseFinale") as ChaseFinale)._has_played = not with_scene
 	(_level.get_node("BossIntro") as TreeSerpentIntro)._has_played = not with_scene

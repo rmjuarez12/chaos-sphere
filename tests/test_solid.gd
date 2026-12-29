@@ -15,6 +15,8 @@ const PASSABLE: PackedStringArray = [
 	# Too thin and too high up to matter.
 	"camp_flag.tscn:Cloth", "castle_banner.tscn:Cloth", "windsock.tscn:Sock", "cable_car.tscn:Cable",
 	"swinging_log.tscn:Log/Ropes",
+	# Trim on top of a railing, which is solid itself (see RailPosts).
+	"guard_rail.tscn:RailPostCaps",
 	# Lines to cross, and light.
 	"goal.tscn:Ribbon", "checkpoint.tscn:Line",
 	# Flat on the floor, loose, or just thin leaves.

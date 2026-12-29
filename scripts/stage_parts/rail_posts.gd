@@ -27,8 +27,9 @@ const DONE := &"has_rail_posts"
 const PLAIN: float = 0.25
 
 
-## For all rails with the same parent, once.
-static func add_to(parent: Node) -> void:
+## For all rails with the same parent, once. `are_loose`: each post belongs to one of its
+## rails, and goes wherever that goes, e.g. where the way falls apart.
+static func add_to(parent: Node, are_loose: bool = false) -> void:
 	if parent == null or parent.has_meta(DONE):
 		return
 	parent.set_meta(DONE, true)
@@ -45,6 +46,12 @@ static func add_to(parent: Node) -> void:
 		for j: int in range(i + 1, rails.size()):
 			_close_gap(rails[i], rails[j], posts, bits)
 	_fit(posts)
+	if are_loose:
+		for post: Dictionary in posts:
+			_draw(post["rail"], post["material"], [post], [])
+		for bit: Dictionary in bits:
+			_draw(bit["rail"], bit["material"], [], [bit])
+		return
 	var by_material: Dictionary[Material, Array] = {}
 	for post: Dictionary in posts:
 		by_material.get_or_add(post["material"], []).append(post)
@@ -96,7 +103,7 @@ static func _close_gap(a: GuardRail, b: GuardRail, posts: Array[Dictionary], bit
 			else:
 				_add_post(a, b, a_end, a_end, posts)
 				_add_post(a, b, b_end, b_end, posts)
-				bits.append({"from": a_end, "to": b_end, "height": maxf(a.height, b.height), "thickness": a.thickness, "material": a.get_look()})
+				bits.append({"rail": a, "from": a_end, "to": b_end, "height": maxf(a.height, b.height), "thickness": a.thickness, "material": a.get_look()})
 
 
 ## This end of the rail goes into that post, unless it's in another one already.
@@ -157,7 +164,7 @@ static func _add_post(a: GuardRail, b: GuardRail, a_end: Vector3, b_end: Vector3
 			post["top"] = maxf(post["top"], top)
 			post["bottom"] = minf(post["bottom"], bottom)
 			return post
-	var added: Dictionary = {"ties": [], "at": at, "bottom": bottom, "top": top, "way": a_way, "thickness": maxf(a.thickness, b.thickness), "material": a.get_look()}
+	var added: Dictionary = {"rail": a, "ties": [], "at": at, "bottom": bottom, "top": top, "way": a_way, "thickness": maxf(a.thickness, b.thickness), "material": a.get_look()}
 	posts.append(added)
 	return added
 
@@ -174,7 +181,7 @@ static func _is_near(a: Vector3, b: Vector3) -> bool:
 	return absf(a.y - b.y) < RISE and Vector2(a.x - b.x, a.z - b.z).length() < REACH
 
 
-## All of them in two meshes.
+## All of them in two meshes. `parent` is what holds the rails, or one of them.
 static func _draw(parent: Node, material: Material, posts: Array, bits: Array) -> void:
 	var bodies := SurfaceTool.new()
 	var caps := SurfaceTool.new()
@@ -213,3 +220,5 @@ static func _draw(parent: Node, material: Material, posts: Array, bits: Array) -
 		drawn.mesh = surface.commit()
 		drawn.set_instance_shader_parameter(&"cap", PLAIN if surface == bodies else 1.0)
 		parent.add_child(drawn, true)
+		if parent is GuardRail:
+			drawn.transform = (parent as GuardRail).transform.affine_inverse()

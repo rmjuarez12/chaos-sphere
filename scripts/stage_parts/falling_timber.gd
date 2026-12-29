@@ -8,6 +8,10 @@ extends StagePiece
 
 signal landed
 
+const FALL_SPEED_UP: float = 15.0
+## Deeper than this it's out of sight.
+const DEEPEST: float = 70.0
+
 @export_range(0.5, 20.0, 0.05, "suffix:m") var length: float = 3.0:
 	set(value):
 		length = value
@@ -33,8 +37,12 @@ signal landed
 
 var has_fallen: bool = false
 var is_falling: bool = false
+## The floor below it is gone.
+var is_sinking: bool = false
 
 var _time: float = 0.0
+## Where it began to sink.
+var _rest_sinking: Transform3D
 
 @onready var _rest: Transform3D = transform
 @onready var _dust: GPUParticles3D = $Dust
@@ -59,10 +67,23 @@ func drop() -> void:
 	set_physics_process(true)
 
 
+## Down into the depths, with the floor it lies on.
+func fall_away() -> void:
+	if is_sinking or not visible:
+		return
+	is_falling = false
+	is_sinking = true
+	_time = 0.0
+	_rest_sinking = transform
+	collision_layer = 0
+	set_physics_process(true)
+
+
 ## Gone again, up in the tree.
 func restore() -> void:
 	set_physics_process(false)
 	is_falling = false
+	is_sinking = false
 	has_fallen = false
 	transform = _rest
 	collision_layer = 0
@@ -71,6 +92,13 @@ func restore() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	if is_sinking:
+		var depth: float = FALL_SPEED_UP * 0.5 * _time * _time
+		transform = Transform3D(_rest_sinking.basis, _rest_sinking.origin + Vector3.DOWN * depth)
+		if depth > DEEPEST:
+			set_physics_process(false)
+			hide()
+		return
 	_place()
 	if _time >= drop_time:
 		_land()
