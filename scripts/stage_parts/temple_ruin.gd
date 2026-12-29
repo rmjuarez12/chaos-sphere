@@ -82,7 +82,7 @@ func _build_arch() -> void:
 		if is_broken and feather == 5:
 			continue  # it fell off long ago
 		var turn: float = (feather - 3) * 0.36
-		_box(Vector3(0.75, 2.6, 0.4), Vector3(sin(turn) * 1.9, height + 1.5 + cos(turn) * 1.5, 0.5 - (feather % 2) * 0.06),
+		_box(Vector3(0.75, 2.6, 0.4), Vector3(sin(turn) * 1.9, height + 1.5 + cos(turn) * 1.5, 0.5 - (feather % 3) * 0.06),
 			PAINTS[feather % 3], Basis(Vector3.FORWARD, turn))
 
 

@@ -5,7 +5,6 @@ extends TribePiece
 ## Origin: middle, at the height of the floor beside it.
 
 const POST: Material = preload("res://materials/stages/tribe_wood.tres")
-const FLAME: Material = preload("res://materials/stages/camp_flame.tres")
 
 @export_range(0.6, 20.0, 0.1, "suffix:m") var height: float = 2.4:
 	set(value):
@@ -17,23 +16,35 @@ const FLAME: Material = preload("res://materials/stages/camp_flame.tres")
 		depth = value
 		queue_rebuild()
 
-var _flames: Array[MeshInstance3D] = []
-var _time: float = 0.0
-
 
 func _build() -> void:
-	_flames.clear()
-	_cone(0.17, 0.13, -depth, height - 0.4, POST, Vector3.ZERO, 8)
-	_cone(0.24, 0.24, height * 0.55, height * 0.55 + 0.2, FADED_RED, Vector3.ZERO, 8)
-	_cone(0.15, 0.4, height - 0.45, height, STONE, Vector3.ZERO, 8)
-	_flames.append(_cone(0.34, 0.0, height - 0.05, height + 0.95, FLAME, Vector3.ZERO, 7))
-	_flames.append(_cone(0.2, 0.0, height - 0.05, height + 0.65, EYE, Vector3(0.13, 0.0, 0.14), 7))
+	_cone(0.17, 0.12, -depth, height - 0.3, POST, Vector3.ZERO, 8)
+	_cone(0.22, 0.22, height * 0.55, height * 0.55 + 0.16, FADED_RED, Vector3.ZERO, 8)
+	# Bound with cord, and four carved claws hold the fire.
+	_cone(0.17, 0.17, height - 0.62, height - 0.54, GOLD, Vector3.ZERO, 8)
+	_cone(0.13, 0.27, height - 0.5, height - 0.14, POST, Vector3.ZERO, 8)
+	_cone(0.31, 0.31, height - 0.2, height - 0.1, GOLD, Vector3.ZERO, 10)
+	_cone(0.27, 0.2, height - 0.12, height - 0.02, DARK, Vector3.ZERO, 10)
+	for i: int in 4:
+		var out := Vector3(cos(i * TAU / 4.0 + 0.4), 0.0, sin(i * TAU / 4.0 + 0.4))
+		_cone_between(out * 0.27 + Vector3.UP * (height - 0.2), out * 0.4 + Vector3.UP * (height + 0.16), 0.055, 0.015, POST, 6)
+	_add_flame(0.62, 1.15, height - 0.08)
 
 
-func _process(delta: float) -> void:
-	if Engine.is_editor_hint():
-		return
-	_time += delta
-	for i: int in _flames.size():
-		var flicker: float = 1.0 + 0.1 * sin(_time * (7.0 + i * 2.3) + i * 2.0) + 0.06 * sin(_time * 13.7 + i)
-		_flames[i].scale = Vector3(2.0 - flicker, flicker, 2.0 - flicker)
+## As wide and tall as that.
+func _add_flame(wide: float, tall: float, from: float) -> void:
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = wide * 0.45
+	cone.height = tall * 0.8
+	cone.radial_segments = 8
+	var shape := CollisionShape3D.new()
+	shape.shape = MeshBuilder.create_convex_shape(cone)
+	shape.position.y = from + tall * 0.4
+	_add_generated(shape)
+	var flame := MeshInstance3D.new()
+	flame.mesh = TorchFlame.get_mesh()
+	flame.position.y = from
+	flame.scale = Vector3(wide, tall, wide)
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add_generated(flame)

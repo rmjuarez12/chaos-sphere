@@ -5,8 +5,8 @@ extends SceneTree
 ## Attack. Also checks that a coin left behind can still be reached, that nothing
 ## cuts into anything else, and that Pip can't fly past a whole section.
 ## Run: godot --headless --path . --script res://tests/test_jungle_04.gd
-## Add "-- coins", "-- shard", "-- time", "-- back", "-- clash" or "-- fly" to run
-## just some of them, and "log" to see where each flight lands.
+## Add "-- coins", "-- shard", "-- time", "-- back", "-- clash", "-- fly" or "-- thrown0"
+## (to 2) to run just some of them, and "log" to see where each flight lands.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/jungle_04.tscn"
@@ -30,6 +30,8 @@ func _initialize() -> void:
 	var tests: Dictionary[String, Callable] = {
 		"coins": _play.bind(Way.COINS), "shard": _play.bind(Way.SHARD), "time": _play.bind(Way.TIME_ATTACK),
 		"back": _test_way_back, "clash": _test_clashes, "fly": _test_flying,
+		"tossA": _test_toss.bind("ABoulders"), "tossB": _test_toss.bind("BBoulders"), "tossC": _test_toss.bind("CBoulders"),
+		"tossC1": _test_toss.bind("CBoulders1"), "tossD": _test_toss.bind("DBoulders"),
 	}
 	var chosen: Array = tests.keys().filter(func(n: String) -> bool: return only.has(n))
 	for test: String in tests.keys() if chosen.is_empty() else chosen:
@@ -293,7 +295,8 @@ func _may_touch(piece: Node, other: Node) -> bool:
 		return other.get_parent() is BoulderRun or other is NarrowBridge or other is StoneMouth or other is GuardRail
 	if piece is CrumblingTile:
 		return other is GuardRail or other is Slope
-	return other is NarrowBridge or piece.is_ancestor_of(other)
+	# Carved and painted by the people of the serpent.
+	return other is NarrowBridge or other is WallPainting or other is StoneSerpent or piece.is_ancestor_of(other)
 
 
 ## Pip leaves each part at speed, tilting all the way toward a later one with the
@@ -352,6 +355,85 @@ func _fly(from: Vector3, to: Vector3, delay: float) -> Vector3:
 			return ball.global_position + Vector3.DOWN * ball.ball_radius
 	_press(false)
 	return Vector3.INF
+
+
+## Whoever is hit by a boulder, anywhere on its way, is out of the stage: not even Pip,
+## who steers back and calls the wind all the time, lands anywhere.
+func _test_toss(run_name: String) -> void:
+	print("  -- hit by %s" % run_name)
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "pip"
+	await _open(false)
+	_level.fall_damage = 0
+	_level.fire_damage = 0
+	_level.respawn_sequence = null
+	_level.fall_respawn_delay = 0.1
+	_level.tilt_controller.input_enabled = false
+	var run: BoulderRun = _level.get_node("Stage/" + run_name)
+	var way: float = run.top_length + run.ramp_length * cos(deg_to_rad(run.ramp_degrees)) + run.foot_length
+	var hits: Array[int] = [0]
+	run.struck.connect(func(_b: Ball) -> void: hits[0] += 1)
+	var saved: PackedStringArray = []
+	var tries: int = 0
+	for along: float in [1.0, 3.5, 6.0, way * 0.35, way * 0.6, way - 9.0, way - 6.0, way - 3.0]:
+		for aside: float in [-1.6, 0.0, 1.6]:
+			tries += 1
+			var landed: String = await _get_hit(run, along, aside, hits)
+			if not landed.is_empty():
+				saved.append("%.0f m, %.1f m aside: %s" % [along, aside, landed])
+	_check(hits[0] == tries, "%d hits (of %d)" % [hits[0], tries])
+	_check(saved.is_empty(), "every one of them throws him out of the stage")
+	for line: String in saved:
+		print("       " + line)
+	progress.selected_character = chosen
+	await _close()
+
+
+## Where he landed, or nothing if he fell out.
+func _get_hit(run: BoulderRun, along: float, aside: float, hits: Array[int]) -> String:
+	var ball: Ball = _level.ball
+	for _i in 300:
+		if _level.state == Level.State.PLAYING and not ball.freeze:
+			break
+		await physics_frame
+	var before: int = hits[0]
+	# A boulder is about to be there.
+	run._time += run.get_time_to_pass(along) - 0.5
+	await physics_frame
+	var floor_y: float = run._place_at((along + BoulderRun.HIDDEN) / run.speed).y - run.radius
+	ball.reset_to(Transform3D(Basis.IDENTITY, run.global_transform * Vector3(aside, floor_y + 0.7, -along)))
+	await ball.teleported
+	ball.set_gravity_direction(Vector3.DOWN)
+	for i in 60:
+		if hits[0] > before:
+			break
+		ball.linear_velocity = Vector3(0.0, ball.linear_velocity.y, 0.0)
+		await physics_frame
+	if hits[0] == before:
+		return "never hit"
+	var back: Vector3 = -run.global_basis.x.normalized() * run.fling_side
+	ball.set_gravity_direction((Vector3.DOWN + back * tan(deg_to_rad(23.0))).normalized())
+	var result: String = "still in the air"
+	for i in 360:
+		if i % 20 == 5:
+			_press(true)
+		elif i % 20 == 15:
+			_press(false)
+		await physics_frame
+		if _level.state != Level.State.PLAYING:
+			result = ""
+			break
+		if i > 10 and ball.is_on_ground():
+			result = "on the ground at %s" % ball.global_position.snappedf(0.1)
+			break
+	if result == "still in the air":
+		result += " at %s" % ball.global_position.snappedf(0.1)
+	_press(false)
+	ball.set_gravity_direction(Vector3.DOWN)
+	if not result.is_empty():
+		_level.respawn_ball()
+	return result
 
 
 func _press(pressed: bool) -> void:

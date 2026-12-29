@@ -20,6 +20,8 @@ const ACTION := &"power"
 var energy: float = 1.0
 var is_active: bool = false
 var is_cursed: bool = false
+## Something has thrown the ball out of the stage: no way back until it respawns.
+var is_lost: bool = false
 var ball: Ball
 
 var _level: Level
@@ -80,12 +82,13 @@ func break_curse() -> void:
 func reset() -> void:
 	energy = 1.0
 	is_active = false
+	is_lost = false
 
 
 ## Not while the ball drops in, or is held at the goal or game over, or while
-## it's cursed.
+## it's cursed or lost.
 func _is_in_play() -> bool:
-	return not is_cursed and not ball.freeze and (_level == null or _level.state == Level.State.PLAYING)
+	return not is_cursed and not is_lost and not ball.freeze and (_level == null or _level.state == Level.State.PLAYING)
 
 
 ## Pressed while it can be used. To be overridden.
