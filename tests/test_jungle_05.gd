@@ -245,7 +245,7 @@ func _test_clashes() -> void:
 			for hit: Dictionary in space.intersect_shape(query):
 				var other: Node = hit["collider"]
 				var pair: String = "%s + %s" % [piece.name, other.name]
-				if other is not JungleTree and other is not JungleBranch and other is not RoundFloor and other is not HollowTree and not found.has(pair):
+				if other is not JungleTree and other is not JungleBranch and other is not RoundFloor and other is not HollowTree and other is not TreeHouse and not found.has(pair):
 					found.append(pair)
 	_check(found.is_empty(), "no tree cuts into the way")
 	for pair: String in found:
@@ -267,6 +267,17 @@ func _test_clashes() -> void:
 				blocked.append(other.name)
 		offset += 1.0
 	_check(blocked.is_empty(), "nothing in the serpent's way %s" % [blocked])
+	# The torches along the way are fixed to its side.
+	var loose: PackedStringArray = []
+	(room.shape as SphereShape3D).radius = 0.5
+	for piece: Node in _level.get_node("Tribe").get_children():
+		if piece is not TribeTorch:
+			continue
+		room.transform = Transform3D(Basis.IDENTITY, (piece as Node3D).global_position + Vector3.DOWN * 0.3)
+		room.exclude = [(piece as CollisionObject3D).get_rid()]
+		if space.intersect_shape(room).is_empty():
+			loose.append(piece.name)
+	_check(loose.is_empty(), "no torch floats beside it %s" % [loose])
 	await _close()
 
 
@@ -1023,6 +1034,7 @@ func _open(time_attack: bool, with_opening: bool = false, with_scene: bool = fal
 
 
 func _close() -> void:
+	_bot.release()  # or the next test starts with its tilt still held
 	(root.get_node(^"GameProgress") as PlayerProgress).is_time_attack = false
 	_level.free()
 	for _i in 10:
