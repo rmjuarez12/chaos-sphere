@@ -51,6 +51,25 @@ func _initialize() -> void:
 	_check(push.dot(camera_forward) > 0.9,
 		"forward input follows camera facing (alignment %.2f)" % push.dot(camera_forward))
 
+	# 5. A focus: it steps back and faces it, whichever way the ball rolls, until it's over.
+	var giant := Node3D.new()
+	root.add_child(giant)
+	giant.global_position = ball.global_position + Vector3(0.0, 0.0, 20.0)
+	rig.focus_on(giant)
+	Input.action_press("tilt_right")
+	await _wait_physics(100)
+	Input.action_release("tilt_right")
+	await _wait_physics(60)
+	_check(absf(rig.global_basis.z.signed_angle_to(_flat(rig.global_position - giant.global_position), Vector3.UP)) < 0.2, "a focus turns the view")
+	_check(camera.position.z > rig.follow_distance + 2.0, "and moves it back (%.1f m)" % camera.position.z)
+	rig.look(0.8)
+	var chosen: float = rig.global_rotation.y
+	await _wait_physics(20)
+	_check(absf(angle_difference(chosen, rig.global_rotation.y)) > 0.5 or absf(rig.global_basis.z.signed_angle_to(_flat(rig.global_position - giant.global_position), Vector3.UP)) > 0.5, "the player can still turn it")
+	giant.free()
+	await _wait_physics(90)
+	_check(absf(camera.position.z - rig.follow_distance) < 0.1, "close again once it's gone")
+
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	quit(0 if _failures == 0 else 1)
 

@@ -53,7 +53,7 @@ static func _add_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, 
 static func _add_box(surface: SurfaceTool, basis: Basis, from: Vector3, to: Vector3) -> void:
 	var box := BoxMesh.new()
 	box.size = to - from
-	var arrays: Array = box.get_mesh_arrays()
+	var arrays: Array = MeshBuilder.get_arrays(box)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
 		surface.add_vertex(basis * (points[index] + (from + to) * 0.5))

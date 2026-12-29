@@ -45,7 +45,14 @@ func _initialize() -> void:
 	await _press(KEY_DOWN)
 	_check(root.gui_get_focus_owner() == _row(select, 3), "down doesn't reach a locked stage")
 	await _press(KEY_UP)
-	_check(_row(select, 2).has_focus() and select._backdrop != backdrop and select._backdrop.name == "Stage02", "up shows stage 2")
+	_check(_row(select, 2).has_focus() and select._backdrop == backdrop, "up selects stage 2, the old one stays until it's ready")
+	_check(await _until(func() -> bool: return select._backdrop != backdrop), "then it's shown")
+	_check(select._backdrop.name == "Stage02" and select._backdrop.visible and select._backdrop.can_process(), "stage 2, up and running")
+	_check(root.world_3d.environment.resource_path == "res://resources/skies/stage_02.tres", "under its own sky")
+	backdrop = select._backdrop
+	await _press(KEY_DOWN)
+	await _press(KEY_UP)
+	_check(not await _until(func() -> bool: return select._backdrop != backdrop, 1000), "a quick look elsewhere changes nothing")
 	_check(select.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Stage")).size() == 1, "in place of the other")
 
 	print("  -- back and forth")
@@ -109,9 +116,9 @@ func _texts(row: Button) -> Array:
 	return row.get_children().filter(func(n: Node) -> bool: return n is Label).map(func(n: Label) -> String: return n.text)
 
 
-func _until(condition: Callable) -> bool:
+func _until(condition: Callable, most_msec: int = 10000) -> bool:
 	# Real time, not frames: stages load in the background.
-	var give_up_at: int = Time.get_ticks_msec() + 10000
+	var give_up_at: int = Time.get_ticks_msec() + most_msec
 	while Time.get_ticks_msec() < give_up_at:
 		if condition.call() and not (root.get_node("Transition") as ScreenTransition).is_playing:
 			return true

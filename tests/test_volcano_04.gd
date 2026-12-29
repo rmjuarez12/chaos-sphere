@@ -5,7 +5,9 @@ extends SceneTree
 ## Attack. Also checks the ways back for a coin left behind, and that Pip can't
 ## fly past the next floor.
 ## Run: godot --headless --path . --script res://tests/test_volcano_04.gd
-## Add "-- coins", "-- shard", "-- time", "-- back", "-- fly" or "-- geysers" to run just one of them.
+## Add "-- coins", "-- shard", "-- time", "-- back", "-- hidden", "-- fly" or
+## "-- geysers" to run just one of them, and a name after the last two to try just
+## that place ("-- fly LedgeA").
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/volcano_04.tscn"
@@ -23,11 +25,13 @@ func _initialize() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var names: Array[String] = ["coins", "shard", "time"]
 	var chosen: Array[String] = names.filter(func(n: String) -> bool: return only.has(n))
-	var plays_all: bool = chosen.is_empty() and not only.has("back") and not only.has("fly") and not only.has("geysers")
+	var plays_all: bool = chosen.is_empty() and not only.has("back") and not only.has("hidden") and not only.has("fly") and not only.has("geysers")
 	for way: String in names if plays_all else chosen:
 		await _play(names.find(way) as Way)
 	if plays_all or only.has("back"):
 		await _test_way_back()
+	if plays_all or only.has("hidden"):
+		await _test_hidden()
 	if plays_all or only.has("fly"):
 		await _test_flying()
 	if plays_all or only.has("geysers"):
@@ -97,8 +101,6 @@ func _over_the_lava(way: Way) -> void:
 	if way != Way.TIME_ATTACK:
 		await _bot.go(_coin(2, _at("LedgeA", 0.0, 12.5)))
 		await _bot.go(_coin(3, _at("LedgeB", -3.0, 4.0)))
-		if way == Way.SHARD:
-			await _fetch_the_shard()
 	await _ride_stairs("LiftB", "LiftC", _at("LedgeB", 5.2, 3.0))
 	await _bot.go(_at("LedgeCFar", -0.3, 2.6))
 	var before: Vector3 = _at("LedgeCFar", 0.0, 0.6)
@@ -110,23 +112,30 @@ func _over_the_lava(way: Way) -> void:
 	await _ride_geyser("GeyserA", "WheelFloorNear")
 
 
-## Down on a lift instead of up, to an islet that leads nowhere else.
+## Through the furnace that went out: up on a lift, past a jet, and over on a lift
+## that only comes by now and then. It leads nowhere else.
 func _fetch_the_shard() -> void:
-	var edge: Vector3 = _at("LedgeB", _across("LedgeB", _piece("LiftS").global_position), 1.0)
-	await _bot.go(edge)
-	await _wait_for_lift("LiftS", edge, 1.0)
-	await _bot.ride(_piece("LiftS"), func() -> bool: return _share("LiftS") < 0.02)
-	var spot: Vector3 = _at("Islet", -1.6, 1.9)
-	await _bot.go(spot)
-	await _bot.wait_at(spot, func() -> bool: return _jet("JetS").get_time_to_fire() > 1.9)
+	await _bot.go(_at("DoorStep", 0.0, -3.0))
+	await _ride_lift("LiftS", _at("DoorStep", 0.0, 4.2))
+	await _past_wall_jet("LedgeS", "JetS", _at("LedgeS", 0.0, 2.2))
+	await _bot.go(_at("LedgeS", 0.0, 9.4))
+	await _over_on_lift("LiftT", _at("LedgeS", -0.6, 9.4))
 	await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
-	_check(_level.shard_held, "the shard is on the islet")
-	var inside: Vector3 = _at("Islet", 2.9, 1.9)
-	await _bot.wait_at(inside, func() -> bool: return _jet("JetS").get_time_to_fire() > 1.9)
-	await _bot.go(spot)
-	await _ride_lift("LiftS", _at("Islet", -1.9, 2.8))
-	await _bot.go(_at("LedgeB", 3.0, 3.0))
-	_check(_bot.falls == 0 and _level.ball.global_position.y > _at("LedgeB", 0.0).y, "and the lift takes it back up")
+	_check(_level.shard_held, "the shard is in the cold furnace")
+	await _over_on_lift("LiftT", _at("ShardPad", 0.0, 1.0))
+	await _bot.go(_at("LedgeS", 0.0, 9.4))
+	await _bot.wait_at(_at("LedgeS", 0.0, 8.6), func() -> bool: return _jet("JetS").get_time_to_fire() > 1.9)
+	await _bot.go(_at("LedgeS", 0.0, 2.0))
+	await _ride_lift_down("LiftS", _at("LedgeS", -0.6, 1.8))
+	await _bot.go(_at("DoorStep", 0.0, 2.0))
+	await _bot.go(_at("DoorStep", 0.0, -3.0))
+	_check(_bot.falls == 0 and absf(_level.ball.global_position.y - _at("WheelFloor", 0.0).y) < 1.0, "and there's a way back out")
+
+
+## Gets on while it's at the top, and off again the next time it's up there.
+func _over_on_lift(lift: String, from: Vector3) -> void:
+	await _ride_lift_down(lift, from)
+	await _bot.ride(_piece(lift), func() -> bool: return _share(lift) > 0.98)
 
 
 ## Behind a flame and around with the wheel, always at the same distance to it.
@@ -134,12 +143,16 @@ func _around_the_wheel(way: Way) -> void:
 	var hub: Vector3 = _piece("FireWheel").global_position
 	var start: Vector3 = hub + Vector3(0.0, 0.0, 9.6)
 	if way != Way.TIME_ATTACK:
-		await _bot.go(hub + Vector3(-9.8, 0.0, 8.6))
+		await _bot.go(hub + Vector3(-9.0, 0.0, 7.4))
 		await _bot.go(_coin(6, start))
-		await _bot.go(hub + Vector3(-9.8, 0.0, 8.6))
+		await _bot.go(hub + Vector3(-9.0, 0.0, 7.4))
 	await _go_around("FireWheel", start, 5.4, hub + Vector3(0.0, 0.0, -9.8))
 	if way != Way.TIME_ATTACK:
 		await _bot.go(_coin(8, hub + Vector3(0.0, 0.0, -9.8)))
+		if way == Way.SHARD:
+			await _fetch_the_shard()
+			await _bot.go(hub + Vector3(9.4, 0.0, -9.8))  # out of the wheel's reach
+			await _bot.go(hub + Vector3(0.0, 0.0, -9.8))
 	await _ride_lift("LiftD", _piece("LiftD").global_position * Vector3(1.0, 0.0, 1.0) + Vector3(3.4, hub.y, 0.0))
 	await _bot.go(_at("LedgeD", -8.6, 3.0))
 
@@ -263,6 +276,24 @@ func _test_waiting() -> void:
 	_check(near - reach < 0.75 and rim.length - near - reach < 0.75, "no way past the wheel out of its reach")
 
 
+func _test_hidden() -> void:
+	print("  -- the shard's hiding place")
+	await _open(false)
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	for piece: String in ["StartPad", "LedgeA", "LedgeB", "LedgeCFar", "LedgeC", "LedgeCPad", "WheelFloor", "WheelFloorNear", "LedgeD", "LandingC", "LedgeE", "Rim", "DoorStep"]:
+		var is_hidden: bool = true
+		for across: float in [-0.45, 0.0, 0.45]:
+			for along: float in [0.05, 0.5, 0.95]:
+				for height: float in [0.5, 3.3]:
+					var from: Vector3 = _at(piece, across * float(_piece(piece).get("width")), along * float(_piece(piece).get("length"))) + Vector3.UP * height
+					var sight := PhysicsRayQueryParameters3D.create(from, shard, StagePiece.STAGE_LAYER)
+					if _level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+						is_hidden = false
+						print("       seen from %s" % from)
+		_check(is_hidden, "no shard to be seen from %s" % piece)
+	await _close()
+
+
 ## Pip leaves each place at speed, tilting all the way in any direction with the
 ## wind at the best moment, and rides each geyser the same way. He never
 ## gets past the next floor.
@@ -277,7 +308,9 @@ func _test_flying() -> void:
 		jet.queue_free()  # only the layout counts here
 	for geyser: Node in _level.find_children("Geyser*", "Area3D", true, false):
 		geyser.queue_free()  # without their help
-	for from: PackedStringArray in [["StartPad", "LedgeA"], ["LedgeA", "LedgeC"], ["LedgeB", "LedgeC"], ["LedgeC", "WheelFloor"], ["WheelFloorNear", "LedgeD"], ["LedgeD", "LandingC"], ["LandingC", "LedgeE"], ["LedgeE", "Rim"]] as Array[PackedStringArray]:
+	for from: PackedStringArray in [["StartPad", "LedgeA"], ["LedgeA", "LedgeC"], ["LedgeB", "LedgeC"], ["LedgeC", "WheelFloor"], ["WheelFloorNear", "LedgeD"], ["LedgeD", "LandingC"], ["LandingC", "LedgeE"], ["LedgeE", "Rim"], ["DoorStep", "LedgeS"]] as Array[PackedStringArray]:
+		if not _is_wanted(from[0]):
+			continue
 		var above: float = _at(from[1], 0.0).y
 		var end := Vector3.ZERO
 		var highest: float = -INF
@@ -302,6 +335,8 @@ func _test_flying_from_geysers() -> void:
 	for jet: Node in _level.find_children("Jet*", "Area3D", true, false):
 		jet.queue_free()  # only the layout counts here
 	for from: PackedStringArray in [["GeyserA", "LedgeD"], ["GeyserB", "LedgeE"]] as Array[PackedStringArray]:
+		if not _is_wanted(from[0]):
+			continue
 		var above: float = _at(from[1], 0.0).y if from[1] != "" else INF
 		var highest: float = -INF
 		var end: float = -INF
@@ -319,6 +354,11 @@ func _test_flying_from_geysers() -> void:
 		_check(end < above and outside == 0, "from %s he stays below the next floor (up to %.1f m, landing at %.1f m)" % [from[0], highest, end])
 	progress.selected_character = chosen
 	await _close()
+
+
+func _is_wanted(from: String) -> bool:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	return args.size() < 2 or args.has(from)
 
 
 ## The highest point of the flight, and where it ends. With a geyser, that throws it.

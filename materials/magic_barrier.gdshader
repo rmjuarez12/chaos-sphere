@@ -12,6 +12,8 @@ uniform bool locked = false;
 uniform float swirl_speed : hint_range(0.0, 4.0) = 0.7;
 // Half the size of the box.
 instance uniform vec3 half_size = vec3(1.35, 1.15, 0.025);
+// Off for the parts next to a gate: one padlock is enough, and they're fainter.
+instance uniform bool has_padlock = true;
 
 varying vec3 local_position;
 varying vec3 local_normal;
@@ -42,13 +44,15 @@ void fragment() {
 			vec2 lattice = abs(fract(vec2(p.x + p.y, p.x - p.y) * 1.2) - 0.5) / 1.2 * 0.7071;
 			float bars = fill(min(lattice.x, lattice.y) - 0.025, pixel);
 			alpha = mix(alpha, 0.6, bars);
-			float size = min(half_size.x, half_size.y) * 0.4;
-			float lock = padlock(p, size);
-			look = mix(look, look * 0.35, fill(lock - size * 0.12, pixel));
-			alpha = mix(alpha, 0.85, fill(lock - size * 0.12, pixel));
-			float mark = fill(lock, pixel);
-			look = mix(look, bright_color.rgb, mark);
-			alpha = mix(alpha, 1.0, mark);
+			if (has_padlock) {
+				float size = min(half_size.x, half_size.y) * 0.4;
+				float lock = padlock(p, size);
+				look = mix(look, look * 0.35, fill(lock - size * 0.12, pixel));
+				alpha = mix(alpha, 0.85, fill(lock - size * 0.12, pixel));
+				float mark = fill(lock, pixel);
+				look = mix(look, bright_color.rgb, mark);
+				alpha = mix(alpha, 1.0, mark);
+			}
 		} else {
 			float r = length(p);
 			// Two arms; the whole number keeps them unbroken all the way around.
@@ -65,6 +69,9 @@ void fragment() {
 		float border = fill(min(to_border.x, to_border.y) - 0.06, pixel);
 		look = mix(look, mix(color.rgb, bright_color.rgb, 0.5), border);
 		alpha = mix(alpha, 0.9, border);
+		if (!has_padlock) {
+			alpha *= 0.45;
+		}
 	}
 	ALBEDO = look;
 	ALPHA = alpha;

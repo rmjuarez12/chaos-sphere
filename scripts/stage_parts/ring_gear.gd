@@ -40,6 +40,7 @@ func _build() -> void:
 	_add_ring(GearMesh.create(radius, thickness, teeth, 0, _material(), hole_radius + 0.5))
 	# A copper lining with bolts, so that you can see it turn.
 	var lining := SurfaceTool.new()
+	lining.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var part := BoxMesh.new()
 	var long: float = TAU * (hole_radius + 0.5) / PARTS
 	part.size = Vector3(long * 1.03, 0.5, thickness * 1.35)
@@ -47,9 +48,9 @@ func _build() -> void:
 	bolt.size = Vector3(0.7, 0.7, thickness * 1.6)
 	for i: int in PARTS:
 		var turn := Basis(Vector3.BACK, TAU * i / PARTS)
-		lining.append_from(part, 0, Transform3D(turn, turn * Vector3(0.0, hole_radius + 0.25, 0.0)))
+		MeshBuilder.append(lining, part, Transform3D(turn, turn * Vector3(0.0, hole_radius + 0.25, 0.0)))
 		if i % 3 == 0:
-			lining.append_from(bolt, 0, Transform3D(turn, turn * Vector3(0.0, hole_radius + 0.45, 0.0)))
+			MeshBuilder.append(lining, bolt, Transform3D(turn, turn * Vector3(0.0, hole_radius + 0.45, 0.0)))
 		# What stops the ball stands still: a ring looks the same all around.
 		var shape := BoxShape3D.new()
 		shape.size = Vector3(TAU * radius / PARTS * 1.05, radius - hole_radius, thickness)

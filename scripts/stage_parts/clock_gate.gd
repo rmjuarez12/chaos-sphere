@@ -73,7 +73,7 @@ func _point(at: Vector3, half: float, tall: float) -> void:
 	mesh.top_radius = 0.0 if tall > 0.0 else half * 1.5
 	mesh.bottom_radius = half * 1.5 if tall > 0.0 else 0.0
 	mesh.material = roof_material
-	_add_shape_and_mesh(mesh.create_convex_shape(), mesh, Transform3D(Basis(Vector3.UP, PI * 0.25), at + Vector3.UP * tall * 0.5)) \
+	_add_shape_and_mesh(MeshBuilder.create_convex_shape(mesh), mesh, Transform3D(Basis(Vector3.UP, PI * 0.25), at + Vector3.UP * tall * 0.5)) \
 		.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

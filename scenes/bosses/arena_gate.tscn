@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/bosses/arena_gate.gd" id="1_gate"]
 [ext_resource type="AudioStream" path="res://assets/audio/golem_slam.wav" id="2_slam"]
 
-[node name="ArenaGate" type="StaticBody3D"]
+[node name="ArenaGate" type="StaticBody3D" groups=["camera_ignore"]]
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1_gate")

@@ -132,19 +132,20 @@ func _rebuild() -> void:
 
 	# Around the log, and up to the branch.
 	var ropes := SurfaceTool.new()
+	ropes.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side: float in [-1.0, 1.0]:
 		var line := CylinderMesh.new()
 		line.top_radius = 0.07
 		line.bottom_radius = 0.07
 		line.height = _rope_length() - radius
 		line.radial_segments = 8
-		ropes.append_from(line, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, radius + line.height * 0.5, side * length * 0.32)))
+		MeshBuilder.append(ropes, line, Transform3D(Basis.IDENTITY, Vector3(0.0, radius + line.height * 0.5, side * length * 0.32)))
 		var loop := TorusMesh.new()
 		loop.inner_radius = radius - 0.04
 		loop.outer_radius = radius + 0.1
 		loop.rings = 24
 		loop.ring_segments = 8
-		ropes.append_from(loop, 0, Transform3D(Basis(Vector3.RIGHT, PI * 0.5).scaled_local(Vector3(1.0, 1.8, 1.0)), Vector3(0.0, 0.0, side * length * 0.32)))
+		MeshBuilder.append(ropes, loop, Transform3D(Basis(Vector3.RIGHT, PI * 0.5).scaled_local(Vector3(1.0, 1.8, 1.0)), Vector3(0.0, 0.0, side * length * 0.32)))
 	ropes.set_material(rope_material)
 	_ropes.mesh = ropes.commit()
 	_log.transform = _get_pose()

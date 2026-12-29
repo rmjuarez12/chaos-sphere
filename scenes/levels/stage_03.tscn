@@ -483,7 +483,6 @@ degrees_per_second = -16.0
 [node name="Gate1" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7.43182, -48.4)
 width = 14.0
-height = 5.0
 section = NodePath("../../Coins/Section1")
 
 [node name="Checkpoint1" parent="Stage" instance=ExtResource("checkpoint")]

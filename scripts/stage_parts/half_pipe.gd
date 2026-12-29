@@ -100,11 +100,7 @@ func _build() -> void:
 		_add_quad(surface, end * _below(right), end * right, end * left, end * _below(left))
 	surface.generate_normals()
 	surface.set_material(_material())
-	var mesh: ArrayMesh = surface.commit()
-	var shape := ConcavePolygonShape3D.new()
-	shape.set_faces(mesh.get_faces())
-	shape.backface_collision = true
-	_add_shape_and_mesh(shape, mesh, Transform3D.IDENTITY)
+	_add_shape_and_mesh(MeshBuilder.create_trimesh_shape([surface]), surface.commit(), Transform3D.IDENTITY)
 
 
 ## Point of the cross-section, from the left edge (0) to the right (PROFILE_STRIPS).

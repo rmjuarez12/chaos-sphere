@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
 [ext_resource type="Script" path="res://scripts/ui/world_switcher.gd" id="5_switcher"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="6_font"]
+[ext_resource type="Script" path="res://scripts/ui/backdrop_loader.gd" id="7_loader"]
 
 [sub_resource type="StyleBoxFlat" id="Panel_box"]
 bg_color = Color(0, 0, 0, 0)
@@ -21,6 +22,10 @@ current = true
 fov = 60.0
 
 [node name="InkOutline" parent="Camera3D" instance=ExtResource("ink")]
+
+[node name="BackdropLoader" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("7_loader")
 
 [node name="Ui" type="CanvasLayer" parent="."]
 

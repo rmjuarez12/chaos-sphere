@@ -27,14 +27,15 @@ func _build() -> void:
 	var tooth_height: float = height * 0.4
 	var beam: float = height - tooth_height
 	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var box := BoxMesh.new()
 	box.size = Vector3(width, beam, length)
-	surface.append_from(box, 0, Transform3D(Basis.IDENTITY, Vector3.DOWN * tooth_height * 0.5))
+	MeshBuilder.append(surface, box, Transform3D(Basis.IDENTITY, Vector3.DOWN * tooth_height * 0.5))
 	var tooth := BoxMesh.new()
 	tooth.size = Vector3(width, tooth_height, tooth_spacing * 0.5)
 	var count: int = floori(length / tooth_spacing)
 	for i: int in count:
-		surface.append_from(tooth, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, beam * 0.5, (i - (count - 1) * 0.5) * tooth_spacing)))
+		MeshBuilder.append(surface, tooth, Transform3D(Basis.IDENTITY, Vector3(0.0, beam * 0.5, (i - (count - 1) * 0.5) * tooth_spacing)))
 	surface.set_material(_material())
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(width, height, length)

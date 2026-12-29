@@ -83,12 +83,13 @@ func _heading() -> Basis:
 
 func _add_cable() -> void:
 	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i: int in CABLE_PARTS:
 		var from: Vector3 = get_point(float(i) / CABLE_PARTS)
 		var to: Vector3 = get_point(float(i + 1) / CABLE_PARTS)
 		var part := BoxMesh.new()
 		part.size = Vector3(0.09, 0.09, from.distance_to(to) + 0.03)
-		surface.append_from(part, 0, Transform3D(Basis.looking_at((to - from).normalized()), (from + to) * 0.5))
+		MeshBuilder.append(surface, part, Transform3D(Basis.looking_at((to - from).normalized()), (from + to) * 0.5))
 	surface.set_material(DARK_WOOD)
 	var cable := MeshInstance3D.new()
 	cable.name = "Cable"

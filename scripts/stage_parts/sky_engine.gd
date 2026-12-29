@@ -60,11 +60,12 @@ func _drum(top: float, bottom: float, from: float, tall: float, material: Materi
 ## Three blades, each at a slant.
 func _create_propeller() -> ArrayMesh:
 	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var blade := BoxMesh.new()
 	blade.size = Vector3(size * 0.2, size * 0.03, size * 0.56)
 	for i: int in 3:
 		var turn := Basis(Vector3.UP, TAU * i / 3.0)
-		surface.append_from(blade, 0, Transform3D(turn * Basis(Vector3.BACK, 0.4), turn * Vector3(0.0, 0.0, size * 0.32)))
+		MeshBuilder.append(surface, blade, Transform3D(turn * Basis(Vector3.BACK, 0.4), turn * Vector3(0.0, 0.0, size * 0.32)))
 	surface.set_material(_material())
 	return surface.commit()
 

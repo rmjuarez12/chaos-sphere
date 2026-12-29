@@ -7,7 +7,7 @@ extends SceneTree
 ## scene, the music, and that the lava catches a ball that dawdles, comes again
 ## after a respawn, and stays behind the gorge.
 ## Run: godot --headless --path . --script res://tests/test_volcano_05.gd
-## Add "-- coins", "-- time", "-- rules", "-- scene", "-- gate", "-- leaks", "-- escape", "-- shard", "-- flood" or
+## Add "-- coins", "-- time", "-- rules", "-- scene", "-- gate", "-- leaks", "-- escape", "-- shard", "-- locked", "-- view", "-- hidden", "-- columns", "-- flood" or
 ## "-- burst" to run just one of them.
 
 const StageBot := preload("res://tests/stage_bot.gd")
@@ -32,8 +32,8 @@ func _initialize() -> void:
 	await process_frame
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var tests: Dictionary[String, Callable] = {
-		"coins": _play.bind(false), "time": _play.bind(true), "rules": _test_rules, "gate": _test_gate, "leaks": _test_leaks, "scene": _test_scene,
-		"escape": _test_escape, "shard": _test_shard, "curse": _test_curse, "flood": _test_flood, "burst": _test_burst,
+		"coins": _play.bind(false), "time": _play.bind(true), "rules": _test_rules, "locked": _test_locked, "view": _test_view, "gate": _test_gate, "leaks": _test_leaks, "scene": _test_scene,
+		"escape": _test_escape, "shard": _test_shard, "hidden": _test_hidden, "columns": _test_columns, "curse": _test_curse, "flood": _test_flood, "burst": _test_burst,
 	}
 	var chosen: Array = tests.keys().filter(func(test: String) -> bool: return only.has(test))
 	for test: String in tests.keys() if chosen.is_empty() else chosen:
@@ -44,7 +44,7 @@ func _initialize() -> void:
 
 
 func _play(is_time_attack: bool) -> void:
-	await _open(is_time_attack)
+	await _open(is_time_attack, false, false, true)
 	var arena: Node3D = _level.get_node("Stage/Arena")
 	if is_time_attack:
 		_check(_level.get_coins_total() == 0, "no coins")
@@ -102,7 +102,8 @@ func _finish(is_time_attack: bool) -> void:
 	_bot.release()
 
 
-## The way back under the tunnel, next to the lava, and out again.
+## The way back under the tunnel, through the smiths' workshop and up the arm of the
+## unfinished golem, and out again.
 func _test_shard() -> void:
 	await _open(false)
 	await _beat_golem()
@@ -112,20 +113,106 @@ func _test_shard() -> void:
 	await _wait(20)
 	_check(_level.has_reached_checkpoint(), "safe across the gorge")
 	_chase.pour_from(5.0)
+	var began: float = _level.level_timer.elapsed_time
 	await _bot.go(_at("Haven", -3.0, 16.0))
-	var walk: Array[Vector3] = [_at("Haven", -10.0, 16.0), _at("Haven", -18.0, 16.0), _at("ShardRamp", 0.0, 1.0), _at("ShardLedge", -5.5, 2.9)]
-	for place: Vector3 in walk:
+	for place: Vector3 in [_at("Haven", -10.0, 16.0), _at("Haven", -18.0, 16.0), _at("ShardRamp", 0.0, 1.0), _at("ShardPath", 0.0, 0.0), _at("ShopStep", 0.0, 1.8)] as Array[Vector3]:
 		await _bot.go(place)
-	await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
-	_check(_level.shard_held, "the shard is below the tunnel")
-	await _wait(120)
+	_note("in the workshop")
+	await _pass_jets(["JetA", "JetB"], _at("ShopPad", 0.0, 3.1))
+	var golem: Node3D = _level.get_node("Village/UnfinishedGolem")
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	# From the floor right up the arm, as soon as the fire across it goes out.
+	var foot: Vector3 = golem.to_global(Vector3(0.0, 0.0, GolemWreck.RAMP_START + 1.6))
+	await _bot.go(foot)
+	await _wait_for_calm_jet("JetC", foot)
+	await _bot.dash(shard, 7.0)
+	_check(_level.shard_held, "the shard is where the unfinished golem's core would be")
+	_check(_level.ball.global_position.y > golem.global_position.y + GolemWreck.RAMP_TOP.y, "at the top of its arm")
+	await _wait_for_calm_jet("JetC", shard)
+	await _bot.go(foot)
+	await _bot.go(_at("ShopPad", -0.4, 3.1))
+	await _bot.go(_at("ShopPad", -0.4, 5.4))
+	await _pass_jets(["JetB", "JetA"], _at("ShopStep", 0.0, 1.8))
+	_note("out of the workshop, %.0f s for the detour so far" % (_level.level_timer.elapsed_time - began))
 	_check(_bot.falls == 0 and not _chase.has_caught, "where the lava doesn't get to it")
-	walk.remove_at(2)  # straight up the ramp
-	walk.reverse()
-	for place: Vector3 in walk:
+	for place: Vector3 in [_at("ShardPath", 0.0, 0.0), _at("ShardPath", 0.0, 12.0), _at("Haven", -18.0, 16.0), _at("Haven", -10.0, 16.0), _at("Haven", -3.0, 16.0)] as Array[Vector3]:
 		await _bot.go(place)
 	await _finish(false)
 	_check(_bot.falls == 0 and _bot.completed == 1 and _level.is_shard_obtained(), "and back up to the path, to the goal")
+	_check(_level.damage_taken == 0, "without a burn (%d damage)" % _level.damage_taken)
+	await _close()
+
+
+## Waits before each jet until it has just gone out, then on to the place behind them.
+func _pass_jets(names: Array[String], to: Vector3) -> void:
+	for jet_name: String in names:
+		var jet: FireJet = _level.get_node("Stage/" + jet_name)
+		var from: Vector3 = _level.ball.global_position
+		var along: Vector3 = ((to - from) * Vector3(1.0, 0.0, 1.0)).normalized()
+		var before: Vector3 = from + along * ((jet.global_position - from).dot(along) - 2.6)
+		await _wait_for_calm_jet(jet_name, before if (before - from).dot(along) > 0.3 else from)
+	await _bot.go(to)
+
+
+## At this place, until it has burned once more and gone out.
+func _wait_for_calm_jet(jet_name: String, at: Vector3) -> void:
+	var jet: FireJet = _level.get_node("Stage/" + jet_name)
+	await _bot.go(at)
+	await _bot.wait_at(at, func() -> bool: return jet.phase == FireJet.Phase.BURNING)
+	await _bot.wait_at(at, func() -> bool: return jet.phase == FireJet.Phase.CALM)
+
+
+## The shard can't be seen from the way to the goal.
+func _test_hidden() -> void:
+	await _open(false)
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	var seen: PackedStringArray = []
+	for piece: String in ["Lip", "Haven", "RampC", "Turn", "RampD", "Plaza"]:
+		for along: float in [1.0, 5.0, 10.0, 15.0, 20.0]:
+			for height: float in [1.0, 4.0]:
+				var query := PhysicsRayQueryParameters3D.create(_at(piece, 0.0, along) + Vector3.UP * height, shard, StagePiece.STAGE_LAYER)
+				if _level.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+					seen.append("%s %.0f" % [piece, along])
+	_check(seen.is_empty(), "the shard is out of sight from the way to the goal %s" % seen)
+	await _close()
+
+
+## They come down ahead of the ball, leave room on one side, and stand again after a respawn.
+func _test_columns() -> void:
+	await _open(true)
+	await _beat_golem()
+	_chase.set_physics_process(false)
+	var columns: Array[Node] = _level.find_children("*", "CollapsingColumn", true, false)
+	_check(columns.size() == 4 and columns.all(func(c: CollapsingColumn) -> bool: return not c.has_fallen and not c.is_falling), "all of them still stand")
+	var space: PhysicsDirectSpaceState3D = _level.get_world_3d().direct_space_state
+	for column: CollapsingColumn in columns:
+		var at: float = _chase.way.get_closest_offset(column.global_position)
+		await _put_ball(_chase.way.sample_baked(at - column.trigger_distance + 2.0) + Vector3.UP * 0.8)
+		await _wait(3)
+		_check(column.is_falling, "%s begins to fall" % column.name)
+		await _until(func() -> bool: return column.has_fallen)
+		await _wait(2)
+		_check(_level.damage_taken == 0 and _bot.falls == 0, "it comes down ahead of the ball")
+		# A ball fits under it, all across the free side.
+		var ball_shape := PhysicsShapeQueryParameters3D.new()
+		ball_shape.shape = SphereShape3D.new()
+		(ball_shape.shape as SphereShape3D).radius = _level.ball.ball_radius
+		ball_shape.collision_mask = StagePiece.STAGE_LAYER
+		var free: int = 0
+		var steps: int = 24
+		for i in steps:
+			var place: Vector3 = column.to_global(Vector3(i * 0.3, 0.0, 0.0))
+			var down := PhysicsRayQueryParameters3D.create(place + Vector3.UP * 0.6, place + Vector3.DOWN * 3.0, StagePiece.STAGE_LAYER)
+			var floor_hit: Dictionary = space.intersect_ray(down)
+			if floor_hit.is_empty() or not (floor_hit["collider"] is WindingTunnel):
+				continue
+			ball_shape.transform = Transform3D(Basis.IDENTITY, (floor_hit["position"] as Vector3) + (floor_hit["normal"] as Vector3) * (_level.ball.ball_radius + 0.08))
+			if space.intersect_shape(ball_shape, 1).is_empty():
+				free += 1
+		_check(free * 0.3 > 3.0, "and leaves %.1f m to roll under it" % (free * 0.3))
+	await _put_ball(_level.spawn_point.global_position)
+	await _wait(5)
+	_check(columns.all(func(c: CollapsingColumn) -> bool: return not c.has_fallen and not c.is_falling), "they stand again after a respawn")
 	await _close()
 
 
@@ -192,6 +279,8 @@ func _look_ahead(end: float) -> Vector3:
 
 ## Where it's in the way: a leak is up at the roof itself.
 func _foot(obstacle: Node3D) -> Vector3:
+	if obstacle is CollapsingColumn:
+		return obstacle.to_global(Vector3.RIGHT * (obstacle as CollapsingColumn).blocked_width * 0.5)
 	return obstacle.to_global(Vector3.UP * (obstacle as LavaLeak).length) if obstacle is LavaLeak else obstacle.global_position
 
 
@@ -199,7 +288,7 @@ func _foot(obstacle: Node3D) -> Vector3:
 func _danger(from: Vector3, to: Vector3) -> float:
 	var cost: float = 0.0
 	for obstacle: Node3D in _obstacles:
-		var radius: float = obstacle.get("radius")
+		var radius: float = (obstacle as CollapsingColumn).blocked_width * 0.5 if obstacle is CollapsingColumn else obstacle.get("radius")
 		var away: Vector3 = _foot(obstacle) - Geometry3D.get_closest_point_to_segment(_foot(obstacle), from, to + (to - from).normalized() * 3.0)
 		cost += maxf(radius * 1.2 + 1.45 - _flat(away), 0.0) * 8.0
 	return cost
@@ -231,7 +320,7 @@ func _beat_golem() -> void:
 
 
 func _test_flood() -> void:
-	await _open(false, false, true)
+	await _open(false, false, true, true)
 	for coin: Coin in _level._coins:
 		coin._on_body_entered(_level.ball)
 	await _wait(5)
@@ -353,7 +442,7 @@ func _get_safe_place() -> Vector3:
 				continue
 			if _golem.get_attack() == LavaGolem.Attack.WHEEL and _flat(place - Vector3(0.0, 0.0, _golem.arena_distance)) < 6.0:
 				continue
-			if is_warned and _golem.get_distance_to_mark(_golem.to_global(place)) < 0.9:
+			if is_warned and _golem.get_distance_to_blow(_golem.to_global(place)) < 0.9:
 				continue
 			if _golem.hits == 2 and _jets().any(func(jet: Node3D) -> bool: return _flat(jet.position - place) < 2.4):
 				continue
@@ -380,8 +469,77 @@ func _jets() -> Array[Node]:
 	return _golem.get_node("FloorJets").get_children()
 
 
-func _test_rules() -> void:
+## No fight before the checkpoint, however the ball got there.
+func _test_locked() -> void:
+	await _open(false, false, false, true)
+	var gate: ArenaGate = _level.get_node("Stage/ArenaGate")
+	var outside: Vector3 = _golem.to_global(Vector3(0.0, 0.8, _golem.arena_distance + 13.0))
+	await _put_ball(outside)
+	await _wait(90)
+	_check(not gate.is_open and _is_blocked(outside), "no way into the arena without the checkpoint")
+	await _put_ball(_golem.to_global(Vector3(0.0, 0.8, 15.0)))
+	await _wait(180)
+	_check(_golem.state == LavaGolem.State.DORMANT and not _golem.is_ball_shut_in(), "the golem doesn't mind a ball that got in anyway")
+	_check(gate.is_open and not _is_blocked(outside), "which can go back")
+	for coin: Coin in _level._coins:
+		coin._on_body_entered(_level.ball)
+	await _wait(5)
+	await _put_ball((_level.get_node("Stage/Checkpoint") as Node3D).global_position + Vector3.UP * 0.8)
+	await _wait(90)
+	_check(_level.has_reached_checkpoint() and gate.is_open and not _is_blocked(outside), "open with the checkpoint")
+	await _put_ball(_golem.to_global(Vector3(0.0, 0.8, 15.0)))
+	await _wait(5)
+	_check(_golem.state != LavaGolem.State.DORMANT and _golem.is_ball_shut_in(), "and it wakes")
+	await _close()
+
+
+## Only its body tells what comes: it has to be in the picture, and to mean it.
+func _test_view() -> void:
 	await _open(false)
+	var camera: Camera3D = _level.get_viewport().get_camera_3d()
+	await _put_ball(_golem.to_global(Vector3(0.0, 0.8, 15.0)))
+	await _wait(5)
+	_golem.finish_rise()
+	for hits: int in 2:
+		for place: Vector3 in [Vector3(0, 0.5, 6), Vector3(0, 0.5, 18.5), Vector3(-7, 0.5, 12), Vector3(7, 0.5, 12), Vector3(4, 0.5, 18), Vector3(0, 0.5, 13)] as Array[Vector3]:
+			_golem.hits = hits
+			_golem._attack_index = 0
+			_golem._enter(LavaGolem.State.WAITING)
+			await _hold_ball(place, func() -> bool: return _golem._time > 0.4)
+			var is_warning := func() -> bool: return _golem.state == LavaGolem.State.WARNING
+			await _hold_ball(place, func() -> bool: return is_warning.call())
+			await _hold_ball(place, func() -> bool: return _golem._time > (0.5 if hits == 0 else 1.2))
+			var arm: GolemArm = _golem._arms[_golem._striking]
+			# The fist, or next to the middle at least the arm that comes from above.
+			var parts: Array = range(2, 15) if hits == 1 and place.z < 10.0 else [11, 12, 13]
+			var is_arm_seen: bool = parts.any(func(along: int) -> bool: return camera.is_position_in_frustum(arm.to_global(Vector3(0.0, -0.7, along))) \
+					or camera.is_position_in_frustum(arm.to_global(Vector3(0.0, -2.4, along))))
+			var aimed_at: float = _golem.get_distance_to_blow(_level.ball.global_position)
+			if hits == 1:
+				var hub: Vector3 = (_golem.get_node("Wheel") as Node3D).global_position
+				var from_ball: float = _flat(camera.global_position - _level.ball.global_position)
+				_check(_flat(camera.global_position - hub) > _flat(_level.ball.global_position - hub) and from_ball > 2.0, "with the ball between the camera and the fist")
+			if hits == 0 or place.z == 13.0:
+				_check(aimed_at < 0.0, "at %s: it means the ball" % place)
+			var is_face_seen: bool = camera.is_position_in_frustum(_golem._head.to_global(Vector3.UP * 1.5))
+			_check(is_arm_seen and (is_face_seen or hits == 1) \
+					and camera.is_position_in_frustum(_level.ball.global_position), "fist, face and ball are in the picture")
+			var yaw: float = _golem._yaw
+			await _hold_ball(Vector3(-place.x, 0.5, 14.0), func() -> bool: return not is_warning.call())
+			_check(is_equal_approx(yaw, _golem._yaw), "it doesn't turn any more, wherever the ball goes")
+	await _close()
+
+
+func _hold_ball(place: Vector3, until: Callable) -> void:
+	await _until(func() -> bool:
+		_level.health = 100
+		_level.ball.global_position = _golem.to_global(place)
+		_level.ball.linear_velocity = Vector3.ZERO
+		return until.call())
+
+
+func _test_rules() -> void:
+	await _open(false, false, false, true)
 	_check(not _golem.visible and _golem.state == LavaGolem.State.DORMANT, "nothing to see before the ball gets there")
 	# A checkpoint, as if the coins were there.
 	for coin: Coin in _level._coins:
@@ -393,7 +551,7 @@ func _test_rules() -> void:
 
 	await _put_ball(_golem.to_global(Vector3(0.0, 0.8, 15.0)))
 	await _until(func() -> bool: return _golem.state == LavaGolem.State.WARNING)
-	_check(_golem.get_distance_to_mark(_level.ball.global_position) < 0.0, "it aims at the ball")
+	_check(_golem.get_distance_to_blow(_level.ball.global_position) < 0.0, "it aims at the ball")
 	await _until(func() -> bool: return _golem.state == LavaGolem.State.PLANTED)
 	await _wait(3)
 	_check(_strikes == 1 and _level.damage_taken == _level.fire_damage, "a ball that stays loses %d HP" % _level.damage_taken)
@@ -444,6 +602,7 @@ func _test_gate() -> void:
 	await _open(false)
 	var gate: ArenaGate = _level.get_node("Stage/ArenaGate")
 	var outside: Vector3 = _golem.to_global(Vector3(0.0, 0.8, _golem.arena_distance + 13.0))
+	await _wait(80)
 	_check(gate.is_open and not _is_blocked(outside), "the way in is open")
 	await _put_ball(outside)
 	await _bot.go(_golem.to_global(Vector3(0.0, 0.0, _golem.arena_distance + 4.0)))
@@ -500,11 +659,15 @@ func _test_curse() -> void:
 		await _close()
 		return
 	var notice: Label = _level.get_node("Hud/%NoticeLabel")
+	await _wait(5)
+	await process_frame
+	await process_frame  # the HUD writes the power's name there
 	var power_name: String = label.text
 	_check(power.can_use() and not power.is_cursed, "%s works before the fight" % power_name)
 	await _put_ball(_golem.to_global(Vector3(0.0, 0.8, _golem.arena_distance + _golem.arena_radius + 2.0)))
-	await _press_power()
-	_check(power.is_active, "also at the arena's entrance")
+	var used: Array[bool] = [false]
+	await _press_power(func() -> void: used[0] = power.is_active)
+	_check(used[0], "also at the arena's entrance")
 	await _put_ball_quietly(_golem.to_global(Vector3(0.0, 0.8, 15.0)))
 	await _wait(5)
 	_check(power.is_cursed and not power.is_active and not power.can_use(), "cut off by the curse inside")
@@ -538,12 +701,15 @@ func _test_curse() -> void:
 	await _close()
 
 
-func _press_power() -> void:
+## `while_held`: called just before the button is let go of.
+func _press_power(while_held := Callable()) -> void:
 	var event := InputEventAction.new()
 	event.action = &"power"
 	event.pressed = true
 	Input.parse_input_event(event)
 	await _wait(3)
+	if while_held.is_valid():
+		while_held.call()
 	event = InputEventAction.new()
 	event.action = &"power"
 	Input.parse_input_event(event)
@@ -657,7 +823,7 @@ func _is_in_arena() -> bool:
 	return at.y > 0.0 and _flat(at - Vector3(0.0, 0.0, _golem.arena_distance)) < _golem.arena_radius
 
 
-func _open(time_attack: bool, with_scene: bool = false, with_finale: bool = false) -> void:
+func _open(time_attack: bool, with_scene: bool = false, with_finale: bool = false, is_locked: bool = false) -> void:
 	(root.get_node(^"GameProgress") as PlayerProgress).is_time_attack = time_attack
 	_level = load(STAGE_PATH).instantiate()
 	_check(ResourceLoader.exists(_level.next_level_path), "leads on")
@@ -676,7 +842,7 @@ func _open(time_attack: bool, with_scene: bool = false, with_finale: bool = fals
 	root.add_child(_level)
 	_golem = _level.get_node("Stage/Golem")
 	_chase = _level.get_node("LavaFlood")
-	_obstacles.assign(_level.find_children("*", "RockPillar", true, false) + _level.find_children("*", "FallingRock", true, false) + _level.find_children("*", "LavaLeak", true, false))
+	_obstacles.assign(_level.find_children("*", "RockPillar", true, false) + _level.find_children("*", "FallingRock", true, false) + _level.find_children("*", "LavaLeak", true, false) + _level.find_children("*", "CollapsingColumn", true, false))
 	_obstacles.sort_custom(func(a: Node3D, b: Node3D) -> bool: return _chase.way.get_closest_offset(_foot(a)) < _chase.way.get_closest_offset(_foot(b)))
 	for leak: Node3D in _obstacles:
 		if leak is LavaLeak:
@@ -695,6 +861,9 @@ func _open(time_attack: bool, with_scene: bool = false, with_finale: bool = fals
 		if _level.state == Level.State.PLAYING:
 			break
 		await physics_frame
+	if not is_locked and is_instance_valid(_golem.checkpoint):
+		_golem.checkpoint.is_reached = true  # as if the ball had been there
+		_level._active_checkpoint = _golem.checkpoint
 	_bot = StageBot.new(_level, self)
 	_bot.speed = 6.5 if time_attack else 5.5
 

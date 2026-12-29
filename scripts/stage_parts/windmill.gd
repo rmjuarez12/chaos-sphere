@@ -76,12 +76,14 @@ func _cone(top: float, bottom: float, from: float, to: float, material: Material
 	mesh.radial_segments = 10 if not is_point_down else 7
 	mesh.rings = 0
 	mesh.material = material
-	_no_shadow(_add_shape_and_mesh(mesh.create_convex_shape(), mesh, Transform3D(Basis.IDENTITY, Vector3.UP * (from + to) * 0.5)))
+	_no_shadow(_add_shape_and_mesh(MeshBuilder.create_convex_shape(mesh), mesh, Transform3D(Basis.IDENTITY, Vector3.UP * (from + to) * 0.5)))
 
 
 func _create_sails() -> ArrayMesh:
 	var frame := SurfaceTool.new()
+	frame.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var cloth := SurfaceTool.new()
+	cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var arm := BoxMesh.new()
 	arm.size = Vector3(sail_length * 0.045, sail_length, 0.3)
 	var bar := BoxMesh.new()
@@ -92,13 +94,13 @@ func _create_sails() -> ArrayMesh:
 	hub.top_radius = sail_length * 0.09
 	hub.bottom_radius = sail_length * 0.09
 	hub.height = 0.6
-	frame.append_from(hub, 0, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
+	MeshBuilder.append(frame, hub, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
 	for i: int in 4:
 		var turn := Basis(Vector3.BACK, TAU * i / 4.0)
-		frame.append_from(arm, 0, Transform3D(turn, turn * Vector3(0.0, sail_length * 0.5, 0.0)))
-		cloth.append_from(sheet, 0, Transform3D(turn, turn * Vector3(sail_length * 0.13, sail_length * 0.6, 0.0)))
+		MeshBuilder.append(frame, arm, Transform3D(turn, turn * Vector3(0.0, sail_length * 0.5, 0.0)))
+		MeshBuilder.append(cloth, sheet, Transform3D(turn, turn * Vector3(sail_length * 0.13, sail_length * 0.6, 0.0)))
 		for rung: int in 5:
-			frame.append_from(bar, 0, Transform3D(turn, turn * Vector3(sail_length * 0.12, sail_length * (0.24 + 0.18 * rung), 0.0)))
+			MeshBuilder.append(frame, bar, Transform3D(turn, turn * Vector3(sail_length * 0.12, sail_length * (0.24 + 0.18 * rung), 0.0)))
 	frame.set_material(trim_material)
 	cloth.set_material(sail_material)
 	return cloth.commit(frame.commit())

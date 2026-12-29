@@ -4,7 +4,8 @@ extends SceneTree
 ## a geyser throws the ball to the same spot from anywhere on it, and a lava
 ## tube is solid all around but open inside. A drifting rock carries the ball
 ## along, and nothing can stand on the brink of a lavafall. A lava lift carries the
-## ball up, but its column burns; a fire wheel burns whoever it catches up with. In a stage, the camera stays above
+## ball up, but its column burns; a fire wheel burns whoever it catches up with.
+## The great anvil is hot, and its hammer keeps striking. In a stage, the camera stays above
 ## the lava while the ball sinks.
 ## Run: godot --headless --path . --script res://tests/test_volcano_parts.gd
 
@@ -24,6 +25,7 @@ func _initialize() -> void:
 	await _test_lava_fall()
 	await _test_lift()
 	await _test_wheel()
+	await _test_great_anvil()
 	await _test_jet()
 	await _test_geyser()
 	await _test_tube()
@@ -141,6 +143,22 @@ func _test_wheel() -> void:
 	_check(burns[0] >= 1, "then one catches up")
 	wheel.free()
 	ground.free()
+
+
+func _test_great_anvil() -> void:
+	print("  -- great anvil")
+	var anvil: GreatAnvil = load("res://scenes/stage_parts/great_anvil.tscn").instantiate()
+	root.add_child(anvil)
+	var burns: Array[int] = [0]
+	anvil.burned.connect(func(_b: Ball) -> void: burns[0] += 1)
+	var strikes: Array[int] = [0]
+	(anvil.get_node("Hammer") as TripHammer).struck.connect(func() -> void: strikes[0] += 1)
+	await _put_ball(Vector3(-2.6, 8.6, 0.6))
+	await _wait(90)
+	_check(burns[0] == 1 and _ball.global_position.z > 1.5, "the hot metal burns the ball once and throws it off")
+	await _wait(600)
+	_check(strikes[0] >= 2 and strikes[0] <= 3, "the hammer strikes again and again (%d times)" % strikes[0])
+	anvil.free()
 
 
 func _add_ground() -> NarrowBridge:

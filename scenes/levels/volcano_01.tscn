@@ -33,6 +33,18 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/items/health_item.tscn" id="60_health_item"]
 [ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/smith_statue.tscn" id="smith_statue"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/forge_gate.tscn" id="forge_gate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/smith_hut.tscn" id="smith_hut"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/ore_cart.tscn" id="ore_cart"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/forge_crane.tscn" id="forge_crane"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/brazier.tscn" id="brazier"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/anvil.tscn" id="anvil"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/basalt_isle.tscn" id="basalt_isle"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/forge_skyline.tscn" id="forge_skyline"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_wall.tscn" id="castle_wall"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/rock_block.tscn" id="rock_block"]
+[ext_resource type="Material" path="res://materials/stages/forge_brick.tres" id="forge_brick"]
 
 [node name="TheFlank" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue", "time_attack_dialogue")]
 script = ExtResource("1_level")
@@ -77,7 +89,7 @@ tilt_controller = NodePath("../TiltController")
 [node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
-time_limit = 190.0
+time_limit = 210.0
 
 [node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
 level = NodePath("..")
@@ -171,7 +183,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.9, 23.1906, -188.3384)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.7378, 20.7457, -165.8384)
 
 [node name="StarShard" parent="." instance=ExtResource("shard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.4755, 18.4507, -152.3884)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.1, 18.4507, -160.6)
 
 [node name="Volcano" parent="." instance=ExtResource("crater")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, -10, -291.8384)
@@ -334,7 +346,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 7.421, -69.2629)
 length = 1
 
 [node name="FlameWall" parent="Stage" instance=ExtResource("14_bridge")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 10.621, -78.9629)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.97, 10.621, -78.9629)
 length = 28
 width = 1.4
 thickness = 6.2
@@ -419,6 +431,8 @@ length = 10
 [node name="Gate" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.4755, 12.4108, -81.8629)
 width = 7
+left_wing = 4.0
+right_wing = 4.0
 section = NodePath("../../Coins/Section1")
 
 [node name="Checkpoint" parent="Stage" instance=ExtResource("checkpoint")]
@@ -555,12 +569,6 @@ length = 17.1
 width = 20
 thickness = 0.8
 
-[node name="FurnaceWallLeft" parent="Stage" instance=ExtResource("14_bridge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.0755, 18.4007, -145.7384)
-length = 17.1
-width = 0.8
-thickness = 4.4
-
 [node name="FurnaceWallRight" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.8755, 18.4007, -145.7384)
 length = 17.1
@@ -572,7 +580,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.6755, 17.4007, -145.6384)
 length = 8
 
 [node name="FurnaceNear" parent="Stage" instance=ExtResource("14_bridge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.6755, 18.4007, -144.9384)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.6755, 18.4007, -144.9684)
 length = 0.8
 width = 8
 thickness = 4.4
@@ -751,3 +759,368 @@ length = 6
 [node name="RimNearB" parent="Stage" instance=ExtResource("12_rail")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 32, 22.3906, -190.7384)
 length = 6
+
+[node name="CityWallNear" parent="Stage" instance=ExtResource("rock_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 14.0007, -148.1)
+size = Vector3(1, 9.4, 4.9)
+surface_material = ExtResource("forge_brick")
+casts_shadow = true
+
+[node name="CityWallFar" parent="Stage" instance=ExtResource("rock_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 14.0007, -158.5)
+size = Vector3(1, 9.4, 8.7)
+surface_material = ExtResource("forge_brick")
+casts_shadow = true
+
+[node name="LedgeWallNear" parent="Stage" instance=ExtResource("rock_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.9, 14.0007, -149.95)
+size = Vector3(7.3, 9.4, 0.9)
+surface_material = ExtResource("forge_brick")
+casts_shadow = true
+
+[node name="LedgeWallOut" parent="Stage" instance=ExtResource("rock_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.7, 14.0007, -156.4)
+size = Vector3(0.8, 9.38, 12)
+surface_material = ExtResource("forge_brick")
+casts_shadow = true
+
+[node name="ShardWay" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 48.3, 17.4007, -152.35)
+length = 6.6
+width = 3.5
+thickness = 1.2
+
+[node name="ShardLedge" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.1, 17.4007, -154.1)
+length = 8.0
+width = 2.8
+thickness = 1.2
+
+[node name="ShardWayEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.6, 17.4007, -150.6)
+length = 3.5
+
+[node name="JetK" parent="Stage" instance=ExtResource("jet")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 46.5, 18.2007, -156.4)
+length = 4.6
+radius = 0.75
+start_time = 0.4
+
+[node name="City" type="Node3D" parent="."]
+
+[node name="CityGate" parent="City" instance=ExtResource("forge_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.5, 17.4007, -161.3)
+width = 10.0
+height = 7.0
+depth = 8.0
+
+[node name="StatueLeft" parent="City" instance=ExtResource("smith_statue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.4, 14.8007, -158)
+height = 13.0
+
+[node name="StatueIsle" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.4, 14.8007, -157.6)
+radius = 5.0
+depth = 28.0
+
+[node name="StatueRight" parent="City" instance=ExtResource("smith_statue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 14.6007, -158)
+height = 13.0
+
+[node name="CityWall" parent="City" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35, 17.4007, -162.95)
+length = 17.6
+height = 8.4
+depth = 8.0
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("forge_brick")
+
+[node name="BasaltIsle2" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, -0.8, -3)
+radius = 5.6
+depth = 11.2
+
+[node name="SmithHut1" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, 0.28735, -13.4, -0.8, -3.6)
+
+[node name="Anvil1" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, -0.8, -1)
+
+[node name="BasaltIsle3" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.8, -9)
+radius = 5.2
+depth = 11.2
+
+[node name="OreCart1" parent="City" instance=ExtResource("ore_cart")]
+transform = Transform3D(0.95783, 0, -0.28735, 0, 1, 0, 0.28735, 0, 0.95783, 10.6, -0.8, -9)
+
+[node name="ForgeCrane1" parent="City" instance=ExtResource("forge_crane")]
+transform = Transform3D(0.44721, 0, -0.89443, 0, 1, 0, 0.89443, 0, 0.44721, 14.6, -0.8, -9.6)
+height = 8.0
+reach = 3.6
+
+[node name="BasaltIsle4" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 1.6, -32)
+radius = 6
+depth = 13.6
+
+[node name="SmithHut2" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.19612, 0, 0.98058, 0, 1, 0, -0.98058, 0, 0.19612, -14.6, 1.6, -33)
+size = Vector3(5.4, 3, 4.6)
+
+[node name="OreCart2" parent="City" instance=ExtResource("ore_cart")]
+transform = Transform3D(0.98894, 0, 0.14834, 0, 1, 0, -0.14834, 0, 0.98894, -9.8, 1.6, -29)
+track_length = 5.0
+
+[node name="BasaltIsle5" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 1.6, -30)
+radius = 5.8
+depth = 13.6
+
+[node name="ForgeCrane2" parent="City" instance=ExtResource("forge_crane")]
+transform = Transform3D(0.37139, 0, -0.92848, 0, 1, 0, 0.92848, 0, 0.37139, 14.8, 1.6, -31)
+height = 9.0
+reach = 4.6
+
+[node name="Anvil2" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(0.85749, 0, -0.5145, 0, 1, 0, 0.5145, 0, 0.85749, 10.4, 1.6, -27)
+
+[node name="SmithHut3" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.44721, 0, -0.89443, 0, 1, 0, 0.89443, 0, 0.44721, 15.4, 1.6, -26.8)
+size = Vector3(3.6, 2.4, 3.4)
+roof_height = 1.4
+
+[node name="BasaltIsle6" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 5, -57)
+radius = 5.6
+depth = 17
+
+[node name="SmithHut4" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.37139, 0, 0.92848, 0, 1, 0, -0.92848, 0, 0.37139, -13.4, 5, -57.4)
+
+[node name="Anvil3" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(0.92848, 0, 0.37139, 0, 1, 0, -0.37139, 0, 0.92848, -9, 5, -54.6)
+
+[node name="BasaltIsle7" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 5.2, -55)
+radius = 5.4
+depth = 17.2
+
+[node name="OreCart3" parent="City" instance=ExtResource("ore_cart")]
+transform = Transform3D(0.98058, 0, 0.19612, 0, 1, 0, -0.19612, 0, 0.98058, 10.6, 5.2, -54)
+track_length = 6.0
+
+[node name="SmithHut5" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.44721, 0, -0.89443, 0, 1, 0, 0.89443, 0, 0.44721, 14.6, 5.2, -56)
+size = Vector3(4.2, 2.6, 3.8)
+
+[node name="BasaltIsle8" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 6.6, -76)
+radius = 5.6
+depth = 18.6
+
+[node name="ForgeCrane3" parent="City" instance=ExtResource("forge_crane")]
+transform = Transform3D(-0.0995, 0, 0.99504, 0, 1, 0, -0.99504, 0, -0.0995, -13.6, 6.6, -75)
+height = 9.0
+reach = 4.4
+
+[node name="OreCart4" parent="City" instance=ExtResource("ore_cart")]
+transform = Transform3D(0.6, 0, 0.8, 0, 1, 0, -0.8, 0, 0.6, -10.4, 6.6, -79)
+track_length = 4.6
+
+[node name="BasaltIsle9" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 6.6, -60.6)
+radius = 6.2
+depth = 18.6
+
+[node name="SmithHut6" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(-0.95783, 0, 0.28735, 0, 1, 0, -0.28735, 0, -0.95783, 17, 6.6, -59.6)
+
+[node name="Anvil4" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(-0.98058, 0, -0.19612, 0, 1, 0, 0.19612, 0, -0.98058, 21.4, 6.6, -63.6)
+
+[node name="OreCart5" parent="City" instance=ExtResource("ore_cart")]
+transform = Transform3D(0.98058, 0, 0.19612, 0, 1, 0, -0.19612, 0, 0.98058, 22.4, 6.6, -59)
+track_length = 5.0
+
+[node name="BasaltIsle10" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 8.6, -60.8)
+radius = 5.6
+depth = 20.6
+
+[node name="ForgeCrane4" parent="City" instance=ExtResource("forge_crane")]
+transform = Transform3D(-0.98058, 0, 0.19612, 0, 1, 0, -0.19612, 0, -0.98058, 43, 8.6, -60)
+height = 9.0
+reach = 4.4
+
+[node name="SmithHut7" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(-0.98058, 0, 0.19612, 0, 1, 0, -0.19612, 0, -0.98058, 39.8, 8.6, -59.6)
+size = Vector3(3.8, 2.4, 3.6)
+roof_height = 1.4
+
+[node name="BasaltIsle11" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 11.4, -71)
+radius = 5.6
+depth = 23.4
+
+[node name="SmithHut8" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, 0.28735, 76, 11.4, -71)
+
+[node name="Anvil5" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(0.89443, 0, -0.44721, 0, 1, 0, 0.44721, 0, 0.89443, 71.6, 11.4, -68)
+
+[node name="BasaltIsle12" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.4, 11.6, -97)
+radius = 6
+depth = 23.6
+
+[node name="OreCart6" parent="City" instance=ExtResource("ore_cart")]
+transform = Transform3D(0.99504, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.99504, 72.6, 11.6, -97)
+
+[node name="ForgeCrane5" parent="City" instance=ExtResource("forge_crane")]
+transform = Transform3D(0.19612, 0, -0.98058, 0, 1, 0, 0.98058, 0, 0.19612, 77, 11.6, -100)
+height = 9.0
+reach = 4.0
+
+[node name="SmithHut9" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.28735, 0, -0.95783, 0, 1, 0, 0.95783, 0, 0.28735, 78, 11.6, -94.6)
+size = Vector3(4.2, 2.6, 3.8)
+
+[node name="BasaltIsle13" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.6, 11.6, -100)
+radius = 6
+depth = 23.6
+
+[node name="SmithHut10" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, 0.28735, 45.6, 11.6, -100.6)
+size = Vector3(5.4, 3, 4.6)
+
+[node name="Anvil6" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(0.95783, 0, 0.28735, 0, 1, 0, -0.28735, 0, 0.95783, 50.2, 11.6, -97)
+
+[node name="BasaltIsle14" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.4, 14, -128)
+radius = 5.6
+depth = 26
+
+[node name="SmithHut11" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.37139, 0, -0.92848, 0, 1, 0, 0.92848, 0, 0.37139, 75.4, 14, -128.4)
+
+[node name="OreCart7" parent="City" instance=ExtResource("ore_cart")]
+transform = Transform3D(0.99504, 0, -0.0995, 0, 1, 0, 0.0995, 0, 0.99504, 71.2, 14, -126)
+track_length = 5.0
+
+[node name="BasaltIsle15" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.8, 14, -126)
+radius = 5.6
+depth = 26
+
+[node name="ForgeCrane6" parent="City" instance=ExtResource("forge_crane")]
+transform = Transform3D(0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, 0.28735, 47.6, 14, -127)
+height = 9.0
+reach = 4.4
+
+[node name="Anvil7" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(0.92848, 0, 0.37139, 0, 1, 0, -0.37139, 0, 0.92848, 51.8, 14, -123.4)
+
+[node name="BasaltIsle16" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 21.2, -181)
+radius = 5.4
+depth = 33.2
+
+[node name="SmithHut12" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.37139, 0, 0.92848, 0, 1, 0, -0.92848, 0, 0.37139, 14, 21.2, -181.4)
+
+[node name="Anvil8" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(0.95783, 0, 0.28735, 0, 1, 0, -0.28735, 0, 0.95783, 18, 21.2, -178.4)
+
+[node name="BasaltIsle17" parent="City" instance=ExtResource("basalt_isle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.2, 21.2, -180.6)
+radius = 5.4
+depth = 33.2
+
+[node name="OreCart8" parent="City" instance=ExtResource("ore_cart")]
+transform = Transform3D(0.99504, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.99504, 38, 21.2, -180)
+track_length = 5.0
+
+[node name="SmithHut13" parent="City" instance=ExtResource("smith_hut")]
+transform = Transform3D(0.37139, 0, -0.92848, 0, 1, 0, 0.92848, 0, 0.37139, 42.6, 21.2, -181)
+size = Vector3(4.2, 2.6, 3.8)
+
+[node name="Anvil9" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(0.89443, 0, 0.44721, 0, 1, 0, -0.44721, 0, 0.89443, 20.8, 22.3906, -204.4)
+height = 3.0
+
+[node name="Anvil10" parent="City" instance=ExtResource("anvil")]
+transform = Transform3D(0.89443, 0, -0.44721, 0, 1, 0, 0.44721, 0, 0.89443, 35.2, 22.3906, -204.4)
+height = 3.0
+
+[node name="Brazier1" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, -6)
+
+[node name="Brazier2" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, -6)
+
+[node name="Brazier3" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 2.4311, -19.7873)
+
+[node name="Brazier4" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 2.4311, -19.7873)
+
+[node name="Brazier5" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 2.4311, -45.7873)
+
+[node name="Brazier6" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 2.4311, -45.7873)
+
+[node name="Brazier7" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 7.421, -69.2629)
+
+[node name="Brazier8" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 7.421, -79.2629)
+
+[node name="Brazier9" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.8755, 12.4108, -69.2629)
+
+[node name="Brazier10" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5755, 12.4108, -79.2629)
+
+[node name="Brazier11" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.3755, 12.4108, -79.2629)
+
+[node name="Brazier12" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.2755, 12.4108, -113.2629)
+
+[node name="Brazier13" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.6755, 12.4108, -113.2629)
+
+[node name="Brazier14" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.2755, 17.4007, -140.7384)
+
+[node name="Brazier15" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.6755, 17.4007, -140.7384)
+
+[node name="Brazier16" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66.8755, 17.4007, -172.8384)
+
+[node name="Brazier17" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 22.3906, -162.8384)
+
+[node name="Brazier18" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 22.3906, -172.8384)
+
+[node name="Brazier19" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 22.3906, -190.8384)
+
+[node name="Brazier20" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.4, 22.3906, -190.8384)
+
+[node name="Brazier21" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 22.3906, -206.8384)
+
+[node name="Brazier22" parent="City" instance=ExtResource("brazier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.4, 22.3906, -206.8384)
+
+[node name="ForgeSkyline" parent="." instance=ExtResource("forge_skyline")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -10, -110)
