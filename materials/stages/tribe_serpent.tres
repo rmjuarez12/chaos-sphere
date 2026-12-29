@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/serpent_skin.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/skin_color = Color(0.7, 0.68, 0.53, 1)
+shader_parameter/scale_color = Color(0.55, 0.56, 0.44, 1)
+shader_parameter/diamond_color = Color(0.28, 0.58, 0.53, 1)
+shader_parameter/heart_color = Color(0.76, 0.36, 0.28, 1)
+shader_parameter/belly_color = Color(0.8, 0.77, 0.6, 1)
+shader_parameter/plate_color = Color(0.58, 0.58, 0.45, 1)
+shader_parameter/diamond_length = 3.2
