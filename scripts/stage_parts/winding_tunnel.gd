@@ -153,11 +153,7 @@ func _add_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 func _add_surface(surface: SurfaceTool, material: Material) -> void:
 	surface.generate_normals()
 	surface.set_material(material)
-	var mesh: ArrayMesh = surface.commit()
-	var shape := ConcavePolygonShape3D.new()
-	shape.set_faces(mesh.get_faces())
-	shape.backface_collision = true
-	_add_shape_and_mesh(shape, mesh, Transform3D.IDENTITY).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add_shape_and_mesh(MeshBuilder.create_trimesh_shape([surface]), surface.commit(), Transform3D.IDENTITY).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _default_material() -> Material:

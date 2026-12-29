@@ -13,6 +13,13 @@ const HIDDEN_GROUP: StringName = &"hidden_in_menus"
 static func create(stage_scene: PackedScene) -> Node3D:
 	var stage: Node = stage_scene.instantiate()
 	stage.set_script(null)  # before it enters the tree, so the level never starts
+	for node: Node in stage.get_children():
+		# What isn't a thing in the stage runs it: intros, sequences, the timer.
+		if not node is Node3D and not node is WorldEnvironment:
+			stage.remove_child(node)
+			node.queue_free()
+		elif node is SweptAway:
+			node.set_script(null)  # nothing comes to sweep it away
 	for node: Node in stage.find_children("*", "", true, false):
 		if node is CanvasLayer or node is Ball or node is CameraRig or node is TiltController \
 				or node is LevelTimer or node is StageSounds or node is HealthItem or node is StarShard \

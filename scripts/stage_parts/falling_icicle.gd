@@ -98,7 +98,7 @@ func _build_spikes() -> void:
 		cone.height = height * part[2]
 		cone.radial_segments = 7
 		cone.rings = 1
-		surface.append_from(cone, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, cone.height * 0.5, 0.0) + part[0] * radius - _middle()))
+		MeshBuilder.append(surface, cone, Transform3D(Basis.IDENTITY, Vector3(0.0, cone.height * 0.5, 0.0) + part[0] * radius - _middle()))
 	_spikes = MeshInstance3D.new()
 	_spikes.mesh = surface.commit()
 	_spikes.mesh.surface_set_material(0, _material())

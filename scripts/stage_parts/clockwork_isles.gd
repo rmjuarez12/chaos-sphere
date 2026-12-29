@@ -250,14 +250,15 @@ func _create_cone(top: float, bottom: float, sides: int, material: Material) -> 
 
 func _create_sails(material: Material) -> ArrayMesh:
 	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var sail := BoxMesh.new()
 	sail.size = Vector3(0.22, 0.78, 0.03)
 	var arm := BoxMesh.new()
 	arm.size = Vector3(0.05, 1.0, 0.05)
 	for i: int in 4:
 		var turn := Basis(Vector3.BACK, TAU * i / 4.0)
-		surface.append_from(arm, 0, Transform3D(turn, turn * Vector3(0.0, 0.5, 0.0)))
-		surface.append_from(sail, 0, Transform3D(turn, turn * Vector3(0.12, 0.58, 0.0)))
+		MeshBuilder.append(surface, arm, Transform3D(turn, turn * Vector3(0.0, 0.5, 0.0)))
+		MeshBuilder.append(surface, sail, Transform3D(turn, turn * Vector3(0.12, 0.58, 0.0)))
 	surface.set_material(material)
 	return surface.commit()
 

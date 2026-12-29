@@ -17,7 +17,7 @@ func _build() -> void:
 		var mesh := PrismMesh.new()
 		mesh.size = Vector3(size.x * part[0], size.y * part[0], 0.1)
 		mesh.material = part[2]
-		_add_shape_and_mesh(mesh.create_convex_shape(), mesh, Transform3D(Basis.IDENTITY, Vector3(0.0, mesh.size.y * 0.5, size.z * 0.5 - 0.05 + part[1])))
+		_add_shape_and_mesh(MeshBuilder.create_convex_shape(mesh), mesh, Transform3D(Basis.IDENTITY, Vector3(0.0, mesh.size.y * 0.5, size.z * 0.5 - 0.05 + part[1])))
 	for z: float in [-0.5, 0.5]:
 		_cone(0.06, 0.06, 0.0, size.y + 0.4, DARK_WOOD, Vector3(0.0, 0.0, (size.z + 0.3) * z))
 	# Snow along both sides.

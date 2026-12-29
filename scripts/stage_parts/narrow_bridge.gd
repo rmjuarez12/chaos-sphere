@@ -63,7 +63,7 @@ func _build() -> void:
 ## The boxes overlap on the inside of the bend, where their patterns would flicker.
 ## What you see is cut to a wedge that ends where the next one starts.
 func _create_wedge(box: BoxMesh, radius: float, turn_sign: float) -> ArrayMesh:
-	var arrays: Array = box.get_mesh_arrays()
+	var arrays: Array = MeshBuilder.get_arrays(box)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i in vertices.size():
 		# Shorter the closer it is to the middle of the circle.

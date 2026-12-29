@@ -90,7 +90,7 @@ func _test_stage_select() -> void:
 	await _press(KEY_RIGHT)
 	_check(_title(select) == "World 2: Second Test" and select.get_node("%Rows").get_child_count() == 4, "right goes to World 2 and its stages")
 	_check(_row(select, 1).disabled and root.gui_get_focus_owner() == null, "all locked")
-	_check(select._backdrop.name == "Stage02", "with a look at its first stage")
+	_check(await _until(func() -> bool: return select._backdrop.name == "Stage02"), "with a look at its first stage")
 	await _press(KEY_ENTER)
 	_check(not select._is_leaving, "Enter does nothing there")
 	await _press(KEY_RIGHT)

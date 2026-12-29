@@ -82,7 +82,7 @@ func _spike(half: float, tall: float, from: float, is_down: bool, material: Mate
 	mesh.bottom_radius = 0.0 if is_down else half * 1.414
 	mesh.material = material
 	var middle: float = from + tall * (-0.5 if is_down else 0.5)
-	_no_shadow(_add_shape_and_mesh(mesh.create_convex_shape(), mesh, Transform3D(Basis(Vector3.UP, PI * 0.25), at + Vector3.UP * middle)))
+	_no_shadow(_add_shape_and_mesh(MeshBuilder.create_convex_shape(mesh), mesh, Transform3D(Basis(Vector3.UP, PI * 0.25), at + Vector3.UP * middle)))
 
 
 ## No shadow: it's so tall that half of the stage would lie in the dark.

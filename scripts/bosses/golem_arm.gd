@@ -11,6 +11,11 @@ const HALF_WIDTH: float = 1.5
 const FIST_HALF_WIDTH: float = 2.3
 const FIST_LENGTH: float = 4.6
 
+## Where it is as long as the golem's body stands straight.
+var pose: Transform3D
+## 0 = goes along with the golem's body, 1 = held by the floor, however the body moves.
+var hold: float = 0.0
+
 var _from: Transform3D
 var _to: Transform3D
 var _time: float = 0.0
@@ -36,22 +41,25 @@ func _ready() -> void:
 
 
 ## `is_swing`: comes down harder and harder, instead of easing in and out.
-func move_to(pose: Transform3D, duration: float, is_swing: bool = false) -> void:
-	_from = transform
-	_to = pose
+func move_to(to: Transform3D, duration: float, is_swing: bool = false) -> void:
+	_from = pose
+	_to = to
 	_time = 0.0
 	_duration = duration
 	_is_swing = is_swing
 	if duration <= 0.0:
-		transform = pose
+		pose = to
 
 
-func advance(delta: float) -> void:
+## `straightened`: undoes the way the body leans.
+func advance(delta: float, straightened: Transform3D, wobble: Vector3) -> void:
 	if _time < _duration:
 		_time = minf(_time + delta, _duration)
 		var share: float = _time / _duration
 		share = share * share if _is_swing else smoothstep(0.0, 1.0, share)
-		transform = Transform3D(_from.basis.slerp(_to.basis, share), _from.origin.lerp(_to.origin, share))
+		pose = Transform3D(_from.basis.slerp(_to.basis, share), _from.origin.lerp(_to.origin, share))
+	var loose: Transform3D = pose.translated(wobble * (1.0 - hold))
+	transform = loose.interpolate_with(straightened * loose, hold)
 	for mesh: MeshInstance3D in _meshes:
 		mesh.position = Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)) * _tremble
 

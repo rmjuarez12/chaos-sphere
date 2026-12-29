@@ -40,8 +40,10 @@ const SCENE_PATH := "res://scenes/ui/stage_select.tscn"
 var _worlds: Array[WorldData] = []
 ## Place of the shown world in _worlds.
 var _world_index: int = 0
-## The stage behind the menu.
+## The stage that belongs behind the menu. Until it's ready the last one stays.
 var _shown: StageData
+## The stage that is behind the menu.
+var _backdrop_stage: StageData
 var _is_leaving: bool = false
 var _backdrop: Node3D
 var _center: Vector3
@@ -49,6 +51,7 @@ var _distance: float = 1.0
 var _angle: float = 0.0
 
 @onready var _camera: Camera3D = %Camera3D
+@onready var _loader: BackdropLoader = %BackdropLoader
 @onready var _rows: VBoxContainer = %Rows
 @onready var _switcher: WorldSwitcher = %WorldSwitcher
 @onready var _message_label: Label = %MessageLabel
@@ -57,6 +60,7 @@ var _angle: float = 0.0
 func _ready() -> void:
 	GameMusic.play(self, GameMusic.Track.CHARACTER_SELECT)
 	%BackButton.pressed.connect(_go_back)
+	_loader.prepared.connect(_on_backdrop_prepared)
 	_angle = deg_to_rad(start_angle)
 	_switcher.switched.connect(_switch_world)
 	if _is_time_attack():
@@ -249,11 +253,27 @@ func _show_stage(stage: StageData) -> void:
 	if _is_leaving or stage == _shown:
 		return
 	_shown = stage
-	if _backdrop != null:
-		remove_child(_backdrop)
-		_backdrop.queue_free()
-	_backdrop = StageBackdrop.create(load(stage.scene_path))
-	add_child(_backdrop)
+	if _backdrop == null:  # the first one: the screen isn't visible yet
+		_backdrop = StageBackdrop.create(load(stage.scene_path))
+		add_child(_backdrop)
+		_frame_backdrop()
+	elif stage == _backdrop_stage:
+		_loader.cancel()
+	else:
+		_loader.request(stage.scene_path)
+
+
+func _on_backdrop_prepared(backdrop: Node3D) -> void:
+	remove_child(_backdrop)
+	_backdrop.queue_free()
+	_backdrop = backdrop
+	_loader.reveal(_backdrop)
+	_frame_backdrop()
+
+
+## Points the camera at the stage behind the menu.
+func _frame_backdrop() -> void:
+	_backdrop_stage = _shown
 	var bounds: AABB = StageBackdrop.get_bounds(_backdrop)
 	_center = bounds.get_center()
 	_distance = bounds.size.length() * view_distance
@@ -265,6 +285,7 @@ func _choose(stage: StageData) -> void:
 	if _is_leaving:
 		return
 	_is_leaving = true
+	_loader.cancel()
 	MenuSounds.accept(self)
 	var progress: PlayerProgress = _progress()
 	if progress != null:
@@ -276,6 +297,7 @@ func _go_back() -> void:
 	if _is_leaving:
 		return
 	_is_leaving = true
+	_loader.cancel()
 	MenuSounds.cancel(self)
 	ScreenTransition.go_to(self, CharacterSelect.SCENE_PATH)
 

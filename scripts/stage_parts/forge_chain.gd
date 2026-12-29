@@ -22,10 +22,11 @@ func _build() -> void:
 	ring.rings = 10
 	ring.ring_segments = 6
 	var chain := SurfaceTool.new()
+	chain.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var links: int = maxi(roundi((length - link * 1.5) / (link * 0.8)), 1)
 	for i: int in links:
 		var turn := Basis(Vector3.UP, PI * 0.5 * (i % 2)) * Basis(Vector3.RIGHT, PI * 0.5)
-		chain.append_from(ring, 0, Transform3D(turn.scaled(Vector3(1.0, 1.3, 1.0)), Vector3.DOWN * link * (0.5 + 0.8 * i)))
+		MeshBuilder.append(chain, ring, Transform3D(turn.scaled(Vector3(1.0, 1.3, 1.0)), Vector3.DOWN * link * (0.5 + 0.8 * i)))
 	chain.set_material(IRON)
 	var end: float = link * 0.8 * links
 	var shape := BoxShape3D.new()

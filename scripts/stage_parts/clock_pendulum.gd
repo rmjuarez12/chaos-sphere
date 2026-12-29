@@ -128,7 +128,7 @@ func _build_clock() -> void:
 	roof.size = Vector3(clock_width + 0.9, clock_width * 0.6, deep + 0.8)
 	roof.material = roof_material
 	var roof_height: float = hang_height + 0.3 + tall + roof.size.y * 0.5
-	_quiet(_add_shape_and_mesh(roof.create_convex_shape(), roof, Transform3D(Basis.IDENTITY, Vector3.UP * roof_height)))
+	_quiet(_add_shape_and_mesh(MeshBuilder.create_convex_shape(roof), roof, Transform3D(Basis.IDENTITY, Vector3.UP * roof_height)))
 	for side: float in [-1.0, 1.0]:
 		var hub := Vector3(side * clock_width * 1.05, middle, 0.0)
 		_quiet(_add_box(Vector3(clock_width * 0.6, 0.18, 0.25), Transform3D(Basis.IDENTITY, hub - Vector3(side * clock_width * 0.3, 0.0, 0.0)), iron_material))
@@ -177,8 +177,9 @@ func _build_pendulum() -> void:
 	rim.rings = 32
 	rim.ring_segments = 10
 	var brass := SurfaceTool.new()
-	brass.append_from(rim, 0, Transform3D(flat.scaled_local(Vector3(1.0, weight_thickness / (weight_radius * 0.24), 1.0)), Vector3.DOWN * reach))
-	brass.append_from(_cylinder(weight_radius * 0.3, weight_thickness), 0, Transform3D(flat, Vector3.DOWN * reach))
+	brass.begin(Mesh.PRIMITIVE_TRIANGLES)
+	MeshBuilder.append(brass, rim, Transform3D(flat.scaled_local(Vector3(1.0, weight_thickness / (weight_radius * 0.24), 1.0)), Vector3.DOWN * reach))
+	MeshBuilder.append(brass, _cylinder(weight_radius * 0.3, weight_thickness), Transform3D(flat, Vector3.DOWN * reach))
 	brass.set_material(trim_material)
 	brass.commit(mesh)
 	_join(mesh, iron_material, [[0.1, reach - weight_radius * 0.8, Transform3D(Basis.IDENTITY, Vector3.DOWN * (reach - weight_radius * 0.8) * 0.5)]])
@@ -188,8 +189,9 @@ func _build_pendulum() -> void:
 ## Adds cylinders ([radius, height, pose]) as one surface.
 func _join(mesh: ArrayMesh, material: Material, parts: Array) -> void:
 	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for part: Array in parts:
-		surface.append_from(_cylinder(part[0], part[1]), 0, part[2])
+		MeshBuilder.append(surface, _cylinder(part[0], part[1]), part[2])
 	surface.set_material(material)
 	surface.commit(mesh)
 

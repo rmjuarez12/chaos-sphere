@@ -938,6 +938,8 @@ length = 9
 [node name="Gate1" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 214.9339, 49.0088, -194.4748)
 width = 10
+left_wing = 4.0
+right_wing = 4.0
 section = NodePath("../../Coins/Section1")
 
 [node name="OverlookFall" type="StaticBody3D" parent="Stage"]
@@ -1070,6 +1072,8 @@ length = 8
 [node name="Gate2" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 38.9171, -246.8835)
 width = 10
+left_wing = 4.0
+right_wing = 4.0
 section = NodePath("../../Coins/Section2")
 
 [node name="ShelfFall" type="StaticBody3D" parent="Stage"]
@@ -1140,6 +1144,8 @@ length = 8
 [node name="Gate3" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.3339, 30.9171, -295.4835)
 width = 9
+left_wing = 4.0
+right_wing = 4.0
 section = NodePath("../../Coins/Section3")
 
 [node name="NeedleFall" type="StaticBody3D" parent="Stage"]

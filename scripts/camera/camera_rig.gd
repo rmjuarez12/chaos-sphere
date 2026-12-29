@@ -11,6 +11,8 @@ extends Node3D
 ##
 ## The player can turn it with look() and recenter() (see CameraLook). It leaves
 ## the view alone for a while then, and eases back behind a rolling ball.
+##
+## With focus_on() it faces something big instead, e.g. a boss, from further back.
 
 @export_group("References")
 @export var target: RigidBody3D
@@ -47,6 +49,17 @@ extends Node3D
 ## How fast recenter() swings behind the ball.
 @export_range(1.0, 40.0, 0.5) var recenter_rate: float = 12.0
 
+@export_group("Focus")
+## Where it stands and looks while it focuses on something: level, so that there's
+## room for it above the ball.
+@export_range(1.0, 30.0, 0.1, "suffix:m") var focus_distance: float = 10.0
+@export_range(0.0, 20.0, 0.1, "suffix:m") var focus_height: float = 4.6
+@export_range(-5.0, 20.0, 0.05, "suffix:m") var focus_look_height: float = 3.7
+## How fast it turns to face it.
+@export_range(0.0, 20.0, 0.1) var focus_yaw_rate: float = 4.0
+## To move back, and to come close again.
+@export_range(0.01, 5.0, 0.05, "suffix:s") var focus_duration: float = 1.0
+
 @export_group("Visual Tilt")
 ## Share of the stage tilt shown by the camera (0 = none, 1 = full physical angle).
 @export_range(0.0, 1.0, 0.01) var visual_tilt_amount: float = 0.6
@@ -81,6 +94,9 @@ var _is_recentering: bool = false
 ## The way the ball rolls, or last rolled.
 var _travel_yaw: float = 0.0
 var _visual_tilt: Quaternion = Quaternion.IDENTITY
+var _focus: Node3D
+## 0 = the usual view, 1 = all the way back for the focus.
+var _focus_share: float = 0.0
 var _is_orbiting: bool = false
 var _orbit_yaw_speed: float = 0.0
 var _is_scripted: bool = false
@@ -117,6 +133,7 @@ func snap_to_target(face_yaw: float = NAN) -> void:
 	_is_scripted = false
 	hold_position = false
 	lowest_height = -INF
+	_focus_share = 1.0 if is_instance_valid(_focus) else 0.0
 	global_position = target.get_global_transform_interpolated().origin
 	_visual_tilt = _target_visual_tilt()
 	_apply_pose(1.0)
@@ -134,6 +151,12 @@ func look(right: float) -> void:
 ## Swings behind the ball, whichever way it rolls or last rolled.
 func recenter() -> void:
 	_is_recentering = not _is_scripted and not _is_orbiting
+
+
+## Faces this from now on, instead of the way the ball rolls, and steps back to show
+## it whole. The player can still turn the view. Null = back to normal.
+func focus_on(what: Node3D) -> void:
+	_focus = what
 
 
 ## Scripted shot: circle the target at a constant yaw speed (radians/second),
@@ -179,6 +202,7 @@ func _process(delta: float) -> void:
 		_yaw = wrapf(_yaw + _orbit_yaw_speed * delta, -PI, PI)
 	else:
 		_update_yaw(delta)
+	_focus_share = move_toward(_focus_share, 1.0 if is_instance_valid(_focus) else 0.0, delta / focus_duration)
 	_visual_tilt = _visual_tilt.slerp(_target_visual_tilt(), _smooth(tilt_smoothing_rate, delta))
 	_apply_pose(_smooth(wall_release_rate, delta))
 
@@ -196,6 +220,9 @@ func _update_yaw(delta: float) -> void:
 	if speed >= yaw_min_speed:
 		_travel_yaw = atan2(-flat_velocity.x, -flat_velocity.z)
 		_time_since_look += delta
+	if is_instance_valid(_focus):
+		_face_focus(delta)
+		return
 	if _is_recentering:
 		_yaw = lerp_angle(_yaw, _travel_yaw, _smooth(recenter_rate, delta))
 		if absf(angle_difference(_yaw, _travel_yaw)) < 0.01:
@@ -219,6 +246,15 @@ func _update_yaw(delta: float) -> void:
 	_yaw = lerp_angle(_yaw, _travel_yaw, _smooth(rate, delta))
 
 
+func _face_focus(delta: float) -> void:
+	if _is_recentering:
+		_is_recentering = false
+		_time_since_look = INF
+	var to: Vector3 = _focus.global_position - global_position
+	if Vector2(to.x, to.z).length() > 1.0:
+		_yaw = lerp_angle(_yaw, atan2(-to.x, -to.z), _smooth(focus_yaw_rate * _get_follow_strength(), delta))
+
+
 ## 0 while the player's own view holds, then up to 1.
 func _get_follow_strength() -> float:
 	if not auto_follow:
@@ -235,14 +271,17 @@ func _apply_pose(release_weight: float) -> void:
 	global_basis = yaw_basis
 	# The tilt is defined in world space; express it in the yawed rig's local frame.
 	_tilt_pivot.basis = yaw_basis.inverse() * Basis(_visual_tilt) * yaw_basis
+	var focused: float = smoothstep(0.0, 1.0, _focus_share)
 	var look_offset := Vector3(0.0, look_height, 0.0)
-	var full_offset := Vector3(0.0, follow_height, follow_distance)
+	var full_offset := Vector3(0.0, lerpf(follow_height, focus_height, focused), lerpf(follow_distance, focus_distance, focused))
 	var free_fraction: float = _unblocked_fraction(look_offset, full_offset)
 	if free_fraction < _wall_fraction:
 		_wall_fraction = free_fraction  # snap in: never show the wall from behind
 	else:
 		_wall_fraction = lerpf(_wall_fraction, free_fraction, release_weight)
-	_place_camera(look_offset, look_offset.lerp(full_offset, _wall_fraction))
+	# The sweep starts at the ball; where it aims is something else.
+	var aim := Vector3(0.0, lerpf(look_height, focus_look_height, focused * _wall_fraction), 0.0)
+	_place_camera(aim, look_offset.lerp(full_offset, _wall_fraction))
 
 
 ## Where the camera is right now (global).

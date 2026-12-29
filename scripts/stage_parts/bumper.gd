@@ -149,7 +149,7 @@ func _append_spike(surface: SurfaceTool, tip: Vector3) -> void:
 	cone.cap_bottom = false
 	var direction: Vector3 = tip.normalized()
 	var upright := Basis(Quaternion(Vector3.UP, direction))
-	surface.append_from(cone, 0, Transform3D(upright, tip - direction * cone.height * 0.5))
+	MeshBuilder.append(surface, cone, Transform3D(upright, tip - direction * cone.height * 0.5))
 
 
 func _middle() -> Vector3:

@@ -4,7 +4,8 @@ extends StagePiece
 ## Portcullis with a magic barrier that closes off the next part of a stage until every coin of its
 ## section is collected. It only shows and blocks; the level counts the coins
 ## and calls set_coins_left().
-## Origin: middle of the bottom edge. The gate spans local X and faces along Z.
+## Origin: middle of the bottom edge. The gate spans local X and is read from +Z,
+## the side the ball comes from.
 ##
 ## Every coin of the section must be reachable from the gate (no one-way drop
 ## in between), or a player who missed one is stuck.
@@ -17,8 +18,15 @@ const TIP_MATERIAL: Material = preload("res://materials/goal_gold.tres")
 const BAR_SPACING: float = 0.8
 const BAR_THICKNESS: float = 0.09
 const BARRIER_THICKNESS: float = 0.04
+## The sign hangs in front of the bars, this far above the middle, where the padlock is.
+const SIGN_RISE: float = 1.45
+const SIGN_DISTANCE: float = 0.35
+## Room for the sign at its full size; a narrower gate has a smaller one.
+const SIGN_WIDTH: float = 5.0
 ## The points on top of the bars.
 const TIP_HEIGHT: float = 0.3
+## How far the wings reach below the floor.
+const WING_DROP: float = 1.0
 
 ## Parent node of the coins that open this gate.
 @export var section: Node
@@ -27,13 +35,28 @@ const TIP_HEIGHT: float = 0.3
 	set(value):
 		width = value
 		queue_rebuild()
-@export_range(0.5, 20.0, 0.1, "suffix:m") var height: float = 2.5:
+## Pip gets about 5 m over the floor in front, so it takes more where there's
+## something to take off from. Lower only where something above the gate leaves no
+## room to fly through. See tests/test_gates.gd.
+@export_range(0.5, 20.0, 0.1, "suffix:m") var height: float = 5.6:
 	set(value):
 		height = value
 		queue_rebuild()
 @export_range(0.05, 5.0, 0.05, "suffix:m") var thickness: float = 0.3:
 	set(value):
 		thickness = value
+		queue_rebuild()
+
+@export_group("Wings")
+## The barrier goes on this far next to the gate, seen from the front, so that
+## nobody flies around its end. For sides over a drop; 0 where a wall stands.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var left_wing: float = 0.0:
+	set(value):
+		left_wing = value
+		queue_rebuild()
+@export_range(0.0, 20.0, 0.1, "suffix:m") var right_wing: float = 0.0:
+	set(value):
+		right_wing = value
 		queue_rebuild()
 
 @export_group("Sign")
@@ -49,7 +72,8 @@ const TIP_HEIGHT: float = 0.3
 
 var is_open: bool = false
 
-var _barrier_shape: CollisionShape3D
+## Of the gate and its wings.
+var _barrier_shapes: Array[CollisionShape3D] = []
 var _barrier_mesh: MeshInstance3D
 var _open_tween: Tween
 
@@ -76,7 +100,8 @@ func _set_open(open: bool) -> void:
 	if open == is_open:
 		return
 	is_open = open
-	_barrier_shape.set_deferred("disabled", open)
+	for shape: CollisionShape3D in _barrier_shapes:
+		shape.set_deferred(&"disabled", open)
 	if _open_tween != null:
 		_open_tween.kill()
 	if not open:
@@ -99,14 +124,41 @@ func _build() -> void:
 	# Animated every frame when opening; physics interpolation would only lag.
 	_barrier_mesh.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_barrier_mesh.set_instance_shader_parameter(&"half_size", Vector3(width, height, BARRIER_THICKNESS) * 0.5)
-	_barrier_shape = _generated_nodes[0] as CollisionShape3D
+	var barrier_shape := _generated_nodes[0] as CollisionShape3D
+	_barrier_shapes = [barrier_shape]
 	# Up to the tips of the bars.
-	(_barrier_shape.shape as BoxShape3D).size.y += TIP_HEIGHT
-	_barrier_shape.position.y += TIP_HEIGHT * 0.5
+	(barrier_shape.shape as BoxShape3D).size.y += TIP_HEIGHT
+	barrier_shape.position.y += TIP_HEIGHT * 0.5
 	_add_bars()
+	if left_wing > 0.0:
+		_add_wing(-1.0, left_wing)
+	if right_wing > 0.0:
+		_add_wing(1.0, right_wing)
 	var sign_node := get_node_or_null("Sign") as Label3D
 	if sign_node != null:
-		sign_node.position.y = height + 0.8
+		sign_node.position = Vector3(0.0, height * 0.5 + SIGN_RISE, SIGN_DISTANCE)
+		sign_node.scale = Vector3.ONE * minf(1.0, width / SIGN_WIDTH)
+
+
+## A piece of barrier next to the gate that sinks with it.
+func _add_wing(side: float, length: float) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(length, height + TIP_HEIGHT + WING_DROP, thickness)
+	var collision_shape := CollisionShape3D.new()
+	collision_shape.shape = shape
+	collision_shape.position = Vector3(side * (width + length) * 0.5, (height + TIP_HEIGHT - WING_DROP) * 0.5, 0.0)
+	_add_generated(collision_shape)
+	_barrier_shapes.append(collision_shape)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(length, height + WING_DROP, BARRIER_THICKNESS)
+	mesh.material = _material()
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.position = Vector3(side * (width + length) * 0.5, -WING_DROP * 0.5, 0.0)
+	instance.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	instance.set_instance_shader_parameter(&"half_size", mesh.size * 0.5)
+	instance.set_instance_shader_parameter(&"has_padlock", false)
+	_barrier_mesh.add_child(instance)
 
 
 ## The iron bars, as children of the barrier so they sink with it.
@@ -128,13 +180,13 @@ func _add_bars() -> void:
 	tip.rings = 1
 	for i: int in uprights:
 		var x: float = (i - (uprights - 1) * 0.5) * step
-		bars.append_from(upright, 0, Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 0.0)))
-		tips.append_from(tip, 0, Transform3D(Basis.IDENTITY, Vector3(x, (height + tip.height) * 0.5, 0.0)))
+		MeshBuilder.append(bars, upright, Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 0.0)))
+		MeshBuilder.append(tips, tip, Transform3D(Basis.IDENTITY, Vector3(x, (height + tip.height) * 0.5, 0.0)))
 	var crossbar := BoxMesh.new()
 	# Its ends lie just inside the outer bars, or they would flicker.
 	crossbar.size = Vector3(width - 0.0004, BAR_THICKNESS, BAR_THICKNESS * 1.4)
 	for share: float in [-0.4, 0.4]:
-		bars.append_from(crossbar, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, height * share, 0.0)))
+		MeshBuilder.append(bars, crossbar, Transform3D(Basis.IDENTITY, Vector3(0.0, height * share, 0.0)))
 	bars.set_material(IRON_MATERIAL)
 	tips.set_material(TIP_MATERIAL)
 	for surface: SurfaceTool in [bars, tips]:

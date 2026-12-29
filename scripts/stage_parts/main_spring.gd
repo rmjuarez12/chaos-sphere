@@ -60,6 +60,7 @@ func _build() -> void:
 ## A long strip of steel, wound around the core.
 func _create_coil() -> ArrayMesh:
 	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var steps: int = roundi(turns * STEPS_PER_TURN)
 	for i: int in steps:
 		var share: float = (i + 0.5) / steps
@@ -68,7 +69,7 @@ func _create_coil() -> ArrayMesh:
 		var part := BoxMesh.new()
 		part.size = Vector3(TAU * out / STEPS_PER_TURN * 1.15, radius * 0.045, thickness * 0.62)
 		var basis := Basis(Vector3.BACK, turn)
-		surface.append_from(part, 0, Transform3D(basis, basis * Vector3(0.0, out, 0.0) + Vector3(0.0, 0.0, thickness * 0.1)))
+		MeshBuilder.append(surface, part, Transform3D(basis, basis * Vector3(0.0, out, 0.0) + Vector3(0.0, 0.0, thickness * 0.1)))
 	surface.set_material(spring_material)
 	return surface.commit()
 

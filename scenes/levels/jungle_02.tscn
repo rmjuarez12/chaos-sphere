@@ -354,6 +354,8 @@ length = 10
 [node name="Gate" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9104, 8.8891, -78.9472)
 width = 7
+left_wing = 4.0
+right_wing = 4.0
 section = NodePath("../../Coins/Section1")
 
 [node name="Checkpoint" parent="Stage" instance=ExtResource("checkpoint")]
@@ -582,6 +584,9 @@ length = 0.45
 [node name="GateB" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0896, 21.8891, -174.6472)
 width = 8
+height = 6.4
+left_wing = 4.0
+right_wing = 4.0
 section = NodePath("../../Coins/Section2")
 
 [node name="CheckpointB" parent="Stage" instance=ExtResource("checkpoint")]

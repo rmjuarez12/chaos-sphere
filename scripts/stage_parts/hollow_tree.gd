@@ -59,10 +59,7 @@ func _build() -> void:
 			_add_wall(inside, inner, ends[0], ends[1], Vector2(-depth, -depth), Vector2(height, height), true)
 	outside.set_material(_material())
 	inside.set_material(inner_material)
-	var mesh: ArrayMesh = inside.commit(outside.commit())
-	var shape: ConcavePolygonShape3D = mesh.create_trimesh_shape()
-	shape.backface_collision = true
-	_add_shape_and_mesh(shape, mesh, Transform3D.IDENTITY)
+	_add_shape_and_mesh(MeshBuilder.create_trimesh_shape([outside, inside]), inside.commit(outside.commit()), Transform3D.IDENTITY)
 
 
 ## Around the opening in the middle of `turn`. Returns half its angle.

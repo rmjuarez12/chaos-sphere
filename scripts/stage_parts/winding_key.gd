@@ -34,13 +34,14 @@ func _build() -> void:
 	shape.radius = size * 0.5
 	shape.height = size * 0.5
 	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var ring := TorusMesh.new()
 	ring.inner_radius = size * 0.12
 	ring.outer_radius = size * 0.27
 	ring.rings = 20
 	ring.ring_segments = 8
 	for side: float in [-1.0, 1.0]:
-		surface.append_from(ring, 0, Transform3D(Basis.IDENTITY, Vector3(side * size * 0.24, 0.0, 0.0)))
+		MeshBuilder.append(surface, ring, Transform3D(Basis.IDENTITY, Vector3(side * size * 0.24, 0.0, 0.0)))
 	surface.set_material(_material())
 	_key = _add_shape_and_mesh(shape, surface.commit(), Transform3D(flat, Vector3(0.0, 0.0, size * 0.68)))
 	_key.transform.basis = Basis.IDENTITY

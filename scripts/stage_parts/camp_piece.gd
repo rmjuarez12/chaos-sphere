@@ -31,7 +31,7 @@ func _cone_between(from: Vector3, to: Vector3, bottom: float, top: float, materi
 	mesh.material = material
 	var up: Vector3 = (to - from).normalized()
 	var turn := Basis.IDENTITY if up.is_equal_approx(Vector3.UP) else Basis(Quaternion(Vector3.UP, up))
-	return _add_shape_and_mesh(mesh.create_convex_shape(), mesh, Transform3D(turn, (from + to) * 0.5))
+	return _add_shape_and_mesh(MeshBuilder.create_convex_shape(mesh), mesh, Transform3D(turn, (from + to) * 0.5))
 
 
 func _ball(radius: float, at: Vector3, material: Material) -> MeshInstance3D:
@@ -51,7 +51,7 @@ func _gable(width: float, tall: float, length: float, from: float, material: Mat
 	var mesh := PrismMesh.new()
 	mesh.size = Vector3(width, tall, length)
 	mesh.material = material
-	return _add_shape_and_mesh(mesh.create_convex_shape(), mesh, Transform3D(Basis.IDENTITY, Vector3.UP * (from + tall * 0.5)))
+	return _add_shape_and_mesh(MeshBuilder.create_convex_shape(mesh), mesh, Transform3D(Basis.IDENTITY, Vector3.UP * (from + tall * 0.5)))
 
 
 ## The two slabs that lie on a gable, up to `over` past its eaves.
