@@ -61,6 +61,10 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/lantern_line.tscn" id="lantern"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/tree_house.tscn" id="house"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/rope_bridge.tscn" id="ropebridge"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/hole_frame.tscn" id="hole_frame"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/wall_painting.tscn" id="painting"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/wall_torch.tscn" id="wall_torch"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/serpent_relief.tscn" id="relief"]
 
 [sub_resource type="Curve3D" id="SerpentWay"]
 bake_interval = 0.4
@@ -178,7 +182,7 @@ coiled_until = 61.6949
 
 [node name="BossDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "It's inside the tree!"
-pages = PackedStringArray("It hides behind the walls and strikes from the [color=#ffd94d]holes[/color]. Watch for its [color=#ffd94d]eyes[/color]. When it [color=#ff5a3d]pulls back[/color], get out of the way!", "When its fangs get [color=#ffd94d]stuck in the floor[/color], take a run-up and [color=#59fff2]ram its head[/color], as hard as you can!", "And those roots just [color=#ff5a3d]closed the way back[/color]...")
+pages = PackedStringArray("It hides behind the walls and strikes from the [color=#ffd94d]holes[/color]. Watch for its [color=#ffd94d]eyes[/color]. When it [color=#ff5a3d]pulls back[/color], get out of the way!", "When its fangs get [color=#ffd94d]stuck in the floor[/color], take a run-up and [color=#59fff2]ram its head[/color], as hard as you can! Just like in those [color=#ffd94d]paintings[/color]!", "And those roots just [color=#ff5a3d]closed the way back[/color]...")
 close_text = "Let's do this!"
 
 [node name="BossIntro" type="Node" parent="." node_paths=PackedStringArray("serpent", "chase", "camera_rig", "dialogue", "hud")]
@@ -1048,6 +1052,99 @@ height = 30
 depth = 50
 opening = Vector2(9.5, 9)
 back_opening = Vector2(8, 8)
+
+[node name="HoleFrame1" parent="Stage/HollowTree" instance=ExtResource("hole_frame")]
+transform = Transform3D(-0.6691, 0, -0.7431, 0, 1, 0, 0.7431, 0, -0.6691, 9.8095, 2.6, 8.8325)
+
+[node name="HoleFrame2" parent="Stage/HollowTree" instance=ExtResource("hole_frame")]
+transform = Transform3D(-0.0349, 0, -0.9994, 0, 1, 0, 0.9994, 0, -0.0349, 13.192, 2.6, 0.4607)
+
+[node name="HoleFrame3" parent="Stage/HollowTree" instance=ExtResource("hole_frame")]
+transform = Transform3D(0.6157, 0, -0.788, 0, 1, 0, 0.788, 0, 0.6157, 10.4017, 2.6, -8.1267)
+
+[node name="HoleFrame4" parent="Stage/HollowTree" instance=ExtResource("hole_frame")]
+transform = Transform3D(0.6157, 0, 0.788, 0, 1, 0, -0.788, 0, 0.6157, -10.4017, 2.6, -8.1267)
+
+[node name="HoleFrame5" parent="Stage/HollowTree" instance=ExtResource("hole_frame")]
+transform = Transform3D(-0.0349, 0, 0.9994, 0, 1, 0, -0.9994, 0, -0.0349, -13.192, 2.6, 0.4607)
+
+[node name="HoleFrame6" parent="Stage/HollowTree" instance=ExtResource("hole_frame")]
+transform = Transform3D(-0.6691, 0, 0.7431, 0, 1, 0, -0.7431, 0, -0.6691, -9.8095, 2.6, 8.8325)
+
+[node name="StoryLeft" parent="Stage/HollowTree" instance=ExtResource("painting")]
+transform = Transform3D(0.6561, 0, 0.7547, 0, 1, 0, -0.7547, 0, 0.6561, -9.9622, 7.9, -8.66)
+width = 12.0
+height = 3.9
+first_picture = 4
+room_radius = 13.2
+
+[node name="StoryRight" parent="Stage/HollowTree" instance=ExtResource("painting")]
+transform = Transform3D(0.6561, 0, -0.7547, 0, 1, 0, 0.7547, 0, 0.6561, 9.9622, 7.9, -8.66)
+width = 12.0
+height = 3.9
+first_picture = 4
+room_radius = 13.2
+
+[node name="PaintingLeft" parent="Stage/HollowTree" instance=ExtResource("painting")]
+transform = Transform3D(-0.2419, 0, 0.9703, 0, 1, 0, -0.9703, 0, -0.2419, -12.8079, 7.9, 3.1934)
+width = 11.6
+height = 3.9
+first_picture = 0
+room_radius = 13.2
+
+[node name="PaintingRight" parent="Stage/HollowTree" instance=ExtResource("painting")]
+transform = Transform3D(-0.2419, 0, -0.9703, 0, 1, 0, 0.9703, 0, -0.2419, 12.8079, 7.9, 3.1934)
+width = 11.6
+height = 3.9
+first_picture = 1
+room_radius = 13.2
+
+[node name="PaintingEntranceLeft" parent="Stage/HollowTree" instance=ExtResource("painting")]
+transform = Transform3D(-0.809, 0, 0.5878, 0, 1, 0, -0.5878, 0, -0.809, -7.7588, 7.9, 10.679)
+width = 5.0
+height = 3.9
+first_picture = 3
+room_radius = 13.2
+
+[node name="PaintingEntranceRight" parent="Stage/HollowTree" instance=ExtResource("painting")]
+transform = Transform3D(-0.809, 0, -0.5878, 0, 1, 0, 0.5878, 0, -0.809, 7.7588, 7.9, 10.679)
+width = 5.0
+height = 3.9
+first_picture = 2
+room_radius = 13.2
+
+[node name="WallTorch1" parent="Stage/HollowTree" instance=ExtResource("wall_torch")]
+transform = Transform3D(-0.3746, 0, -0.9272, 0, 1, 0, 0.9272, 0, -0.3746, 12.2388, 3.2, 4.9448)
+
+[node name="WallTorch2" parent="Stage/HollowTree" instance=ExtResource("wall_torch")]
+transform = Transform3D(0.309, 0, -0.9511, 0, 1, 0, 0.9511, 0, 0.309, 12.5539, 3.2, -4.079)
+
+[node name="WallTorch3" parent="Stage/HollowTree" instance=ExtResource("wall_torch")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 6.6, 3.2, -11.4315)
+
+[node name="WallTorch4" parent="Stage/HollowTree" instance=ExtResource("wall_torch")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -6.6, 3.2, -11.4315)
+
+[node name="WallTorch5" parent="Stage/HollowTree" instance=ExtResource("wall_torch")]
+transform = Transform3D(0.309, 0, 0.9511, 0, 1, 0, -0.9511, 0, 0.309, -12.5539, 3.2, -4.079)
+
+[node name="WallTorch6" parent="Stage/HollowTree" instance=ExtResource("wall_torch")]
+transform = Transform3D(-0.3746, 0, 0.9272, 0, 1, 0, -0.9272, 0, -0.3746, -12.2388, 3.2, 4.9448)
+
+[node name="BackSerpent" parent="Stage/HollowTree" instance=ExtResource("relief")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.6, -13.2)
+
+[node name="ShrineLanterns1" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8315, 13.6, 6.2909)
+length = 23.66
+sag = 1.6
+spacing = 3.2
+
+[node name="ShrineLanterns2" parent="Stage/HollowTree" instance=ExtResource("lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4243, 14.6, -5.0197)
+length = 24.85
+sag = 1.6
+spacing = 3.2
 
 [node name="HollowCrown" parent="Stage" instance=ExtResource("tree")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.9963, 24.1418, -181.6321)

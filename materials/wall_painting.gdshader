@@ -17,6 +17,8 @@ uniform float wear : hint_range(0.0, 1.0) = 0.4;
 // Half the size of the panel, and which picture comes first.
 instance uniform vec3 half_size = vec3(1.0);
 instance uniform int first_picture = 0;
+// Of a round room that it goes around. 0 = flat.
+instance uniform float room_radius = 0.0;
 
 varying vec3 local_position;
 varying vec3 local_normal;
@@ -40,6 +42,58 @@ float person(vec2 p) {
 	d = min(d, line(p, vec2(0.0, 0.2), vec2(0.0, -0.08)) - 0.055);
 	d = min(d, line(vec2(abs(p.x), p.y), vec2(0.0, 0.12), vec2(0.17, 0.34)) - 0.03);
 	return min(d, line(vec2(abs(p.x), p.y), vec2(0.0, -0.08), vec2(0.1, -0.32)) - 0.035);
+}
+
+// Somebody in a ball. Returns the color with them on it.
+vec3 roller(vec3 color, vec2 p, float pixel) {
+	color = mix(color, gold_color.rgb, fill(length(p) - 0.27, pixel));
+	color = mix(color, dark_color.rgb, fill(abs(length(p) - 0.27) - 0.028, pixel));
+	return mix(color, dark_color.rgb, fill(person(p * 2.0 + vec2(0.0, -0.02)) * 0.5, pixel));
+}
+
+// Looks to the right, and down as far as it's turned.
+vec3 serpent_head(vec3 color, vec2 p, float turn, float pixel) {
+	p = mat2(vec2(cos(turn), -sin(turn)), vec2(sin(turn), cos(turn))) * p;
+	for (int i = -1; i <= 1; i++) {
+		color = mix(color, i == 0 ? gold_color.rgb : red_color.rgb, fill(line(p, vec2(-0.12, 0.05), vec2(-0.34 + 0.05 * float(i), 0.3 + 0.13 * float(i))) - 0.055, pixel));
+	}
+	color = mix(color, plaster_color.rgb, fill(min(line(p, vec2(0.14, -0.1), vec2(0.18, -0.3)), line(p, vec2(0.28, -0.08), vec2(0.32, -0.26))) - 0.03, pixel));
+	color = mix(color, teal_color.rgb, fill(min(length(p * vec2(0.85, 1.0)) - 0.2, box(p - vec2(0.22, -0.03), vec2(0.18, 0.11))), pixel));
+	return mix(color, dark_color.rgb, fill(length(p - vec2(0.05, 0.07)) - 0.042, pixel));
+}
+
+float burst(vec2 p, float size) {
+	return length(p) - size * (0.62 + 0.38 * cos(atan(p.y, p.x) * 8.0));
+}
+
+// How the serpent is beaten: 4 = out of its way, 5 = its fangs are stuck, 6 = ram it.
+vec3 paint_fight(vec3 color, vec2 p, int picture, float pixel) {
+	color = mix(color, dark_color.rgb, fill(abs(p.y + 0.74) - 0.03, pixel) * step(abs(p.x), 0.92));
+	if (picture == 4) {
+		color = mix(color, red_color.rgb, fill(length(p - vec2(-0.66, 0.4)) - 0.32, pixel));
+		color = mix(color, dark_color.rgb, fill(length(p - vec2(-0.66, 0.4)) - 0.25, pixel));
+		color = mix(color, teal_color.rgb, fill(line(p, vec2(-0.66, 0.4), vec2(0.0, -0.24)) - 0.12, pixel));
+		color = serpent_head(color, p - vec2(0.04, -0.28), 0.6, pixel);
+		color = roller(color, p - vec2(0.58, 0.36), pixel);
+		for (int i = 0; i < 2; i++) {
+			color = mix(color, red_color.rgb, fill(line(p, vec2(0.46 + 0.2 * float(i), -0.02), vec2(0.42 + 0.2 * float(i), -0.2)) - 0.03, pixel));
+		}
+	} else if (picture == 5) {
+		color = mix(color, gold_color.rgb, fill(burst(p - vec2(0.12, -0.12), 0.56), pixel));
+		color = mix(color, teal_color.rgb, fill(min(line(p, vec2(-0.86, -0.2), vec2(-0.5, 0.3)), min(line(p, vec2(-0.5, 0.3), vec2(-0.2, 0.26)), line(p, vec2(-0.2, 0.26), vec2(0.1, -0.2)))) - 0.12, pixel));
+		color = serpent_head(color, p - vec2(0.12, -0.3), 1.0, pixel);
+		color = mix(color, red_color.rgb, fill(length(p - vec2(0.2, -0.05)) - 0.08, pixel));
+	} else {
+		color = mix(color, teal_color.rgb, fill(line(p, vec2(-0.92, 0.12), vec2(-0.5, -0.3)) - 0.12, pixel));
+		color = serpent_head(color, p - vec2(-0.45, -0.34), 0.0, pixel);
+		color = mix(color, red_color.rgb, fill(burst(p - vec2(0.02, -0.3), 0.4), pixel));
+		color = mix(color, gold_color.rgb, fill(burst(p - vec2(0.02, -0.3), 0.24), pixel));
+		color = roller(color, p - vec2(0.36, -0.42), pixel);
+		for (int i = 0; i < 3; i++) {
+			color = mix(color, red_color.rgb, fill(line(p, vec2(0.7, -0.28 - 0.14 * float(i)), vec2(0.88, -0.28 - 0.14 * float(i))) - 0.028, pixel));
+		}
+	}
+	return color;
 }
 
 // `p` goes from -1 to 1 over the height of the panel.
@@ -83,6 +137,12 @@ vec3 paint(vec3 color, vec2 p, int picture, float pixel) {
 void vertex() {
 	local_position = VERTEX;
 	local_normal = NORMAL;
+	if (room_radius > 0.0) {
+		float turn = VERTEX.x / room_radius;
+		float out_there = room_radius - VERTEX.z;
+		VERTEX = vec3(sin(turn) * out_there, VERTEX.y, room_radius - cos(turn) * out_there);
+		NORMAL = vec3(cos(turn) * NORMAL.x - sin(turn) * NORMAL.z, NORMAL.y, sin(turn) * NORMAL.x + cos(turn) * NORMAL.z);
+	}
 }
 
 void fragment() {
@@ -100,7 +160,11 @@ void fragment() {
 		float along = at.x + size.x - border * 1.6;
 		float cell = clamp(floor(along / cell_width), 0.0, count - 1.0);
 		vec2 p = vec2(along - (cell + 0.5) * cell_width, at.y) / room;
-		color = paint(color, p, int(mod(float(first_picture) + cell, 4.0)), pixel / room);
+		if (first_picture < 4) {
+			color = paint(color, p, int(mod(float(first_picture) + cell, 4.0)), pixel / room);
+		} else {
+			color = paint_fight(color, p, 4 + int(mod(float(first_picture) - 4.0 + cell, 3.0)), pixel / room);
+		}
 		// Frame, with a row of little steps.
 		color = mix(color, red_color.rgb, fill(edge - border, pixel));
 		float rim = size.x - abs(at.x) < size.y - abs(at.y) ? at.y : at.x;

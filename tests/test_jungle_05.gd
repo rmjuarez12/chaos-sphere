@@ -12,7 +12,7 @@ extends SceneTree
 ## Attack. Nobody flies up there, and a missed coin can be fetched from the top.
 ## Run: godot --headless --path . --script res://tests/test_jungle_05.gd
 ## Add "-- run", "-- time", "-- opening", "-- chase", "-- clash", "-- fly",
-## "-- fight", "-- fighttime", "-- rules", "-- smooth", "-- lost", "-- curse",
+## "-- fight", "-- fighttime", "-- rules", "-- walls", "-- smooth", "-- lost", "-- curse",
 ## "-- scene", "-- escape", "-- escapetime", "-- collapse", "-- shortcut", "-- finale",
 ## "-- sun", "-- sunshard", "-- suntime", "-- sunback" or "-- sunfly" to
 ## run just some of them, "log" for more details.
@@ -44,7 +44,7 @@ func _initialize() -> void:
 	var tests: Dictionary[String, Callable] = {
 		"run": _play.bind(false), "time": _play.bind(true), "opening": _test_opening,
 		"chase": _test_chase, "clash": _test_clashes, "fly": _test_flying,
-		"fight": _test_fight.bind(false), "fighttime": _test_fight.bind(true), "rules": _test_rules,
+		"fight": _test_fight.bind(false), "fighttime": _test_fight.bind(true), "rules": _test_rules, "walls": _test_walls,
 		"smooth": _test_smooth_floor, "lost": _test_lost_fight, "curse": _test_curse, "scene": _test_scene,
 		"escape": _test_escape.bind(false), "escapetime": _test_escape.bind(true), "collapse": _test_collapse,
 		"shortcut": _test_shortcuts, "finale": _test_finale,
@@ -891,6 +891,50 @@ func _test_rules() -> void:
 	await _wait(5)
 	_check(_boss.state == TreeSerpent.State.DORMANT and _boss.hits == 0 and _is_blocked(_in_tree(0.2, -11.0), _in_tree(0.2, -18.0))
 		and not _is_blocked(_in_tree(0.0, 18.0), _in_tree(0.0, 11.0)) and _serpent.is_moving, "starting over brings it all back")
+	await _close()
+
+
+## A ball that hides along the wall isn't safe there, from any attack.
+func _test_walls() -> void:
+	print("  -- along the walls")
+	await _open(false)
+	await _enter_arena()
+	await _until(TreeSerpent.State.HIDING)
+	_level.tilt_controller.input_enabled = false
+	var missed: PackedStringArray = []
+	for degrees: float in [0.0, 25.0, 70.0, 110.0, 180.0, -45.0, -90.0, -150.0]:
+		var place := Vector2.from_angle(deg_to_rad(degrees)) * 12.2
+		# The first attack of each round.
+		for hits: int in 3:
+			_boss._set_solid(false)
+			await _put_ball_quietly(_in_tree(place.y, place.x))
+			_level.health = 100
+			_boss.hits = hits
+			_boss._attack_index = 0
+			_boss._enter(TreeSerpent.State.HIDING)
+			_strikes = 0
+			await _wait_until(func() -> bool: return _strikes > 0 or _boss.state in [TreeSerpent.State.RETREATING, TreeSerpent.State.TAIL_LEAVING], 1200)
+			if _strikes == 0:
+				missed.append("%.0f degrees, round %d" % [degrees, hits + 1])
+	_check(missed.is_empty(), "nowhere to hide %s" % [missed])
+	# Stuck that close to the wall, its head can still be rammed in time.
+	var too_late: PackedStringArray = []
+	for degrees: float in [0.0, 70.0, 110.0, 180.0, -45.0, -90.0, -150.0]:
+		var place := Vector2.from_angle(deg_to_rad(degrees)) * 12.2
+		_boss._set_solid(false)
+		_level.tilt_controller.input_enabled = false
+		await _put_ball_quietly(_in_tree(place.y, place.x))
+		_level.health = 100
+		_boss.hits = 0
+		_boss._attack_index = 0
+		_boss._enter(TreeSerpent.State.HIDING)
+		await _until(TreeSerpent.State.STUCK)
+		_level.tilt_controller.input_enabled = true
+		await _ram()
+		_bot.release()
+		if _boss.hits == 0:
+			too_late.append("%.0f degrees" % degrees)
+	_check(too_late.is_empty(), "and its head can be rammed there %s" % [too_late])
 	await _close()
 
 
