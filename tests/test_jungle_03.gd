@@ -112,20 +112,65 @@ func _to_the_second_ring(way: Way) -> void:
 	await _bot.go(_ring(72.0, 21.0))
 	if way != Way.SHARD:
 		return
+	await _fetch_shard()
+
+
+## Through the hollow log, around the other giant tree, past the log behind it, and up
+## to the treehouse that nobody sees from the way. Then all the way back.
+func _fetch_shard() -> void:
+	var seen: PackedStringArray = _seen_from()
+	_check(seen.is_empty(), "the shard can't be seen from the way %s" % [seen])
 	await _bot.go(_ring(84.5, 21.0, 13.5))
 	await _bot.go(_at("ShardLog", 0.0, 7.0))
-	await _bot.go(_at("ShardLog", 0.0, 16.0))
+	await _bot.go(_at("ShardLog", 0.0, 15.8))
+	for turn: float in [-55.0, -20.0, 20.0, 55.0]:
+		await _bot.go(_around_shard_tree(turn))
+	await _bot.go(_at("ShardWalk", 0.0, -0.6))
+	await _past_log("LogH")
 	await _bot.go(_at("ShardPad", 0.0, 0.0))
 	await _bounce("MushroomShard")
 	await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
-	_check(_level.shard_held, "out through the branch to the shard")
-	await _bot.go(_at("ShardTop", 2.0, -1.5))
-	await _bot.dash(_at("ShardTop", 2.0, -5.0), 3.0)
-	await _bot.go(_at("ShardPad", 2.0, 1.5))
-	await _bot.go(_at("ShardPad", 0.0, 0.0))
+	_check(_level.shard_held, "up to the shard behind the hidden treehouse")
+	var back: Vector3 = (_at("ShardPad", 0.0, 0.0) - _at("ShardTop", 0.0, 0.0)) * Vector3(1.0, 0.0, 1.0)
+	await _bot.go(_at("ShardTop", 0.0, 0.0) + back.normalized() * 2.0)
+	await _bot.dash(_at("ShardTop", 0.0, 0.0) + back.normalized() * 6.0, 3.0)
+	await _land()
+	_check(_is_near(_at("ShardPad", 0.0, 0.0), 5.2), "and down again")
+	await _bot.go(_at("ShardWalk", 0.0, 8.6))
+	await _past_log("LogH", -1.0)
+	for turn: float in [55.0, 20.0, -20.0, -55.0]:
+		await _bot.go(_around_shard_tree(turn))
+	await _bot.go(_at("ShardLog", 0.0, 15.8))
 	await _bot.go(_at("ShardLog", 0.0, 13.0))
 	await _bot.go(_at("ShardLog", 0.0, 1.0))
 	await _bot.go(_ring(84.5, 21.0))
+
+
+## On the deck around the tree behind the hollow log: 0 = halfway, 90 = where the walk
+## behind it starts.
+func _around_shard_tree(turn: float) -> Vector3:
+	var middle: Vector3 = _at("ShardDeck", 0.0, 0.0)
+	var along: Vector3 = (_at("ShardWalk", 0.0, 8.0) - _at("ShardWalk", 0.0, 0.0)).normalized()
+	return middle + along.rotated(Vector3.UP, deg_to_rad(90.0 - turn)) * 5.9
+
+
+## Where the camera sees the shard from, all along the way to the goal.
+func _seen_from() -> PackedStringArray:
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	var places: Dictionary[String, Vector3] = {}
+	for z: float in [3.0, -4.0, -12.0, -20.0, -27.0, -32.0]:
+		places["start %.0f" % z] = Vector3(0.0, 0.0, z)
+	for ring: Vector3 in [Vector3(168.0, 312.0, 7.0), Vector3(355.0, 400.0, 14.0), Vector3(61.0, 215.0, 21.0), Vector3(334.0, 480.0, 33.5)]:
+		for bearing: float in range(int(ring.x), int(ring.y), 9):
+			places["%.0f/%.0f" % [ring.z, bearing]] = _ring(bearing, ring.z)
+	var seen: PackedStringArray = []
+	for place: String in places:
+		for turn: int in 8:
+			var eye: Vector3 = places[place] + Vector3(0.0, 3.5, 5.0).rotated(Vector3.UP, turn * TAU / 8.0)
+			var sight := PhysicsRayQueryParameters3D.create(eye, shard, StagePiece.STAGE_LAYER)
+			if _level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+				seen.append("%s/%d" % [place, turn])
+	return seen
 
 
 func _to_the_goal(is_time_attack: bool) -> void:
@@ -177,12 +222,13 @@ func _around(from: float, to: float, height: float) -> void:
 
 ## Waits in front of the log until it's out of the way on one side for long
 ## enough, and goes past it there.
-func _past_log(log_name: String) -> void:
+## `way` = -1: from the other end.
+func _past_log(log_name: String, way: float = 1.0) -> void:
 	var swinging: SwingingLog = _level.get_node("Stage/" + log_name)
 	# Along the ring if it's on one, and rather on the inside of the bend.
 	var place: Callable = func(along: float, aside: float) -> Vector3:
-		if swinging.global_position.y < 1.0:
-			return swinging.global_transform * Vector3(aside, 0.0, -along)
+		if swinging.global_position.y < 1.0 or log_name == "LogH":
+			return swinging.global_transform * Vector3(aside, 0.0, -along * way)
 		var from: Vector3 = swinging.global_position - TREE
 		return _ring(rad_to_deg(atan2(from.x, -from.z) + along / 13.0), from.y, 13.0 - aside)
 	var before: Vector3 = place.call(-3.2, 0.4)
@@ -278,6 +324,8 @@ func _test_clashes() -> void:
 
 
 func _may_touch(piece: Node, other: Node) -> bool:
+	if piece is JungleTree and (other is TrunkWindow or other is TreeHouse):
+		return _flat_distance((piece as Node3D).global_position, (other as Node3D).global_position) < 6.0
 	if piece is JungleTree:
 		return other is JungleTree or other is JungleBranch or other is DroopingLeaf or other is RoundFloor
 	if piece is JungleBranch:
