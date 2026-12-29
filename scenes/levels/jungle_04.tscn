@@ -1686,10 +1686,10 @@ thickness = 59
 surface_material = ExtResource("wall")
 
 [node name="WallWest4" parent="Stage" instance=ExtResource("14_bridge")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 14.5118, -66.7333)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 11.5118, -66.7333)
 length = 5.8333
 width = 1.6
-thickness = 56.5
+thickness = 53.5
 surface_material = ExtResource("wall")
 
 [node name="WallWest5" parent="Stage" instance=ExtResource("14_bridge")]

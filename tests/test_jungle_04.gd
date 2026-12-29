@@ -358,7 +358,7 @@ func _fly(from: Vector3, to: Vector3, delay: float) -> Vector3:
 
 
 ## Whoever is hit by a boulder, anywhere on its way, is out of the stage: not even Pip,
-## who steers back and calls the wind all the time, lands anywhere.
+## who calls the wind all the time, lands anywhere, wherever he steers.
 func _test_toss(run_name: String) -> void:
 	print("  -- hit by %s" % run_name)
 	var progress: PlayerProgress = root.get_node(^"GameProgress")
@@ -376,12 +376,14 @@ func _test_toss(run_name: String) -> void:
 	run.struck.connect(func(_b: Ball) -> void: hits[0] += 1)
 	var saved: PackedStringArray = []
 	var tries: int = 0
-	for along: float in [1.0, 3.5, 6.0, way * 0.35, way * 0.6, way - 9.0, way - 6.0, way - 3.0]:
-		for aside: float in [-1.6, 0.0, 1.6]:
-			tries += 1
-			var landed: String = await _get_hit(run, along, aside, hits)
-			if not landed.is_empty():
-				saved.append("%.0f m, %.1f m aside: %s" % [along, aside, landed])
+	# Back, not at all, further away, and along the ramp.
+	for steer: Vector2 in [Vector2.LEFT, Vector2.ZERO, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		for along: float in [1.0, 3.5, 6.0, way * 0.35, way * 0.6, way - 9.0, way - 6.0, way - 3.0]:
+			for aside: float in [-1.6, 0.0, 1.6]:
+				tries += 1
+				var landed: String = await _get_hit(run, along, aside, steer, hits)
+				if not landed.is_empty():
+					saved.append("%.0f m, %.1f m aside, steering %s: %s" % [along, aside, steer, landed])
 	_check(hits[0] == tries, "%d hits (of %d)" % [hits[0], tries])
 	_check(saved.is_empty(), "every one of them throws him out of the stage")
 	for line: String in saved:
@@ -391,7 +393,7 @@ func _test_toss(run_name: String) -> void:
 
 
 ## Where he landed, or nothing if he fell out.
-func _get_hit(run: BoulderRun, along: float, aside: float, hits: Array[int]) -> String:
+func _get_hit(run: BoulderRun, along: float, aside: float, steer: Vector2, hits: Array[int]) -> String:
 	var ball: Ball = _level.ball
 	for _i in 300:
 		if _level.state == Level.State.PLAYING and not ball.freeze:
@@ -412,8 +414,8 @@ func _get_hit(run: BoulderRun, along: float, aside: float, hits: Array[int]) -> 
 		await physics_frame
 	if hits[0] == before:
 		return "never hit"
-	var back: Vector3 = -run.global_basis.x.normalized() * run.fling_side
-	ball.set_gravity_direction((Vector3.DOWN + back * tan(deg_to_rad(23.0))).normalized())
+	var toward: Vector3 = run.global_basis.x.normalized() * run.fling_side * steer.x + run.global_basis.z.normalized() * steer.y
+	ball.set_gravity_direction((Vector3.DOWN + toward * tan(deg_to_rad(23.0))).normalized())
 	var result: String = "still in the air"
 	for i in 360:
 		if i % 20 == 5:
@@ -472,6 +474,7 @@ func _open(time_attack: bool) -> void:
 
 
 func _close() -> void:
+	_bot.release()  # or the next test starts with its tilt still held
 	(root.get_node(^"GameProgress") as PlayerProgress).is_time_attack = false
 	_level.free()
 	for _i in 10:
