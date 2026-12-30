@@ -4,8 +4,6 @@ extends CampPiece
 ## Round tower of the ice castle, with battlements, windows and a pointed roof.
 ## Solid all over. Origin: its middle, at the height of the floor beside it.
 
-const ROOF: Material = preload("res://materials/stages/castle_roof.tres")
-const WINDOW: Material = preload("res://materials/stages/castle_window.tres")
 const SIDES: int = 20
 
 @export_range(0.5, 30.0, 0.1, "suffix:m") var radius: float = 4.0:
@@ -35,6 +33,14 @@ const SIDES: int = 20
 	set(value):
 		window_rows = value
 		queue_rebuild()
+@export var roof_material: Material = preload("res://materials/stages/castle_roof.tres"):
+	set(value):
+		roof_material = value
+		queue_rebuild()
+@export var window_material: Material = preload("res://materials/stages/castle_window.tres"):
+	set(value):
+		window_material = value
+		queue_rebuild()
 
 
 func _build() -> void:
@@ -52,13 +58,13 @@ func _build() -> void:
 	# The part under the roof stands back a little.
 	var up: float = height + tooth * 4.4
 	_drum(radius * 0.82, radius * 0.82, height + tooth * 2.4, up)
-	_cone(radius * 1.12, 0.0, up, up + roof_height, ROOF, Vector3.ZERO, 12).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cone(radius * 1.12, 0.0, up, up + roof_height, roof_material, Vector3.ZERO, 12).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ball(radius * 0.09, Vector3.UP * (up + roof_height), LIGHT)
 	var size := Vector3(radius * 0.36, radius * 0.95, radius * 0.12)
 	for row: int in window_rows:
 		for side: int in 4:
 			var turn := Basis(Vector3.UP, (side + row * 0.5) * PI * 0.5 + PI * 0.25)
-			_box(size, turn * Vector3(0.0, height - radius * (1.0 + row * 1.7), radius - size.z * 0.5 + 0.06), WINDOW, turn)
+			_box(size, turn * Vector3(0.0, height - radius * (1.0 + row * 1.7), radius - size.z * 0.5 + 0.06), window_material, turn)
 
 
 func _drum(bottom: float, top: float, from: float, to: float) -> void:

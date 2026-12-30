@@ -22,7 +22,7 @@ const PASSABLE: PackedStringArray = [
 	# Flat on the floor, loose, or just thin leaves.
 	"jungle_fern.tscn:", "jungle_flower.tscn:", "jungle_vine.tscn:", "lantern_line.tscn:", "river.tscn:", "waterfall.tscn:", "river_rock.tscn:Foam",
 	"snapping_plant.tscn:Leaves",
-	"clock_dial.tscn:", "snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "lava_leak.tscn:", "geyser.tscn:Spring", "boost_pad.tscn:Panel",
+	"clock_dial.tscn:", "pressure_plate.tscn:", "snow_patch.tscn:", "gust.tscn:Vent", "fire_jet.tscn:Nozzle", "lava_leak.tscn:", "geyser.tscn:Spring", "boost_pad.tscn:Panel",
 	# They cut, instead of being in the way.
 	"sweeper.tscn:Blades",
 	# It swallows the ball as soon as it touches it.
@@ -30,7 +30,7 @@ const PASSABLE: PackedStringArray = [
 	# The head while it moves: swallows, too, or strikes. Stuck in the floor it is solid (see test_jungle_05).
 	"serpent_head.tscn:",
 	# Far away.
-	"crater_wall.tscn:", "jungle_forest.tscn:", "lost_temple.tscn:", "clockwork_isles.tscn:", "snowy_isles.tscn:", "forge_skyline.tscn:",
+	"sky_crack.tscn:", "crater_wall.tscn:", "jungle_forest.tscn:", "lost_temple.tscn:", "clockwork_isles.tscn:", "snowy_isles.tscn:", "forge_skyline.tscn:",
 ]
 const DIRECTIONS: int = 12
 ## Machines may let the ball through for a moment while they move.
