@@ -796,6 +796,29 @@ func _test_way_back() -> void:
 	await _close()
 
 
+## The huts on the living tree reach from the bottom to the top: whoever could rest on
+## one, until the wind has come back, would hop up from there. So everybody slides off.
+func _check_no_rest_on_huts() -> void:
+	var resting: PackedStringArray = []
+	var ball: Ball = _level.ball
+	_level.tilt_controller.input_enabled = false
+	for hut: Node in _level.get_node("Stage/Sunrise/Home").get_children():
+		if hut is not TreeHouse or not hut.name.begins_with("TrunkHut"):
+			continue
+		var house := hut as TreeHouse
+		for lean: Vector3 in [Vector3.ZERO, Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT, Vector3.BACK] as Array[Vector3]:
+			for place: Vector3 in [Vector3(0.0, 0.0, 1.9), Vector3(1.8, 0.0, 1.5), Vector3(-1.8, 0.0, 1.5)] as Array[Vector3]:
+				ball.reset_to(Transform3D(Basis.IDENTITY, house.to_global(place + Vector3.UP * (house.wall_height + 2.6))))
+				await ball.teleported
+				for _i in 240:
+					ball.set_gravity_direction((Vector3.DOWN + house.global_basis * lean * tan(deg_to_rad(23.0))).normalized())
+					await physics_frame
+				var at: Vector3 = house.to_local(ball.global_position)
+				if at.y > -1.0 and Vector2(at.x, at.z).length() < 4.0:
+					resting.append("%s leaning %s: %s" % [hut.name, lean, at])
+	_check(resting.is_empty(), "nobody can rest on the huts on the trunk %s" % ", ".join(resting))
+
+
 ## Pip leaves each part at speed: he can cut a corner, not skip the climb.
 func _test_flying_up() -> void:
 	print("  -- Pip on the way up")
@@ -809,7 +832,17 @@ func _test_flying_up() -> void:
 		var place: Vector3 = _at("Haven", 0.0) if from[0] == "Haven" else _sun(from[0], 0.0, 0.5)
 		for delay: float in [0.0, 0.4]:
 			var landed: Vector3 = await _fly(place, from[1], delay)
+			# Where he stays, that is: he slides off the roofs of the huts.
+			if landed != Vector3.INF:
+				for _i in 150:
+					await physics_frame
+					if _level.ball.global_position.y < place.y - 9.0:
+						landed = Vector3.INF
+						break
+				if landed != Vector3.INF:
+					landed = _level.ball.global_position
 			_check(landed == Vector3.INF or landed.y < _sun("RiseB", 0.0, 0.0).y + (3.0 if from[0] != "CornerB" else 5.5), "from %s he doesn't get far up (%s)" % [from[0], landed])
+	await _check_no_rest_on_huts()
 	progress.selected_character = chosen
 	await _close()
 

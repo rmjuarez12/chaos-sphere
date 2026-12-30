@@ -66,6 +66,11 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/wall_torch.tscn" id="wall_torch"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/serpent_relief.tscn" id="relief"]
 [ext_resource type="Script" path="res://scripts/stage_parts/falling_village.gd" id="village"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/trunk_window.tscn" id="trunk_window"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/tribe_hut.tscn" id="tribe_hut"]
+[ext_resource type="Material" path="res://materials/stages/tribe_teal.tres" id="w0"]
+[ext_resource type="Material" path="res://materials/stages/tribe_red.tres" id="w1"]
+[ext_resource type="Material" path="res://materials/stages/tribe_gold.tres" id="w2"]
 
 [sub_resource type="Curve3D" id="SerpentWay"]
 bake_interval = 0.4
@@ -3038,6 +3043,647 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.1296, -19.5438, -333.6731)
 size = 1.6
 fern_seed = 7
 
+[node name="Home" type="Node3D" parent="Stage/Sunrise"]
+
+[node name="TrunkHut1" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(0.766, 0, -0.6428, 0, 1, 0, 0.6428, 0, 0.766, 74.3833, -15.3, -356.0084)
+radius = 2.3
+wall_height = 2.4
+trunk_radius = 0.0
+deck_radius = 2.6
+openings = PackedFloat32Array(0, 60, 120, 180, 240, 300)
+lanterns = 3
+
+[node name="TrunkHut2" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(-0.1392, 0, -0.9903, 0, 1, 0, 0.9903, 0, -0.1392, 71.8815, -13.6, -362.5259)
+radius = 2.3
+wall_height = 2.4
+trunk_radius = 0.0
+deck_radius = 2.6
+openings = PackedFloat32Array(0, 60, 120, 180, 240, 300)
+lanterns = 3
+
+[node name="TrunkHut3" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(-0.9135, 0, -0.4067, 0, 1, 0, 0.4067, 0, -0.9135, 76.0829, -12, -368.1014)
+radius = 2.3
+wall_height = 2.4
+trunk_radius = 0.0
+deck_radius = 2.6
+openings = PackedFloat32Array(0, 60, 120, 180, 240, 300)
+lanterns = 3
+
+[node name="TrunkHut4" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(-0.829, 0, 0.5592, 0, 1, 0, -0.5592, 0, -0.829, 83.0376, -10.4, -367.493)
+radius = 2.3
+wall_height = 2.4
+trunk_radius = 0.0
+deck_radius = 2.6
+openings = PackedFloat32Array(0, 60, 120, 180, 240, 300)
+lanterns = 3
+
+[node name="TrunkHut5" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(0.0349, 0, 0.9994, 0, 1, 0, -0.9994, 0, 0.0349, 86.207, -8.8, -361.2726)
+radius = 2.3
+wall_height = 2.4
+trunk_radius = 0.0
+deck_radius = 2.6
+openings = PackedFloat32Array(0, 60, 120, 180, 240, 300)
+lanterns = 3
+
+[node name="TrunkHut6" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(0.829, 0, 0.5592, 0, 1, 0, -0.5592, 0, 0.829, 83.0376, -8, -355.5548)
+radius = 2.3
+wall_height = 2.4
+trunk_radius = 0.0
+deck_radius = 2.6
+openings = PackedFloat32Array(0, 60, 120, 180, 240, 300)
+lanterns = 3
+
+[node name="TrunkHut7" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(0.3584, 0, -0.9336, 0, 1, 0, 0.9336, 0, 0.3584, 72.2896, -5.8, -358.9437)
+radius = 2.3
+wall_height = 2.4
+trunk_radius = 0.0
+deck_radius = 2.6
+openings = PackedFloat32Array(0, 60, 120, 180, 240, 300)
+lanterns = 3
+
+[node name="TrunkHut8" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(-0.6018, 0, -0.7986, 0, 1, 0, 0.7986, 0, -0.6018, 73.2612, -4.2, -365.857)
+radius = 2.3
+wall_height = 2.4
+trunk_radius = 0.0
+deck_radius = 2.6
+openings = PackedFloat32Array(0, 60, 120, 180, 240, 300)
+lanterns = 3
+
+[node name="TrunkHut9" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(-0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, -0.9962, 79.6389, -2.6, -368.6965)
+radius = 2.3
+wall_height = 2.4
+trunk_radius = 0.0
+deck_radius = 2.6
+openings = PackedFloat32Array(0, 60, 120, 180, 240, 300)
+lanterns = 3
+
+[node name="TrunkHut10" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(-0.454, 0, 0.891, 0, 1, 0, -0.891, 0, -0.454, 85.4266, -1, -364.7926)
+radius = 2.3
+wall_height = 2.4
+trunk_radius = 0.0
+deck_radius = 2.6
+openings = PackedFloat32Array(0, 60, 120, 180, 240, 300)
+lanterns = 3
+
+[node name="TrunkLanterns1" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(-0.3584, 0, 0.9336, 0, 1, 0, -0.9336, 0, -0.3584, 72.005, -13.45, -353.174)
+length = 10.57
+rise = 1.70
+sag = 0.7
+spacing = 1.9
+lantern_size = 0.6
+
+[node name="TrunkLanterns2" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(0.6018, 0, 0.7986, 0, 1, 0, -0.7986, 0, 0.6018, 68.2175, -11.75, -363.0409)
+length = 10.57
+rise = 1.60
+sag = 0.7
+spacing = 1.9
+lantern_size = 0.6
+
+[node name="TrunkLanterns3" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 74.578, -10.15, -371.4815)
+length = 10.57
+rise = 1.60
+sag = 0.7
+spacing = 1.9
+lantern_size = 0.6
+
+[node name="TrunkLanterns4" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(0.454, 0, -0.891, 0, 1, 0, 0.891, 0, 0.454, 85.1066, -8.55, -370.5604)
+length = 10.57
+rise = 1.60
+sag = 0.7
+spacing = 1.9
+lantern_size = 0.6
+
+[node name="TrunkLanterns5" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(-0.4848, 0, -0.8746, 0, 1, 0, 0.8746, 0, -0.4848, 89.9048, -6.95, -361.1435)
+length = 9.90
+rise = 0.80
+sag = 0.7
+spacing = 1.9
+lantern_size = 0.6
+
+[node name="TrunkLanterns6" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(0.1392, 0, 0.9903, 0, 1, 0, -0.9903, 0, 0.1392, 68.8354, -3.95, -357.6177)
+length = 10.57
+rise = 1.60
+sag = 0.7
+spacing = 1.9
+lantern_size = 0.6
+
+[node name="TrunkLanterns7" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(0.9135, 0, 0.4067, 0, 1, 0, -0.4067, 0, 0.9135, 70.3063, -2.35, -368.0837)
+length = 10.57
+rise = 1.60
+sag = 0.7
+spacing = 1.9
+lantern_size = 0.6
+
+[node name="TrunkLanterns8" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(0.829, 0, -0.5592, 0, 1, 0, 0.5592, 0, 0.829, 79.9614, -0.75, -372.3824)
+length = 10.57
+rise = 1.60
+sag = 0.7
+spacing = 1.9
+lantern_size = 0.6
+
+[node name="TrunkWindow1" parent="Stage/Sunrise/Home" instance=ExtResource("trunk_window")]
+transform = Transform3D(0.9976, 0, -0.0698, 0, 1, 0, 0.0698, 0, 0.9976, 79.0114, -11.4, -361.5239)
+trunk_radius = 8.0
+size = 0.9
+paint = ExtResource("w0")
+
+[node name="TrunkWindow2" parent="Stage/Sunrise/Home" instance=ExtResource("trunk_window")]
+transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, 79.0114, -14.9, -361.5239)
+trunk_radius = 8.0
+size = 0.75
+paint = ExtResource("w1")
+
+[node name="TrunkWindow3" parent="Stage/Sunrise/Home" instance=ExtResource("trunk_window")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 79.0114, -13, -361.5239)
+trunk_radius = 8.0
+size = 1.0
+paint = ExtResource("w2")
+
+[node name="HomeBridge1" parent="Stage/Sunrise/Home" instance=ExtResource("ropebridge")]
+transform = Transform3D(0.8801, 0, -0.4749, 0, 1, 0, 0.4749, 0, 0.8801, 37.3355, -12.6, -372.9524)
+length = 5.63
+rise = -0.40
+sag = 0.4
+
+[node name="HomeBridge2" parent="Stage/Sunrise/Home" instance=ExtResource("ropebridge")]
+transform = Transform3D(0.9729, 0, -0.2311, 0, 1, 0, 0.2311, 0, 0.9729, 43.256, -13, -386.4302)
+length = 5.12
+rise = 1.40
+sag = 0.4
+
+[node name="HomeBridge3" parent="Stage/Sunrise/Home" instance=ExtResource("ropebridge")]
+transform = Transform3D(0.9781, 0, 0.208, 0, 1, 0, -0.208, 0, 0.9781, 115.7414, -8.6, -383.2437)
+length = 10.22
+rise = -0.80
+sag = 0.4
+
+[node name="HomeHouse47" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(-0.4619, 0, -0.887, 0, 1, 0, 0.887, 0, -0.4619, 104.4453, -10.6, -348.2798)
+radius = 3.70
+trunk_radius = 2.6
+deck_radius = 5.4
+lanterns = 5
+
+[node name="HomeHouse74" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(0.407, 0, -0.9134, 0, 1, 0, 0.9134, 0, 0.407, 116.7816, -8.6, -378.3531)
+radius = 3.40
+trunk_radius = 2.3
+deck_radius = 5.2
+lanterns = 5
+openings = PackedFloat32Array(258.0)
+
+[node name="HomeHouse83" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(0.7371, 0, -0.6758, 0, 1, 0, 0.6758, 0, 0.7371, 112.5754, -9.4, -398.1294)
+radius = 3.70
+trunk_radius = 2.6
+deck_radius = 5.2
+lanterns = 5
+openings = PackedFloat32Array(54.5)
+
+[node name="HomeHouse71" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(-0.5949, 0, 0.8038, 0, 1, 0, -0.8038, 0, -0.5949, 49.4553, -14.4, -339.6508)
+radius = 4.00
+trunk_radius = 2.9
+deck_radius = 5.8
+lanterns = 5
+
+[node name="HomeHouse75" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(0.1576, 0, 0.9875, 0, 1, 0, -0.9875, 0, 0.1576, 34.9611, -12.6, -368.5521)
+radius = 3.80
+trunk_radius = 2.7
+deck_radius = 5.2
+lanterns = 5
+openings = PackedFloat32Array(70.7)
+
+[node name="HomeHouse84" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(0.4852, 0, 0.8744, 0, 1, 0, -0.8744, 0, 0.4852, 42.1931, -13, -381.9547)
+radius = 3.00
+trunk_radius = 1.9
+deck_radius = 4.8
+lanterns = 5
+openings = PackedFloat32Array(270.7, 105.7)
+
+[node name="HomeHouse64" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(0.7208, 0, 0.6931, 0, 1, 0, -0.6931, 0, 0.7208, 45.5944, -11.6, -396.2765)
+radius = 3.60
+trunk_radius = 2.5
+deck_radius = 5.2
+lanterns = 5
+openings = PackedFloat32Array(302.8)
+
+[node name="HomeHouse61" parent="Stage/Sunrise/Home" instance=ExtResource("house")]
+transform = Transform3D(-0.3875, 0, 0.9219, 0, 1, 0, -0.9219, 0, -0.3875, 61.2574, -13.8, -321.2947)
+radius = 4.00
+trunk_radius = 2.9
+deck_radius = 5.6
+lanterns = 5
+
+[node name="Garland1" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(-0.8038, 0, -0.5949, 0, 1, 0, 0.5949, 0, -0.8038, 72.6612, -0.6, -356.8244)
+length = 26.07
+rise = -6.20
+sag = 2.2
+spacing = 2.8
+
+[node name="Garland2" parent="Stage/Sunrise/Home" instance=ExtResource("vine")]
+transform = Transform3D(-0.8744, 0, 0.4852, 0, 1, 0, -0.4852, 0, -0.8744, 72.1037, -0.2, -365.3571)
+length = 32.41
+rise = -5.20
+sag = 2.4
+thickness = 0.16
+vine_seed = 4
+
+[node name="Garland3" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(0.9134, 0, 0.407, 0, 1, 0, -0.407, 0, 0.9134, 86.2275, 0.4, -364.7392)
+length = 31.25
+rise = -1.40
+sag = 2.2
+spacing = 2.8
+
+[node name="Garland4" parent="Stage/Sunrise/Home" instance=ExtResource("vine")]
+transform = Transform3D(0.887, 0, -0.4619, 0, 1, 0, 0.4619, 0, 0.887, 86.0183, 0.2, -357.8752)
+length = 18.28
+rise = -3.20
+sag = 2.4
+thickness = 0.16
+vine_seed = 6
+
+[node name="SquareHut1" parent="Stage/Sunrise/Home" instance=ExtResource("tribe_hut")]
+transform = Transform3D(0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, 0.0872, 101.9457, -19.5438, -332.8894)
+radius = 2.6
+wall_height = 2.6
+depth = 40.0
+
+[node name="SquareHut2" parent="Stage/Sunrise/Home" instance=ExtResource("tribe_hut")]
+transform = Transform3D(0.7314, 0, -0.682, 0, 1, 0, 0.682, 0, 0.7314, 96.5622, -19.5438, -343.5012)
+radius = 2.4
+wall_height = 2.6
+depth = 40.0
+
+[node name="SquareHut3" parent="Stage/Sunrise/Home" instance=ExtResource("tribe_hut")]
+transform = Transform3D(-0.309, 0, 0.9511, 0, 1, 0, -0.9511, 0, -0.309, 69.4266, -19.5438, -326.2733)
+radius = 2.6
+wall_height = 2.6
+depth = 40.0
+
+[node name="SquareHut4" parent="Stage/Sunrise/Home" instance=ExtResource("tribe_hut")]
+transform = Transform3D(-0.848, 0, 0.5299, 0, 1, 0, -0.5299, 0, -0.848, 76.5125, -19.5438, -317.3563)
+radius = 2.5
+wall_height = 2.6
+depth = 40.0
+
+[node name="SquareDrum1" parent="Stage/Sunrise/Home" instance=ExtResource("drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94.7634, -19.5438, -333.1009)
+height = 1.5
+paint = 0
+
+[node name="SquareDrum2" parent="Stage/Sunrise/Home" instance=ExtResource("drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94.7644, -19.5438, -334.6896)
+height = 1.1
+paint = 1
+
+[node name="SquareDrum3" parent="Stage/Sunrise/Home" instance=ExtResource("drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.403, -19.5438, -331.7864)
+height = 1.0
+paint = 2
+
+[node name="SquareTotem1" parent="Stage/Sunrise/Home" instance=ExtResource("totem")]
+transform = Transform3D(0.7547, 0, 0.6561, 0, 1, 0, -0.6561, 0, 0.7547, 81.718, -19.5438, -341.3007)
+faces = 2
+width = 1.1
+has_bird = true
+totem_seed = 5
+
+[node name="SquareTotem2" parent="Stage/Sunrise/Home" instance=ExtResource("totem")]
+transform = Transform3D(0.7547, 0, 0.6561, 0, 1, 0, -0.6561, 0, 0.7547, 76.0383, -19.5438, -336.3634)
+faces = 2
+width = 1.1
+has_bird = true
+totem_seed = 6
+
+[node name="SquareTorch1" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.7393, -19.5438, -320.8772)
+height = 2.2
+depth = 0.0
+
+[node name="SquareTorch2" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.1994, -19.5438, -326.3946)
+height = 2.2
+depth = 0.0
+
+[node name="SquareTorch3" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89.1056, -19.5438, -341.8645)
+height = 2.2
+depth = 0.0
+
+[node name="SquareTorch4" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.2514, -19.5438, -332.4013)
+height = 2.2
+depth = 0.0
+
+[node name="SquareFlower1" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.9218, 0, -0.3878, 0, 1, 0, 0.3878, 0, 0.9218, 95.8378, -19.5438, -328.6128)
+size = 1.5
+blossoms = 5
+tint = 0
+flower_seed = 20
+
+[node name="SquareFlower2" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.9497, 0, 0.3132, 0, 1, 0, -0.3132, 0, 0.9497, 96.1031, -19.5438, -329.9169)
+size = 1.1
+blossoms = 5
+tint = 1
+flower_seed = 21
+
+[node name="SquareFlower3" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.8668, 0, 0.4987, 0, 1, 0, -0.4987, 0, -0.8668, 94.5529, -19.5438, -337.21)
+size = 1.2
+blossoms = 5
+tint = 2
+flower_seed = 22
+
+[node name="SquareFlower4" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.941, 0, -0.3383, 0, 1, 0, 0.3383, 0, -0.941, 91.0853, -19.5438, -340.6776)
+size = 1.6
+blossoms = 5
+tint = 0
+flower_seed = 23
+
+[node name="SquareFlower5" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.7056, 0, 0.7087, 0, 1, 0, -0.7087, 0, -0.7056, 86.8262, -19.5438, -342.2278)
+size = 1.4
+blossoms = 5
+tint = 1
+flower_seed = 24
+
+[node name="SquareFlower6" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.8623, 0, -0.5064, 0, 1, 0, 0.5064, 0, -0.8623, 74.7806, -19.5438, -334.255)
+size = 1.3
+blossoms = 5
+tint = 2
+flower_seed = 25
+
+[node name="SquareFlower7" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.1104, 0, -0.9939, 0, 1, 0, 0.9939, 0, 0.1104, 74.4507, -19.5438, -330.4839)
+size = 1.6
+blossoms = 5
+tint = 0
+flower_seed = 26
+
+[node name="SquareFlower8" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.0221, 0, -0.9998, 0, 1, 0, 0.9998, 0, -0.0221, 75.8695, -19.5438, -325.9839)
+size = 1.3
+blossoms = 5
+tint = 1
+flower_seed = 27
+
+[node name="SquareFlower9" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.0132, 0, 0.9999, 0, 1, 0, -0.9999, 0, 0.0132, 78.5985, -19.5438, -322.8446)
+size = 1.5
+blossoms = 5
+tint = 2
+flower_seed = 28
+
+[node name="SquareFlower10" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.2752, 0, -0.9614, 0, 1, 0, 0.9614, 0, 0.2752, 81.226, -19.5438, -321.3276)
+size = 1.2
+blossoms = 5
+tint = 0
+flower_seed = 29
+
+[node name="SquareFlower11" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 84.3592, -19.5438, -320.5754)
+size = 1.6
+blossoms = 5
+tint = 1
+flower_seed = 30
+
+[node name="SquareFlower12" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.1455, 0, 0.9894, 0, 1, 0, -0.9894, 0, -0.1455, 86.8262, -19.5438, -320.64)
+size = 1.2
+blossoms = 5
+tint = 2
+flower_seed = 31
+
+[node name="SquareLanterns1" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(-0.7547, 0, -0.6561, 0, 1, 0, 0.6561, 0, -0.7547, 81.718, -14.9438, -341.3007)
+length = 7.53
+rise = 0.00
+sag = 0.5
+spacing = 1.6
+lantern_size = 0.6
+
+[node name="WayFlower1" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.3174, 0, -0.9483, 0, 1, 0, 0.9483, 0, -0.3174, 59.107, -17.1127, -364.3213)
+size = 1.2
+blossoms = 5
+tint = 0
+flower_seed = 40
+
+[node name="WayFlower2" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.9844, 0, -0.176, 0, 1, 0, 0.176, 0, 0.9844, 58.8114, -17.1127, -361.5239)
+size = 1.5
+blossoms = 5
+tint = 1
+flower_seed = 41
+
+[node name="WayFlower3" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.8243, 0, 0.5661, 0, 1, 0, -0.5661, 0, -0.8243, 59.6527, -17.1127, -358.4578)
+size = 1.1
+blossoms = 5
+tint = 2
+flower_seed = 42
+
+[node name="WayFlower4" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.0663, 0, 0.9978, 0, 1, 0, -0.9978, 0, 0.0663, 75.5905, -14.6817, -380.9246)
+size = 1.2
+blossoms = 5
+tint = 0
+flower_seed = 43
+
+[node name="WayFlower5" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.6056, 0, 0.7958, 0, 1, 0, -0.7958, 0, -0.6056, 73.4563, -14.6817, -379.6937)
+size = 1.5
+blossoms = 5
+tint = 1
+flower_seed = 44
+
+[node name="WayFlower6" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.9497, 0, 0.3132, 0, 1, 0, -0.3132, 0, 0.9497, 98.7177, -12.2506, -358.7544)
+size = 1.1
+blossoms = 5
+tint = 2
+flower_seed = 45
+
+[node name="WayFlower7" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.4481, 0, 0.894, 0, 1, 0, -0.894, 0, -0.4481, 99.2114, -12.2506, -361.5239)
+size = 1.2
+blossoms = 5
+tint = 0
+flower_seed = 46
+
+[node name="WayFlower8" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.0398, 0, -0.9992, 0, 1, 0, 0.9992, 0, 0.0398, 98.3701, -12.2506, -364.59)
+size = 1.5
+blossoms = 5
+tint = 1
+flower_seed = 47
+
+[node name="WayTorch1" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.8236, -17.1127, -366.9332)
+height = 2.3
+
+[node name="WayTorch2" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.4017, -17.1127, -355.9009)
+height = 2.3
+
+[node name="WayTorch3" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.3884, -14.6817, -381.1336)
+height = 2.3
+
+[node name="WayTorch4" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.1992, -12.2506, -356.1146)
+height = 2.3
+
+[node name="WayTorch5" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98.6211, -12.2506, -367.1469)
+height = 2.3
+
+[node name="TopTotem1" parent="Stage/Sunrise/Home" instance=ExtResource("totem")]
+transform = Transform3D(-0.6561, 0, 0.7547, 0, 1, 0, -0.7547, 0, -0.6561, 76.3954, -6.6506, -343.8539)
+faces = 2
+width = 1.0
+has_bird = true
+totem_seed = 8
+
+[node name="TopLanterns1" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(-0.1802, 0, -0.9836, 0, 1, 0, 0.9836, 0, -0.1802, 78.1752, 0.6, -353.5677)
+length = 9.88
+rise = -2.95
+sag = 1.3
+spacing = 2.0
+lantern_size = 0.7
+
+[node name="TopTotem2" parent="Stage/Sunrise/Home" instance=ExtResource("totem")]
+transform = Transform3D(-0.6561, 0, 0.7547, 0, 1, 0, -0.7547, 0, -0.6561, 80.651, -6.6506, -338.9583)
+faces = 2
+width = 1.0
+has_bird = true
+totem_seed = 9
+
+[node name="TopLanterns2" parent="Stage/Sunrise/Home" instance=ExtResource("lantern")]
+transform = Transform3D(-0.1052, 0, -0.9944, 0, 1, 0, 0.9944, 0, -0.1052, 82.2653, 0.6, -354.2155)
+length = 15.34
+rise = -2.95
+sag = 1.3
+spacing = 2.0
+lantern_size = 0.7
+
+[node name="TopTorch1" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.2375, -6.6506, -342.9301)
+height = 2.0
+depth = 0.0
+
+[node name="TopTorch2" parent="Stage/Sunrise/Home" instance=ExtResource("torch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.9975, -6.6506, -350.4808)
+height = 2.0
+depth = 0.0
+
+[node name="TopFlower1" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.4081, 0, 0.9129, 0, 1, 0, -0.9129, 0, 0.4081, 84.2385, -6.6506, -338.8286)
+size = 1.4
+blossoms = 5
+tint = 0
+flower_seed = 60
+
+[node name="TopFlower2" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.9551, 0, 0.2964, 0, 1, 0, -0.2964, 0, 0.9551, 85.9077, -6.6506, -339.7538)
+size = 1.1
+blossoms = 5
+tint = 1
+flower_seed = 61
+
+[node name="TopFlower3" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.1192, 0, 0.9929, 0, 1, 0, -0.9929, 0, 0.1192, 87.3253, -6.6506, -341.3282)
+size = 1.4
+blossoms = 5
+tint = 2
+flower_seed = 62
+
+[node name="TopFlower4" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.6264, 0, -0.7795, 0, 1, 0, 0.7795, 0, -0.6264, 88.2485, -6.6506, -344.7736)
+size = 1.2
+blossoms = 5
+tint = 0
+flower_seed = 63
+
+[node name="TopFlower5" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.4949, 0, 0.869, 0, 1, 0, -0.869, 0, -0.4949, 78.0705, -6.6506, -349.0939)
+size = 1.3
+blossoms = 5
+tint = 1
+flower_seed = 64
+
+[node name="TopFlower6" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.3258, 0, 0.9454, 0, 1, 0, -0.9454, 0, 0.3258, 76.8694, -6.6506, -347.6107)
+size = 1.5
+blossoms = 5
+tint = 2
+flower_seed = 65
+
+[node name="TopFlower7" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.9251, 0, 0.3796, 0, 1, 0, -0.3796, 0, 0.9251, 76.1855, -6.6506, -345.829)
+size = 1.1
+blossoms = 5
+tint = 0
+flower_seed = 66
+
+[node name="TopFlower8" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.9524, 0, -0.3048, 0, 1, 0, 0.3048, 0, 0.9524, 76.6237, -6.6506, -341.9827)
+size = 1.4
+blossoms = 5
+tint = 1
+flower_seed = 67
+
+[node name="TopFlower9" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(-0.9998, 0, 0.0177, 0, 1, 0, -0.0177, 0, -0.9998, 77.5485, -6.6506, -340.5587)
+size = 1.6
+blossoms = 5
+tint = 2
+flower_seed = 68
+
+[node name="TopFlower10" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(0.9626, 0, 0.2709, 0, 1, 0, -0.2709, 0, 0.9626, 78.8299, -6.6506, -339.4448)
+size = 1.3
+blossoms = 5
+tint = 0
+flower_seed = 69
+
+[node name="TopFlower11" parent="Stage/Sunrise/Home" instance=ExtResource("flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.1522, -6.6506, -338.4607)
+size = 1.2
+blossoms = 5
+tint = 1
+flower_seed = 70
+
 [node name="Tribe" type="Node3D" parent="."]
 
 [node name="TotemL1" parent="Tribe" instance=ExtResource("totem")]
@@ -3671,7 +4317,7 @@ look_offset = Vector3(0, 8, 8)
 
 [node name="SafeDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "Phew!"
-pages = PackedStringArray("Solid ground! That was close... and there goes the [color=#ffd94d]whole tree[/color]!", "This next one looks healthy, and the [color=#ffd94d]way out[/color] is at the top! Just the [color=#ffd94d]last five coins[/color], and nothing to run from.")
+pages = PackedStringArray("Solid ground! That was close... and there goes the [color=#ffd94d]whole tree[/color]!", "But this one looks healthy, and a whole [color=#ffd94d]village[/color] lives in it! The way out is at the [color=#ffd94d]top[/color]. Just the [color=#ffd94d]last five coins[/color], and nothing to run from.")
 close_text = "Look back"
 
 [node name="CollapseFinale" parent="." node_paths=PackedStringArray("checkpoint", "chase", "camera_rig", "ball", "dialogue", "hud") instance=ExtResource("finale")]
