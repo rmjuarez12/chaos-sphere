@@ -130,6 +130,7 @@ func _find_tree(collapse: TreeCollapse) -> void:
 	_tree = collapse.tree_parts[0].global_position
 	_toward_ball = ((ball.global_position - _tree) * Vector3(1.0, 0.0, 1.0)).normalized()
 	GameMusic.set_quiet(self, true)
+	collapse.clear_away()
 	_clear_view(collapse)
 	var foot: Vector3 = _tree + Vector3.DOWN * collapse.break_depth
 	var along := Basis.looking_at(_toward_ball)

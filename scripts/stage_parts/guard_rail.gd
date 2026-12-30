@@ -38,26 +38,68 @@ const END_OVERLAP: float = 0.0002
 		friction = value
 		_apply_surface()
 
+var _wall: MeshInstance3D
+var _cap: MeshInstance3D
+var _shape: CollisionShape3D
+var _start_shift: float = 0.0
+var _end_shift: float = 0.0
+var _is_fitted: bool = false
+
+
+func _ready() -> void:
+	super()
+	if not Engine.is_editor_hint():
+		RailPosts.add_to.call_deferred(get_parent())
+
+
+## What it's made of.
+func get_look() -> Material:
+	return _material()
+
+
+## Moves both ends along the rail, forward if above 0, so that they meet a post.
+func fit(start: float, end: float) -> void:
+	_start_shift = start
+	_end_shift = end
+	_is_fitted = true
+	_place()
+
 
 func _build() -> void:
 	_apply_surface()
-	var wall: MeshInstance3D = _add_box(Vector3(thickness, height, length),
-		Transform3D(Basis.IDENTITY, Vector3(0.0, height * 0.5, -length * 0.5)))
-	(wall.mesh as BoxMesh).size.z = length + END_OVERLAP * 2.0
+	_wall = _add_box(Vector3(thickness, height, length), Transform3D.IDENTITY)
+	_shape = _generated_nodes[0]
 	_add_cap()
+	_place()
 
 
 ## Only for looks: sticks out a little to the sides, and barely over the top so
 ## the ball still rolls on the rail itself.
 func _add_cap() -> void:
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(thickness + CAP_OVERHANG * 2.0, CAP_HEIGHT, length + END_OVERLAP * 4.0)
 	mesh.material = _material()
-	var cap := MeshInstance3D.new()
-	cap.mesh = mesh
-	cap.position = Vector3(0.0, height + 0.01 - CAP_HEIGHT * 0.5, -length * 0.5)
-	cap.set_instance_shader_parameter(&"cap", 1.0)
-	_add_generated(cap)
+	_cap = MeshInstance3D.new()
+	_cap.mesh = mesh
+	_cap.set_instance_shader_parameter(&"cap", 1.0)
+	_add_generated(_cap)
+
+
+func _place() -> void:
+	var from: float = _start_shift
+	var long: float = maxf(length + _end_shift - from, 0.02)
+	var middle := Vector3(0.0, height * 0.5, -(from + long * 0.5))
+	(_shape.shape as BoxShape3D).size = Vector3(thickness, height, long)
+	_shape.position = middle
+	(_wall.mesh as BoxMesh).size = Vector3(thickness, height, long + END_OVERLAP * 2.0)
+	# On a ramp its ends are drawn upright, so that they stay inside the posts.
+	var lean := Basis.IDENTITY
+	if _is_fitted:
+		var up: Vector3 = basis.inverse() * Vector3.UP
+		lean.y = Vector3(0.0, 1.0, up.z / up.y)
+	_wall.transform = Transform3D(lean, lean * middle)
+	_wall.set_instance_shader_parameter(&"half_size", Vector3(thickness, height, long) * 0.5)
+	(_cap.mesh as BoxMesh).size = Vector3(thickness + CAP_OVERHANG * 2.0, CAP_HEIGHT, long + END_OVERLAP * 4.0)
+	_cap.transform = Transform3D(lean, lean * Vector3(0.0, height + 0.01 - CAP_HEIGHT * 0.5, middle.z))
 
 
 func _apply_surface() -> void:

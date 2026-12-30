@@ -12,7 +12,7 @@ extends SceneTree
 ## Attack. Nobody flies up there, and a missed coin can be fetched from the top.
 ## Run: godot --headless --path . --script res://tests/test_jungle_05.gd
 ## Add "-- run", "-- time", "-- opening", "-- chase", "-- clash", "-- fly",
-## "-- fight", "-- fighttime", "-- rules", "-- smooth", "-- lost", "-- curse",
+## "-- fight", "-- fighttime", "-- rules", "-- walls", "-- smooth", "-- lost", "-- curse",
 ## "-- scene", "-- escape", "-- escapetime", "-- collapse", "-- shortcut", "-- finale",
 ## "-- sun", "-- sunshard", "-- suntime", "-- sunback" or "-- sunfly" to
 ## run just some of them, "log" for more details.
@@ -28,6 +28,7 @@ var _bot: StageBot
 var _serpent: SerpentChase
 var _boss: TreeSerpent
 var _collapse: TreeCollapse
+var _village: FallingVillage
 var _strikes: int = 0
 ## Frames since the bot could see where the attack goes.
 var _seen_for: int = 0
@@ -44,7 +45,7 @@ func _initialize() -> void:
 	var tests: Dictionary[String, Callable] = {
 		"run": _play.bind(false), "time": _play.bind(true), "opening": _test_opening,
 		"chase": _test_chase, "clash": _test_clashes, "fly": _test_flying,
-		"fight": _test_fight.bind(false), "fighttime": _test_fight.bind(true), "rules": _test_rules,
+		"fight": _test_fight.bind(false), "fighttime": _test_fight.bind(true), "rules": _test_rules, "walls": _test_walls,
 		"smooth": _test_smooth_floor, "lost": _test_lost_fight, "curse": _test_curse, "scene": _test_scene,
 		"escape": _test_escape.bind(false), "escapetime": _test_escape.bind(true), "collapse": _test_collapse,
 		"shortcut": _test_shortcuts, "finale": _test_finale,
@@ -245,7 +246,7 @@ func _test_clashes() -> void:
 			for hit: Dictionary in space.intersect_shape(query):
 				var other: Node = hit["collider"]
 				var pair: String = "%s + %s" % [piece.name, other.name]
-				if other is not JungleTree and other is not JungleBranch and other is not RoundFloor and other is not HollowTree and not found.has(pair):
+				if other is not JungleTree and other is not JungleBranch and other is not RoundFloor and other is not HollowTree and other is not TreeHouse and not found.has(pair):
 					found.append(pair)
 	_check(found.is_empty(), "no tree cuts into the way")
 	for pair: String in found:
@@ -267,6 +268,17 @@ func _test_clashes() -> void:
 				blocked.append(other.name)
 		offset += 1.0
 	_check(blocked.is_empty(), "nothing in the serpent's way %s" % [blocked])
+	# The torches along the way are fixed to its side.
+	var loose: PackedStringArray = []
+	(room.shape as SphereShape3D).radius = 0.5
+	for piece: Node in _level.get_node("Tribe").get_children():
+		if piece is not TribeTorch:
+			continue
+		room.transform = Transform3D(Basis.IDENTITY, (piece as Node3D).global_position + Vector3.DOWN * 0.3)
+		room.exclude = [(piece as CollisionObject3D).get_rid()]
+		if space.intersect_shape(room).is_empty():
+			loose.append(piece.name)
+	_check(loose.is_empty(), "no torch floats beside it %s" % [loose])
 	await _close()
 
 
@@ -505,6 +517,12 @@ func _test_escape(is_time_attack: bool) -> void:
 	await _run_out()
 	_check(_bot.falls == 0 and _collapse.has_escaped() and _level.damage_taken == damage, "bot gets out in %.1f s" % (_level.level_timer.elapsed_time - start))
 	_check(_least_lead < 12.0 and _least_lead > 2.0, "the tree keeps the pressure on (%.1f m behind at the least, at %s)" % [_least_lead, _least_at])
+	_check(_village.is_gone(), "all of the village has come down")
+	await _bot.settle((_level.get_node("Stage/Haven") as Node3D).global_position)
+	_bot.release()  # or it rolls off while the tree comes down
+	# In Time Attack there is no scene: as soon as it has all come down.
+	await _wait_until(func() -> bool: return not _collapse.is_moving, 1200)
+	_check_nothing_floats("after")
 	await _up_to_the_sun()
 	_check(_bot.completed == 1, "and reaches the goal")
 	await _close()
@@ -515,6 +533,8 @@ func _test_collapse() -> void:
 	await _open(false)
 	var music: GameMusic = root.get_node("MusicAudio")
 	_check(not (_level.get_node("Stage/Escape/Chunk1") as Node3D).visible and not _collapse.is_moving, "all in one piece at first")
+	_check(_village.is_standing(), "the village as well")
+	_check_village_is_aside()
 	await _go_to_way_out()
 	var checkpoint: Node3D = _level.get_node("Stage/WayOutCheckpoint")
 	await _put_ball(checkpoint.global_position + Vector3.UP * 0.8)
@@ -530,6 +550,7 @@ func _test_collapse() -> void:
 	_check(_flat(_level.ball.global_position - checkpoint.global_position) < 1.5 and _boss.state == TreeSerpent.State.DEFEATED, "and is back on the way out, the serpent stays beaten")
 	_check(_collapse._pieces.all(func(piece: TreeCollapse.Piece) -> bool: return piece.state == TreeCollapse.PieceState.SOLID and piece.body.collision_layer != 0 and piece.body.visible)
 		and _collapse._timbers.all(func(timber: FallingTimber) -> bool: return not timber.visible), "everything is back in place")
+	_check(_village.is_standing(), "and so is the village")
 	# What gives way ahead has gone before the ball is there, what comes down has landed.
 	for piece: TreeCollapse.Piece in _collapse._pieces:
 		if piece.early > 0.0:
@@ -580,6 +601,43 @@ func _test_shortcuts() -> void:
 	await _close()
 
 
+## Nothing of the village stands or falls onto the way: from above there's none over it.
+func _check_village_is_aside() -> void:
+	var space: PhysicsDirectSpaceState3D = _level.get_world_3d().direct_space_state
+	var in_the_way: Dictionary[String, bool] = {}
+	var end: float = _collapse.way.get_closest_offset(_collapse.get_edge())
+	for at: int in int(end):
+		var middle: Vector3 = _collapse.way.sample_baked(at)
+		for aside: float in [-3.0, -1.5, 0.0, 1.5, 3.0]:
+			var place: Vector3 = middle + _across(_collapse.way, at) * aside
+			for part: Node in _village.get_children():
+				if part is LanternLine:
+					var line := part as LanternLine
+					var from: Vector3 = line.global_position
+					var to: Vector3 = line.to_global(Vector3.RIGHT * line.length)
+					if Geometry2D.get_closest_point_to_segment(Vector2(place.x, place.z), Vector2(from.x, from.z), Vector2(to.x, to.z)).distance_to(Vector2(place.x, place.z)) < 1.0:
+						in_the_way[String(line.name)] = true
+			var ray := PhysicsRayQueryParameters3D.create(place + Vector3.UP * 40.0, place + Vector3.DOWN * 40.0)
+			while true:
+				var hit: Dictionary = space.intersect_ray(ray)
+				if hit.is_empty():
+					break
+				if _village.is_ancestor_of(hit.collider as Node):
+					in_the_way[String((hit.collider as Node).name)] = true
+				ray.exclude = ray.exclude + [hit.rid]
+	_check(in_the_way.is_empty(), "nothing of it hangs over the way %s" % ", ".join(in_the_way.keys()))
+
+
+## The logs, posts and lanterns, too: none of the way may be left hanging in the air.
+func _check_nothing_floats(when: String) -> void:
+	var left: PackedStringArray = []
+	for holder: Node in [_collapse.pieces_root, _village]:
+		for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
+			if (node as Node3D).is_visible_in_tree():
+				left.append(String(holder.get_path_to(node)))
+	_check(left.is_empty(), "nothing floats around %s the tree falls %s" % [when, ", ".join(left)])
+
+
 func _test_finale() -> void:
 	print("  -- the scenes around the escape")
 	await _open(false, false, true)
@@ -599,8 +657,10 @@ func _test_finale() -> void:
 	_check(await _wait_until(func() -> bool: return finale.is_playing, 30), "then a look back")
 	var rumble: AudioStreamPlayer = finale.get_node("Rumble")
 	_check(await _wait_until(func() -> bool: return rumble.playing, 500), "it rumbles as it falls")
+	_check_nothing_floats("while")
 	_check(await _wait_until(func() -> bool: return not paused, 800), "and play goes on")
 	_check(not rumble.playing, "without the rumble")
+	_check_nothing_floats("after")
 	await _wait(150)
 	_check(not (_collapse.get_node("Rumble") as AudioStreamPlayer).playing, "or that of the escape")
 	_check(_level.get_node("Stage").find_children("Tree*", "JungleTree", false, false).all(func(tree: Node3D) -> bool: return tree.visible), "with every tree in view again")
@@ -629,6 +689,7 @@ func _test_finale() -> void:
 	_level.restart_stage(100)
 	await _wait(60)
 	_check(_flat(_collapse.get_tree_middle() - (_level.get_node("Stage/HollowFloor") as Node3D).global_position) < 1.0, "and stands again when the stage starts over")
+	_check(_village.is_standing() and _collapse._pieces.all(func(piece: TreeCollapse.Piece) -> bool: return piece.body.visible and piece.body.collision_layer != 0), "with the way and the village back as well")
 	await _close()
 
 
@@ -737,6 +798,29 @@ func _test_way_back() -> void:
 	await _close()
 
 
+## The huts on the living tree reach from the bottom to the top: whoever could rest on
+## one, until the wind has come back, would hop up from there. So everybody slides off.
+func _check_no_rest_on_huts() -> void:
+	var resting: PackedStringArray = []
+	var ball: Ball = _level.ball
+	_level.tilt_controller.input_enabled = false
+	for hut: Node in _level.get_node("Stage/Sunrise/Home").get_children():
+		if hut is not TreeHouse or not hut.name.begins_with("TrunkHut"):
+			continue
+		var house := hut as TreeHouse
+		for lean: Vector3 in [Vector3.ZERO, Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT, Vector3.BACK] as Array[Vector3]:
+			for place: Vector3 in [Vector3(0.0, 0.0, 1.9), Vector3(1.8, 0.0, 1.5), Vector3(-1.8, 0.0, 1.5)] as Array[Vector3]:
+				ball.reset_to(Transform3D(Basis.IDENTITY, house.to_global(place + Vector3.UP * (house.wall_height + 2.6))))
+				await ball.teleported
+				for _i in 240:
+					ball.set_gravity_direction((Vector3.DOWN + house.global_basis * lean * tan(deg_to_rad(23.0))).normalized())
+					await physics_frame
+				var at: Vector3 = house.to_local(ball.global_position)
+				if at.y > -1.0 and Vector2(at.x, at.z).length() < 4.0:
+					resting.append("%s leaning %s: %s" % [hut.name, lean, at])
+	_check(resting.is_empty(), "nobody can rest on the huts on the trunk %s" % ", ".join(resting))
+
+
 ## Pip leaves each part at speed: he can cut a corner, not skip the climb.
 func _test_flying_up() -> void:
 	print("  -- Pip on the way up")
@@ -750,7 +834,17 @@ func _test_flying_up() -> void:
 		var place: Vector3 = _at("Haven", 0.0) if from[0] == "Haven" else _sun(from[0], 0.0, 0.5)
 		for delay: float in [0.0, 0.4]:
 			var landed: Vector3 = await _fly(place, from[1], delay)
+			# Where he stays, that is: he slides off the roofs of the huts.
+			if landed != Vector3.INF:
+				for _i in 150:
+					await physics_frame
+					if _level.ball.global_position.y < place.y - 9.0:
+						landed = Vector3.INF
+						break
+				if landed != Vector3.INF:
+					landed = _level.ball.global_position
 			_check(landed == Vector3.INF or landed.y < _sun("RiseB", 0.0, 0.0).y + (3.0 if from[0] != "CornerB" else 5.5), "from %s he doesn't get far up (%s)" % [from[0], landed])
+	await _check_no_rest_on_huts()
 	progress.selected_character = chosen
 	await _close()
 
@@ -883,6 +977,50 @@ func _test_rules() -> void:
 	await _close()
 
 
+## A ball that hides along the wall isn't safe there, from any attack.
+func _test_walls() -> void:
+	print("  -- along the walls")
+	await _open(false)
+	await _enter_arena()
+	await _until(TreeSerpent.State.HIDING)
+	_level.tilt_controller.input_enabled = false
+	var missed: PackedStringArray = []
+	for degrees: float in [0.0, 25.0, 70.0, 110.0, 180.0, -45.0, -90.0, -150.0]:
+		var place := Vector2.from_angle(deg_to_rad(degrees)) * 12.2
+		# The first attack of each round.
+		for hits: int in 3:
+			_boss._set_solid(false)
+			await _put_ball_quietly(_in_tree(place.y, place.x))
+			_level.health = 100
+			_boss.hits = hits
+			_boss._attack_index = 0
+			_boss._enter(TreeSerpent.State.HIDING)
+			_strikes = 0
+			await _wait_until(func() -> bool: return _strikes > 0 or _boss.state in [TreeSerpent.State.RETREATING, TreeSerpent.State.TAIL_LEAVING], 1200)
+			if _strikes == 0:
+				missed.append("%.0f degrees, round %d" % [degrees, hits + 1])
+	_check(missed.is_empty(), "nowhere to hide %s" % [missed])
+	# Stuck that close to the wall, its head can still be rammed in time.
+	var too_late: PackedStringArray = []
+	for degrees: float in [0.0, 70.0, 110.0, 180.0, -45.0, -90.0, -150.0]:
+		var place := Vector2.from_angle(deg_to_rad(degrees)) * 12.2
+		_boss._set_solid(false)
+		_level.tilt_controller.input_enabled = false
+		await _put_ball_quietly(_in_tree(place.y, place.x))
+		_level.health = 100
+		_boss.hits = 0
+		_boss._attack_index = 0
+		_boss._enter(TreeSerpent.State.HIDING)
+		await _until(TreeSerpent.State.STUCK)
+		_level.tilt_controller.input_enabled = true
+		await _ram()
+		_bot.release()
+		if _boss.hits == 0:
+			too_late.append("%.0f degrees" % degrees)
+	_check(too_late.is_empty(), "and its head can be rammed there %s" % [too_late])
+	await _close()
+
+
 ## Out of HP in the fight: a new fight, but not the chase again.
 func _test_lost_fight() -> void:
 	print("  -- losing the fight")
@@ -1011,6 +1149,7 @@ func _open(time_attack: bool, with_opening: bool = false, with_scene: bool = fal
 	_serpent = _level.get_node("Serpent")
 	_boss = _level.get_node("Stage/Boss")
 	_collapse = _level.get_node("TreeCollapse")
+	_village = _level.get_node("Stage/Village")
 	(_level.get_node("CollapseIntro") as FloodIntro)._has_played = not with_scene
 	(_level.get_node("CollapseFinale") as ChaseFinale)._has_played = not with_scene
 	(_level.get_node("BossIntro") as TreeSerpentIntro)._has_played = not with_scene
@@ -1023,6 +1162,7 @@ func _open(time_attack: bool, with_opening: bool = false, with_scene: bool = fal
 
 
 func _close() -> void:
+	_bot.release()  # or the next test starts with its tilt still held
 	(root.get_node(^"GameProgress") as PlayerProgress).is_time_attack = false
 	_level.free()
 	for _i in 10:

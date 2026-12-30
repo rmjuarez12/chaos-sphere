@@ -28,6 +28,8 @@ static func create(stage_scene: PackedScene) -> Node3D:
 				or node.is_in_group(HIDDEN_GROUP):
 			node.get_parent().remove_child(node)
 			node.queue_free()
+		elif node is FallingVillage:
+			node.set_script(null)  # its houses just stand there, without the tree that falls
 	return stage as Node3D
 
 

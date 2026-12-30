@@ -50,6 +50,11 @@ const HEAD_RADIUS: float = 1.2
 ## How far it comes out of its hole to look for the ball, and how far it pulls back then.
 const PEEK: float = 8.0
 const PULLED_BACK: float = 5.0
+## The ball is within its bite this far in front of where its nose comes down.
+const REACH_OF_BITE: float = 0.8
+## How far from straight ahead its tail can turn, and how long it gets.
+const TAIL_TURN: float = 65.0
+const TAIL_LENGTH: float = 21.0
 ## How steeply the end of its tail rises while it aims, and just before the slam.
 const TAIL_ANGLE: float = 58.0
 const TAIL_ANGLE_TENSE: float = 84.0
@@ -426,6 +431,13 @@ func _choose_hole() -> void:
 	for i: int in HOLE_DEGREES.size():
 		if i != _hole and (_hole_place(i) - at).length() > 9.0:
 			far.append(i)
+	if get_attack() == Attack.SLAMS:
+		# From the others its tail can't get at the ball.
+		var in_reach: Array[int] = far.filter(_is_in_reach_of_tail)
+		if in_reach.is_empty() and _is_in_reach_of_tail(_hole):
+			in_reach.append(_hole)
+		if not in_reach.is_empty():
+			far = in_reach
 	# The player should see its eyes, so one in front of the camera if there is any.
 	var seen: Array[int] = far.filter(_is_in_view)
 	_hole = (far if seen.is_empty() else seen)[_random.randi_range(0, (far if seen.is_empty() else seen).size() - 1)]
@@ -438,6 +450,12 @@ func _choose_hole() -> void:
 		_decoys = others.filter(_is_in_view)
 		_decoys.append_array(others.filter(func(i: int) -> bool: return not _is_in_view(i)))
 		_decoys.resize(2)
+
+
+func _is_in_reach_of_tail(hole: int) -> bool:
+	var from: Vector3 = _hole_place(hole) * Vector3(1.0, 0.0, 1.0)
+	var to_ball: Vector3 = to_local(ball.global_position) * Vector3(1.0, 0.0, 1.0) - from
+	return (-from).angle_to(to_ball) < deg_to_rad(TAIL_TURN) and to_ball.length() < TAIL_LENGTH + 1.0
 
 
 func _is_in_view(hole: int) -> bool:
@@ -466,8 +484,10 @@ func _aim() -> void:
 	var at: Vector3 = to_local(ball.global_position) * Vector3(1.0, 0.0, 1.0)
 	var way: Vector3 = (at - from).normalized() if at.distance_to(from) > 0.5 else -from.normalized()
 	var reach: float = maxf(at.distance_to(from) + 2.5, 8.0)
-	# There has to be room all around its head to take a run-up.
-	while reach > 8.0 and (from + way * reach).length() > arena_radius - 3.6:
+	# There should be room all around its head to take a run-up. But it always gets at the
+	# ball, or nobody would be in danger along the wall.
+	var least: float = maxf(at.distance_to(from) - REACH_OF_BITE, 8.0)
+	while reach > least and (from + way * reach).length() > arena_radius - 3.6:
 		reach -= 0.25
 	_target = from + way * reach
 
@@ -592,11 +612,11 @@ func _aim_tail(turn_share: float = 0.2) -> void:
 	var to_ball: Vector3 = to_local(ball.global_position) * Vector3(1.0, 0.0, 1.0) - _hole_floor()
 	var inward: Vector3 = -_hole_floor().normalized()
 	# Not along the wall.
-	var turn: float = clampf(inward.signed_angle_to(to_ball, Vector3.UP), deg_to_rad(-65.0), deg_to_rad(65.0))
+	var turn: float = clampf(inward.signed_angle_to(to_ball, Vector3.UP), deg_to_rad(-TAIL_TURN), deg_to_rad(TAIL_TURN))
 	_tail_way = _tail_way.slerp(inward.rotated(Vector3.UP, turn), turn_share).normalized()
 	# Up to the wall on the other side.
 	var room: float = 2.0 * arena_radius * _tail_way.dot(inward) - 0.6
-	_tail_length = lerpf(_tail_length, minf(clampf(to_ball.length() + 5.0, 12.0, 21.0), room), turn_share)
+	_tail_length = lerpf(_tail_length, minf(clampf(to_ball.length() + 5.0, 12.0, TAIL_LENGTH), room), turn_share)
 
 
 func _slam() -> void:

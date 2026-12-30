@@ -4,7 +4,10 @@ extends Chase
 ## breaks off as soon as its front has passed it. Some pieces ahead give way too:
 ## they shake first, and fall before the ball gets there. FallingTimbers crash down
 ## and TopplingTrunks fall into place when the ball comes near them.
-## In the end the tree itself topples over (see TreeFallFinale).
+## In the end the tree itself topples over (see TreeFallFinale), and nothing else is left.
+
+## The ball is safe, and whatever was left of the way is gone.
+signal cleared
 
 const FALL_SPEED_UP: float = 15.0
 ## Deeper than this they're out of sight.
@@ -61,6 +64,8 @@ class Piece:
 var _pieces: Array[Piece] = []
 var _timbers: Array[FallingTimber] = []
 var _trunks: Array[TopplingTrunk] = []
+## The floor each of the timbers lands on.
+var _floors: Dictionary[FallingTimber, Piece] = {}
 ## Where the ball meets them, along the way.
 var _places: Dictionary[Node3D, float] = {}
 var _tree_rest: Array[Transform3D] = []
@@ -77,10 +82,7 @@ func reset() -> void:
 	super()
 	# Past its end there's nothing left of it.
 	if has_escaped():
-		for piece: Piece in _pieces:
-			piece.state = PieceState.GONE
-			piece.body.collision_layer = 0
-			piece.body.hide()
+		clear_away()
 		return
 	for piece: Piece in _pieces:
 		piece.state = PieceState.SOLID
@@ -136,12 +138,26 @@ func topple(degrees: float, direction: Vector3) -> void:
 		_turn_over([trees_in_the_way[i]], [rest], rest.origin + Vector3.DOWN * (break_depth - 8.0), (direction + aside * 0.05).normalized(), 88.0 * pow(pushed, 0.8))
 
 
-## Whatever is left of the way comes down, and that's the end of it. Only once the ball
-## is safe.
+## That's the end of it. Only once the ball is safe.
 func end() -> void:
-	for piece: Piece in _pieces:
-		_let_go(piece)
 	_finish()
+
+
+## Nothing of the way is left, neither falling nor floating. Only once the ball is safe.
+func clear_away() -> void:
+	for piece: Piece in _pieces:
+		piece.state = PieceState.GONE
+		piece.body.collision_layer = 0
+		piece.body.hide()
+	for timber: FallingTimber in _timbers:
+		timber.restore()
+	cleared.emit()
+
+
+func _finish() -> void:
+	super()
+	if has_escaped():
+		clear_away()
 
 
 func _turn_over(parts: Array[Node3D], rests: Array[Transform3D], foot: Vector3, direction: Vector3, degrees: float) -> void:
@@ -199,6 +215,9 @@ func _break_behind() -> void:
 			_let_go(piece)
 			if front - piece.to < 1.0 and piece.body is NarrowBridge:
 				_say(break_sound, piece.body.global_position)
+	for timber: FallingTimber in _floors:
+		if _floors[timber].state >= PieceState.FALLING:
+			timber.fall_away()
 
 
 func _let_go(piece: Piece) -> void:
@@ -265,6 +284,13 @@ func _create_look() -> void:
 			trunk.landed.connect(_crash)
 		if node is CollisionObject3D and node is not FallingTimber:
 			_add_piece(node as CollisionObject3D, random)
+	for timber: FallingTimber in _timbers:
+		for piece: Piece in _pieces:
+			var is_below: bool = piece.from - 0.5 < _places[timber] and piece.to + 0.5 > _places[timber]
+			if is_below and (piece.body is NarrowBridge or piece.body is Slope or piece.body is HollowLog):
+				_floors[timber] = piece
+	# Each post of the railings falls with its rail.
+	RailPosts.add_to(pieces_root, true)
 
 
 func _add_piece(body: CollisionObject3D, random: RandomNumberGenerator) -> void:

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/jungle_flower.gd" id="1_script"]
+
+[node name="JungleFlower" type="MeshInstance3D"]
+script = ExtResource("1_script")

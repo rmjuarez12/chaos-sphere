@@ -11,9 +11,11 @@ uniform vec4 moss_color : source_color = vec4(0.36, 0.6, 0.25, 1.0);
 
 // Metres from its own middle, upright: the pattern sticks to a tree that falls over.
 varying vec3 place;
+varying vec3 facing;
 
 void vertex() {
 	place = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+	facing = NORMAL;
 }
 
 void fragment() {
@@ -23,6 +25,13 @@ void fragment() {
 	float count = max(floor(radius * TAU / 1.3), 5.0);
 	float around = atan(out_of.y, out_of.x) / TAU * count;
 	float up = place.y;
+	// Through the wall of a hollow trunk, at its openings: there the grooves follow the edge.
+	// Going around the middle, their number would change along the way, in hard steps.
+	if (abs(dot(normalize(facing.xz + vec2(1e-5)), out_of / radius)) < 0.5 && facing.y < 0.7) {
+		up += atan(out_of.y, out_of.x) * 14.0;
+		around = radius / 1.3;
+		count = radius * TAU / 1.3;
+	}
 	float pixel = length(fwidth(place)) * 0.7;
 	float detail = 1.0 - smoothstep(0.1, 0.6, pixel);
 	float lane = around + 0.22 * sin(up * 0.7 + around) + 0.1 * sin(up * 1.9);

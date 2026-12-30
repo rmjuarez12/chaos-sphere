@@ -1,7 +1,8 @@
 extends SceneTree
 ## Headless check for World 4's first stage: up through a jungle on bouncy
 ## mushrooms and leaves that tip over. A bot clears it three times without
-## falling: with every coin, by way of the shard, and in Time Attack. Also checks
+## falling: with every coin, by way of the shard behind the stone serpent, and in
+## Time Attack. Also checks
 ## the ways back for a coin left behind, that every mushroom throws the ball
 ## where it should, and that Pip can't fly past a whole section, let alone from
 ## the start to the goal.
@@ -122,11 +123,41 @@ func _fetch_shard() -> void:
 	await _bot.follow(func() -> Vector3: return mushroom.global_position, func() -> bool: return bounced[0])
 	await _land()
 	_check(_is_near(_at("Stump", 0.0), 4.5), "off the leaf and up to the stump")
+	_check(_seen_from().is_empty(), "the shard can't be seen from the way %s" % [_seen_from()])
+	var usual_speed: float = _bot.speed
+	_bot.speed = 3.0
+	await _bot.go(_at("Tongue", 0.0, 0.3))
+	await _bot.go(_at("Tongue", 0.0, 6.5))
+	_bot.speed = usual_speed
+	await _bot.go(_at("MouthFloor", 0.0, 6.0))
+	await _bot.go(_at("MouthFloor", 0.0, 15.5))
+	await _bot.go(_at("NestFloor", 0.0))
 	await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
-	_check(_level.shard_held, "there's the shard")
+	_check(_level.shard_held, "through the serpent's mouth to the shard in its nest")
+	await _bot.go(_at("NestFloor", 0.0))
+	await _bot.go(_at("MouthFloor", 0.0, 15.5))
+	await _bot.go(_at("MouthFloor", 0.0, 2.0))
+	_bot.speed = 3.0
+	await _bot.go(_at("Tongue", 0.0, 6.5))
+	await _bot.go(_at("Tongue", 0.0, 0.3))
+	_bot.speed = usual_speed
 	await _bot.go(_at("Stump", 0.0, 0.5))
 	await _bounce("MushroomBack")
 	_check(_level.ball.global_position.y > _at("EntryPad", 0.0).y and _is_near(_at("EntryPad", 0.0, 5.0), 7.0), "and back to where the detour began")
+
+
+## Where the camera sees the shard from, over the places that the way leads past.
+func _seen_from() -> PackedStringArray:
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	var seen: PackedStringArray = []
+	for piece: String in ["StartPad", "TerraceA", "TerraceB", "TerraceC", "GatePad", "EntryPad", "ExitPad", "PadX", "PadY", "GoalPad", "Stump", "Tongue"]:
+		var place: Vector3 = _at(piece, 0.0, 0.0 if piece == "Stump" else 4.0)
+		for turn: int in 8:
+			var eye: Vector3 = place + Vector3(0.0, 3.5, 5.0).rotated(Vector3.UP, turn * TAU / 8.0)
+			var sight := PhysicsRayQueryParameters3D.create(eye, shard, StagePiece.STAGE_LAYER)
+			if _level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+				seen.append("%s %d" % [piece, turn])
+	return seen
 
 
 func _to_the_goal(is_time_attack: bool) -> void:

@@ -501,8 +501,9 @@ thickness = 1.0
 [node name="Gate3" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("46_section_gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.92404, -3.32004, -87.9057)
 width = 10.0
+height = 9.0
 left_wing = 4.0
-right_wing = 4.0
+right_wing = 9.0
 section = NodePath("../../Coins/Section3")
 
 [node name="Checkpoint3" parent="Stage" instance=ExtResource("47_checkpoint")]

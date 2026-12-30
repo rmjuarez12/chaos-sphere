@@ -228,12 +228,14 @@ func _test_boulder_run() -> void:
 	await _until(func() -> bool: return hits[0] > 0)
 	_check(boulders.get_time_to_pass(28.0) < 0.6, "hits whoever is in front, when it said it would")
 	var highest: float = 0.0
+	_ball.set_gravity_direction(Vector3(0.4, -1.0, 0.0))  # steering against it
 	for _i in 100:
 		highest = maxf(highest, _ball.global_position.y)
 		await physics_frame
-	_check(hits[0] == 1 and highest > 4.4 and boulders.get_time_since_pass(28.0 - _ball.global_position.z) < 3.0,
-		"once, and flings the ball up over it (%d, %.1f m high)" % [hits[0], highest])
-	_check(absf(_ball.global_position.x) < 1.0 and absf(_ball.global_position.z) < 6.0 and _ball.global_position.y < 1.0, "so that it lands behind it (%s)" % _ball.global_position)
+	_ball.set_gravity_direction(Vector3.DOWN)
+	_check(hits[0] == 1 and highest > 4.4, "once, and tosses the ball high over the rails (%d, %.1f m high)" % [hits[0], highest])
+	_check(_ball.global_position.x < -18.0, "and far to its left, whatever the player does (%s)" % _ball.global_position)
+	await _until(func() -> bool: return boulders._tossed == null)
 	await _put_ball(Vector3(3.2, 0.76, 0.0))
 	for _i in 400:
 		await physics_frame

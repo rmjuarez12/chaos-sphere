@@ -3,13 +3,17 @@ class_name BoulderRun
 extends Node3D
 ## Big round boulders that come rolling down a ramp, always at the same rhythm
 ## and speed, and drop over the edge at the other end. Whoever is in front of one
-## is hit, which costs HP (Level.fire_damage), and flung up over it. From the side
+## is hit, which costs HP (Level.fire_damage), and tossed over the rail and out of the
+## stage, without a way back. Nothing to land on may lie on that side. From the side
 ## or behind they are just solid. Wait next to the ramp until one has passed.
 ## Origin: middle of the floor at the top, where they come out (see StoneMouth).
 ## They roll toward -Z: over flat floor, down the ramp, and over flat floor again.
 ## The floors themselves aren't part of it.
 
 signal struck(ball: Ball)
+
+## Seen along the way they roll.
+enum FlingSide { LEFT = -1, RIGHT = 1 }
 
 @export_group("Way")
 ## Flat floor before the ramp.
@@ -30,10 +34,12 @@ signal struck(ball: Ball)
 @export var boulder_material: Material = preload("res://materials/stages/boulder.tres")
 
 @export_group("Hit")
-## How hard whoever is in front is flung up, and along down the ramp. Up has to be
-## enough for the boulder to pass below.
-@export_range(0.0, 40.0, 0.5, "suffix:m/s") var fling_up_speed: float = 15.0
-@export_range(0.0, 40.0, 0.5, "suffix:m/s") var fling_speed: float = 1.5
+## Where to whoever is in front is tossed. Has to be a side with a drop.
+@export var fling_side: FlingSide = FlingSide.LEFT
+@export_range(0.0, 40.0, 0.5, "suffix:m/s") var fling_up_speed: float = 22.0
+@export_range(0.0, 40.0, 0.5, "suffix:m/s") var fling_speed: float = 22.0
+## Along with the boulder, too, clear of the opening it came from.
+@export_range(0.0, 40.0, 0.5, "suffix:m/s") var fling_along_speed: float = 4.0
 
 @export_group("Sound")
 ## Loops on each boulder. Swap for any AudioStream, or clear it for none.
@@ -47,18 +53,29 @@ const FALL_TIME: float = 1.6
 const GRAVITY: float = 24.0
 ## So long after a hit they pass through the ball, which is on its way over them.
 const PASS_TIME: float = 0.7
+## First up, over the rail, and then to the side for so long that nothing brings the
+## ball back.
+const LIFT_TIME: float = 0.05
+const TOSS_TIME: float = 2.6
+## At first nothing else is in its way either: not the rail, nor the opening above it.
+const CLEAR_TIME: float = 0.25
+const GROUP := &"boulder_runs"
 
 var _time: float = 0.0
 var _boulders: Array[AnimatableBody3D] = []
 var _pass_time_left: float = 0.0
 var _hit_player: AudioStreamPlayer3D
 var _ball: Ball
+## The one on its way out of the stage.
+var _tossed: Ball
+var _toss_time: float = 0.0
 
 
 func _ready() -> void:
 	set_physics_process(not Engine.is_editor_hint())
 	if Engine.is_editor_hint():
 		return
+	add_to_group(GROUP)
 	_time = start_time
 	var count: int = ceili((_way_length() / speed + FALL_TIME) / interval)
 	for i: int in count:
@@ -86,9 +103,9 @@ func _physics_process(delta: float) -> void:
 	_place_boulders()
 	_pass_time_left -= delta
 	if _pass_time_left <= 0.0 and _ball != null:
-		for boulder: AnimatableBody3D in _boulders:
-			boulder.remove_collision_exception_with(_ball)
+		_let_pass(_ball, false)
 		_ball = null
+	_toss(delta)
 	for boulder: AnimatableBody3D in _boulders:
 		var feeler: Area3D = boulder.get_child(2)
 		for body: Node3D in feeler.get_overlapping_bodies():
@@ -106,14 +123,51 @@ func _is_in_front(boulder: Node3D, ball: Node3D) -> bool:
 func _hit(ball: Ball) -> void:
 	_ball = ball
 	_pass_time_left = PASS_TIME
-	for boulder: AnimatableBody3D in _boulders:
-		boulder.add_collision_exception_with(ball)
-	ball.linear_velocity = -global_basis.z.normalized() * fling_speed * ball.knockback + Vector3.UP * fling_up_speed
+	_let_pass(ball, true)
+	ball.linear_velocity = Vector3.UP * fling_up_speed
+	ball.collision_mask &= ~StagePiece.STAGE_LAYER
+	_tossed = ball
+	_toss_time = 0.0
+	if not ball.teleported.is_connected(_end_toss):
+		ball.teleported.connect(_end_toss, CONNECT_ONE_SHOT)
+	var power: CharacterPower = CharacterHandling.find_power(ball)
+	if power != null:
+		power.is_lost = true
 	ball.take_hit()
 	_hit_player.global_position = ball.global_position
 	if hit_sound != null:
 		_hit_player.play()
 	struck.emit(ball)
+
+
+## Neither these boulders nor those next to them stop the ball in the air.
+func _let_pass(ball: Ball, passes: bool) -> void:
+	for run: Node in get_tree().get_nodes_in_group(GROUP):
+		for boulder: AnimatableBody3D in (run as BoulderRun)._boulders:
+			if passes:
+				boulder.add_collision_exception_with(ball)
+			else:
+				boulder.remove_collision_exception_with(ball)
+
+
+## Steering doesn't help: it keeps its speed to the side.
+func _toss(delta: float) -> void:
+	if _tossed == null:
+		return
+	_toss_time += delta
+	if _toss_time > CLEAR_TIME:
+		_tossed.collision_mask |= StagePiece.STAGE_LAYER
+	if _tossed.freeze or _toss_time > TOSS_TIME:
+		_end_toss()
+	elif _toss_time > LIFT_TIME:
+		var away: Vector3 = global_basis.x.normalized() * fling_side * fling_speed - global_basis.z.normalized() * fling_along_speed
+		_tossed.linear_velocity = Vector3(away.x, _tossed.linear_velocity.y, away.z)
+
+
+func _end_toss() -> void:
+	if _tossed != null:
+		_tossed.collision_mask |= StagePiece.STAGE_LAYER
+	_tossed = null
 
 
 func _way_length() -> float:

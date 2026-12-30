@@ -8,7 +8,8 @@ shader_type spatial;
 uniform vec4 stone_color : source_color = vec4(0.92, 0.94, 0.98, 1.0);
 uniform vec4 recess_color : source_color = vec4(0.45, 0.55, 0.78, 1.0);
 uniform vec4 cap_color : source_color = vec4(0.93, 0.78, 0.45, 1.0);
-// Half the size of the box, and 1 for the cap on top; GuardRail sets them.
+// Half the size of the box, and 1 for the cap on top; GuardRail sets them. In between
+// is a plain wall without arches (RailPosts).
 instance uniform vec3 half_size = vec3(1.0);
 instance uniform float cap : hint_range(0.0, 1.0) = 0.0;
 
@@ -24,7 +25,7 @@ void fragment() {
 	vec3 color = stone_color.rgb;
 	if (cap > 0.5) {
 		color = cap_color.rgb;
-	} else if (abs(local_normal.x) > 0.5) {
+	} else if (cap < 0.1 && abs(local_normal.x) > 0.5) {
 		float height = half_size.y * 2.0;
 		float up = local_position.y + half_size.y;
 		float pixel = length(fwidth(local_position.zy)) * 0.7;

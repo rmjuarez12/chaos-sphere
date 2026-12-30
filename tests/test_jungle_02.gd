@@ -1,8 +1,8 @@
 extends SceneTree
 ## Headless check for World 4's second stage: through hollow logs, up beside a
 ## waterfall and past snapping plants. A bot clears it three times without
-## falling or being bitten: with every coin, by way of the shard, and in Time
-## Attack. Also checks that the ball can roll all the way back down, that the
+## falling or being bitten: with every coin, by way of the shard through the river
+## village, and in Time Attack. Also checks that the ball can roll all the way back down, that the
 ## mushrooms throw it where they should, that the river doesn't keep it, and that
 ## Pip can't fly past a whole section.
 ## Run: godot --headless --path . --script res://tests/test_jungle_02.gd
@@ -18,7 +18,7 @@ enum Way { COINS, SHARD, TIME_ATTACK }
 const PARTS: PackedStringArray = ["StartPad", "TerraceB", "Island", "GatePad", "LedgeA", "LedgeB", "GatePadB", "Landing", "GoalPad"]
 ## Every mushroom, and the piece it throws the ball onto.
 const THROWS: Dictionary[String, String] = {
-	"MushroomA": "LedgeA", "MushroomB": "LedgeB",
+	"MushroomA": "LedgeA", "MushroomB": "LedgeB", "MushroomV": "Perch",
 }
 
 var _failures: int = 0
@@ -107,20 +107,70 @@ func _up_the_waterfall(way: Way) -> void:
 		await _bot.go(_find_coin(8))
 		await _bot.go(_at("Foot", -2.8, 3.0))
 	await _bot.go(_at("Foot", 0.0, 3.0))
+	if way == Way.SHARD:
+		await _fetch_shard()
 	await _bounce("MushroomA")
 	if way != Way.TIME_ATTACK:
 		await _bot.go(_find_coin(9))
-	if way == Way.SHARD:
-		await _bot.go(_at("LedgeA", 3.4, 7.0))
-		await _bot.go(_at("LedgeA", 3.6, 13.4))
-		await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
-		_check(_level.shard_held, "to the shard behind the waterfall")
-		await _bot.go(_at("LedgeA", 3.6, 13.4))
-		await _bot.go(_at("LedgeA", 3.4, 6.5))
 	await _bot.go(_at("LedgeA", 0.0, 6.0))
 	await _bounce("MushroomB")
 	if way != Way.TIME_ATTACK:
 		await _bot.go(_find_coin(11))
+
+
+## Over the bridge, through the village and up to the back of the waterfall. Then
+## all the way back.
+func _fetch_shard() -> void:
+	_check(_seen_from().is_empty(), "the shard can't be seen from the way %s" % [_seen_from()])
+	var usual_speed: float = _bot.speed
+	await _bot.go(_at("Foot", 3.4, 5.5))
+	_bot.speed = 3.5
+	await _bot.go(_at("VillageBridge", 0.0, 0.5))
+	await _bot.go(_at("VillageBridge", 0.0, 16.5))
+	_bot.speed = usual_speed
+	await _bot.go(_at("DeckA", 0.0, 4.4))
+	await _past_plant("PlantV", _at("SnapWalk", 0.0, 1.0), _at("SnapWalk", 0.0, 11.0))
+	await _bot.go(_at("DeckB", -1.5, 3.9))
+	await _bounce("MushroomV")
+	_check(_level.ball.global_position.y > _at("Perch", 0.0).y, "up to the back of the waterfall")
+	await _bot.go(_at("Behind", 0.0, 12.0))
+	await _bot.go((_level.get_node("StarShard") as Node3D).global_position)
+	_check(_level.shard_held, "to the shard behind it")
+	await _bot.go(_at("Behind", 0.0, 12.0))
+	await _bot.go(_at("Perch", 0.0, 3.0))
+	await _bot.dash(_at("Perch", 0.0, -1.2), 3.0)
+	await _land()
+	_check(_is_near(_at("DeckB", 0.0, 4.0), 5.5), "back down into the village")
+	await _bot.go(_at("DeckB", 0.0, 1.2))
+	await _past_plant("PlantV", _at("SnapWalk", 0.0, 11.0), _at("SnapWalk", 0.0, 1.0))
+	await _bot.go(_at("DeckA", 0.0, 4.4))
+	_bot.speed = 3.5
+	await _bot.go(_at("VillageBridge", 0.0, 16.5))
+	await _bot.go(_at("VillageBridge", 0.0, 0.5))
+	_bot.speed = usual_speed
+	await _bot.go(_at("Foot", 3.4, 5.5))
+	await _bot.go(_at("Foot", 0.0, 3.0))
+
+
+## Where the camera sees the shard from, over the places that the way leads past.
+func _seen_from() -> PackedStringArray:
+	var shard: Vector3 = (_level.get_node("StarShard") as Node3D).global_position
+	var falls: Waterfall = _level.get_node("Stage/Waterfall")
+	var seen: PackedStringArray = []
+	for piece: String in ["StartPad", "TerraceB", "Island", "Rest", "GatePad", "Foot", "LedgeA", "LedgeB", "PathA", "VillageBridge", "DeckA"]:
+		for along: float in [0.0, 4.0, 9.0, 14.0]:
+			for turn: int in 8:
+				var eye: Vector3 = _at(piece, 0.0, along) + Vector3(0.0, 3.5, 5.0).rotated(Vector3.UP, turn * TAU / 8.0)
+				var sight := PhysicsRayQueryParameters3D.create(eye, shard, StagePiece.STAGE_LAYER)
+				if not _level.get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+					continue
+				# Nobody sees through the water, but the ball rolls through it.
+				var from: Vector3 = falls.to_local(eye)
+				var to: Vector3 = falls.to_local(shard)
+				var at: Vector3 = from.lerp(to, inverse_lerp(from.z, to.z, falls.reach)) if from.z > falls.reach else Vector3.INF
+				if at == Vector3.INF or absf(at.x) > falls.width * 0.5 or at.y > 0.0:
+					seen.append("%s %.0f/%d" % [piece, along, turn])
+	return seen
 
 
 func _to_the_goal(is_time_attack: bool) -> void:
