@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 3's last stage: the fight with the golem, then the
+## Headless check for World 4's last stage: the fight with the golem, then the
 ## escape from the lava. A bot beats it twice without being hit: with the coins,
 ## and in Time Attack. Also
 ## checks that every blow can be dodged from where it hurts most, what a hit and

@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 3's fourth stage: up the inside of a chimney, on lifts
+## Headless check for World 4's fourth stage: up the inside of a chimney, on lifts
 ## of lava, past a wheel of fire. A bot clears it three times without falling into
 ## the lava or getting burned: with every coin, by way of the shard, and in Time
 ## Attack. Also checks the ways back for a coin left behind, and that Pip can't

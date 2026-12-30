@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 4's second stage: through hollow logs, up beside a
+## Headless check for World 3's second stage: through hollow logs, up beside a
 ## waterfall and past snapping plants. A bot clears it three times without
 ## falling or being bitten: with every coin, by way of the shard through the river
 ## village, and in Time Attack. Also checks that the ball can roll all the way back down, that the

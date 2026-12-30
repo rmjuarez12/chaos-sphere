@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 4's fourth stage: up through a ruined temple, past
+## Headless check for World 3's fourth stage: up through a ruined temple, past
 ## rolling boulders and over floors that give way. A bot clears it three times
 ## without falling or being hit: with every coin, by way of the shard, and in Time
 ## Attack. Also checks that a coin left behind can still be reached, that nothing

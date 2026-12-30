@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 3's second stage: through lava tubes, and up between
+## Headless check for World 4's second stage: through lava tubes, and up between
 ## them on geysers. A bot clears it three times without falling into the lava or
 ## getting burned: with every coin, by way of the shard, and in Time Attack.
 ## Also checks the ways back for a coin left behind, and that Pip can't fly out

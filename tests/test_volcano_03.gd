@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 3's third stage: up a river of lava, over sinking and
+## Headless check for World 4's third stage: up a river of lava, over sinking and
 ## drifting rocks and past lavafalls. A bot clears it three times without falling
 ## into the lava or getting burned: with every coin, by way of the shard, and in
 ## Time Attack. Also checks the ways back for a

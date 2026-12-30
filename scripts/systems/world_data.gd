@@ -4,7 +4,8 @@ extends Resource
 ## res://resources/worlds/ (see WorldCatalog); no code needed. Its last stage's
 ## next_level_path should be the ending screen.
 
-## Names the world in GameProgress. Must be unique; keep it once players have saves.
+## Names the world in GameProgress. Must be unique; keep it once players have saves,
+## even if the world gets another number (the jungle and the volcano swapped places).
 @export var id: String = ""
 ## Shown as "World 1", and the worlds' order.
 @export_range(1, 99, 1) var number: int = 1

@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 4's last stage: the opening with the
+## Headless check for World 3's last stage: the opening with the
 ## serpent, and the chase through the trees into the hollow one. A bot escapes it
 ## without falling or being caught, also in Time Attack. Also checks that dawdling
 ## gets the ball caught and that it starts all over then, that the serpent comes up
