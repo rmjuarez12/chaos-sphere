@@ -63,7 +63,7 @@ intro_dialogue = NodePath("IntroDialogue")
 time_attack_dialogue = NodePath("TimeAttackDialogue")
 s_rank_time = 85.0
 stage_id = "fortress_gate"
-next_level_path = "res://scenes/ui/ending_screen.tscn"
+next_level_path = "res://scenes/levels/fortress_02.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("sky")

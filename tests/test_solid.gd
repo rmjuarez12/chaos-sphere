@@ -15,6 +15,8 @@ const PASSABLE: PackedStringArray = [
 	# Too thin and too high up to matter.
 	"camp_flag.tscn:Cloth", "castle_banner.tscn:Cloth", "windsock.tscn:Sock", "cable_car.tscn:Cable",
 	"swinging_log.tscn:Log/Ropes",
+	# Turns with every shot, on a tower out of reach. What it fires has its own test.
+	"fortress_cannon.tscn:Barrel", "fortress_cannon.tscn:Shots",
 	# Trim on top of a railing, which is solid itself (see RailPosts).
 	"guard_rail.tscn:RailPostCaps",
 	# Lines to cross, and light.
