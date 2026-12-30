@@ -237,6 +237,8 @@ func _ready() -> void:
 	for node: Node in find_children("*", "AnimatableBody3D", true, false):
 		if node is LavaLift and not node.is_queued_for_deletion():
 			(node as LavaLift).burned.connect(_on_burned)
+		elif node is ChessPiece:
+			(node as ChessPiece).struck.connect(_on_burned)
 	for node: Node in find_children("*", "BoulderRun", true, false):
 		(node as BoulderRun).struck.connect(_on_burned)
 	for node: Node in find_children("*", "LavaGolem", true, false):

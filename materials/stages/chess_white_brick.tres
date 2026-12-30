@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://materials/castle_brick.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/ice_color = Color(0.78, 0.76, 0.88, 1)
+shader_parameter/light_color = Color(0.86, 0.84, 0.94, 1)
+shader_parameter/deep_color = Color(0.7, 0.68, 0.82, 1)
+shader_parameter/joint_color = Color(0.42, 0.38, 0.56, 1)
+shader_parameter/shine_color = Color(0.92, 0.9, 1.0, 1)
+shader_parameter/snow_color = Color(0.95, 0.93, 1.0, 1)
+shader_parameter/row_height = 1.35

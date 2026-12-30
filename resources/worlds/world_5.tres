@@ -17,10 +17,17 @@ display_name = "Stage 2"
 scene_path = "res://scenes/levels/fortress_02.tscn"
 has_shard = true
 
+[sub_resource type="Resource" id="stage_3"]
+script = ExtResource("2_stage")
+id = "fortress_chess"
+display_name = "Stage 3"
+scene_path = "res://scenes/levels/fortress_03.tscn"
+has_shard = true
+
 [resource]
 script = ExtResource("1_world")
 id = "world_5"
 number = 5
 display_name = "The Warden's Fortress"
-stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2")])
+stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2"), SubResource("stage_3")])
 run_time_factor = 0.8

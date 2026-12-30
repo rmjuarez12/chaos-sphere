@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/chess_piece.gd" id="1_script"]
+
+[node name="ChessPiece" type="AnimatableBody3D"]
+script = ExtResource("1_script")
