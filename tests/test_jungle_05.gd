@@ -518,6 +518,8 @@ func _test_escape(is_time_attack: bool) -> void:
 	_check(_bot.falls == 0 and _collapse.has_escaped() and _level.damage_taken == damage, "bot gets out in %.1f s" % (_level.level_timer.elapsed_time - start))
 	_check(_least_lead < 12.0 and _least_lead > 2.0, "the tree keeps the pressure on (%.1f m behind at the least, at %s)" % [_least_lead, _least_at])
 	_check(_village.is_gone(), "all of the village has come down")
+	await _bot.settle((_level.get_node("Stage/Haven") as Node3D).global_position)
+	_bot.release()  # or it rolls off while the tree comes down
 	# In Time Attack there is no scene: as soon as it has all come down.
 	await _wait_until(func() -> bool: return not _collapse.is_moving, 1200)
 	_check_nothing_floats("after")
