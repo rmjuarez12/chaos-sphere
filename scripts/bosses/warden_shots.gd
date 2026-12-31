@@ -20,6 +20,8 @@ const BRASS: Material = preload("res://materials/stages/clock_brass.tres")
 
 ## They're gone where the hall ends.
 var hall_radius: float = 15.0
+## Further out than this a hit pushes the ball along the edge at most, not toward it.
+var safe_radius: float = INF
 @export_range(0.0, 40.0, 0.5, "suffix:m/s") var push_speed: float = 3.5
 
 
@@ -107,6 +109,9 @@ func advance(delta: float, ball: Ball, can_hit: bool) -> void:
 
 
 func _push(ball: Ball, way: Vector3) -> void:
+	var out: Vector3 = to_local(ball.global_position) * Vector3(1.0, 0.0, 1.0)
+	if out.length() > safe_radius and way.dot(out) > 0.0:
+		way = (way.slide(out.normalized()) - out.normalized() * 0.3).normalized()
 	var away: Vector3 = global_basis * way
 	var missing_speed: float = push_speed * ball.knockback - ball.linear_velocity.dot(away)
 	if missing_speed > 0.0:

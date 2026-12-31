@@ -45,7 +45,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_rebirth_began() -> void:
 	var level: Level = Level.find_around(self)
-	if _has_played or (level != null and level.is_time_attack()):
+	if _has_played or warden.phase != _get_phase() or (level != null and level.is_time_attack()):
 		return
 	_has_played = true
 	_place = warden.to_local(warden.get_body_position()) * Vector3(1.0, 0.0, 1.0)
@@ -64,7 +64,7 @@ func _play() -> void:
 	is_playing = true
 	# In step with the Warden.
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_tween.tween_method(_show, 0.0, Warden.REBIRTH_TIME, Warden.REBIRTH_TIME)
+	_tween.tween_method(_show, 0.0, _get_length(), _get_length())
 	_tween.finished.connect(_shot_ended.emit)
 	await _shot_ended
 	is_playing = false
@@ -72,6 +72,7 @@ func _play() -> void:
 	# It holds still during the words, or it could walk into the ball, which can't move.
 	warden.process_mode = warden_mode
 	if dialogue != null:
+		_prepare_words()
 		dialogue.process_mode = Node.PROCESS_MODE_ALWAYS
 		dialogue.open()
 		await dialogue.closed
@@ -79,6 +80,20 @@ func _play() -> void:
 		hud.show()
 	camera_rig.snap_to_target(heading)
 	get_tree().paused = false
+
+
+## Just before the dialogue opens.
+func _prepare_words() -> void:
+	pass
+
+
+## The phase it leads to.
+func _get_phase() -> int:
+	return 2
+
+
+func _get_length() -> float:
+	return Warden.REBIRTH_TIME
 
 
 ## Close to it on its knee; from further away as the streams come; up at it in the air; and

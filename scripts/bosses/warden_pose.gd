@@ -173,6 +173,40 @@ static func ascending() -> WardenPose:
 		left_hand = Vector3(-5.4, 7.2, 0.4), stride = Vector2(-0.2, -0.9), step = Vector2(0.5, 0.0)})
 
 
+## In its Sphere, without a sword: its fists pump and its feet hardly touch the floor.
+## `stride_angle`: in radians, `effort`: 0 = it stands ready, 1 = as fast as it can.
+static func running(stride_angle: float, effort: float) -> WardenPose:
+	var swing: float = sin(stride_angle) * effort
+	var lift: float = cos(stride_angle) * effort
+	return create({height = 3.9 + 0.2 * absf(lift), lean = 10.0 + 12.0 * effort, twist = -10.0 * swing,
+		hilt = Vector3(2.9, 4.6 + 0.5 * swing, 1.5 + 1.7 * swing), left_hand = Vector3(-2.9, 4.6 - 0.5 * swing, 1.5 - 1.7 * swing),
+		stride = Vector2(1.7 * swing + 0.2, -1.7 * swing - 0.2), step = Vector2(maxf(lift, 0.0), maxf(-lift, 0.0)) * 1.3})
+
+
+## Both hands up to the sky, asking for more.
+static func reaching() -> WardenPose:
+	return create({height = 4.45, lean = -20.0, hilt = Vector3(3.3, 9.3, 0.4), blade = Vector3(0.3, 1.0, 0.0), flat = Vector3.BACK, left_hand = Vector3(-3.3, 9.3, 0.4),
+		stride = Vector2(0.8, -0.8)})
+
+
+## Pulled up against its will. `way`: 1 = it throws itself to one side, -1 = to the other.
+static func struggling(way: float) -> WardenPose:
+	return create({height = 4.4, lean = 14.0 * way, sway = 16.0 * way, twist = 24.0 * way, hilt = Vector3(3.4, 6.4 + 1.8 * way, 1.6), blade = Vector3(0.75, 0.65, 0.1), flat = Vector3.BACK,
+		left_hand = Vector3(-3.4, 6.4 - 1.8 * way, 1.6), stride = Vector2(0.9 * way, -0.9 * way), step = Vector2(0.9 + 0.6 * way, 0.9 - 0.6 * way)})
+
+
+## Beating with its fists against the glass in front of it.
+static func pounding(angle: float) -> WardenPose:
+	return create({height = 4.2, lean = 12.0, hilt = Vector3(1.7, 6.6 + 0.6 * sin(angle), 3.0 + 1.2 * sin(angle)), left_hand = Vector3(-1.7, 6.6 - 0.6 * sin(angle), 3.0 - 1.2 * sin(angle)),
+		stride = Vector2(0.7, -0.9)})
+
+
+## About to go over the edge, with its arms going round.
+static func balancing(angle: float) -> WardenPose:
+	return create({height = 4.0, lean = 12.0 * sin(angle * 0.5), sway = 9.0 * sin(angle * 0.4), hilt = Vector3(3.6, 6.2 + 1.5 * sin(angle), 1.4 * cos(angle)),
+		left_hand = Vector3(-3.6, 6.2 - 1.5 * sin(angle), -1.4 * cos(angle)), stride = Vector2(0.9, -0.9), step = Vector2(0.0, 0.7 + 0.5 * sin(angle))})
+
+
 ## Worn out on one knee, leaning on its sword, its chest open.
 static func spent() -> WardenPose:
 	return create({height = 2.95, forward = -0.2, lean = 14.0, hilt = Vector3(3.2, 5.0, 1.4), blade = Vector3(0.6, -0.65, 0.47), flat = Vector3(-0.47, 0.0, 0.6),

@@ -53,6 +53,8 @@ func _ready() -> void:
 	_glow.mesh = ball
 	var core := ball.duplicate() as SphereMesh
 	core.material = _create_light_material(true)
+	# Always on top of the glow around it.
+	core.material.render_priority = 1
 	_core.mesh = core
 	_core.scale = Vector3.ONE * 0.62
 	_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

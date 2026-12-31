@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/bosses/warden_body.gd" id="body"]
 [ext_resource type="Script" path="res://scripts/ui/stat_pips.gd" id="pips"]
 [ext_resource type="Script" path="res://scripts/bosses/warden_worlds.gd" id="worlds"]
+[ext_resource type="Script" path="res://scripts/bosses/warden_sphere.gd" id="sphere"]
 [ext_resource type="Material" path="res://materials/stages/warden_steel.tres" id="steel"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="font"]
 
@@ -118,6 +119,9 @@ draw_pass_1 = SubResource("Mesh_chip")
 
 [node name="Worlds" type="Node3D" parent="."]
 script = ExtResource("worlds")
+
+[node name="Sphere" type="Node3D" parent="."]
+script = ExtResource("sphere")
 
 [node name="BossBar" type="CanvasLayer" parent="."]
 

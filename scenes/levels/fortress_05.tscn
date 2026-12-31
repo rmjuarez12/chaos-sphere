@@ -58,6 +58,8 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/tower_shell.tscn" id="shell"]
 [ext_resource type="Script" path="res://scripts/bosses/warden_intro.gd" id="wardenintro"]
 [ext_resource type="Script" path="res://scripts/bosses/warden_rebirth.gd" id="wardenrebirth"]
+[ext_resource type="Script" path="res://scripts/bosses/warden_sealing.gd" id="wardensealing"]
+[ext_resource type="Script" path="res://scripts/bosses/warden_rim.gd" id="wardenrim"]
 
 [node name="TheThrone" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue", "time_attack_dialogue")]
 script = ExtResource("1_level")
@@ -74,7 +76,7 @@ level_timer = NodePath("LevelTimer")
 intro_dialogue = NodePath("IntroDialogue")
 time_attack_dialogue = NodePath("TimeAttackDialogue")
 retries_from_checkpoint = true
-s_rank_time = 180.0
+s_rank_time = 240.0
 stage_id = "fortress_throne"
 next_level_path = "res://scenes/ui/ending_screen.tscn"
 
@@ -107,7 +109,7 @@ start_height = 13.0
 [node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
-time_limit = 330.0
+time_limit = 420.0
 
 [node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
 level = NodePath("..")
@@ -167,6 +169,19 @@ script = ExtResource("wardenrebirth")
 warden = NodePath("../Stage/Warden")
 camera_rig = NodePath("../CameraRig")
 dialogue = NodePath("../WorldsDialogue")
+hud = NodePath("../Hud")
+
+[node name="SphereDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "The Chaos Ball's Curse!"
+pages = PackedStringArray("[color=#e0b0ff]\"W-what is this?! Let me OUT! I MADE this Sphere... its curse can't take ME!\"[/color]", "It tried to grab the power of the [color=#c98aff]Chaos Ball[/color] itself... but it wasn't worthy! Now it's trapped in there, just like us.", "The [color=#ff5a3d]railings[/color] are gone, so don't roll off! Slip through whatever it throws, get out of its way when it glows red... and when it [color=#ffd94d]wobbles at the edge[/color], ram it right off!")
+close_text = "Let's roll!"
+
+[node name="WardenSealing" type="Node" parent="." node_paths=PackedStringArray("warden", "camera_rig", "dialogue", "hud")]
+script = ExtResource("wardensealing")
+warden = NodePath("../Stage/Warden")
+camera_rig = NodePath("../CameraRig")
+dialogue = NodePath("../SphereDialogue")
+power_page = "And look, the [color=#c98aff]Warden's curse[/color] on us is broken! Our [color=#ffd94d]ability[/color] is back!"
 hud = NodePath("../Hud")
 
 [node name="Coins" type="Node3D" parent="."]
@@ -1138,3 +1153,8 @@ transform = Transform3D(0.9912, -0.0995, 0.0872, 0.0998, 0.995, 0, -0.0867, 0.00
 length = 330.0
 width = 16.0
 crack_seed = 6
+
+[node name="HallRim" type="Node" parent="Stage" node_paths=PackedStringArray("warden", "rails")]
+script = ExtResource("wardenrim")
+warden = NodePath("../Warden")
+rails = [NodePath("../Rim2"), NodePath("../Rim3"), NodePath("../Rim4"), NodePath("../Rim5"), NodePath("../Rim6"), NodePath("../Rim7"), NodePath("../Rim8"), NodePath("../Rim9"), NodePath("../Rim10"), NodePath("../Rim11"), NodePath("../Rim12"), NodePath("../Rim13"), NodePath("../Rim14"), NodePath("../Rim15"), NodePath("../Rim16"), NodePath("../Rim17"), NodePath("../Rim18"), NodePath("../Rim19"), NodePath("../Rim20"), NodePath("../Rim21"), NodePath("../Rim22"), NodePath("../Rim23"), NodePath("../Rim24"), NodePath("../Rim25"), NodePath("../Rim26"), NodePath("../Rim27"), NodePath("../Rim28"), NodePath("../Rim29")]

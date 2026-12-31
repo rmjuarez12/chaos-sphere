@@ -71,6 +71,11 @@ var _heart: MeshInstance3D
 var _eyes: Array[Node3D] = []
 ## 0 = its first form, 1 = its second.
 var reborn: float = 0.0
+## Its halo is what its Sphere is made of in the end.
+var has_halo: bool = true:
+	set(value):
+		has_halo = value
+		_halo.visible = has_halo and reborn > 0.0
 ## What falls off it in its second form, one after the other: its left shoulder, its right
 ## one, and its collar.
 var _pieces: Array[Node3D] = [Node3D.new(), Node3D.new(), Node3D.new()]
@@ -109,11 +114,11 @@ func _ready() -> void:
 ## Its second form: dark armor, a crown of long horns, and a halo behind its shoulders
 ## that turns. In between, the halo and the horns grow.
 func set_reborn(share: float) -> void:
-	if share == reborn and _halo.visible == (share > 0.0):
+	if share == reborn and _horns.visible == (share > 0.0):
 		return
 	var was_reborn: bool = reborn > 0.0
 	reborn = 1.0 if share > 0.999 else share
-	_halo.visible = share > 0.0
+	_halo.visible = share > 0.0 and has_halo
 	_horns.visible = share > 0.0
 	# A bit too far, and back.
 	var size: float = maxf(1.0 + 2.7 * pow(share - 1.0, 3.0) + 1.7 * pow(share - 1.0, 2.0), 0.01)
@@ -147,6 +152,18 @@ func create_piece(number: int) -> Node3D:
 	_add_box(piece, size, Transform3D.IDENTITY, STEEL)
 	_add_box(piece, Vector3(size.x + 0.06, 0.2, 0.24), Transform3D(Basis.IDENTITY, Vector3.DOWN * size.y * 0.5), GOLD)
 	return piece
+
+
+## Of its broken sword.
+func create_shard(number: int) -> Node3D:
+	var shard := Node3D.new()
+	_add_box(shard, Vector3(0.24, 1.0, 0.9 + 0.3 * (number % 3)), Transform3D(Basis(Vector3.UP, 0.4), Vector3.ZERO), REBORN)
+	return shard
+
+
+## Faster than usual.
+func spin_halo(angle: float) -> void:
+	_wheel.rotate_z(angle)
 
 
 func set_awake(on: bool) -> void:

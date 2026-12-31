@@ -9,7 +9,7 @@ extends Node3D
 
 ## A boss has put its curse on it: it can't be used until that's lifted.
 signal cursed
-## For good, because the boss is beaten.
+## For good, because the boss is beaten, or cursed itself.
 signal curse_broken
 ## Pressed in vain, because of the curse.
 signal refused
