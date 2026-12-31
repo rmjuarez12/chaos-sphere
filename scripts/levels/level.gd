@@ -354,13 +354,22 @@ func _on_tilt_changed(tilt_basis: Basis) -> void:
 
 
 func _on_ball_fell(_fallen_ball: Ball) -> void:
+	_fall_out(fall_damage)
+
+
+## The ball falls out where that costs everything (a boss fight): game over.
+func fall_out_for_good() -> void:
+	_fall_out(health)
+
+
+func _fall_out(damage: int) -> void:
 	if state != State.PLAYING:
 		return
 	state = State.FALLEN
 	_stop_timer_for_respawn()
 	print("Level: ball fell out")
 	ball_fell_out.emit()
-	_lose_attempt(fall_damage, fall_respawn_delay)
+	_lose_attempt(damage, fall_respawn_delay)
 
 
 func get_stage_id() -> String:

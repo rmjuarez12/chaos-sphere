@@ -75,7 +75,6 @@ game_over_menu = NodePath("GameOverMenu")
 level_timer = NodePath("LevelTimer")
 intro_dialogue = NodePath("IntroDialogue")
 time_attack_dialogue = NodePath("TimeAttackDialogue")
-retries_from_checkpoint = true
 s_rank_time = 240.0
 stage_id = "fortress_throne"
 next_level_path = "res://scenes/ui/ending_screen.tscn"
@@ -173,7 +172,7 @@ hud = NodePath("../Hud")
 
 [node name="SphereDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "The Chaos Ball's Curse!"
-pages = PackedStringArray("[color=#e0b0ff]\"W-what is this?! Let me OUT! I MADE this Sphere... its curse can't take ME!\"[/color]", "It tried to grab the power of the [color=#c98aff]Chaos Ball[/color] itself... but it wasn't worthy! Now it's trapped in there, just like us.", "The [color=#ff5a3d]railings[/color] are gone, so don't roll off! Slip through whatever it throws, get out of its way when it glows red... and when it [color=#ffd94d]wobbles at the edge[/color], ram it right off!")
+pages = PackedStringArray("[color=#e0b0ff]\"W-what is this?! Let me OUT! I MADE this Sphere... its curse can't take ME!\"[/color]", "It tried to grab the power of the [color=#c98aff]Chaos Ball[/color] itself... but it wasn't worthy! Now it's trapped in there, just like us.", "The [color=#ff5a3d]railings[/color] are gone: [color=#ff5a3d]one fall and we start all over[/color]! Slip through whatever it throws, get out of its way when it glows red... and when it [color=#ffd94d]wobbles at the edge[/color], ram it right off!")
 close_text = "Let's roll!"
 
 [node name="WardenSealing" type="Node" parent="." node_paths=PackedStringArray("warden", "camera_rig", "dialogue", "hud")]

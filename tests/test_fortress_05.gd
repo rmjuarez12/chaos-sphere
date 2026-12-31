@@ -333,27 +333,17 @@ func _test_sphere() -> void:
 	_check(not sphere._sound.playing, "and not any longer")
 	_check(_boss.hits == 1 and sphere._attack_index == 2, "without a hit it repeats its last charge")
 
-	# After a fall.
+	# When the time has run out.
 	_level.tilt_controller.input_enabled = true
-	await _put_ball_quietly(_hall(20.0, 0.0))
-	_check(await _wait_until(func() -> bool: return _bot.falls == 1, 600), "the ball can fall")
+	_level._on_time_expired()
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
 	await _wait(80)
-	_check(_boss.phase == 3 and _boss.hits == 1 and sphere.move == WardenSphere.Move.RESTING and not _is_blocked(_hall(0.2, 18.0), _hall(0.2, 13.0)), "after a fall it waits, with its hits, and the gate is open")
+	_check(_boss.phase == 3 and _boss.hits == 1 and sphere.move == WardenSphere.Move.RESTING and not _is_blocked(_hall(0.2, 18.0), _hall(0.2, 13.0)), "after a time over it waits, with its hits, and the gate is open")
 	await _put_ball_quietly(_hall(0.0, 11.0))
 	_check(await _wait_until(func() -> bool: return sphere.move == WardenSphere.Move.STORMING, 400), "and it goes on")
 
-	# The last HP.
-	_level.game_over_menu = null
-	_level.game_over_delay = 0.3
-	_level.health = 5
-	_level.tilt_controller.input_enabled = false
-	_check(await _wait_until(func() -> bool: return _level.state == Level.State.GAME_OVER, 1500), "the last HP are gone")
-	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
-	await _wait(5)
-	_check(_boss.phase == 3 and _boss.hits == 0 and sphere.round_index == 0, "the next try starts with the duel")
-
 	# The end of it.
+	_level.tilt_controller.input_enabled = false
 	await _put_ball_quietly(_hall(0.0, 9.0))
 	_boss.hits = 2
 	await _wobble_at(Vector3.RIGHT, 2)
@@ -710,13 +700,12 @@ func _test_worlds() -> void:
 	_check(not _boss._blade.disabled, "the sword it leans on is solid")
 	_check(await _until(Warden.State.CASTING, 900) and _boss.hits == 1 and worlds.attack == WardenWorlds.Attack.FIRE_AND_ICE and worlds.get_piece().phase == WardenArmorPiece.Phase.AWAY, "without a hit, it calls the same world again")
 
-	# After a fall.
+	# When the time has run out.
 	await _wait(30)
-	await _put_ball_quietly(_hall(20.0, 0.0))
-	await _wait_until(func() -> bool: return _bot.falls == 1, 600)
+	_level._on_time_expired()
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
 	await _wait(80)
-	_check(_boss.phase == 2 and _boss.hits == 1 and _boss.state == Warden.State.WAITING and not worlds.is_running and not worlds._wheel.visible and worlds._shots.get_count() == 0, "after a fall it waits, with its hits, and its worlds are gone")
+	_check(_boss.phase == 2 and _boss.hits == 1 and _boss.state == Warden.State.WAITING and not worlds.is_running and not worlds._wheel.visible and worlds._shots.get_count() == 0, "after a time over it waits, with its hits, and its worlds are gone")
 	_check(not _is_blocked(_hall(0.2, 18.0), _hall(0.2, 13.0)), "the gate is open")
 	await _put_ball_quietly(_hall(0.0, 11.0))
 	_check(await _until(Warden.State.CASTING, 400) and not words.is_open, "and goes on, without the words")
@@ -728,7 +717,7 @@ func _test_worlds() -> void:
 	_check(await _wait_until(func() -> bool: return _level.state == Level.State.GAME_OVER, 1200), "the last HP are gone")
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
 	await _wait(5)
-	_check(_boss.phase == 2 and _boss.hits == 0 and not _boss._greaves.has(true), "the next try starts with the second phase")
+	_check(_boss.phase == 1 and _boss.hits == 0 and _boss.state == Warden.State.DORMANT and not worlds.is_running, "the next try starts with the first phase")
 	_level.restart_stage(100)
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
 	await _wait(5)
@@ -807,10 +796,9 @@ func _test_rules() -> void:
 	_check(await _wait_until(func() -> bool: return _boss.get_attack() == Warden.Attack.CHOP, 900) and _boss.hits == 2, "without a hit, its round starts over")
 	_level.health = 100
 
-	# After a fall it goes on.
+	# When the time has run out it goes on afterwards.
 	_level.tilt_controller.input_enabled = true
-	await _put_ball_quietly(_hall(20.0, 0.0))
-	_check(await _wait_until(func() -> bool: return _bot.falls == 1, 600), "a ball that got out can fall")
+	_level._on_time_expired()
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
 	_check(_flat(_level.ball.global_position - _at("CheckpointA", 0.0)) < 1.0 and _boss.hits == 2, "and is back in front of the hall, its hits still count")
 	await _wait(80)
@@ -983,23 +971,59 @@ func _test_walls() -> void:
 
 func _test_lost_fight() -> void:
 	print("  -- losing the fight")
+	for phase: int in [1, 2, 3]:
+		await _open(false)
+		_level.game_over_menu = null
+		_level.game_over_delay = 0.3
+		(_level.get_node("Stage/CheckpointA") as Checkpoint).is_locked = false
+		await _put_ball(_at("CheckpointA", 0.0) + Vector3.UP * 0.8)
+		await _wait(4)
+		if phase == 3:
+			await _start_duel(Vector2(0.0, 11.0))
+		else:
+			await _put_ball(_hall(0.0, 11.0))
+			await _until(Warden.State.STALKING)
+			if phase == 2:
+				_boss._start_phase(2)
+				_boss._body.position = Vector3.ZERO
+				_boss._enter(Warden.State.WAITING)
+		_boss.hits = 1
+		_boss._greaves[0] = false
+		_level.health = 10 if phase < 3 else 90
+		_level.tilt_controller.input_enabled = false
+		if phase == 3:
+			# Over the edge.
+			await _put_ball_quietly(_hall(13.0, 0.0))
+			_level.ball.linear_velocity = Vector3.RIGHT * 14.0
+			_check(await _wait_until(func() -> bool: return _level.state == Level.State.FALLEN, 120) and _level.health == 0, "a fall costs all HP")
+		_check(await _wait_until(func() -> bool: return _level.state == Level.State.GAME_OVER, 1800), "phase %d: the last HP are gone" % phase)
+		await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
+		await _wait(5)
+		_check(_flat(_level.ball.global_position - _level.spawn_point.global_position) < 1.0 and not _level.has_reached_checkpoint() and _level.health == _level.max_health
+				and _level.get_coins_left() == _level.get_coins_total() and _level.level_timer.elapsed_time < 1.0, "a retry starts the stage over, with full health")
+		_check(_boss.state == Warden.State.DORMANT and _boss.phase == 1 and _boss.hits == 0 and not _boss._greaves.has(false) and not _boss._is_in_sphere
+				and not _boss.get_sphere().visible and _boss._body.scale.x == 1.0 and _boss._body.sword.visible, "the next try is a new fight")
+		_check(_is_blocked(_hall(12.0, 0.0), _hall(17.0, 0.0)), "with a railing")
+		await _put_ball(_hall(0.0, 11.0))
+		_check(await _until(Warden.State.STALKING) and _boss.phase == 1 and _boss.is_ball_shut_in() and not paused, "and it goes on right away")
+		var power: CharacterPower = CharacterHandling.find_power(_level.ball)
+		_check(power == null or power.is_cursed, "with its curse")
+		await _close()
+
+	# Only in its hall, and only until it's beaten.
 	await _open(false)
-	_level.game_over_menu = null
-	_level.game_over_delay = 0.3
 	(_level.get_node("Stage/CheckpointA") as Checkpoint).is_locked = false
 	await _put_ball(_at("CheckpointA", 0.0) + Vector3.UP * 0.8)
 	await _wait(4)
-	await _put_ball(_hall(0.0, 11.0))
-	await _until(Warden.State.STALKING)
-	_boss.hits = 1
-	_boss._greaves[0] = false
-	_level.health = 10
-	_level.tilt_controller.input_enabled = false
-	_check(await _wait_until(func() -> bool: return _level.state == Level.State.GAME_OVER, 1200), "the last HP are gone")
+	_level.health = 90
+	await _put_ball(_at("CheckpointA", 0.0) + Vector3(12.0, 1.0, 0.0))
+	_check(await _wait_until(func() -> bool: return _level.state == Level.State.FALLEN, 600) and _level.health == 90 - _level.fall_damage, "a fall before the hall costs as much as ever")
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
-	await _wait(5)
-	_check(_flat(_level.ball.global_position - _at("CheckpointA", 0.0)) < 1.0 and _level.health == _level.max_health, "a retry starts in front of the hall, with full health")
-	_check(_boss.hits == 0 and not _boss._greaves.has(false), "the next try is a new fight")
+	await _start_duel(Vector2(0.0, 5.0))
+	await _beat()
+	_level.health = 90
+	await _put_ball_quietly(_hall(17.0, 0.0))
+	_check(await _wait_until(func() -> bool: return _level.state == Level.State.FALLEN, 600) and _level.health == 90 - _level.fall_damage, "and so does one once it's beaten")
 	await _close()
 
 
@@ -1068,7 +1092,7 @@ func _test_curse() -> void:
 	await _wait(5)
 	await _put_ball_quietly(_hall(0.0, 11.0))
 	await _wait(8)
-	_check(_boss.is_ball_shut_in() and power.can_use(), "also after a fall")
+	_check(_boss.is_ball_shut_in() and power.can_use(), "also after a time over")
 	if power is ChargePower:
 		await _test_dash(power)
 		await _put_ball_quietly(_hall(0.0, 5.0))

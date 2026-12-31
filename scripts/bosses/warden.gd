@@ -16,8 +16,9 @@ extends Node3D
 ## Ball has locked it up in a Sphere (see WardenSphere): ram it off the edge as it wobbles there.
 ## Nothing shows on the floor where it will strike. Its body tells: it winds up in one
 ## movement, turning with the ball less and less. Halfway through, the edge glows red:
-## from then on it's committed, and the ball has to get out of the way. After a fall it keeps its hits
-## and starts its round over; once the last HP are lost its phase starts over.
+## from then on it's committed, and the ball has to get out of the way. Falling out of its
+## hall costs all HP, and once those are lost the whole stage starts over. When only the time
+## has run out it keeps its hits, and starts its round over.
 ## Its curse disables the character's power for as long as the ball is shut in with it, up to
 ## its third phase: then it's broken.
 ## Origin: the middle of the hall, on its floor. The entrance is toward local +Z, the
@@ -76,6 +77,8 @@ const STEP_AT := Vector2(1.7, 0.35)
 ## How long that takes: walking, on the spot, in the middle of a blow.
 const STEP_TIMES := Vector3(0.5, 0.3, 0.18)
 const STEP_HEIGHTS := Vector2(0.95, 0.5)
+## A ball this far below the floor of its hall has fallen out.
+const LOST_HEIGHT: float = -1.5
 ## Its feet leave the floor in these, or don't bear its weight.
 const LOOSE_FEET: Array[State] = [State.DORMANT, State.LEAPING, State.HURT, State.FALLING, State.DEFEATED, State.REBORN, State.DUEL]
 ## The moments of its whole rebirth: its eyes light up again, power streams in, it rises,
@@ -249,8 +252,8 @@ var _run_angle: float = 0.0
 var _seal_place := Vector3.ZERO
 var _curse_fx := WardenCurseFx.new()
 var _is_ball_shut_in: bool = false
-## The last HP were lost: the next try is a new fight.
-var _is_fight_lost: bool = false
+## The ball has been shut in with it since it was last put somewhere.
+var _is_fight_on: bool = false
 var _is_focused: bool = false
 var _ball_velocity := Vector3.ZERO
 var _level: Level
@@ -299,8 +302,6 @@ func _ready() -> void:
 		_play(_impact, clank_sound)
 		tickled.emit())
 	ball.teleported.connect(_on_ball_teleported)
-	if _level != null:
-		_level.game_over.connect(func() -> void: _is_fight_lost = true)
 	_go_dormant()
 
 
@@ -1489,8 +1490,7 @@ func _go_dormant() -> void:
 func _on_ball_teleported() -> void:
 	_shut_in(false)
 	_worlds.stop()
-	var is_fight_lost: bool = _is_fight_lost
-	_is_fight_lost = false
+	_is_fight_on = false
 	if state == State.DORMANT:
 		return
 	if _level != null and not _level.is_time_attack() and not _level.has_reached_checkpoint():
@@ -1508,11 +1508,6 @@ func _on_ball_teleported() -> void:
 			_start_phase(phase)
 			_fx.clear()
 			_curse_fx.hide()
-		if is_fight_lost:
-			hits = 0
-			_greaves = [phase == 1, phase == 1]
-			_show_pips()
-			_show_armor()
 		_attack_index = 0
 		_let_go_of_floor()
 		_forget_turns()
@@ -1551,12 +1546,17 @@ func _watch_ball() -> void:
 				resumed.emit()
 	elif _get_ball_distance() > arena_radius + 2.0:
 		_shut_in(false)
+	# There's no way out of its hall but down.
+	if _is_fight_on and height < LOST_HEIGHT and not is_beaten() and _level != null:
+		_is_fight_on = false
+		_level.fall_out_for_good()
 
 
 func _shut_in(is_in: bool) -> void:
 	if is_in == _is_ball_shut_in:
 		return
 	_is_ball_shut_in = is_in
+	_is_fight_on = _is_fight_on or is_in
 	var power: CharacterPower = CharacterHandling.find_power(ball)
 	if power != null and is_in and phase < 3:
 		power.curse()
