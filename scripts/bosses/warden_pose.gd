@@ -155,6 +155,30 @@ static func reeling(leg: int) -> WardenPose:
 		step = Vector2(1.5 if leg == 0 else 0.0, 1.5 if leg == 1 else 0.0)})
 
 
+## Calling another world, its sword up to the sky and its other hand reaching out.
+static func casting() -> WardenPose:
+	return create({height = 4.4, lean = -6.0, hilt = Vector3(3.7, 8.3, 1.3), blade = Vector3(0.22, 1.0, 0.1), flat = Vector3.BACK, left_hand = Vector3(-2.9, 6.4, 3.4),
+		stride = Vector2(0.9, -0.7)})
+
+
+## Tossing something small out of its other hand meanwhile.
+static func tossing() -> WardenPose:
+	return create({height = 4.15, lean = 7.0, twist = 12.0, hilt = Vector3(3.7, 8.0, 1.3), blade = Vector3(0.22, 1.0, 0.1), flat = Vector3.BACK, left_hand = Vector3(-3.6, 3.9, 3.6),
+		stride = Vector2(0.9, -0.7)})
+
+
+## Drawn up into the air by its chest, its arms wide and its legs hanging.
+static func ascending() -> WardenPose:
+	return create({height = 4.45, lean = -16.0, hilt = Vector3(5.4, 7.0, 0.6), blade = Vector3(0.75, 0.65, 0.1), flat = Vector3.BACK,
+		left_hand = Vector3(-5.4, 7.2, 0.4), stride = Vector2(-0.2, -0.9), step = Vector2(0.5, 0.0)})
+
+
+## Worn out on one knee, leaning on its sword, its chest open.
+static func spent() -> WardenPose:
+	return create({height = 2.95, forward = -0.2, lean = 14.0, hilt = Vector3(3.2, 5.0, 1.4), blade = Vector3(0.6, -0.65, 0.47), flat = Vector3(-0.47, 0.0, 0.6),
+		left_hand = Vector3(-2.2, 3.1, 2.3), stride = Vector2(1.5, -2.2)})
+
+
 ## On one knee, with nothing left.
 static func kneeling() -> WardenPose:
 	return create({height = 2.95, forward = -0.2, lean = 30.0, hilt = Vector3(2.8, 1.3, 2.2), blade = Vector3(0.35, -0.13, 1.0),

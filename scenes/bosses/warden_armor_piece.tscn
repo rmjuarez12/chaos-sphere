@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/warden_armor_piece.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/boost.wav" id="2_sound"]
+
+[node name="ArmorPiece" type="StaticBody3D" groups=["crash_ignore", "mushrooms"]]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_script")
+radius = 1.6
+height = 0.48
+lean_degrees = 5.0
+clearance = 1.3
+steering = 0.0
+bounce_sound = ExtResource("2_sound")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+unit_size = 8.0
+max_distance = 40.0
+bus = &"Sounds"

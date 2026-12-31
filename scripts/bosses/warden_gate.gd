@@ -91,7 +91,7 @@ func close() -> void:
 
 ## Not once the Warden is beaten: there's no way back then.
 func _let_out() -> void:
-	if warden.state != Warden.State.FALLING:
+	if not warden.is_beaten():
 		open()
 
 

@@ -38,6 +38,13 @@ const WEAK: Material = preload("res://materials/stages/warden_weak.tres")
 ## ...and whatever is about to hurt the ball.
 const DANGER: Material = preload("res://materials/stages/warden_danger.tres")
 
+## Its armor once it's reborn, and what its halo is made of: a piece of each of its worlds.
+const REBORN: Material = preload("res://materials/stages/warden_reborn.tres")
+const BRASS: Material = preload("res://materials/stages/clock_brass.tres")
+const ICE: Material = preload("res://materials/stages/icicle.tres")
+const EMBER: Material = preload("res://materials/stages/world_ember.tres")
+const HALO_RADIUS: float = 3.0
+
 ## A statue instead: one material all over, except for the eyes.
 @export var stone: Material
 
@@ -62,6 +69,17 @@ var _bands: Array[Node3D] = []
 var _breastplate := Node3D.new()
 var _heart: MeshInstance3D
 var _eyes: Array[Node3D] = []
+## 0 = its first form, 1 = its second.
+var reborn: float = 0.0
+## What falls off it in its second form, one after the other: its left shoulder, its right
+## one, and its collar.
+var _pieces: Array[Node3D] = [Node3D.new(), Node3D.new(), Node3D.new()]
+var _halo := Node3D.new()
+var _wheel := Node3D.new()
+var _horns := Node3D.new()
+## What changes color with it, and what it's made of before.
+var _steels: Array[MeshInstance3D] = []
+var _fuller: MeshInstance3D
 var _edge: MeshInstance3D
 
 
@@ -88,6 +106,49 @@ func _ready() -> void:
 
 # ---- What it shows
 
+## Its second form: dark armor, a crown of long horns, and a halo behind its shoulders
+## that turns. In between, the halo and the horns grow.
+func set_reborn(share: float) -> void:
+	if share == reborn and _halo.visible == (share > 0.0):
+		return
+	var was_reborn: bool = reborn > 0.0
+	reborn = 1.0 if share > 0.999 else share
+	_halo.visible = share > 0.0
+	_horns.visible = share > 0.0
+	# A bit too far, and back.
+	var size: float = maxf(1.0 + 2.7 * pow(share - 1.0, 3.0) + 1.7 * pow(share - 1.0, 2.0), 0.01)
+	_halo.scale = Vector3.ONE * size
+	_horns.scale = Vector3(1.0, size, 1.0)
+	for eye: Node3D in _eyes:
+		eye.scale = Vector3.ONE * lerpf(1.0, 1.35, share)
+	if was_reborn == (share > 0.0):
+		return
+	for part: MeshInstance3D in _steels:
+		part.material_override = REBORN if share > 0.0 else STEEL
+	_fuller.material_override = GLOW if share > 0.0 else IRON
+
+
+func show_piece(which: int, on: bool) -> void:
+	_pieces[which].visible = on
+
+
+func get_piece_place(which: int) -> Vector3:
+	return _pieces[which].global_transform * (Vector3(0.0, 0.6, 0.0) if which < 2 else Vector3(0.0, 3.2, 0.0))
+
+
+func get_piece_material(which: int) -> Material:
+	return REBORN if which < 2 else GOLD
+
+
+## A plate of its first armor, to fly off.
+func create_piece(number: int) -> Node3D:
+	var piece := Node3D.new()
+	var size := Vector3(1.25, 1.0 + 0.25 * (number % 3), 0.16)
+	_add_box(piece, size, Transform3D.IDENTITY, STEEL)
+	_add_box(piece, Vector3(size.x + 0.06, 0.2, 0.24), Transform3D(Basis.IDENTITY, Vector3.DOWN * size.y * 0.5), GOLD)
+	return piece
+
+
 func set_awake(on: bool) -> void:
 	for eye: Node3D in _eyes:
 		eye.visible = on
@@ -112,6 +173,17 @@ func set_weak(leg: int, on: bool, beat: float = 1.0) -> void:
 func set_breastplate(on: bool) -> void:
 	_breastplate.visible = on
 	_heart.visible = not on
+
+
+## The light in its chest shines like everything that can be hurt. `beat`: 1 = as big as usual.
+func set_heart(is_weak: bool, beat: float = 1.0) -> void:
+	_heart.material_override = WEAK if is_weak else GLOW
+	_heart.scale = Vector3.ONE * beat
+
+
+func flash_heart() -> void:
+	_heart.scale = Vector3.ONE * 1.5
+	create_tween().tween_property(_heart, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 ## Where a foot is right now, on the floor below it, seen from its parent.
@@ -169,6 +241,7 @@ func take_pose(pose: WardenPose, gaze := Vector2.ZERO, feet: Array[Transform3D] 
 		_bend(_thighs[side], _shins[side], hips + Vector3(HIP * out, -0.1, 0.0), foot, THIGH, SHIN, sole.basis.z + Vector3(out * 0.05, 0.0, 0.0))
 		_feet[side].transform = sole
 	_hang_plates(delta)
+	_wheel.rotate_z(0.7 * delta)
 
 
 ## Its plates lag behind when it moves and fly out when it turns, but its legs always
@@ -270,11 +343,15 @@ func _build() -> void:
 	_build_head()
 	_build_sword()
 	_build_skirt()
+	_build_second_form()
 	for side: int in 2:
 		var out: float = side * 2.0 - 1.0
 		_build_leg(side)
-		_add_ball(_upper_arms[side], 1.08, Vector3(out * 0.1, 0.05, 0.0), STEEL)
-		_add_cone(_upper_arms[side], Vector3(out * 0.45, 0.5, 0.0), Vector3(out * 1.1, 1.9, 0.0), 0.42, 0.02, GOLD, 6)
+		_upper_arms[side].add_child(_pieces[side])
+		_add_ball(_pieces[side], 1.08, Vector3(out * 0.1, 0.05, 0.0), STEEL)
+		_add_cone(_pieces[side], Vector3(out * 0.45, 0.5, 0.0), Vector3(out * 1.1, 1.9, 0.0), 0.42, 0.02, GOLD, 6)
+		# What's under it.
+		_add_ball(_upper_arms[side], 0.72, Vector3.ZERO, IRON)
 		_add_cone(_upper_arms[side], Vector3.DOWN * UPPER_ARM, Vector3.ZERO, 0.52, 0.62, IRON)
 		_add_ball(_forearms[side], 0.6, Vector3.ZERO, GOLD)
 		_add_cone(_forearms[side], Vector3.DOWN * (FOREARM - 0.25), Vector3.DOWN * 0.2, 0.46, 0.68, STEEL)
@@ -283,6 +360,27 @@ func _build() -> void:
 	set_awake(true)
 	set_danger(false)
 	set_breastplate(true)
+
+
+## A cogwheel with rays of ice and fire, and longer horns.
+func _build_second_form() -> void:
+	_halo.position = Vector3(0.0, 4.2, -1.75)
+	torso.add_child(_halo)
+	_halo.add_child(_wheel)
+	_add(_wheel, GearMesh.create(HALO_RADIUS, 0.3, 18, 0, BRASS, HALO_RADIUS * 0.74), Transform3D.IDENTITY, BRASS)
+	for i: int in 8:
+		var out: Vector3 = Vector3.UP.rotated(Vector3.BACK, TAU * i / 8.0)
+		if i % 2 == 0:
+			_add_cone(_wheel, out * (HALO_RADIUS + 0.05), out * (HALO_RADIUS + 1.35), 0.3, 0.02, ICE, 6)
+		else:
+			_add_ball(_wheel, 0.34, out * (HALO_RADIUS + 0.5), EMBER)
+	_horns.position = Vector3(0.0, 1.5, 0.0)
+	head.add_child(_horns)
+	for i: int in 6:
+		var out: Vector3 = Vector3.BACK.rotated(Vector3.UP, TAU * i / 6.0)
+		_add_cone(_horns, out * 0.95, Vector3.UP * (2.3 if i % 3 != 0 else 2.9) + out * 1.65, 0.3, 0.02, GOLD, 5)
+	_halo.hide()
+	_horns.hide()
 
 
 ## A belt, and plates that hang from it: every other one is dark, and a bit further in.
@@ -311,14 +409,16 @@ func _build_torso() -> void:
 	for i: int in 6:
 		var out: Vector3 = Vector3.BACK.rotated(Vector3.UP, TAU * (i + 0.5) / 6.0)
 		_add_cone(torso, out * 0.95 + Vector3.UP * 1.3, out * 1.3 + Vector3.UP * 2.8, 0.14, 0.17, IRON, 6)
-	_heart = _add_ball(torso, 0.85, Vector3(0.0, 2.0, 0.0), WEAK)
+	_heart = _add_ball(torso, 0.85, Vector3(0.0, 2.0, 0.0), GLOW)
 	torso.add_child(_breastplate)
 	_add_cone(_breastplate, Vector3(0.0, 0.6, 0.0), Vector3(0.0, 2.8, 0.0), 1.2, 1.95, STEEL)
 	_add_cone(_breastplate, Vector3(0.0, 0.5, 0.0), Vector3(0.0, 0.85, 0.0), 1.36, 1.36, GOLD)
 	# The eye that is on all its banners.
 	_add_box(_breastplate, Vector3(1.0, 1.0, 0.3), Transform3D(Basis(Vector3.RIGHT, 0.32) * Basis(Vector3.BACK, PI * 0.25), Vector3(0.0, 1.9, 1.52)), GOLD)
 	_add_ball(_breastplate, 0.36, Vector3(0.0, 1.9, 1.62), GLOW)
-	_add_cone(torso, Vector3(0.0, 2.8, 0.0), Vector3(0.0, 3.3, 0.0), 1.95, 0.75, GOLD)
+	torso.add_child(_pieces[2])
+	_add_cone(_pieces[2], Vector3(0.0, 2.8, 0.0), Vector3(0.0, 3.3, 0.0), 1.95, 0.75, GOLD)
+	_add_cone(torso, Vector3(0.0, 2.7, 0.0), Vector3(0.0, 3.2, 0.0), 0.8, 0.6, IRON)
 
 
 func _build_head() -> void:
@@ -342,7 +442,7 @@ func _build_sword() -> void:
 	_add_box(sword, Vector3(0.45, 2.9, 0.4), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.75)), GOLD)
 	var straight: float = BLADE_LENGTH - 1.9
 	_add_box(sword, Vector3(0.24, 1.0, straight), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.9 + straight * 0.5)), STEEL)
-	_add_box(sword, Vector3(0.3, 0.26, straight - 0.6), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.9 + straight * 0.5)), IRON)
+	_fuller = _add_box(sword, Vector3(0.3, 0.26, straight - 0.6), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.9 + straight * 0.5)), IRON)
 	var tip := PrismMesh.new()
 	tip.size = Vector3(1.0, 1.0, 0.24)
 	_add(sword, tip, Transform3D(Basis(Vector3.DOWN, Vector3.BACK, Vector3.LEFT), Vector3(0.0, 0.0, BLADE_LENGTH - 0.5)), STEEL)
@@ -407,4 +507,6 @@ func _add(parent: Node3D, mesh: Mesh, at: Transform3D, material: Material) -> Me
 	instance.transform = at
 	instance.material_override = stone if stone != null and material in [STEEL, IRON, GOLD] else material
 	parent.add_child(instance)
+	if stone == null and material == STEEL and is_ancestor_of(instance) and not _breastplate.is_ancestor_of(instance):
+		_steels.append(instance)
 	return instance

@@ -57,6 +57,7 @@
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/tribe_totem.tscn" id="totem"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/tower_shell.tscn" id="shell"]
 [ext_resource type="Script" path="res://scripts/bosses/warden_intro.gd" id="wardenintro"]
+[ext_resource type="Script" path="res://scripts/bosses/warden_rebirth.gd" id="wardenrebirth"]
 
 [node name="TheThrone" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue", "time_attack_dialogue")]
 script = ExtResource("1_level")
@@ -73,7 +74,7 @@ level_timer = NodePath("LevelTimer")
 intro_dialogue = NodePath("IntroDialogue")
 time_attack_dialogue = NodePath("TimeAttackDialogue")
 retries_from_checkpoint = true
-s_rank_time = 120.0
+s_rank_time = 180.0
 stage_id = "fortress_throne"
 next_level_path = "res://scenes/ui/ending_screen.tscn"
 
@@ -154,6 +155,18 @@ warden = NodePath("../Stage/Warden")
 camera_rig = NodePath("../CameraRig")
 dialogue = NodePath("../WardenDialogue")
 curse_page = "Oh no, the [color=#c98aff]Warden's curse[/color]! It has [color=#ff5a3d]disabled your ability[/color]. We'll have to win this by rolling!"
+hud = NodePath("../Hud")
+
+[node name="WorldsDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "The Warden's Worlds!"
+pages = PackedStringArray("[color=#e0b0ff]\"You think THIS is all I am? I made every world you crossed... and I'll bring them ALL down on you!\"[/color]", "Look, there's [color=#ffd94d]light[/color] inside that armor! Every world it calls wears it out. Hold on until it drops to its knee!", "And that new form is falling apart already! When a [color=#ffd94d]piece of its armor[/color] drops off, bounce on it, right into the light!")
+close_text = "Let's bounce!"
+
+[node name="WardenRebirth" type="Node" parent="." node_paths=PackedStringArray("warden", "camera_rig", "dialogue", "hud")]
+script = ExtResource("wardenrebirth")
+warden = NodePath("../Stage/Warden")
+camera_rig = NodePath("../CameraRig")
+dialogue = NodePath("../WorldsDialogue")
 hud = NodePath("../Hud")
 
 [node name="Coins" type="Node3D" parent="."]
@@ -683,11 +696,12 @@ warden = NodePath("../Warden")
 [node name="Throne" parent="Stage" instance=ExtResource("throne")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7323, -179.2822)
 
-[node name="Warden" parent="Stage" node_paths=PackedStringArray("ball") instance=ExtResource("boss")]
+[node name="Warden" parent="Stage" node_paths=PackedStringArray("ball", "trophies") instance=ExtResource("boss")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7323, -150.0822)
 ball = NodePath("../../Ball")
 arena_radius = 15.0
 throne = Vector3(0, 0, -29.8)
+trophies = [NodePath("../TrophyIce"), NodePath("../TrophyGolem"), NodePath("../TrophyGear")]
 
 [node name="SidePad" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3, 5.8215, -71.3881)

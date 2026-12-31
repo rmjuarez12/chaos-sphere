@@ -1,24 +1,29 @@
 class_name Warden
 extends Node3D
 ## Final boss: the giant suit of armor that built the Chaos Sphere. It gets up from its
-## throne, leaps into its hall and walks after the ball with a huge sword. This is its
-## first phase, in which the ball knocks the armor off its legs. Each round ends with a
+## throne, leaps into its hall and walks after the ball with a huge sword.
+## In its first phase the ball knocks the armor off its legs. Each round ends with a
 ## blow that leaves the sword stuck in the floor: ram a shin that shines then.
 ##   Round 1: the blow that gets stuck. Either leg will do, and loses its greave.
 ##   Round 2: first the sword goes once all the way around, low over the floor. Close to
 ##     the Warden it passes overhead. Only the other leg, with its greave, shines now.
 ##   Round 3: first a quick blow, then around. Without greaves both legs shine.
 ## Then it sinks to its knee, its breastplate bursts, and there's light inside.
+## In its second phase it stands in the middle of the hall and calls the worlds it has made
+## (see WardenWorlds): ice, then fire, then cogwheels and ice. Each time that leaves it
+## worn out on its knee, and a piece of its armor falls off: bounce on it, into the light.
 ## Nothing shows on the floor where it will strike. Its body tells: it winds up in one
 ## movement, turning with the ball less and less. Halfway through, the edge glows red:
 ## from then on it's committed, and the ball has to get out of the way. After a fall it keeps its hits
-## and starts its round over; once the last HP are lost the fight starts over.
+## and starts its round over; once the last HP are lost its phase starts over.
 ## Its curse disables the character's power for as long as the ball is shut in with it.
 ## Origin: the middle of the hall, on its floor. The entrance is toward local +Z, the
 ## throne toward -Z.
 
 ## It hits the ball (hook for damage).
 signal struck(ball: Ball)
+## Something small it tossed hits the ball (hook for damage).
+signal grazed(ball: Ball)
 signal woke
 ## The ball is back in the hall after a fall, and it goes on.
 signal resumed
@@ -29,18 +34,28 @@ signal hurt(hits: int)
 ## The ball touched a leg that shines, but too gently, or one that doesn't.
 signal tickled
 signal defeated
+## It has lost its first phase. Whoever wants to show how it takes on its second form calls
+## begin_whole_rebirth() right away; or else it's over in a moment.
+signal rebirth_began
 ## The stage starts over: it's back on its throne.
 signal went_dormant
 ## The ball has come into the hall: there's no way back until it falls or wins.
 signal ball_shut_in
 signal ball_let_out
 
-enum State { DORMANT, RISING, LEAPING, LANDED, WAITING, STALKING, AIMING, WARNING, STRIKING, STUCK, RECOVERING, HURT, FALLING, DEFEATED }
+enum State { DORMANT, RISING, LEAPING, LANDED, WAITING, STALKING, AIMING, WARNING, STRIKING, STUCK, RECOVERING, HURT, FALLING, DEFEATED, REBORN, CASTING, SPENT }
 enum Attack { CHOP, SWEEP, STUCK_CHOP }
 ## How it gets from pose to pose: SWING comes down harder and harder, WINDUP never
 ## comes to rest: it goes straight over into the blow.
 enum Ease { SMOOTH, SWING, WINDUP }
 
+const PHASES: int = 2
+## Hits it takes in each of them.
+const ROUNDS: int = 3
+## Its light, seen from its torso, and how close the ball has to come to it.
+const HEART := Vector3(0.0, 2.0, 0.0)
+const HEART_REACH: float = 1.9
+const PIP_COLORS: Array[Color] = [Color(0.72, 0.4, 1.0), Color(1.0, 0.45, 0.62)]
 ## Where it lands, so that the ball at the entrance has time to look at it.
 const LANDING := Vector3(0.0, 0.0, -4.0)
 ## Of a leg, for the ball.
@@ -57,7 +72,20 @@ const STEP_AT := Vector2(1.7, 0.35)
 const STEP_TIMES := Vector3(0.5, 0.3, 0.18)
 const STEP_HEIGHTS := Vector2(0.95, 0.5)
 ## Its feet leave the floor in these, or don't bear its weight.
-const LOOSE_FEET: Array[State] = [State.DORMANT, State.LEAPING, State.HURT, State.FALLING, State.DEFEATED]
+const LOOSE_FEET: Array[State] = [State.DORMANT, State.LEAPING, State.HURT, State.FALLING, State.DEFEATED, State.REBORN]
+## The moments of its whole rebirth: its eyes light up again, power streams in, it rises,
+## its armor bursts, it comes down, is down, and roars.
+const REBIRTH_EYES: float = 1.0
+const REBIRTH_DRAW: float = 1.5
+const REBIRTH_RISE: float = 2.3
+const REBIRTH_BURST: float = 4.1
+const REBIRTH_DROP: float = 5.3
+const REBIRTH_LAND: float = 5.6
+const REBIRTH_ROAR: float = 6.1
+const REBIRTH_TIME: float = 7.7
+const STREAM_COLORS: Array[Color] = [Color(0.4, 0.8, 1.0), Color(1.0, 0.4, 0.1), Color(1.0, 0.75, 0.2)]
+const REBIRTH_HEIGHT: float = 3.8
+const NAMES: Array[String] = ["THE WARDEN", "THE WARDEN OF WORLDS"]
 ## Where it stands in front of its throne, seen from there.
 const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
 
@@ -104,17 +132,34 @@ const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
 ## The ball bounces off: back and up.
 @export var ram_kick := Vector2(7.0, 5.5)
 
+@export_group("Second Phase")
+## Of the frozen world, the volcano and the clockwork world: rays go there.
+@export var trophies: Array[Node3D] = []
+## Until it's back on its feet after its breastplate has burst, and its roar.
+@export_range(0.1, 10.0, 0.1, "suffix:s") var burst_time: float = 1.4
+@export_range(0.1, 10.0, 0.1, "suffix:s") var reborn_time: float = 1.5
+## How long it stays on its knee, in each round.
+@export var spent_times: Array[float] = [7.0, 6.5, 6.0]
+## How far in front of it the piece of its armor comes down, and how far to the side.
+@export_range(3.0, 20.0, 0.1, "suffix:m") var piece_distance: float = 7.0
+@export_range(0.0, 90.0, 1.0, "suffix:°") var piece_angle: float = 40.0
+## The ball bounces off its light: back and up.
+@export var heart_kick := Vector2(6.5, 6.0)
+
 @export_group("Sound")
 ## Swap for any AudioStream, or clear it for none.
 @export var roar_sound: AudioStream = preload("res://assets/audio/golem_roar.wav")
 @export var warn_sound: AudioStream = preload("res://assets/audio/impact_clank.wav")
 @export var swing_sound: AudioStream = preload("res://assets/audio/scythe_cut.wav")
+@export var charge_sound: AudioStream = preload("res://assets/audio/power_charge.wav")
 @export var chop_sound: AudioStream = preload("res://assets/audio/golem_slam.wav")
 @export var step_sound: AudioStream = preload("res://assets/audio/chess_slam.wav")
 @export var hurt_sound: AudioStream = preload("res://assets/audio/golem_hurt.wav")
 @export var clank_sound: AudioStream = preload("res://assets/audio/impact_clank.wav")
 
 var state: State = State.DORMANT
+var phase: int = 1
+## In this phase.
 var hits: int = 0
 
 ## Each round's attacks. If its leg isn't rammed, they start over.
@@ -124,6 +169,14 @@ var _rounds: Array[Array] = [
 	[Attack.CHOP, Attack.SWEEP, Attack.STUCK_CHOP],
 ]
 var _attack_index: int = 0
+var _is_tossing: bool = false
+var _calls: Array[WardenWorlds.Attack] = [WardenWorlds.Attack.ICE_AND_GEARS, WardenWorlds.Attack.FIRE_AND_ICE, WardenWorlds.Attack.EVERYTHING]
+## Its rebirth as a scene, and how many of its moments have been.
+var _is_whole_rebirth: bool = false
+var _rebirth_step: int = 0
+var _yaw_before: float = 0.0
+var _yaw_after: float = 0.0
+var _fx := WardenRebirthFx.new()
 var _time: float = 0.0
 ## Something that happens once in the middle of a state has happened.
 var _has_turned: bool = false
@@ -144,6 +197,8 @@ var _drift_from: WardenPose
 var _drift_to: WardenPose
 var _drift_scale: float = 0.0
 var _tremble: float = 0.0
+## It thrusts its sword up as it calls something: 1 = all the way.
+var _thrust: float = 0.0
 ## 1 = the sweep goes one way around, -1 = the other.
 var _sweep_way: float = 1.0
 var _last_twist: float = 0.0
@@ -180,6 +235,7 @@ var _blade: CollisionShape3D
 var _scraps: Array[Dictionary] = []
 
 @onready var _body: WardenBody = $Body
+@onready var _worlds: WardenWorlds = $Worlds
 @onready var _solid: AnimatableBody3D = $Solid
 @onready var _dust: GPUParticles3D = $Dust
 @onready var _chips: GPUParticles3D = $Chips
@@ -188,21 +244,46 @@ var _scraps: Array[Dictionary] = []
 @onready var _steps: AudioStreamPlayer3D = $Body/Steps
 @onready var _bar: CanvasLayer = $BossBar
 @onready var _pips: StatPips = $BossBar/Pips
+@onready var _name: Label = $BossBar/Name
 
 
 func _ready() -> void:
 	assert(ball != null, "Warden: 'ball' is not assigned.")
 	_level = Level.find_around(self)
+	add_child(_fx)
 	_build_solid()
+	_worlds.trophies = trophies
+	_worlds.hall_radius = arena_radius
+	_worlds.struck.connect(struck.emit)
+	_worlds.grazed.connect(grazed.emit)
+	_worlds.tossed.connect(_toss)
+	_worlds.get_piece().landed.connect(func() -> void: _strike_floor(_worlds.get_piece().position * Vector3(1.0, 0.0, 1.0), 0.3))
+	_worlds.sent.connect(func() -> void:
+		_thrust = 1.0
+		_dip_velocity -= 1.5)
 	ball.teleported.connect(_on_ball_teleported)
 	if _level != null:
 		_level.game_over.connect(func() -> void: _is_fight_lost = true)
 	_go_dormant()
 
 
-## What it's going to do, or doing, in this part of the round.
+## What it's going to do, or doing, in this part of the round. In its first phase.
 func get_attack() -> Attack:
-	return _rounds[mini(hits, _rounds.size() - 1)][_attack_index] as Attack
+	return _rounds[mini(hits, ROUNDS - 1)][_attack_index] as Attack
+
+
+## The last hit of its last phase has landed.
+func is_beaten() -> bool:
+	return state == State.DEFEATED or (state == State.FALLING and phase == PHASES)
+
+
+## It's worn out: the light in its chest can be hit.
+func is_heart_open() -> bool:
+	return state == State.SPENT
+
+
+func get_worlds() -> WardenWorlds:
+	return _worlds
 
 
 func is_ball_shut_in() -> bool:
@@ -275,6 +356,7 @@ func _physics_process(delta: float) -> void:
 	_move(delta)
 	_place_body(delta)
 	_place_solid()
+	_worlds.advance(delta, not ball.freeze and _is_player_in_control())
 	_focus_camera()
 	_fly_scraps(delta)
 	_ball_velocity = ball.linear_velocity
@@ -316,7 +398,10 @@ func _advance_state() -> void:
 				has_entered.emit()
 		State.WAITING:
 			if share >= 1.0 and _is_ball_ready():
-				_enter(State.STALKING)
+				if phase == 1:
+					_enter(State.STALKING)
+				elif _body.position.length() < 0.3:
+					_enter(State.CASTING)
 		State.STALKING:
 			if not _is_ball_ready():
 				_enter(State.WAITING)
@@ -338,8 +423,10 @@ func _advance_state() -> void:
 		State.STUCK:
 			_while_stuck(share)
 		State.RECOVERING:
-			if share >= 1.0:
-				_attack_index = (_attack_index + 1) % _rounds[mini(hits, _rounds.size() - 1)].size()
+			if share >= 1.0 and phase > 1:
+				_enter(State.WAITING)
+			elif share >= 1.0:
+				_attack_index = (_attack_index + 1) % _rounds[mini(hits, ROUNDS - 1)].size()
 				_enter(State.STALKING)
 		State.HURT:
 			if share >= 0.6 and not _has_turned:
@@ -351,12 +438,32 @@ func _advance_state() -> void:
 		State.FALLING:
 			_fall(share)
 			if share >= 1.0:
-				_enter(State.DEFEATED)
-				defeated.emit()
+				if is_beaten():
+					_enter(State.DEFEATED)
+					defeated.emit()
+				else:
+					phase += 1
+					hits = 0
+					_enter(State.REBORN)
+		State.REBORN:
+			if _is_whole_rebirth:
+				_be_reborn()
+			else:
+				_tremble = 0.05 * (1.0 - share)
+				if share >= 1.0:
+					_enter(State.WAITING)
+		State.CASTING:
+			if _is_tossing and _pose_time > WardenWorlds.TOSS_TIME + 0.1:
+				_is_tossing = false
+				_hold(WardenPose.casting(), 0.45)
+			if not _worlds.is_running:
+				_enter(State.SPENT)
+		State.SPENT:
+			_while_spent(share)
 
 
 func _get_duration() -> float:
-	var round_index: int = mini(hits, _rounds.size() - 1)
+	var round_index: int = mini(hits, ROUNDS - 1)
 	match state:
 		State.RISING:
 			return rise_time
@@ -381,7 +488,13 @@ func _get_duration() -> float:
 		State.HURT:
 			return hurt_time
 		State.FALLING:
-			return fall_time
+			return fall_time if is_beaten() else burst_time
+		State.REBORN:
+			return REBIRTH_TIME if _is_whole_rebirth else reborn_time
+		State.CASTING:
+			return INF
+		State.SPENT:
+			return spent_times[round_index]
 	return 1.0
 
 
@@ -403,14 +516,14 @@ func _enter(to: State) -> void:
 			_strike_floor(_body.position, 0.45)
 		State.WAITING, State.STALKING:
 			if before != State.RECOVERING and before != State.WAITING:
-				_hold(WardenPose.standing(), 0.7, Ease.SMOOTH, WardenPose.heaving())
+				_hold(_get_stance(), 0.7, Ease.SMOOTH, WardenPose.heaving() if phase == 1 else null)
 		State.AIMING:
 			# All the way up to the blow in one go.
 			_choose_sweep_way()
 			if get_attack() == Attack.SWEEP:
 				_hold(WardenPose.sweeping(SWEEP_FROM * _sweep_way), aim_time + sweep_commit_time, Ease.WINDUP, WardenPose.heaving())
 			else:
-				_hold(WardenPose.raised(), aim_time + chop_commit_times[mini(hits, _rounds.size() - 1)], Ease.WINDUP, WardenPose.swinging())
+				_hold(WardenPose.raised(), aim_time + chop_commit_times[mini(hits, ROUNDS - 1)], Ease.WINDUP, WardenPose.swinging())
 			_play(_impact, swing_sound, 0.45)
 		State.WARNING:
 			_body.set_danger(true)
@@ -429,12 +542,34 @@ func _enter(to: State) -> void:
 		State.RECOVERING:
 			_let_go_of_floor()
 			_forget_turns()
-			_hold(WardenPose.standing(), 0.95, Ease.SMOOTH, WardenPose.heaving())
+			_hold(_get_stance(), 0.95, Ease.SMOOTH, WardenPose.heaving())
 		State.HURT:
 			_let_go_of_floor()
 		State.FALLING:
 			_let_go_of_floor()
 			_play(_voice, roar_sound, 0.65)
+		State.REBORN:
+			_is_whole_rebirth = false
+			rebirth_began.emit()
+			if not _is_whole_rebirth:
+				_burst_out()
+				_hold(WardenPose.roaring(), 0.45, Ease.SMOOTH, WardenPose.hoisting())
+				_play(_voice, roar_sound, 1.15)
+				_strike_floor(_body.position, 0.5)
+		State.CASTING:
+			_is_tossing = false
+			_hold(WardenPose.casting(), 0.4, Ease.SMOOTH, WardenPose.hoisting())
+			_play(_impact, swing_sound, 0.5)
+			_worlds.start(_calls[mini(hits, ROUNDS - 1)], ball, _body.position, _body.sword, Vector3(0.0, 0.0, WardenBody.BLADE_LENGTH))
+		State.SPENT:
+			_hold(WardenPose.spent(), 0.5, Ease.SMOOTH, WardenPose.heaving())
+			_dip_velocity = -2.0
+			_worlds.shatter_ice()
+
+
+## With its halo there's no room for the sword on its shoulder.
+func _get_stance() -> WardenPose:
+	return WardenPose.standing() if phase == 1 else WardenPose.casting()
 
 
 # ---- Its blows
@@ -554,31 +689,211 @@ func _get_tug() -> float:
 func _let_go_of_floor() -> void:
 	_blade.disabled = true
 	_body.set_danger(false)
+	_body.set_heart(false)
+	_worlds.take_back_piece(state in [State.HURT, State.FALLING])
 	for leg: int in 2:
 		_body.set_weak(leg, false)
 
 
+# ---- Its second phase
+
+## From its first moments on, but without a word: also when a fight goes on after a fall.
+func _start_phase(which: int) -> void:
+	phase = which
+	hits = 0
+	_attack_index = 0
+	_greaves = [false, false]
+	_show_armor()
+	_body.set_breastplate(false)
+	_body.set_awake(true)
+	_body.set_reborn(1.0)
+	_show_pips()
+
+
+## As a scene, from its first moment on: whoever hears `rebirth_began` asks for it, and for
+## finish_rebirth() afterwards. Returns the side it will look to, seen from the hall: where
+## there's the most room.
+func begin_whole_rebirth() -> Vector3:
+	_is_whole_rebirth = true
+	_rebirth_step = 0
+	_bar.hide()
+	_yaw_before = _yaw
+	var side: Vector3 = _get_flat(-_body.position)
+	side = side.normalized() if side.length() > 2.0 else _get_front()
+	_yaw_after = atan2(side.x, side.z)
+	return side
+
+
+## Also when the scene has been skipped.
+func finish_rebirth() -> void:
+	if state != State.REBORN:
+		return
+	if _body.reborn < 1.0:
+		_start_phase(phase)
+	_fx.clear()
+	_yaw = _yaw_after
+	_body.position.y = 0.0
+	_is_whole_rebirth = false
+	_show_pips()
+	_bar.show()
+	_enter(State.WAITING)
+
+
+## Which way it looks, seen from the hall.
+func get_front() -> Vector3:
+	return _get_front()
+
+
+func get_chest_position() -> Vector3:
+	return to_global(_get_heart(_pose_now()))
+
+
+func _be_reborn() -> void:
+	var moments: Array[float] = [REBIRTH_EYES, REBIRTH_DRAW, REBIRTH_DRAW + 0.4, REBIRTH_DRAW + 0.8, REBIRTH_RISE, REBIRTH_BURST, REBIRTH_DROP, REBIRTH_LAND, REBIRTH_ROAR]
+	while _rebirth_step < moments.size() and _time >= moments[_rebirth_step]:
+		_rebirth_step += 1
+		_reach_moment(_rebirth_step - 1)
+	_yaw = lerp_angle(_yaw_before, _yaw_after, smoothstep(REBIRTH_DRAW, REBIRTH_BURST - 0.4, _time))
+	var charge: float = smoothstep(REBIRTH_DRAW + 0.6, REBIRTH_BURST, _time)
+	if _time < REBIRTH_DROP:
+		_body.position.y = REBIRTH_HEIGHT * smoothstep(REBIRTH_RISE, REBIRTH_BURST, _time)
+	else:
+		_body.position.y = REBIRTH_HEIGHT * maxf(1.0 - pow((_time - REBIRTH_DROP) / (REBIRTH_LAND - REBIRTH_DROP), 2.0), 0.0)
+	_tremble = 0.1 * charge if _time < REBIRTH_BURST else 0.0
+	_fx.set_heart(get_chest_position(), charge if _time < REBIRTH_BURST else 0.0)
+	# Its new form unfolds after the burst.
+	if _time > REBIRTH_BURST:
+		_body.set_reborn(clampf((_time - REBIRTH_BURST) / 0.8, 0.02, 1.0))
+	if _time > REBIRTH_ROAR:
+		_pips.value = clampi(int((_time - REBIRTH_ROAR) / 0.22), 0, ROUNDS)
+
+
+func _reach_moment(which: int) -> void:
+	match which:
+		0:
+			_body.set_awake(true)
+			_play(_voice, roar_sound, 0.55)
+		1, 2, 3:
+			var trophy: int = which - 1
+			if trophy < trophies.size() and trophies[trophy] != null:
+				_fx.draw_from(trophies[trophy].global_position + Vector3.UP * 2.0, STREAM_COLORS[trophy])
+			_play(_impact, charge_sound, 0.8 + 0.15 * trophy)
+		4:
+			_hold(WardenPose.ascending(), 1.5, Ease.SMOOTH)
+		5:
+			_burst_out()
+			_fx.burst()
+			_play(_impact, hurt_sound, 0.6)
+			_play(_voice, roar_sound, 1.3)
+		6:
+			_hold(WardenPose.leaping(), REBIRTH_LAND - REBIRTH_DROP, Ease.SMOOTH, WardenPose.hoisting())
+		7:
+			_body.position.y = 0.0
+			_hold(WardenPose.crouching(), 0.16, Ease.SMOOTH, WardenPose.hoisting())
+			_dip_velocity = -6.0
+			_strike_floor(_body.position, 0.8)
+			_fx.send_ring(to_global(_body.position))
+		8:
+			_hold(WardenPose.roaring(), 0.4, Ease.SMOOTH, WardenPose.hoisting())
+			_play(_voice, roar_sound, 0.85)
+			_pips.value = 0
+			_bar.show()
+
+
+## Out of its armor, which flies off in pieces.
+func _burst_out() -> void:
+	var middle: Vector3 = _get_heart(_pose_now())
+	for i: int in 9:
+		var out: Vector3 = Vector3.BACK.rotated(Vector3.UP, TAU * i / 9.0)
+		var piece: Node3D = _body.create_piece(i)
+		_fling(piece, global_transform * Transform3D(Basis(Vector3.UP, TAU * i / 9.0), middle + out * 1.5 + Vector3.UP * (i % 3 - 1) * 0.8),
+			out * randf_range(6.0, 9.0) + Vector3.UP * randf_range(4.0, 9.0))
+	for leg: int in 2:
+		if _greaves[leg]:
+			_fling(_body.copy_greave(leg), _body.get_greave_place(leg), Vector3((leg * 2.0 - 1.0) * 5.0, 8.0, 0.0))
+	_chips.position = middle
+	_chips.restart()
+	_start_phase(phase)
+
+
+func _show_pips() -> void:
+	_pips.value = ROUNDS - hits
+	_pips.lit_color = PIP_COLORS[phase - 1]
+	_name.text = NAMES[phase - 1]
+
+
+## A quick throw with its free hand.
+func _toss() -> void:
+	if state != State.CASTING or _time < 0.45:
+		return
+	_is_tossing = true
+	_hold(WardenPose.tossing(), WardenWorlds.TOSS_TIME, Ease.WINDUP)
+	_play(_impact, swing_sound, 1.3)
+
+
+func _while_spent(share: float) -> void:
+	_body.set_heart(true, 1.0 + 0.12 * sin(_time * 9.0))
+	if not _has_turned and _time >= 0.3:
+		_has_turned = true
+		# Never on the side of the sword it leans on: that would be in the way. Straight
+		# in front of it if the ball is there already, so it doesn't come up under it.
+		var out: Vector3 = _get_front().rotated(Vector3.UP, -deg_to_rad(piece_angle))
+		if _get_flat(to_local(ball.global_position) - _body.position - out * piece_distance).length() < 3.0:
+			out = _get_front()
+		_worlds.drop_piece(to_local(_body.get_piece_place(hits)), _body.position + out * piece_distance, _get_heart(WardenPose.spent()), _body.get_piece_material(hits))
+		_chips.position = to_local(_body.get_piece_place(hits))
+		_chips.restart()
+		_play(_impact, warn_sound, 0.8)
+	if _is_player_in_control() and not ball.freeze and to_local(ball.global_position).distance_to(_get_heart(_pose_now())) < HEART_REACH:
+		_take_heart_hit()
+	elif share >= 1.0 and not _worlds.get_piece().is_throwing():
+		_enter(State.RECOVERING)
+
+
+## Seen from the hall.
+func _get_heart(pose: WardenPose) -> Vector3:
+	return Transform3D(Basis(Vector3.UP, _yaw), _body.position) * (WardenBody.get_torso_place(pose) * HEART)
+
+
+func _take_heart_hit() -> void:
+	var out: Vector3 = _get_way_to_ball()
+	out = out.normalized() if out.length() > 0.1 else _get_front()
+	_worlds.get_piece().let_go_of_ball()
+	_chips.position = _get_heart(_pose_now())
+	_chips.restart()
+	hits += 1
+	_suffer(out, heart_kick)
+	_body.flash_heart()
+	_hold(WardenPose.reeling(hits % 2), 0.3)
+	_enter(State.HURT if hits < ROUNDS else State.FALLING)
+
+
 # ---- Getting hurt
+
+## Any hit: the ball bounces off, `out` as seen from the hall.
+func _suffer(out: Vector3, kick: Vector2) -> void:
+	_show_pips()
+	var away: Vector3 = global_basis * out
+	ball.linear_velocity = away * kick.x + Vector3.UP * kick.y
+	ball.impacted.emit(ball.global_position - away * ball.ball_radius, away, 14.0)
+	_play(_impact, hurt_sound)
+	_shake(0.35, 0.6)
+	hurt.emit(hits)
+	_dip_velocity = -4.5
+
 
 func _take_hit(leg: int, out: Vector3) -> void:
 	hits += 1
 	_attack_index = 0
-	_pips.value = _rounds.size() - hits
-	var away: Vector3 = global_basis * out
-	ball.linear_velocity = away * ram_kick.x + Vector3.UP * ram_kick.y
-	ball.impacted.emit(ball.global_position - away * ball.ball_radius, away, 14.0)
-	_play(_impact, hurt_sound)
-	_shake(0.35, 0.6)
+	_suffer(out, ram_kick)
 	_chips.position = _body.get_foot(leg) + Vector3.UP * 1.6
 	_chips.restart()
 	if _greaves[leg]:
-		_fling(_body.get_greave_place(leg), leg, out * -3.0 + Vector3.UP * 9.0)
+		_fling(_body.copy_greave(leg), _body.get_greave_place(leg), out * -3.0 + Vector3.UP * 9.0)
 		_greaves[leg] = false
 		_show_armor()
-	hurt.emit(hits)
-	_dip_velocity = -4.5
 	_hold(WardenPose.reeling(leg), 0.3)
-	_enter(State.HURT if hits < _rounds.size() else State.FALLING)
+	_enter(State.HURT if hits < ROUNDS else State.FALLING)
 
 
 ## It staggers, sinks to its knee, and its breastplate bursts.
@@ -591,10 +906,9 @@ func _fall(share: float) -> void:
 		_has_struck = true
 		_strike_floor(_body.position + _get_front() * 1.5, 0.4)
 		_dip_velocity = -2.5
-		_chips.position = _body.position + _get_front() * 1.5 + Vector3.UP * 4.0
-		_chips.restart()
-		_body.set_breastplate(false)
-	if share >= 0.8:
+	if share >= 0.7 and not is_beaten():
+		_body.set_awake(false)
+	if share >= 0.8 and is_beaten():
 		_body.set_awake(false)
 		_bar.hide()
 
@@ -604,9 +918,8 @@ func _show_armor() -> void:
 		_body.set_greave(leg, _greaves[leg])
 
 
-## A copy of a greave flies off and is gone soon after.
-func _fling(from: Transform3D, leg: int, velocity: Vector3) -> void:
-	var scrap: Node3D = _body.copy_greave(leg)
+## A piece of its armor flies off and is gone soon after.
+func _fling(scrap: Node3D, from: Transform3D, velocity: Vector3) -> void:
 	add_child(scrap)
 	scrap.global_transform = from
 	_scraps.append({"node": scrap, "velocity": velocity, "left": 1.7})
@@ -643,20 +956,25 @@ func _get_way_to_ball() -> Vector3:
 func _move(delta: float) -> void:
 	var wanted_turn: float = 0.0
 	var wanted_velocity := Vector3.ZERO
-	if state in [State.STALKING, State.AIMING, State.WAITING] and _is_ball_ready():
+	if state in [State.STALKING, State.AIMING, State.WAITING, State.CASTING] and _is_ball_ready():
 		var to_ball: Vector3 = _get_way_to_ball()
 		if to_ball.length() > 0.5:
 			# Less and less, the further it is into its wind-up.
 			var most: float = deg_to_rad(turn_speed)
 			if state == State.AIMING:
 				most *= 1.0 - 0.8 * clampf(_time / _get_duration(), 0.0, 1.0)
+			elif state == State.CASTING:
+				most *= 0.6
 			wanted_turn = clampf(angle_difference(_yaw, atan2(to_ball.x, to_ball.z)) * 6.0, -most, most)
 		if state == State.STALKING:
 			var way: Vector3 = (_body.position + to_ball - to_ball.normalized() * 7.0).limit_length(roam_radius) - _body.position
 			# Not backwards: it isn't afraid.
 			if to_ball.length() > 7.5 and way.length() > 0.1:
 				wanted_velocity = way.normalized() * minf(walk_speed, way.length() * 3.0)
-	if state in [State.STALKING, State.AIMING, State.WAITING]:
+	if state == State.WAITING and phase > 1:
+		# Back to the middle of its hall.
+		wanted_velocity = (-_body.position * 3.0).limit_length(walk_speed) * Vector3(1.0, 0.0, 1.0)
+	if state in [State.STALKING, State.AIMING, State.WAITING, State.CASTING]:
 		_turn_velocity = lerpf(_turn_velocity, wanted_turn, 1.0 - exp(-10.0 * delta))
 		_yaw = wrapf(_yaw + _turn_velocity * delta, -PI, PI)
 		_walk_velocity = _walk_velocity.move_toward(wanted_velocity, 9.0 * delta)
@@ -724,10 +1042,17 @@ func _place_body(delta: float) -> void:
 	var pose: WardenPose = _pose_now()
 	_place_feet(pose, delta)
 	_liven_up(pose, delta)
+	_thrust = move_toward(_thrust, 0.0, delta * 3.5)
+	if state == State.CASTING:
+		pose.hilt += Vector3(0.0, 0.8, 0.25) * smoothstep(0.0, 1.0, _thrust)
 	pose.hilt += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _tremble
 	_body.rotation.y = _yaw
 	_look_at_ball(pose, delta)
 	_body.take_pose(pose, _gaze, _soles, delta)
+	# Each hit has cost it one of them, and one may be lying on the floor.
+	for piece: int in ROUNDS:
+		var is_off: bool = piece == hits and _worlds.get_piece().phase != WardenArmorPiece.Phase.AWAY
+		_body.show_piece(piece, phase == 1 or (piece >= hits and not is_off))
 
 
 ## Its feet stay where they are while its body moves on, until one is too far behind:
@@ -834,7 +1159,9 @@ func _look_at_ball(pose: WardenPose, delta: float) -> void:
 	var wanted := Vector2.ZERO
 	if state in [State.DORMANT, State.FALLING, State.DEFEATED]:
 		wanted = Vector2(0.0, 18.0)
-	elif state not in [State.LANDED, State.HURT] or not _has_turned:
+	elif state == State.REBORN and _is_whole_rebirth:
+		wanted.y = 18.0 if _time < REBIRTH_EYES else (-14.0 if _time < REBIRTH_DROP else 0.0)
+	elif state not in [State.LANDED, State.HURT, State.REBORN] or not _has_turned:
 		var at: Vector3 = Basis(Vector3.UP, -_yaw - deg_to_rad(pose.twist)) * _get_way_to_ball()
 		wanted.x = clampf(rad_to_deg(atan2(at.x, at.z)), -65.0, 65.0)
 		wanted.y = clampf(rad_to_deg(atan2(6.0, maxf(at.length(), 1.0))) - pose.lean * 0.3, 0.0, 35.0)
@@ -872,26 +1199,40 @@ func _place_solid() -> void:
 		_legs[leg].position = _body.get_foot(leg) + Vector3.UP * (_body.position.y + 2.0)
 	_gap.position = (_legs[0].position + _legs[1].position) * 0.5
 	# Once the ball is out of the way.
-	if state == State.STUCK and get_attack() != Attack.SWEEP:
-		var sword: Transform3D = _body.transform * _body.sword.transform
-		_blade.transform = sword.translated_local(Vector3(0.0, 0.0, 0.6 + (WardenBody.BLADE_LENGTH - 0.6) * 0.5))
-		if _blade.disabled and get_distance_to_strike(ball.global_position) > BLADE_HALF_WIDTH + ball.ball_radius + 0.05 - chop_half_width:
-			_blade.disabled = false
+	if state == State.SPENT and _time > 0.6:
+		_place_blade(_get_way_to_ball().distance_to(_get_flat(_body.basis * (_body.sword.transform * Vector3(0.0, 0.0, 5.5)))) > 1.6)
+	elif state == State.STUCK and get_attack() != Attack.SWEEP:
+		_place_blade(get_distance_to_strike(ball.global_position) > BLADE_HALF_WIDTH + ball.ball_radius + 0.05 - chop_half_width)
+
+
+func _place_blade(is_clear: bool) -> void:
+	var sword: Transform3D = _body.transform * _body.sword.transform
+	_blade.transform = sword.translated_local(Vector3(0.0, 0.0, 0.6 + (WardenBody.BLADE_LENGTH - 0.6) * 0.5))
+	if _blade.disabled and is_clear:
+		_blade.disabled = false
+
+
+func _get_flat(at: Vector3) -> Vector3:
+	return at * Vector3(1.0, 0.0, 1.0)
 
 
 # ---- Starting over
 
 func _go_dormant() -> void:
+	phase = 1
 	hits = 0
+	_worlds.stop()
 	_attack_index = 0
 	_greaves = [true, true]
 	_show_armor()
 	_body.set_breastplate(true)
+	_body.set_reborn(0.0)
+	_fx.clear()
 	_body.set_awake(false)
 	_body.position = throne
 	_yaw = 0.0
 	_bar.hide()
-	_pips.value = _rounds.size()
+	_show_pips()
 	_let_go_of_floor()
 	_body.trail.clear()
 	_hold(WardenPose.seated(), 0.0)
@@ -903,30 +1244,36 @@ func _go_dormant() -> void:
 ## anew, except in Time Attack, which has no checkpoints to come back to.
 func _on_ball_teleported() -> void:
 	_shut_in(false)
+	_worlds.stop()
 	var is_fight_lost: bool = _is_fight_lost
 	_is_fight_lost = false
 	if state == State.DORMANT:
 		return
 	if _level != null and not _level.is_time_attack() and not _level.has_reached_checkpoint():
 		_go_dormant()
-	elif state == State.FALLING:
+	elif state == State.FALLING and is_beaten():
 		_time = _get_duration()
 	elif state == State.DEFEATED:
 		# Without checkpoints the ball has to come through here once more.
 		if _level != null and _level.is_time_attack():
 			ball_let_out.emit()
 	else:
+		if state == State.FALLING:
+			_start_phase(phase + 1)
+		elif state == State.REBORN:
+			_start_phase(phase)
+			_fx.clear()
 		if is_fight_lost:
 			hits = 0
-			_greaves = [true, true]
-			_pips.value = _rounds.size()
+			_greaves = [phase == 1, phase == 1]
+			_show_pips()
 			_show_armor()
 		_attack_index = 0
 		_let_go_of_floor()
 		_forget_turns()
 		_body.set_awake(true)
 		_bar.show()
-		_body.position = LANDING
+		_body.position = LANDING if phase == 1 else Vector3.ZERO
 		_yaw = 0.0
 		_enter(State.WAITING)
 
@@ -945,7 +1292,7 @@ func _get_ball_distance() -> float:
 func _watch_ball() -> void:
 	var height: float = to_local(ball.global_position).y
 	var is_inside: bool = _get_ball_distance() < arena_radius - ENTRANCE_DEPTH and height > 0.0 and height < 12.0
-	if state in [State.FALLING, State.DEFEATED]:
+	if is_beaten():
 		var power: CharacterPower = CharacterHandling.find_power(ball)
 		if power != null:
 			power.break_curse()

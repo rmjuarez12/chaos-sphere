@@ -249,6 +249,7 @@ func _ready() -> void:
 		(node as TreeSerpent).struck.connect(_on_burned)
 	for node: Node in find_children("*", "Warden", true, false):
 		(node as Warden).struck.connect(_on_burned)
+		(node as Warden).grazed.connect(_on_bumped)
 	_reset_coins()
 	_reset_shard()
 	_set_entry_health(get_first_health())
