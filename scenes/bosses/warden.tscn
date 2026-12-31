@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/bosses/warden_sphere.gd" id="sphere"]
 [ext_resource type="Material" path="res://materials/stages/warden_steel.tres" id="steel"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="font"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/warden.mp3" id="music"]
 
 [sub_resource type="Gradient" id="Gradient_dot"]
 interpolation_mode = 0
@@ -71,6 +72,8 @@ scale_curve = SubResource("CurveTexture_shrink")
 
 [node name="Warden" type="Node3D"]
 script = ExtResource("1_warden")
+music = ExtResource("music")
+music_gain_db = -9.0
 
 [node name="Body" type="Node3D" parent="."]
 script = ExtResource("body")

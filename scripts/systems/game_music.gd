@@ -11,22 +11,23 @@ enum Track { NONE, TITLE, STAGE, ENDING, CHARACTER_SELECT, DANGER, CHASE }
 @export_group("Music")
 ## Swap any of them for another AudioStream (mp3, ogg or wav), or clear
 ## it for silence. They always loop, whatever their import settings say.
-@export var title_music: AudioStream = preload("res://assets/audio/music_title.wav")
-@export var character_select_music: AudioStream = preload("res://assets/audio/music_character_select.wav")
+@export var title_music: AudioStream = preload("res://assets/audio/music/title.mp3")
+@export var character_select_music: AudioStream = preload("res://assets/audio/music/character_select.mp3")
+## In stages of a world without its own (see WorldData).
 @export var stage_music: AudioStream = preload("res://assets/audio/music_stage.wav")
-@export var ending_music: AudioStream = preload("res://assets/audio/music_ending.wav")
+@export var ending_music: AudioStream = preload("res://assets/audio/music/ending.mp3")
 ## For boss fights.
-@export var danger_music: AudioStream = preload("res://assets/audio/music_danger.wav")
+@export var danger_music: AudioStream = preload("res://assets/audio/music/boss.mp3")
 ## While something chases the ball.
-@export var chase_music: AudioStream = preload("res://assets/audio/music_danger.wav")
+@export var chase_music: AudioStream = preload("res://assets/audio/music/chase.mp3")
 
 @export_group("Volume")
-@export_range(-40.0, 12.0, 0.5, "suffix:dB") var title_volume_db: float = -12.0
-@export_range(-40.0, 12.0, 0.5, "suffix:dB") var character_select_volume_db: float = -12.0
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var title_volume_db: float = -14.5
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var character_select_volume_db: float = -12.5
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var stage_volume_db: float = -14.0
-@export_range(-40.0, 12.0, 0.5, "suffix:dB") var ending_volume_db: float = -12.0
-@export_range(-40.0, 12.0, 0.5, "suffix:dB") var danger_volume_db: float = -18.0
-@export_range(-40.0, 12.0, 0.5, "suffix:dB") var chase_volume_db: float = -18.0
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var ending_volume_db: float = -0.5
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var danger_volume_db: float = -6.0
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var chase_volume_db: float = -20.0
 ## How much quieter it gets while paused and during a game over.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var quiet_db: float = -10.0
 
@@ -37,6 +38,8 @@ enum Track { NONE, TITLE, STAGE, ENDING, CHARACTER_SELECT, DANGER, CHASE }
 var current_track: Track = Track.NONE
 ## Plays instead of the track's usual music. Null = none.
 var _replacement: AudioStream
+## On top of the track's usual volume: evens out how loud the replacement was recorded.
+var _replacement_gain_db: float = 0.0
 
 var _is_quiet: bool = false
 var _is_switching: bool = false
@@ -45,11 +48,12 @@ var _tween: Tween
 @onready var _player: AudioStreamPlayer = $Player
 
 
-## `replacement` plays instead of the track's usual music, e.g. a world's own.
-static func play(from: Node, track: Track, replacement: AudioStream = null) -> void:
+## `replacement` plays instead of the track's usual music, e.g. a world's own,
+## louder or quieter than it by `gain_db`.
+static func play(from: Node, track: Track, replacement: AudioStream = null, gain_db: float = 0.0) -> void:
 	var music: GameMusic = _find(from)
 	if music != null:
-		music._switch_to(track, replacement)
+		music._switch_to(track, replacement, gain_db)
 
 
 static func set_quiet(from: Node, quiet: bool) -> void:
@@ -71,11 +75,12 @@ static func _find(from: Node) -> GameMusic:
 	return from.get_node_or_null(^"/root/MusicAudio") as GameMusic
 
 
-func _switch_to(track: Track, replacement: AudioStream = null) -> void:
+func _switch_to(track: Track, replacement: AudioStream = null, gain_db: float = 0.0) -> void:
 	if track == current_track and replacement == _replacement:
 		return
 	current_track = track
 	_replacement = replacement
+	_replacement_gain_db = gain_db if replacement != null else 0.0
 	_is_quiet = false
 	if _tween != null:
 		_tween.kill()
@@ -140,7 +145,7 @@ func _get_level() -> float:
 		level = danger_volume_db
 	elif current_track == Track.CHASE:
 		level = chase_volume_db
-	return level + (quiet_db if _is_quiet else 0.0)
+	return level + _replacement_gain_db + (quiet_db if _is_quiet else 0.0)
 
 
 func _make_loop(stream: AudioStream) -> void:

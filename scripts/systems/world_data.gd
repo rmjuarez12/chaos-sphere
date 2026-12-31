@@ -14,6 +14,8 @@ extends Resource
 @export var stages: Array[StageData] = []
 ## Plays in its stages. Empty = the usual stage music.
 @export var music: AudioStream
+## Louder or quieter than the usual stage music, to even out how loud it was recorded.
+@export_range(-24.0, 24.0, 0.5, "suffix:dB") var music_gain_db: float = 0.0
 ## Said on the ending screen once it's cleared, about what comes next.
 @export var farewell: String = "On to the next one!"
 ## A scene that tells what happens once its last stage is cleared, before the ending screen

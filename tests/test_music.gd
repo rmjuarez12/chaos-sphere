@@ -23,8 +23,10 @@ func _initialize() -> void:
 	await _wait(20)
 	_check(_player.playing and _player.stream == _music.character_select_music and is_equal_approx(_player.volume_db, _music.character_select_volume_db), "character select music")
 	await _go_to("res://scenes/levels/stage_01.tscn")
+	var world: WorldData = (current_scene as Level).get_world()
+	var stage_volume: float = _music.stage_volume_db + world.music_gain_db
 	await _wait(20)
-	_check(_player.playing and _player.stream == _music.stage_music and is_equal_approx(_player.volume_db, _music.stage_volume_db), "stage music")
+	_check(_player.playing and _player.stream == world.music and is_equal_approx(_player.volume_db, stage_volume), "the world's own stage music")
 
 	# 2. The next stage: not restarted, not even briefly stopped.
 	var playback: AudioStreamPlayback = _player.get_stream_playback()
@@ -40,11 +42,11 @@ func _initialize() -> void:
 	var menu: PauseMenu = level.get_node("PauseMenu")
 	menu.open()
 	await _wait(20)
-	var quiet: float = _music.stage_volume_db + _music.quiet_db
+	var quiet: float = stage_volume + _music.quiet_db
 	_check(paused and _player.playing and is_equal_approx(_player.volume_db, quiet), "quieter while paused (%.1f)" % _player.volume_db)
 	menu.close()
 	await _wait(20)
-	_check(is_equal_approx(_player.volume_db, _music.stage_volume_db), "and back")
+	_check(is_equal_approx(_player.volume_db, stage_volume), "and back")
 
 	# 4. Quieter on a game over, back with the retry.
 	level.health = 1
@@ -54,7 +56,7 @@ func _initialize() -> void:
 	_check(is_equal_approx(_player.volume_db, quiet), "quieter on a game over")
 	level.game_over_menu._choose(GameOverMenu.Choice.RETRY_STAGE)
 	await _wait(20)
-	_check(is_equal_approx(_player.volume_db, _music.stage_volume_db) and _player.get_stream_playback() == playback, "back with a retry, still the same run")
+	_check(is_equal_approx(_player.volume_db, stage_volume) and _player.get_stream_playback() == playback, "back with a retry, still the same run")
 
 	# 5. Back to title from the pause menu isn't left quiet.
 	await _until(func() -> bool: return level.state == Level.State.PLAYING)
@@ -80,8 +82,23 @@ func _initialize() -> void:
 	await _wait(20)
 	_check(_player.playing and _player.stream == _music.chase_music and is_equal_approx(_player.volume_db, _music.chase_volume_db), "chase music")
 
-	# 8. All of them loop over their whole length.
-	for stream: AudioStream in [_music.title_music, _music.character_select_music, _music.stage_music, _music.danger_music, _music.chase_music, _music.ending_music]:
+	# 8. Every world and the Warden have their own, at their own volume.
+	var streams: Array[AudioStream] = [_music.title_music, _music.character_select_music, _music.stage_music, _music.danger_music, _music.chase_music, _music.ending_music]
+	for each: WorldData in WorldCatalog.get_all():
+		_music._switch_to(GameMusic.Track.STAGE, each.music, each.music_gain_db)
+		await _wait(20)
+		_check(each.music != null and each.music not in streams and _player.stream == each.music and is_equal_approx(_player.volume_db, _music.stage_volume_db + each.music_gain_db), "%s has its own" % each.id)
+		streams.append(each.music)
+	var warden: Warden = load("res://scenes/bosses/warden.tscn").instantiate()
+	_music._switch_to(GameMusic.Track.DANGER, warden.music, warden.music_gain_db)
+	await _wait(20)
+	_check(warden.music != null and warden.music not in streams and _player.stream == warden.music and is_equal_approx(_player.volume_db, _music.danger_volume_db + warden.music_gain_db), "so does the Warden")
+	streams.append(warden.music)
+	warden.free()
+
+	# 9. All of them loop over their whole length.
+	for stream: AudioStream in streams:
+		_music._make_loop(stream)
 		var loops: bool = stream.get("loop") == true
 		if stream is AudioStreamWAV:
 			var wav := stream as AudioStreamWAV
@@ -90,7 +107,7 @@ func _initialize() -> void:
 	_music._switch_to(GameMusic.Track.NONE)
 	await _wait(20)
 
-	# 9. Bumper.
+	# 10. Bumper.
 	var bumper: Bumper = load("res://scenes/stage_parts/bumper.tscn").instantiate()
 	var ball: Ball = load("res://scenes/ball/ball.tscn").instantiate()
 	ball.position = Vector3(1.3, 0.75, 0.0)
@@ -102,7 +119,7 @@ func _initialize() -> void:
 	bumper.free()
 	ball.free()
 
-	# 10. No stage has silent bumpers. (The editor can save "no sound" into a stage
+	# 11. No stage has silent bumpers. (The editor can save "no sound" into a stage
 	# that is open while a new sound is added to the bumper's script.)
 	for stage: StageData in WorldCatalog.get_stages():
 		var scene: Node = load(stage.scene_path).instantiate()
