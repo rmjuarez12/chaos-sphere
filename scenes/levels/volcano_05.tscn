@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="5_camera"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/goal.tscn" id="6_goal"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="7_fall"]
-[ext_resource type="PackedScene" path="res://scenes/systems/goal_sequence.tscn" id="8_sequence"]
+[ext_resource type="Script" path="res://scripts/levels/rift_goal_sequence.gd" id="8_sequence"]
+[ext_resource type="Script" path="res://scripts/stage_parts/sky_rift.gd" id="rift"]
 [ext_resource type="PackedScene" path="res://scenes/systems/level_timer.tscn" id="9_timer"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/guard_rail.tscn" id="12_rail"]
@@ -127,7 +128,22 @@ circle_degrees = 60.0
 
 [node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
 
-[node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
+[node name="GoalSequence" type="Node" parent="." node_paths=PackedStringArray("rift", "dialogue", "hud")]
+script = ExtResource("8_sequence")
+rift = NodePath("../SkyRift")
+dialogue = NodePath("../RiftDialogue")
+hud = NodePath("../Hud")
+
+[node name="SkyRift" type="Node3D" parent="." groups=["hidden_in_menus"]]
+transform = Transform3D(1, 0, 0, 0, 0.777, -0.629, 0, 0.629, 0.777, 98, 108, -462)
+script = ExtResource("rift")
+size = Vector2(190, 122)
+rim = 5.0
+
+[node name="RiftDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "The sky!"
+pages = PackedStringArray("The sky just [color=#c98aff]cracked open[/color]! And look, there's a [color=#e0b0ff]castle[/color] on the other side!", "That's no volcano... Whoever [color=#e0b0ff]built all these worlds[/color] must live in there. If anybody knows the [color=#ffd94d]way out[/color] of this Sphere, it's them!")
+close_text = "Let's pay them a visit!"
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
 time_limit = 330.0

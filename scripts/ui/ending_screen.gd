@@ -19,10 +19,10 @@ const SCENE_PATH := "res://scenes/ui/ending_screen.tscn"
 @export_group("World Texts")
 ## %d = the world's number.
 @export var world_title_text: String = "World %d Clear!"
-## %d = shards still missing in the world.
-@export_multiline var world_message: String = "On to the next one! But %d Star Shards are still hidden here..."
-@export_multiline var world_message_single: String = "On to the next one! But one Star Shard is still hidden here..."
-@export_multiline var world_complete_message: String = "And every Star Shard here is yours! The next world is waiting."
+## Each comes after the world's farewell. %d = shards still missing in the world.
+@export_multiline var world_message: String = "But %d Star Shards are still hidden here..."
+@export_multiline var world_message_single: String = "But one Star Shard is still hidden here..."
+@export_multiline var world_complete_message: String = "And every Star Shard here is yours!"
 ## %d = the next world's number.
 @export var next_world_text: String = "Go to World %d"
 
@@ -144,7 +144,7 @@ func _fill_in(progress: PlayerProgress) -> void:
 
 	if _next_world != null:
 		(%TitleLabel as Label).text = world_title_text % _world.number
-		(%MessageLabel as Label).text = _pick_message(total - found, world_complete_message, world_message_single, world_message)
+		(%MessageLabel as Label).text = _world.farewell + " " + _pick_message(total - found, world_complete_message, world_message_single, world_message)
 		return
 	var missing: int = 0
 	for world: WorldData in WorldCatalog.get_playable():

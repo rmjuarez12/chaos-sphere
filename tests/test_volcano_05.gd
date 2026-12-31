@@ -8,7 +8,7 @@ extends SceneTree
 ## after a respawn, and stays behind the gorge.
 ## Run: godot --headless --path . --script res://tests/test_volcano_05.gd
 ## Add "-- coins", "-- time", "-- rules", "-- scene", "-- gate", "-- leaks", "-- escape", "-- shard", "-- locked", "-- view", "-- hidden", "-- columns", "-- flood" or
-## "-- burst" to run just one of them.
+## "-- burst" or "-- rift" to run just one of them.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/volcano_05.tscn"
@@ -33,7 +33,7 @@ func _initialize() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var tests: Dictionary[String, Callable] = {
 		"coins": _play.bind(false), "time": _play.bind(true), "rules": _test_rules, "locked": _test_locked, "view": _test_view, "gate": _test_gate, "leaks": _test_leaks, "scene": _test_scene,
-		"escape": _test_escape, "shard": _test_shard, "hidden": _test_hidden, "columns": _test_columns, "curse": _test_curse, "flood": _test_flood, "burst": _test_burst,
+		"escape": _test_escape, "shard": _test_shard, "hidden": _test_hidden, "columns": _test_columns, "curse": _test_curse, "flood": _test_flood, "burst": _test_burst, "rift": _test_rift,
 	}
 	var chosen: Array = tests.keys().filter(func(test: String) -> bool: return only.has(test))
 	for test: String in tests.keys() if chosen.is_empty() else chosen:
@@ -823,6 +823,56 @@ func _is_in_arena() -> bool:
 	return at.y > 0.0 and _flat(at - Vector3(0.0, 0.0, _golem.arena_distance)) < _golem.arena_radius
 
 
+## The goal opens the sky, where the fortress waits: with words the first time, without
+## them on a replay, and not at all in Time Attack.
+func _test_rift() -> void:
+	for is_time_attack: bool in [false, true]:
+		await _open(is_time_attack)
+		var sequence := _level.goal_sequence as RiftGoalSequence
+		sequence.dialogue = _level.get_node("RiftDialogue")
+		sequence.tear_duration = 3.9
+		sequence.fly_duration = 1.9
+		_check(not sequence.rift.visible, "no hole in the sky at first")
+		for clear: int in 1 if is_time_attack else 2:
+			for coin: Coin in _level._coins:
+				coin._on_body_entered(_level.ball)
+			var goal: Vector3 = (_level.get_node("Goal") as Node3D).global_position + Vector3.UP * 0.76
+			_put_ball(goal)
+			_check(await _until(func() -> bool: return _level.state == Level.State.GOAL_REACHED, 2.0), "the goal")
+			if is_time_attack:
+				await _until(func() -> bool: return _level.state != Level.State.GOAL_REACHED, 3.0)
+				_check(not sequence._has_spoken and not sequence.rift.visible, "Time Attack goes without it")
+				break
+			await _until(func() -> bool: return sequence._is_shot, 2.0)
+			_check(not (_level.get_node("Hud") as CanvasLayer).visible, "the display is out of the way")
+			if clear == 0:
+				_check(await _until(func() -> bool: return sequence.dialogue.is_open, 6.0), "a few words")
+			else:
+				sequence.skip()
+			await _wait(3)
+			_check(sequence.rift.visible and sequence.rift._parts.scale.is_equal_approx(Vector3.ONE), "with the sky wide open")
+			_check(_is_rift_in_sight(sequence.rift), "nothing stands in front of the fortress")
+			if clear == 0:
+				sequence.dialogue.close()
+				_check(await _until(func() -> bool: return sequence._is_shot and sequence._last_time > 1.7, 4.0) and _level.ball.global_position.distance_to(goal) > 50.0, "the ball flies in")
+			else:
+				_check(not sequence.dialogue.is_open, "no words this time")
+			_check(await _until(func() -> bool: return _level.state == Level.State.PLAYING, 6.0), "and it goes on")
+			_check(not sequence.rift.visible and (_level.get_node("Hud") as CanvasLayer).visible and _level.ball.global_position.distance_to(_level.spawn_point.global_position) < 2.0, "with everything back as it was")
+		await _close()
+
+
+func _is_rift_in_sight(rift: SkyRift) -> bool:
+	var eye: Vector3 = root.get_camera_3d().global_position
+	for aside: float in [-0.35, 0.0, 0.35]:
+		var place: Vector3 = rift.to_global(Vector3(rift.size.x * aside, 0.0, 0.0))
+		if not root.get_camera_3d().is_position_in_frustum(place):
+			return false
+		if not _level.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, place, StagePiece.STAGE_LAYER)).is_empty():
+			return false
+	return true
+
+
 func _open(time_attack: bool, with_scene: bool = false, with_finale: bool = false, is_locked: bool = false) -> void:
 	(root.get_node(^"GameProgress") as PlayerProgress).is_time_attack = time_attack
 	_level = load(STAGE_PATH).instantiate()
@@ -830,6 +880,9 @@ func _open(time_attack: bool, with_scene: bool = false, with_finale: bool = fals
 	_level.next_level_path = ""  # restart instead, so the test stays here
 	_level.goal_sequence.orbit_duration = 0.3
 	_level.goal_sequence.float_duration = 0.2
+	(_level.goal_sequence as RiftGoalSequence).tear_duration = 0.2
+	(_level.goal_sequence as RiftGoalSequence).fly_duration = 0.2
+	(_level.goal_sequence as RiftGoalSequence).dialogue = null
 	_level.start_sequence = null
 	_level.results_screen = null
 	_level.intro_dialogue = null
@@ -902,12 +955,13 @@ func _wait(ticks: int) -> void:
 		await physics_frame
 
 
-func _until(condition: Callable) -> void:
-	for _i in 60 * 30:
+func _until(condition: Callable, seconds: float = 30.0) -> bool:
+	for _i in roundi(60 * seconds):
 		if condition.call():
-			return
+			return true
 		await physics_frame
 	print("       waited in vain")
+	return false
 
 
 func _note(where: String) -> void:

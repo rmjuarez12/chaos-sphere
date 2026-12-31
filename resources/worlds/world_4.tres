@@ -44,4 +44,5 @@ id = "world_3"
 number = 4
 display_name = "Molten Crater"
 stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2"), SubResource("stage_3"), SubResource("stage_4"), SubResource("stage_5")])
+farewell = "To the castle behind the sky!"
 run_time_factor = 2.6

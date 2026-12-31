@@ -14,6 +14,8 @@ extends Resource
 @export var stages: Array[StageData] = []
 ## Plays in its stages. Empty = the usual stage music.
 @export var music: AudioStream
+## Said on the ending screen once it's cleared, about what comes next.
+@export var farewell: String = "On to the next one!"
 ## A scene that tells what happens once its last stage is cleared, before the ending screen
 ## (which it should lead to). Not in Time Attack. Empty = none.
 @export_file("*.tscn") var story_path: String = ""
