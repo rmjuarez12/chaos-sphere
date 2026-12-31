@@ -14,6 +14,9 @@ extends Resource
 @export var stages: Array[StageData] = []
 ## Plays in its stages. Empty = the usual stage music.
 @export var music: AudioStream
+## A scene that tells what happens once its last stage is cleared, before the ending screen
+## (which it should lead to). Not in Time Attack. Empty = none.
+@export_file("*.tscn") var story_path: String = ""
 ## Time Attack ranks: the characters' run times (see CharacterData) are meant for
 ## the first world. 1.5 = this world allows half as much time again.
 @export_range(0.1, 10.0, 0.05) var run_time_factor: float = 1.0

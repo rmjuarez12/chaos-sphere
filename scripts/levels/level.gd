@@ -496,14 +496,20 @@ func _on_goal_reached(_scoring_ball: Ball) -> void:
 		if not _is_last_stage():
 			ScreenTransition.go_to(self, next_level_path)
 			return
-		ScreenTransition.go_to(self, TimeAttackEnding.RUN_SCENE_PATH if is_time_attack() else next_level_path,
-			ScreenTransition.Style.PANELS)
+		ScreenTransition.go_to(self, _get_ending_path(), ScreenTransition.Style.PANELS)
 		return
 	restart_stage(mini(health + clear_heal, max_health))
 
 
 func _is_last_stage() -> bool:
 	return next_level_path == EndingScreen.SCENE_PATH
+
+
+func _get_ending_path() -> String:
+	if is_time_attack():
+		return TimeAttackEnding.RUN_SCENE_PATH
+	var world: WorldData = get_world()
+	return world.story_path if world != null and not world.story_path.is_empty() else next_level_path
 
 
 ## Stores what this clear earned and sums it up.
