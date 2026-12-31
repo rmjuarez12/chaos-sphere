@@ -70,7 +70,7 @@ func play(ball: Ball, camera_rig: CameraRig, spawn: Transform3D) -> void:
 		await dialogue.closed
 	is_playing = true
 	if not _is_skipped:
-		GameMusic.play(self, GameMusic.Track.DANGER)
+		GameMusic.play(self, GameMusic.Track.CHASE)
 	await _shoot(uncoil_duration, _show_uncoiling)
 	if not _is_skipped:
 		chase.hiss()

@@ -72,13 +72,16 @@ func _initialize() -> void:
 	_check(_player.playing and _player.stream == _music.ending_music, "then the ending music")
 	unload_current_scene()
 
-	# 7. The danger music, for chases and bosses.
+	# 7. The danger music, for bosses, and the chase music.
 	_music._switch_to(GameMusic.Track.DANGER)
 	await _wait(20)
 	_check(_player.playing and _player.stream == _music.danger_music and is_equal_approx(_player.volume_db, _music.danger_volume_db), "danger music")
+	_music._switch_to(GameMusic.Track.CHASE)
+	await _wait(20)
+	_check(_player.playing and _player.stream == _music.chase_music and is_equal_approx(_player.volume_db, _music.chase_volume_db), "chase music")
 
 	# 8. All of them loop over their whole length.
-	for stream: AudioStream in [_music.title_music, _music.character_select_music, _music.stage_music, _music.danger_music, _music.ending_music]:
+	for stream: AudioStream in [_music.title_music, _music.character_select_music, _music.stage_music, _music.danger_music, _music.chase_music, _music.ending_music]:
 		var loops: bool = stream.get("loop") == true
 		if stream is AudioStreamWAV:
 			var wav := stream as AudioStreamWAV

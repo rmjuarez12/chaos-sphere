@@ -6,7 +6,7 @@ extends Node
 ##
 ## Scenes use the static functions, which do nothing if the autoload is missing.
 
-enum Track { NONE, TITLE, STAGE, ENDING, CHARACTER_SELECT, DANGER }
+enum Track { NONE, TITLE, STAGE, ENDING, CHARACTER_SELECT, DANGER, CHASE }
 
 @export_group("Music")
 ## Swap any of them for another AudioStream (mp3, ogg or wav), or clear
@@ -15,8 +15,10 @@ enum Track { NONE, TITLE, STAGE, ENDING, CHARACTER_SELECT, DANGER }
 @export var character_select_music: AudioStream = preload("res://assets/audio/music_character_select.wav")
 @export var stage_music: AudioStream = preload("res://assets/audio/music_stage.wav")
 @export var ending_music: AudioStream = preload("res://assets/audio/music_ending.wav")
-## For moments of danger inside a stage: chases, bosses.
+## For boss fights.
 @export var danger_music: AudioStream = preload("res://assets/audio/music_danger.wav")
+## While something chases the ball.
+@export var chase_music: AudioStream = preload("res://assets/audio/music_danger.wav")
 
 @export_group("Volume")
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var title_volume_db: float = -12.0
@@ -24,6 +26,7 @@ enum Track { NONE, TITLE, STAGE, ENDING, CHARACTER_SELECT, DANGER }
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var stage_volume_db: float = -14.0
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var ending_volume_db: float = -12.0
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var danger_volume_db: float = -18.0
+@export_range(-40.0, 12.0, 0.5, "suffix:dB") var chase_volume_db: float = -18.0
 ## How much quieter it gets while paused and during a game over.
 @export_range(-40.0, 0.0, 0.5, "suffix:dB") var quiet_db: float = -10.0
 
@@ -120,6 +123,8 @@ func _get_stream() -> AudioStream:
 			return ending_music
 		Track.DANGER:
 			return danger_music
+		Track.CHASE:
+			return chase_music
 	return null
 
 
@@ -133,6 +138,8 @@ func _get_level() -> float:
 		level = ending_volume_db
 	elif current_track == Track.DANGER:
 		level = danger_volume_db
+	elif current_track == Track.CHASE:
+		level = chase_volume_db
 	return level + (quiet_db if _is_quiet else 0.0)
 
 

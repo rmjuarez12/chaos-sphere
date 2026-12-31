@@ -740,6 +740,7 @@ func _test_rules() -> void:
 	await _wait(40)
 	_check(_boss.state != Warden.State.DORMANT and _is_blocked(_hall(0.2, 18.0), _hall(0.2, 13.0)), "the gate closes behind the ball")
 	_check(music.current_track == GameMusic.Track.DANGER, "with the danger music")
+	_check(music._replacement == _boss.music, "or the Warden's own, if it has one")
 
 	# A ball that just stays there.
 	_level.tilt_controller.input_enabled = false

@@ -170,6 +170,8 @@ const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
 @export var heart_kick := Vector2(6.5, 6.0)
 
 @export_group("Sound")
+## Plays during the fight. Empty = the music of every other boss fight.
+@export var music: AudioStream
 ## Swap for any AudioStream, or clear it for none.
 @export var roar_sound: AudioStream = preload("res://assets/audio/golem_roar.wav")
 @export var warn_sound: AudioStream = preload("res://assets/audio/impact_clank.wav")
