@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage_parts/blade_statue.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/bosses/warden_body.gd" id="2_body"]
+[ext_resource type="Material" path="res://materials/stages/warden_stone.tres" id="3_stone"]
+
+[node name="BladeStatue" type="StaticBody3D"]
+script = ExtResource("1_script")
+
+[node name="Body" type="Node3D" parent="."]
+script = ExtResource("2_body")
+stone = ExtResource("3_stone")
+
+[node name="Blade" type="AnimatableBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+volume_db = -6.0
+unit_size = 8.0
+max_distance = 50.0
+bus = &"Sounds"

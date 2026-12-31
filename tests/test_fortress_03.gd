@@ -268,6 +268,8 @@ func _test_hits() -> void:
 		var hits: Array[int] = [0]
 		for piece: ChessPiece in pieces:
 			piece.struck.connect(func(_b: Ball) -> void: hits[0] += 1)
+		# All the tries together take longer than the stage allows, and time over stops the ball.
+		_level.level_timer.time_remaining = _level.level_timer.time_limit
 		var tries: int = 0
 		var falls: int = _bot.falls
 		var damage: int = _level.damage_taken

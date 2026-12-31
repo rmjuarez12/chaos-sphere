@@ -234,6 +234,8 @@ func _ready() -> void:
 			(node as LavaFall).burned.connect(_on_burned)
 		elif node is FortressCannon:
 			(node as FortressCannon).struck.connect(_on_burned)
+		elif node is BladeStatue:
+			(node as BladeStatue).struck.connect(_on_burned)
 	for node: Node in find_children("*", "AnimatableBody3D", true, false):
 		if node is LavaLift and not node.is_queued_for_deletion():
 			(node as LavaLift).burned.connect(_on_burned)
@@ -245,6 +247,8 @@ func _ready() -> void:
 		(node as LavaGolem).struck.connect(_on_burned)
 	for node: Node in find_children("*", "TreeSerpent", true, false):
 		(node as TreeSerpent).struck.connect(_on_burned)
+	for node: Node in find_children("*", "Warden", true, false):
+		(node as Warden).struck.connect(_on_burned)
 	_reset_coins()
 	_reset_shard()
 	_set_entry_health(get_first_health())
