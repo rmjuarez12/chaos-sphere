@@ -289,7 +289,7 @@ func _test_opening() -> void:
 	_check(not avalanche.is_moving and music.current_track == GameMusic.Track.NONE and _level.ball.visible, "all quiet")
 	box.close()
 	_check(await _wait_until(func() -> bool: return avalanche.is_moving, 200), "then the snow breaks loose")
-	_check(_level.state == Level.State.STARTING and music.current_track == GameMusic.Track.DANGER, "with the danger music")
+	_check(_level.state == Level.State.STARTING and music.current_track == GameMusic.Track.CHASE, "with the chase music")
 	_check(await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 400), "and play begins")
 	_check(avalanche.get_lead() > 15.0 and avalanche.get_lead() < 45.0 and _falls == 0, "with the avalanche %.0f m behind" % avalanche.get_lead())
 	await _close()
@@ -303,7 +303,7 @@ func _test_opening() -> void:
 	opening.skip()
 	_check(await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 10), "it can be skipped")
 	await _wait(5)
-	_check((_level.get_node("Avalanche") as Avalanche).is_moving and music.current_track == GameMusic.Track.DANGER, "and the avalanche still comes")
+	_check((_level.get_node("Avalanche") as Avalanche).is_moving and music.current_track == GameMusic.Track.CHASE, "and the avalanche still comes")
 	await _close()
 
 
@@ -327,7 +327,7 @@ func _test_chase() -> void:
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 600)
 	_check(not icicle.has_landed and not thin.is_broken and thin.get_crack_step() == 0, "the icicle is up there again, the thin ice whole")
 	await _wait(5)
-	_check(avalanche.is_moving and music.current_track == GameMusic.Track.DANGER, "and here it comes again")
+	_check(avalanche.is_moving and music.current_track == GameMusic.Track.CHASE, "and here it comes again")
 	# Across the crevasse.
 	_level.ball.reset_to(Transform3D(Basis.IDENTITY, _at("Haven", 0.0, 13.0) + Vector3.UP * 0.6))
 	await _level.ball.teleported

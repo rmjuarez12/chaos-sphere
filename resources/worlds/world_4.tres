@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/systems/world_data.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/systems/stage_data.gd" id="2_stage"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/world_4.mp3" id="3_music"]
 
 [sub_resource type="Resource" id="stage_1"]
 script = ExtResource("2_stage")
@@ -44,5 +45,7 @@ id = "world_3"
 number = 4
 display_name = "Molten Crater"
 stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2"), SubResource("stage_3"), SubResource("stage_4"), SubResource("stage_5")])
+music = ExtResource("3_music")
+music_gain_db = 1.0
 farewell = "To the castle behind the sky!"
 run_time_factor = 2.6

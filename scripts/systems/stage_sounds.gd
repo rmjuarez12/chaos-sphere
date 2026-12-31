@@ -50,7 +50,7 @@ func _ready() -> void:
 		level.respawn_started.connect(_on_respawn_started)
 		for node: Node in level.find_children("*", "Area3D", true, false):
 			if node is Chase:
-				(node as Chase).has_set_off.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
+				(node as Chase).has_set_off.connect(GameMusic.play.bind(self, GameMusic.Track.CHASE))
 				(node as Chase).escaped.connect(play_stage_music)
 				(node as Chase).called_off.connect(play_stage_music)
 		for golem: Node in level.find_children("*", "LavaGolem", true, false):
@@ -62,8 +62,8 @@ func _ready() -> void:
 			(serpent as TreeSerpent).resumed.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
 			(serpent as TreeSerpent).defeated.connect(play_stage_music)
 		for warden: Node in level.find_children("*", "Warden", true, false):
-			(warden as Warden).woke.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
-			(warden as Warden).resumed.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER))
+			(warden as Warden).woke.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER, (warden as Warden).music, (warden as Warden).music_gain_db))
+			(warden as Warden).resumed.connect(GameMusic.play.bind(self, GameMusic.Track.DANGER, (warden as Warden).music, (warden as Warden).music_gain_db))
 			(warden as Warden).defeated.connect(play_stage_music)
 	if level_timer != null:
 		level_timer.state_changed.connect(_on_timer_state_changed)
@@ -73,7 +73,10 @@ func _ready() -> void:
 ## Also brings it back after music for a special moment.
 func play_stage_music() -> void:
 	var world: WorldData = level.get_world() if level != null else null
-	GameMusic.play(self, GameMusic.Track.STAGE, world.music if world != null else null)
+	if world != null:
+		GameMusic.play(self, GameMusic.Track.STAGE, world.music, world.music_gain_db)
+	else:
+		GameMusic.play(self, GameMusic.Track.STAGE)
 
 
 func _on_game_over() -> void:
