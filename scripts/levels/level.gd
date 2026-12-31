@@ -232,15 +232,24 @@ func _ready() -> void:
 			(node as Bumper).bumped.connect(_on_bumped)
 		elif node is LavaFall:
 			(node as LavaFall).burned.connect(_on_burned)
+		elif node is FortressCannon:
+			(node as FortressCannon).struck.connect(_on_burned)
+		elif node is BladeStatue:
+			(node as BladeStatue).struck.connect(_on_burned)
 	for node: Node in find_children("*", "AnimatableBody3D", true, false):
 		if node is LavaLift and not node.is_queued_for_deletion():
 			(node as LavaLift).burned.connect(_on_burned)
+		elif node is ChessPiece:
+			(node as ChessPiece).struck.connect(_on_burned)
 	for node: Node in find_children("*", "BoulderRun", true, false):
 		(node as BoulderRun).struck.connect(_on_burned)
 	for node: Node in find_children("*", "LavaGolem", true, false):
 		(node as LavaGolem).struck.connect(_on_burned)
 	for node: Node in find_children("*", "TreeSerpent", true, false):
 		(node as TreeSerpent).struck.connect(_on_burned)
+	for node: Node in find_children("*", "Warden", true, false):
+		(node as Warden).struck.connect(_on_burned)
+		(node as Warden).grazed.connect(_on_bumped)
 	_reset_coins()
 	_reset_shard()
 	_set_entry_health(get_first_health())
@@ -345,13 +354,22 @@ func _on_tilt_changed(tilt_basis: Basis) -> void:
 
 
 func _on_ball_fell(_fallen_ball: Ball) -> void:
+	_fall_out(fall_damage)
+
+
+## The ball falls out where that costs everything (a boss fight): game over.
+func fall_out_for_good() -> void:
+	_fall_out(health)
+
+
+func _fall_out(damage: int) -> void:
 	if state != State.PLAYING:
 		return
 	state = State.FALLEN
 	_stop_timer_for_respawn()
 	print("Level: ball fell out")
 	ball_fell_out.emit()
-	_lose_attempt(fall_damage, fall_respawn_delay)
+	_lose_attempt(damage, fall_respawn_delay)
 
 
 func get_stage_id() -> String:
@@ -478,14 +496,20 @@ func _on_goal_reached(_scoring_ball: Ball) -> void:
 		if not _is_last_stage():
 			ScreenTransition.go_to(self, next_level_path)
 			return
-		ScreenTransition.go_to(self, TimeAttackEnding.RUN_SCENE_PATH if is_time_attack() else next_level_path,
-			ScreenTransition.Style.PANELS)
+		ScreenTransition.go_to(self, _get_ending_path(), ScreenTransition.Style.PANELS)
 		return
 	restart_stage(mini(health + clear_heal, max_health))
 
 
 func _is_last_stage() -> bool:
 	return next_level_path == EndingScreen.SCENE_PATH
+
+
+func _get_ending_path() -> String:
+	if is_time_attack():
+		return TimeAttackEnding.RUN_SCENE_PATH
+	var world: WorldData = get_world()
+	return world.story_path if world != null and not world.story_path.is_empty() else next_level_path
 
 
 ## Stores what this clear earned and sums it up.

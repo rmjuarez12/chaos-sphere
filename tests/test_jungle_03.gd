@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 4's third stage: up and around a giant tree, past
+## Headless check for World 3's third stage: up and around a giant tree, past
 ## swinging logs and snapping plants, over leaves and a chain of mushrooms. A bot
 ## clears it three times without falling or being bitten: with every coin, by way
 ## of the shard, and in Time Attack. Also checks that a coin left behind can

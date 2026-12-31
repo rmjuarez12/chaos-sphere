@@ -10,6 +10,11 @@ const CLOTH: Shader = preload("res://materials/castle_banner.gdshader")
 	set(value):
 		size = value
 		queue_rebuild()
+## The picture on it, as on the floors: 5 = snowflake, 4 = the Warden's eye.
+@export_range(0, 7, 1) var motif: int = 5:
+	set(value):
+		motif = value
+		queue_rebuild()
 @export var color := Color(0.42, 0.24, 0.66):
 	set(value):
 		color = value
@@ -28,6 +33,7 @@ func _build() -> void:
 	material.shader = CLOTH
 	material.set_shader_parameter(&"size", size)
 	material.set_shader_parameter(&"cloth_color", color)
+	material.set_shader_parameter(&"motif", motif)
 	cloth.material = material
 	var flag := MeshInstance3D.new()
 	flag.name = "Cloth"

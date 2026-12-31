@@ -4,7 +4,8 @@ extends Resource
 ## res://resources/worlds/ (see WorldCatalog); no code needed. Its last stage's
 ## next_level_path should be the ending screen.
 
-## Names the world in GameProgress. Must be unique; keep it once players have saves.
+## Names the world in GameProgress. Must be unique; keep it once players have saves,
+## even if the world gets another number (the jungle and the volcano swapped places).
 @export var id: String = ""
 ## Shown as "World 1", and the worlds' order.
 @export_range(1, 99, 1) var number: int = 1
@@ -13,6 +14,11 @@ extends Resource
 @export var stages: Array[StageData] = []
 ## Plays in its stages. Empty = the usual stage music.
 @export var music: AudioStream
+## Said on the ending screen once it's cleared, about what comes next.
+@export var farewell: String = "On to the next one!"
+## A scene that tells what happens once its last stage is cleared, before the ending screen
+## (which it should lead to). Not in Time Attack. Empty = none.
+@export_file("*.tscn") var story_path: String = ""
 ## Time Attack ranks: the characters' run times (see CharacterData) are meant for
 ## the first world. 1.5 = this world allows half as much time again.
 @export_range(0.1, 10.0, 0.05) var run_time_factor: float = 1.0

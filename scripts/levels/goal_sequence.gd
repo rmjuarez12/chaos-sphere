@@ -34,9 +34,16 @@ func play(ball: Ball, camera_rig: CameraRig, tilt_controller: TiltController) ->
 		camera_rig.start_orbit(deg_to_rad(orbit_degrees) / orbit_duration)
 	await get_tree().create_timer(orbit_duration, false, true).timeout
 
-	# 2. Camera holds still while the ball floats up and away.
 	if camera_rig != null:
 		camera_rig.stop_orbit()
+	await _leave(ball, camera_rig)
+	# Input stays disabled; the level re-enables it when the ball respawns.
+	is_playing = false
+
+
+## 2. Camera holds still while the ball floats up and away. Override: another way to go.
+func _leave(ball: Ball, camera_rig: CameraRig) -> void:
+	if camera_rig != null:
 		camera_rig.hold_position = true
 	var float_tween: Tween = create_tween()
 	float_tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -44,5 +51,3 @@ func play(ball: Ball, camera_rig: CameraRig, tilt_controller: TiltController) ->
 		ball.global_position + Vector3.UP * float_height, float_duration
 	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await float_tween.finished
-	# Input stays disabled; the level re-enables it when the ball respawns.
-	is_playing = false

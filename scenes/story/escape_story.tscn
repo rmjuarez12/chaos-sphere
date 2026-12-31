@@ -1,0 +1,334 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/escape_story.gd" id="story"]
+[ext_resource type="Script" path="res://scripts/story/chaos_ball.gd" id="chaos"]
+[ext_resource type="Environment" path="res://resources/skies/fortress_01.tres" id="night"]
+[ext_resource type="Environment" path="res://resources/skies/freedom.tres" id="morning"]
+[ext_resource type="PackedScene" path="res://scenes/camera/ink_outline.tscn" id="ink"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
+[ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/sky_crack.tscn" id="crack"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_tower.tscn" id="tower"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_tree.tscn" id="tree"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/windmill.tscn" id="windmill"]
+[ext_resource type="Material" path="res://materials/stages/meadow.tres" id="meadow"]
+[ext_resource type="Material" path="res://materials/stages/fortress_brick.tres" id="brick"]
+[ext_resource type="Material" path="res://materials/stages/fortress_roof.tres" id="roof"]
+[ext_resource type="Material" path="res://materials/stages/fortress_window.tres" id="window"]
+
+[sub_resource type="PlaneMesh" id="Ground"]
+material = ExtResource("meadow")
+size = Vector2(3000, 3000)
+
+[sub_resource type="SphereMesh" id="Hill"]
+material = ExtResource("meadow")
+radius = 1.0
+height = 2.0
+
+[node name="EscapeStory" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("story")
+morning = ExtResource("morning")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+unique_name_in_owner = true
+environment = ExtResource("night")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.4698, 0.3289, 0, 0.5736, 0.8192, -0.5736, -0.6710, 0.4698, 0, 10, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+current = true
+fov = 60.0
+far = 3000.0
+
+[node name="InkOutline" parent="Camera" instance=ExtResource("ink")]
+
+[node name="Inside" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Tower1" parent="Inside" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, -6, -9)
+radius = 3.2
+height = 5
+depth = 60.0
+roof_height = 6.08
+window_rows = 3
+surface_material = ExtResource("brick")
+roof_material = ExtResource("roof")
+window_material = ExtResource("window")
+
+[node name="Tower2" parent="Inside" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -6, -13)
+radius = 3.8
+height = 9
+depth = 60.0
+roof_height = 7.22
+window_rows = 3
+surface_material = ExtResource("brick")
+roof_material = ExtResource("roof")
+window_material = ExtResource("window")
+
+[node name="Tower3" parent="Inside" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -6, -22)
+radius = 5
+height = 12
+depth = 60.0
+roof_height = 9.50
+window_rows = 3
+surface_material = ExtResource("brick")
+roof_material = ExtResource("roof")
+window_material = ExtResource("window")
+
+[node name="Tower4" parent="Inside" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -6, -28)
+radius = 5.5
+height = 16
+depth = 60.0
+roof_height = 10.45
+window_rows = 3
+surface_material = ExtResource("brick")
+roof_material = ExtResource("roof")
+window_material = ExtResource("window")
+
+[node name="Tower5" parent="Inside" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -6, -34)
+radius = 6
+height = 14
+depth = 60.0
+roof_height = 11.40
+window_rows = 3
+surface_material = ExtResource("brick")
+roof_material = ExtResource("roof")
+window_material = ExtResource("window")
+
+[node name="Tower6" parent="Inside" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -6, -4)
+radius = 5
+height = 9
+depth = 60.0
+roof_height = 9.50
+window_rows = 3
+surface_material = ExtResource("brick")
+roof_material = ExtResource("roof")
+window_material = ExtResource("window")
+
+[node name="Tower7" parent="Inside" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -6, -3)
+radius = 5
+height = 8
+depth = 60.0
+roof_height = 9.50
+window_rows = 3
+surface_material = ExtResource("brick")
+roof_material = ExtResource("roof")
+window_material = ExtResource("window")
+
+[node name="SkyCracks" type="Node3D" parent="Inside"]
+unique_name_in_owner = true
+
+[node name="Crack1" parent="Inside/SkyCracks" instance=ExtResource("crack")]
+transform = Transform3D(0.8897, -0.4545, 0.0422, 0.4009, 0.7339, -0.5484, 0.2183, 0.5048, 0.8352, -10.0000, 150.0000, -190.0000)
+length = 260.0
+width = 13.0
+crack_seed = 3
+
+[node name="Crack2" parent="Inside/SkyCracks" instance=ExtResource("crack")]
+transform = Transform3D(0.8532, 0.4580, -0.2496, -0.5034, 0.5977, -0.6240, -0.1366, 0.6580, 0.7405, 60.0000, 170.0000, -170.0000)
+length = 230.0
+width = 11.0
+crack_seed = 8
+
+[node name="Crack3" parent="Inside/SkyCracks" instance=ExtResource("crack")]
+transform = Transform3D(0.4820, -0.7973, 0.3633, 0.8527, 0.3315, -0.4037, 0.2014, 0.5044, 0.8397, -90.0000, 120.0000, -200.0000)
+length = 220.0
+width = 10.0
+crack_seed = 5
+
+[node name="Crack4" parent="Inside/SkyCracks" instance=ExtResource("crack")]
+transform = Transform3D(0.9703, -0.2255, -0.0870, 0.0562, 0.5605, -0.8262, 0.2351, 0.7968, 0.5566, 20.0000, 210.0000, -120.0000)
+length = 260.0
+width = 14.0
+crack_seed = 6
+
+[node name="Crack5" parent="Inside/SkyCracks" instance=ExtResource("crack")]
+transform = Transform3D(0.3779, -0.8183, -0.4330, 0.8089, 0.5194, -0.2756, 0.4504, -0.2461, 0.8582, 110.0000, 90.0000, -210.0000)
+length = 190.0
+width = 9.0
+crack_seed = 12
+
+[node name="Outside" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Ground" type="MeshInstance3D" parent="Outside"]
+mesh = SubResource("Ground")
+
+[node name="ChaosBall" type="Node3D" parent="Outside"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 8.4, -30)
+script = ExtResource("chaos")
+
+[node name="Hill1" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(60, 0, 0, 0, 13, 0, 0, 0, 48.0, -75, -1, -120)
+mesh = SubResource("Hill")
+
+[node name="Hill2" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(80, 0, 0, 0, 20, 0, 0, 0, 64.0, 60, -1, -150)
+mesh = SubResource("Hill")
+
+[node name="Hill3" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(130, 0, 0, 0, 26, 0, 0, 0, 104.0, -10, -1, -260)
+mesh = SubResource("Hill")
+
+[node name="Hill4" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(110, 0, 0, 0, 34, 0, 0, 0, 88.0, -190, -1, -230)
+mesh = SubResource("Hill")
+
+[node name="Hill5" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(120, 0, 0, 0, 38, 0, 0, 0, 96.0, 180, -1, -260)
+mesh = SubResource("Hill")
+
+[node name="Hill6" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(45, 0, 0, 0, 9, 0, 0, 0, 36.0, 110, -1, -70)
+mesh = SubResource("Hill")
+
+[node name="Hill7" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(45, 0, 0, 0, 8, 0, 0, 0, 36.0, -120, -1, -50)
+mesh = SubResource("Hill")
+
+[node name="Tree1" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -34)
+radius = 0.65
+height = 6
+depth = 2.0
+crown_radius = 5
+tree_seed = 1
+
+[node name="Tree2" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -44)
+radius = 0.84
+height = 7.5
+depth = 2.0
+crown_radius = 6.5
+tree_seed = 2
+
+[node name="Tree3" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -40)
+radius = 0.72
+height = 6.5
+depth = 2.0
+crown_radius = 5.5
+tree_seed = 3
+
+[node name="Tree4" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, -52)
+radius = 0.91
+height = 8
+depth = 2.0
+crown_radius = 7
+tree_seed = 4
+
+[node name="Tree5" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -52)
+radius = 0.58
+height = 5
+depth = 2.0
+crown_radius = 4.5
+tree_seed = 5
+
+[node name="Tree6" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -58)
+radius = 0.65
+height = 6
+depth = 2.0
+crown_radius = 5
+tree_seed = 6
+
+[node name="Tree7" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 1, -70)
+radius = 0.91
+height = 8
+depth = 2.0
+crown_radius = 7
+tree_seed = 7
+
+[node name="Tree8" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 1, -66)
+radius = 0.78
+height = 7
+depth = 2.0
+crown_radius = 6
+tree_seed = 8
+
+[node name="Tree9" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -22)
+radius = 0.47
+height = 4.5
+depth = 2.0
+crown_radius = 3.6
+tree_seed = 9
+
+[node name="Tree10" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -17)
+radius = 0.42
+height = 4
+depth = 2.0
+crown_radius = 3.2
+tree_seed = 10
+
+[node name="Windmill" parent="Outside" instance=ExtResource("windmill")]
+transform = Transform3D(0.9, 0, 0.436, 0, 1, 0, -0.436, 0, 0.9, 46, 14.5, -128)
+
+[node name="Flash" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Flash" type="ColorRect" parent="Flash"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="Words" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="TheEnd" type="Control" parent="Words"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Center" type="CenterContainer" parent="Words/TheEnd"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 80.0
+offset_bottom = 210.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Label" parent="Words/TheEnd/Center" instance=ExtResource("sign")]
+layout_mode = 2
+text = "The End"
+
+[node name="FreeWords" parent="." instance=ExtResource("dialogue")]
+unique_name_in_owner = true
+title = "Free at Last!"
+pages = PackedStringArray("Is that... [color=#8ee86a]real grass[/color]? And a [color=#8fd0ff]real sky[/color], without a single crack in it!", "The [color=#c98aff]Chaos Ball[/color] is broken. We did it... we're [color=#ffd94d]finally out[/color]!")
+close_text = "Hooray!"
+
+[node name="WardenWords" parent="." instance=ExtResource("dialogue")]
+unique_name_in_owner = true
+title = "Nearly Everybody..."
+pages = PackedStringArray("[color=#e0b0ff]\"H-HEY! Down here! You can't just leave me in this thing!\"[/color]", "Don't worry, Warden! The way out is easy: just clear [color=#ffd94d]all the stages[/color]. Good luck, you'll need it!")
+close_text = "Bye!"

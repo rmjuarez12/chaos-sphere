@@ -8,6 +8,7 @@ render_mode cull_disabled;
 
 uniform vec4 cloth_color : source_color = vec4(0.42, 0.24, 0.66, 1.0);
 uniform vec4 border_color : source_color = vec4(0.86, 0.93, 1.0, 1.0);
+uniform int motif : hint_enum("Compass star", "Gear", "Rose window", "Gothic cross", "Magic circle", "Snowflake", "Flame", "Leaf") = 5;
 uniform vec2 size = vec2(1.8, 4.6);
 
 void vertex() {
@@ -23,7 +24,7 @@ void fragment() {
 	}
 	float border = min(size.x * 0.5 - abs(p.x), min(p.y, (low - p.y) * 0.74)) - 0.13;
 	vec3 color = mix(cloth_color.rgb, border_color.rgb, fill(border, pixel));
-	float flake = snowflake(p - vec2(0.0, size.y * 0.42), size.x * 0.33);
+	float flake = motif_shape(motif, p - vec2(0.0, size.y * 0.42), size.x * 0.33);
 	ALBEDO = mix(color, border_color.rgb, fill(flake, pixel));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 4's first stage: up through a jungle on bouncy
+## Headless check for World 3's first stage: up through a jungle on bouncy
 ## mushrooms and leaves that tip over. A bot clears it three times without
 ## falling: with every coin, by way of the shard behind the stone serpent, and in
 ## Time Attack. Also checks

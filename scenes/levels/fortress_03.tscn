@@ -1,0 +1,2368 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="2_ball"]
+[ext_resource type="PackedScene" path="res://scenes/systems/tilt_controller.tscn" id="3_tilt"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/goal.tscn" id="6_goal"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="7_fall"]
+[ext_resource type="PackedScene" path="res://scenes/systems/goal_sequence.tscn" id="8_sequence"]
+[ext_resource type="PackedScene" path="res://scenes/systems/level_timer.tscn" id="9_timer"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/slope.tscn" id="11_slope"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/guard_rail.tscn" id="12_rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/narrow_bridge.tscn" id="14_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/items/coin.tscn" id="15_coin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="16_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/systems/start_sequence.tscn" id="70_start"]
+[ext_resource type="PackedScene" path="res://scenes/systems/respawn_sequence.tscn" id="71_respawn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="72_pause"]
+[ext_resource type="PackedScene" path="res://scenes/systems/stage_sounds.tscn" id="75_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="73_results"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_menu.tscn" id="74_gameover"]
+[ext_resource type="Environment" path="res://resources/skies/fortress_01.tres" id="sky"]
+[ext_resource type="Script" path="res://scripts/stage_parts/stage_look.gd" id="look"]
+[ext_resource type="Material" path="res://materials/stages/floor_fortress_01.tres" id="floor"]
+[ext_resource type="Material" path="res://materials/stages/rail_fortress_01.tres" id="rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/section_gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/items/health_item.tscn" id="60_health_item"]
+[ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_wall.tscn" id="castle_wall"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/pressure_plate.tscn" id="plate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/drawbridge.tscn" id="drawbridge"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/portcullis.tscn" id="portcullis"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fortress_gate.tscn" id="fgate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/warden_statue.tscn" id="warden"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fortress_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/sky_crack.tscn" id="crack"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_tower.tscn" id="tower"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_banner.tscn" id="banner"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/round_floor.tscn" id="round"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/golem_wreck.tscn" id="wreck"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/glow_crystals.tscn" id="crystals"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/forge_chain.tscn" id="chain"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_window.tscn" id="window"]
+[ext_resource type="Material" path="res://materials/stages/fortress_brick.tres" id="fortress_brick"]
+[ext_resource type="Material" path="res://materials/stages/fortress_roof.tres" id="fortress_roof"]
+[ext_resource type="Material" path="res://materials/stages/fortress_window.tres" id="fortress_window"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/rampart.tscn" id="rampart"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/chess_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/chess_piece.tscn" id="piece"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/chess_statue.tscn" id="statue"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/broken_chess_piece.tscn" id="broken"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/hall_arch.tscn" id="arch"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/chess_clock.tscn" id="clock"]
+[ext_resource type="PackedScene" path="res://scenes/platforms/rook_lift.tscn" id="lift"]
+
+[node name="TheChessHall" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue", "time_attack_dialogue")]
+script = ExtResource("1_level")
+ball = NodePath("Ball")
+tilt_controller = NodePath("TiltController")
+camera_rig = NodePath("CameraRig")
+spawn_point = NodePath("SpawnPoint")
+start_sequence = NodePath("StartSequence")
+respawn_sequence = NodePath("RespawnSequence")
+goal_sequence = NodePath("GoalSequence")
+results_screen = NodePath("ResultsScreen")
+game_over_menu = NodePath("GameOverMenu")
+level_timer = NodePath("LevelTimer")
+intro_dialogue = NodePath("IntroDialogue")
+time_attack_dialogue = NodePath("TimeAttackDialogue")
+s_rank_time = 110.0
+stage_id = "fortress_chess"
+next_level_path = "res://scenes/levels/fortress_04.tscn"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("sky")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+light_color = Color(0.93, 0.88, 1, 1)
+transform = Transform3D(1, 0, 0, 0, 0.5736, 0.8192, 0, -0.8192, 0.5736, 0, 10, 0)
+shadow_enabled = true
+
+[node name="TiltController" parent="." node_paths=PackedStringArray("reference_camera") instance=ExtResource("3_tilt")]
+reference_camera = NodePath("../CameraRig")
+
+[node name="Ball" parent="." instance=ExtResource("2_ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target", "tilt_controller") instance=ExtResource("5_camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3)
+target = NodePath("../Ball")
+tilt_controller = NodePath("../TiltController")
+
+[node name="StartSequence" parent="." instance=ExtResource("70_start")]
+circle_degrees = 60.0
+start_distance = 17.0
+start_height = 13.0
+
+[node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
+
+[node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
+
+[node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
+time_limit = 360.0
+
+[node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "The Chess Hall!"
+pages = PackedStringArray("So this is where the Warden plays... and it's [color=#ffd94d]his move[/color]! All of his black pieces move at the same moment, over and over. The [color=#ff7050]red marks[/color] on the floor show where each of them goes next. Get out of the way in time!", "Knights leap, and only hit the square they land on. And the big white [color=#ffd94d]rook[/color]? That one's on our side. Roll onto it and it takes us up!")
+close_text = "Your move!"
+
+[node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "Time Attack!"
+pages = PackedStringArray("Forget the coins, forget the rules! There's only one thing to do here: clear every stage [color=#ffd94d]as fast as you can[/color]!")
+close_text = "Let's Roll!"
+
+[node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
+
+[node name="GameOverMenu" parent="." instance=ExtResource("74_gameover")]
+
+[node name="StageSounds" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("75_sounds")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="PauseMenu" parent="." node_paths=PackedStringArray("level") instance=ExtResource("72_pause")]
+level = NodePath("..")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 2)
+
+[node name="Goal" parent="." instance=ExtResource("6_goal")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -106.9991, 45.4959, -266.2004)
+
+[node name="FallZone" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -24, -160)
+size = Vector3(700, 4, 700)
+
+[node name="Coins" type="Node3D" parent="."]
+
+[node name="Section1" type="Node3D" parent="Coins"]
+
+[node name="Coin1" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.8, -18)
+
+[node name="Coin2" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.8, -26)
+
+[node name="Coin3" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.3507, -57.05)
+
+[node name="Coin4" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7899, -78.5255)
+
+[node name="Coin5" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7899, -94.5255)
+
+[node name="Section2" type="Node3D" parent="Coins"]
+
+[node name="Coin6" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 18.7899, -148.6455)
+
+[node name="Coin7" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 18.7899, -156.6455)
+
+[node name="Coin8" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 21.5603, -183.6955)
+
+[node name="Coin9" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 24.1887, -209.0804)
+
+[node name="Coin10" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 24.1887, -221.0804)
+
+[node name="Section3" type="Node3D" parent="Coins"]
+
+[node name="Coin11" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 39.3143, -264.2004)
+
+[node name="Coin12" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.563, 41.3469, -254.2004)
+
+[node name="Coin13" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.563, 41.3469, -266.2004)
+
+[node name="Coin14" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.563, 41.3469, -266.2004)
+
+[node name="Coin15" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.563, 43.8865, -268.2004)
+
+[node name="HealthItem" parent="." instance=ExtResource("60_health_item")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 37.1887, -260.7004)
+
+[node name="StarShard" parent="." instance=ExtResource("shard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5, 8.0399, -101.5255)
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("look")
+floor_material = ExtResource("floor")
+rail_material = ExtResource("rail")
+
+[node name="WalkA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+length = 16
+width = 12
+thickness = 1
+
+[node name="WalkAWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+length = 16
+width = 12
+depth = 30
+rise = 0.000
+
+[node name="WalkAL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, 8)
+length = 16
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="WalkAR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, 8)
+length = 16
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="StartBack" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.8, 0, 8.4)
+length = 13.6
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="BoardPawns" parent="Stage" instance=ExtResource("board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+columns = 5
+rows = 8
+beat = 2.4
+move_time = 0.9
+
+[node name="BoardPawnsWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+length = 32
+width = 20
+depth = 30
+
+[node name="Broken1" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, -8, 0, -18)
+kind = 0
+number = 1
+
+[node name="Broken2" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, -0.9397, 8, 0, -26)
+kind = 1
+number = 2
+
+[node name="Broken3" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, -0.342, -8, 0, -38)
+kind = 2
+number = 3
+
+[node name="PawnsPawn1" parent="Stage/BoardPawns" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(0, 1, 1, 1, 2, 1, 3, 1, 4, 1, 3, 1, 2, 1, 1, 1)
+
+[node name="PawnsPawn2" parent="Stage/BoardPawns" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(0, 3, 1, 3, 2, 3, 1, 3)
+
+[node name="PawnsPawn3" parent="Stage/BoardPawns" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(2, 3, 3, 3, 4, 3, 3, 3)
+
+[node name="PawnsPawn4" parent="Stage/BoardPawns" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(1, 5, 0, 5, 1, 5, 2, 5)
+
+[node name="PawnsPawn5" parent="Stage/BoardPawns" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(3, 5, 4, 5, 3, 5, 4, 5)
+
+[node name="PawnsPawn6" parent="Stage/BoardPawns" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(2, 6, 2, 7, 3, 7, 3, 6)
+
+[node name="BoardPawnsL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0, -8)
+length = 32
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="BoardPawnsR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0, -8)
+length = 32
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PawnsNearL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.8, 0, -7.6)
+length = 4
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PawnsNearR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.8, 0, -7.6)
+length = 4
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PawnsFarL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.8, 0, -40.4)
+length = 4
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PawnsFarR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.8, 0, -40.4)
+length = 4
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="Gatehouse1" parent="Stage" instance=ExtResource("fgate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -42.2)
+opening_width = 6
+opening_height = 6
+leg_width = 4.05
+height = 14
+thickness = 4
+depth = 40.0
+
+[node name="Side1L" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.95, 0, -42.2)
+length = 14
+height = 12
+depth = 40.0
+thickness = 2.6
+surface_material = ExtResource("fortress_brick")
+
+[node name="Side1R" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.95, 0, -42.2)
+length = 14
+height = 12
+depth = 40.0
+thickness = 2.6
+surface_material = ExtResource("fortress_brick")
+
+[node name="Banner1L" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 10.8, -39.97)
+size = Vector2(2, 5.4)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner1R" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 10.8, -39.97)
+size = Vector2(2, 5.4)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Passage1" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -40.12)
+length = 4.93
+width = 7
+thickness = 3
+
+[node name="RampA" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -45.05)
+length = 24
+width = 8
+thickness = 1
+angle_degrees = 12
+
+[node name="RampAWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -45.05)
+length = 23.4755
+width = 8
+depth = 30
+rise = 4.990
+
+[node name="RampAL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9781, -0.2079, 0, 0.2079, 0.9781, -4.1, 0, -45.05)
+length = 24
+
+[node name="RampAR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9781, -0.2079, 0, 0.2079, 0.9781, 4.1, 0, -45.05)
+length = 24
+
+[node name="BoardRooks" parent="Stage" instance=ExtResource("board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9899, -68.5255)
+columns = 5
+rows = 9
+beat = 2.8
+move_time = 1.15
+
+[node name="BoardRooksWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9899, -68.5255)
+length = 36
+width = 20
+depth = 30
+
+[node name="Broken4" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4, 4.9899, -78.5255)
+kind = 3
+number = 4
+
+[node name="Broken5" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4.9899, -86.5255)
+kind = 0
+number = 5
+
+[node name="Broken6" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 8, 4.9899, -86.5255)
+kind = 1
+number = 6
+
+[node name="Broken7" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, -0.1736, -4, 4.9899, -94.5255)
+kind = 2
+number = 7
+
+[node name="RooksRook1" parent="Stage/BoardRooks" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 1
+path = PackedVector2Array(0, 1, 4, 1, 4, 3, 0, 3)
+
+[node name="RooksRook2" parent="Stage/BoardRooks" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 1
+path = PackedVector2Array(4, 3, 0, 3, 0, 1, 4, 1)
+
+[node name="RooksRook3" parent="Stage/BoardRooks" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 1
+path = PackedVector2Array(4, 5, 0, 5, 0, 7, 4, 7)
+
+[node name="RooksRook4" parent="Stage/BoardRooks" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 1
+path = PackedVector2Array(0, 7, 4, 7, 4, 5, 0, 5)
+
+[node name="BoardRooksL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 4.9899, -68.5255)
+length = 36
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="BoardRooksR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 4.9899, -68.5255)
+length = 36
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="RooksNearL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.8, 4.9899, -68.1255)
+length = 6.56
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="RooksNearR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.24, 4.9899, -68.1255)
+length = 6.56
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="RooksFarL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.8, 4.9899, -104.9255)
+length = 4
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="RooksFarR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.8, 4.9899, -104.9255)
+length = 4
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadB" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9899, -104.5255)
+length = 16
+width = 12
+thickness = 1
+
+[node name="PadBWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9899, -104.5255)
+length = 16
+width = 12
+depth = 30
+rise = 0.000
+
+[node name="PadBL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 4.9899, -104.5255)
+length = 16
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadBR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 4.9899, -104.5255)
+length = 16
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="GateOne" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9899, -109.0255)
+width = 11.9
+left_wing = 4.0
+right_wing = 4.0
+section = NodePath("../../Coins/Section1")
+
+[node name="CheckpointA" parent="Stage" instance=ExtResource("checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9899, -112.0255)
+width = 12
+min_time = 230
+
+[node name="PadBFarL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.8, 4.9899, -120.9255)
+length = 4.26
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadBFarR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.54, 4.9899, -120.9255)
+length = 4.26
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="RookLiftA" parent="Stage" instance=ExtResource("lift")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9899, -123.0855)
+width = 5.0
+rise = 13.0
+
+[node name="RookLiftASideL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 4.9899, -121.3855)
+length = 4.14
+height = 14
+depth = 30.0
+thickness = 1.6
+merlon = 1.2
+surface_material = ExtResource("fortress_brick")
+
+[node name="RookLiftASideR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 4.9899, -121.3855)
+length = 4.14
+height = 14
+depth = 30.0
+thickness = 1.6
+merlon = 1.2
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadC" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9899, -125.6455)
+length = 9
+width = 12
+thickness = 1
+
+[node name="PadCWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9899, -125.6455)
+length = 9
+width = 12
+depth = 30
+rise = 0.000
+
+[node name="PadCL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 17.9899, -125.6455)
+length = 9
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadCR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 17.9899, -125.6455)
+length = 9
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadCNearL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.8, 17.9899, -125.2455)
+length = 4.26
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadCNearR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.54, 17.9899, -125.2455)
+length = 4.26
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="BoardKnights" parent="Stage" instance=ExtResource("board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9899, -134.6455)
+columns = 6
+rows = 8
+beat = 2.4
+move_time = 0.95
+
+[node name="BoardKnightsWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9899, -134.6455)
+length = 32
+width = 24
+depth = 30
+
+[node name="Broken8" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 2, 17.9899, -140.6455)
+kind = 0
+number = 8
+
+[node name="Broken9" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, -6, 17.9899, -156.6455)
+kind = 3
+number = 9
+
+[node name="Broken10" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, -0.9848, 10, 17.9899, -152.6455)
+kind = 1
+number = 10
+
+[node name="Broken11" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 10, 17.9899, -164.6455)
+kind = 0
+number = 11
+
+[node name="Broken12" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 17.9899, -160.6455)
+kind = 4
+number = 12
+
+[node name="KnightsKnight1" parent="Stage/BoardKnights" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 2
+path = PackedVector2Array(1, 1, 3, 2, 2, 4, 0, 3)
+
+[node name="KnightsKnight2" parent="Stage/BoardKnights" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 2
+path = PackedVector2Array(4, 4, 2, 5, 4, 6, 2, 5)
+
+[node name="KnightsKnight3" parent="Stage/BoardKnights" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 2
+path = PackedVector2Array(4, 1, 5, 3)
+
+[node name="KnightsKnight4" parent="Stage/BoardKnights" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 2
+path = PackedVector2Array(1, 7, 0, 5)
+
+[node name="BoardKnightsR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 17.9899, -134.6455)
+length = 32
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="KnightsNearL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.8, 17.9899, -134.2455)
+length = 6
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="KnightsNearR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.8, 17.9899, -134.2455)
+length = 6
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="KnightsFarL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.8, 17.9899, -167.0455)
+length = 6
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="KnightsFarR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.8, 17.9899, -167.0455)
+length = 6
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="KnightsLA" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 17.9899, -134.6455)
+length = 9
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="KnightsLB" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 17.9899, -145.6455)
+length = 21
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="Gatehouse2" parent="Stage" instance=ExtResource("fgate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9899, -168.8455)
+opening_width = 6
+opening_height = 6
+leg_width = 4.05
+height = 14
+thickness = 4
+depth = 40.0
+
+[node name="Side2L" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.95, 17.9899, -168.8455)
+length = 14
+height = 12
+depth = 40.0
+thickness = 2.6
+surface_material = ExtResource("fortress_brick")
+
+[node name="Side2R" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.95, 17.9899, -168.8455)
+length = 14
+height = 12
+depth = 40.0
+thickness = 2.6
+surface_material = ExtResource("fortress_brick")
+
+[node name="Banner2L" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 28.7899, -166.6155)
+size = Vector2(2, 5.4)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner2R" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 28.7899, -166.6155)
+size = Vector2(2, 5.4)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Passage2" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9899, -166.7655)
+length = 4.93
+width = 7
+thickness = 3
+
+[node name="RampB" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9899, -171.6955)
+length = 24
+width = 8
+thickness = 1
+angle_degrees = 13
+
+[node name="RampBWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9899, -171.6955)
+length = 23.3849
+width = 8
+depth = 30
+rise = 5.399
+
+[node name="RampBL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9744, -0.225, 0, 0.225, 0.9744, -4.1, 17.9899, -171.6955)
+length = 24
+
+[node name="RampBR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(1, 0, 0, 0, 0.9744, -0.225, 0, 0.225, 0.9744, 4.1, 17.9899, -171.6955)
+length = 24
+
+[node name="BoardBishops" parent="Stage" instance=ExtResource("board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.3887, -195.0804)
+columns = 3
+rows = 10
+beat = 2.6
+move_time = 1.1
+
+[node name="BoardBishopsWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.3887, -195.0804)
+length = 40
+width = 12
+depth = 30
+
+[node name="Broken13" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 23.3887, -201.0804)
+kind = 0
+number = 13
+
+[node name="Broken14" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 23.3887, -217.0804)
+kind = 1
+number = 14
+
+[node name="BishopsBishop1" parent="Stage/BoardBishops" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 3
+path = PackedVector2Array(0, 1, 2, 3, 0, 5, 2, 3)
+
+[node name="BishopsBishop2" parent="Stage/BoardBishops" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 3
+path = PackedVector2Array(2, 8, 0, 6, 2, 8, 0, 8)
+
+[node name="BishopsNearL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.8, 23.3887, -194.6804)
+length = 2.56
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="BishopsNearR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.24, 23.3887, -194.6804)
+length = 2.56
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadD" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.3887, -235.0804)
+length = 16
+width = 12
+thickness = 1
+
+[node name="PadDWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.3887, -235.0804)
+length = 16
+width = 12
+depth = 30
+rise = 0.000
+
+[node name="PadDL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 23.3887, -235.0804)
+length = 16
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadDR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 23.3887, -235.0804)
+length = 16
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="GateTwo" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.3887, -239.5804)
+width = 11.9
+left_wing = 4.0
+right_wing = 4.0
+section = NodePath("../../Coins/Section2")
+
+[node name="CheckpointB" parent="Stage" instance=ExtResource("checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.3887, -242.5804)
+width = 12
+min_time = 110
+
+[node name="PadDFarL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.8, 23.3887, -251.4804)
+length = 4.26
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadDFarR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.54, 23.3887, -251.4804)
+length = 4.26
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="RookLiftB" parent="Stage" instance=ExtResource("lift")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.3887, -253.6404)
+width = 5.0
+rise = 13.0
+
+[node name="RookLiftBSideL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 23.3887, -251.9404)
+length = 4.14
+height = 14
+depth = 30.0
+thickness = 1.6
+merlon = 1.2
+surface_material = ExtResource("fortress_brick")
+
+[node name="RookLiftBSideR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 23.3887, -251.9404)
+length = 4.14
+height = 14
+depth = 30.0
+thickness = 1.6
+merlon = 1.2
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadE" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 36.3887, -256.2004)
+length = 18
+width = 16
+thickness = 1
+
+[node name="PadEWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 36.3887, -256.2004)
+length = 18
+width = 16
+depth = 40
+rise = 0.000
+
+[node name="PadER" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 36.3887, -256.2004)
+length = 18
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadENearL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.8, 36.3887, -255.8004)
+length = 6.26
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadENearR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.54, 36.3887, -255.8004)
+length = 6.26
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadEFar" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.8, 36.3887, -274.6004)
+length = 17.6
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadELA" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 36.3887, -256.2004)
+length = 5.76
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="PadELB" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 36.3887, -270.4404)
+length = 3.76
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="RampD" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8, 36.3887, -266.2004)
+length = 20
+width = 8
+thickness = 1
+angle_degrees = 12
+
+[node name="RampDWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8, 36.3887, -266.2004)
+length = 19.563
+width = 8
+depth = 30
+rise = 4.158
+
+[node name="RampDL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.2079, 0.9781, 0, 0.9781, -0.2079, -1, 0, 0, -8, 36.3887, -262.1004)
+length = 20
+
+[node name="RampDR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.2079, 0.9781, 0, 0.9781, -0.2079, -1, 0, 0, -8, 36.3887, -270.3004)
+length = 20
+
+[node name="BoardQueen" parent="Stage" instance=ExtResource("board")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27.563, 40.5469, -266.2004)
+columns = 7
+rows = 11
+beat = 2.5
+move_time = 1.05
+
+[node name="BoardQueenWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27.563, 40.5469, -266.2004)
+length = 44
+width = 28
+depth = 40
+
+[node name="Broken15" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-0.6428, 0, 0.766, 0, 1, 0, -0.766, 0, -0.6428, -29.563, 40.5469, -258.2004)
+kind = 0
+number = 15
+
+[node name="Broken16" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -33.563, 40.5469, -266.2004)
+kind = 2
+number = 16
+
+[node name="Broken17" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -49.563, 40.5469, -266.2004)
+kind = 3
+number = 17
+
+[node name="Broken18" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -53.563, 40.5469, -278.2004)
+kind = 1
+number = 18
+
+[node name="Broken19" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.563, 40.5469, -254.2004)
+kind = 4
+number = 19
+
+[node name="Broken20" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, -69.563, 40.5469, -274.2004)
+kind = 0
+number = 20
+
+[node name="QueenQueen1" parent="Stage/BoardQueen" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 4
+path = PackedVector2Array(1, 1, 5, 5, 5, 1, 1, 5)
+
+[node name="QueenKnight1" parent="Stage/BoardQueen" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 2
+path = PackedVector2Array(6, 3, 6, 3)
+
+[node name="QueenPawn1" parent="Stage/BoardQueen" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(1, 7, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7)
+
+[node name="QueenPawn2" parent="Stage/BoardQueen" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(2, 7, 2, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 2, 7)
+
+[node name="QueenPawn3" parent="Stage/BoardQueen" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(3, 7, 3, 7, 3, 7, 2, 7, 2, 7, 2, 7, 2, 7, 2, 7, 2, 7, 2, 7, 3, 7, 3, 7)
+
+[node name="QueenPawn4" parent="Stage/BoardQueen" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(4, 7, 4, 7, 4, 7, 4, 7, 3, 7, 3, 7, 3, 7, 3, 7, 3, 7, 4, 7, 4, 7, 4, 7)
+
+[node name="QueenPawn5" parent="Stage/BoardQueen" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(5, 7, 5, 7, 5, 7, 5, 7, 5, 7, 4, 7, 4, 7, 4, 7, 5, 7, 5, 7, 5, 7, 5, 7)
+
+[node name="QueenPawn6" parent="Stage/BoardQueen" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 5, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7)
+
+[node name="QueenRook1" parent="Stage/BoardQueen" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 1
+path = PackedVector2Array(0, 9, 6, 9)
+
+[node name="BoardQueenL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27.563, 40.5469, -251.8004)
+length = 44
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="BoardQueenR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27.563, 40.5469, -280.6004)
+length = 44
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="QueenNearL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.163, 40.5469, -251.4004)
+length = 10.56
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="QueenNearR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.163, 40.5469, -270.4404)
+length = 10.56
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="QueenFarL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.963, 40.5469, -251.4004)
+length = 10.56
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="QueenFarR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.963, 40.5469, -270.4404)
+length = 10.56
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="RampE" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -71.563, 40.5469, -266.2004)
+length = 22
+width = 8
+thickness = 1
+angle_degrees = 13
+
+[node name="RampEWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -71.563, 40.5469, -266.2004)
+length = 21.4361
+width = 8
+depth = 40
+rise = 4.949
+
+[node name="RampEL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.225, 0.9744, 0, 0.9744, -0.225, -1, 0, 0, -71.563, 40.5469, -262.1004)
+length = 22
+
+[node name="RampER" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.225, 0.9744, 0, 0.9744, -0.225, -1, 0, 0, -71.563, 40.5469, -270.3004)
+length = 22
+
+[node name="GoalPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -92.9991, 45.4959, -266.2004)
+length = 24
+width = 16
+thickness = 1
+
+[node name="GoalPadWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -92.9991, 45.4959, -266.2004)
+length = 24
+width = 16
+depth = 45
+rise = 0.000
+
+[node name="GoalPadL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -92.9991, 45.4959, -257.8004)
+length = 24
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="GoalPadR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -92.9991, 45.4959, -274.6004)
+length = 24
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="GoalNearL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92.5991, 45.4959, -257.4004)
+length = 4.56
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="GoalNearR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92.5991, 45.4959, -270.4404)
+length = 4.56
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="GoalFar" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.3991, 45.4959, -257.4004)
+length = 17.6
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="ShardLedge" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 17.9899, -144.6455)
+length = 16.5
+width = 1.8
+thickness = 1
+
+[node name="ShardPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.5, 17.9899, -144.6455)
+length = 12
+width = 10
+thickness = 1
+
+[node name="ShardPadWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.5, 17.9899, -144.6455)
+length = 12
+width = 10
+depth = 30
+rise = 0.000
+
+[node name="ShardPadR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.5, 17.9899, -150.0455)
+length = 12
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="ShardPadFar" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.9, 17.9899, -138.8455)
+length = 11.6
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="CryptLift" parent="Stage" instance=ExtResource("lift")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5, 6.9899, -137.0855)
+width = 5.0
+rise = 11.0
+cycle_duration = 8.0
+pause_duration = 2.0
+
+[node name="CryptLiftSideL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.9, 6.9899, -134.9455)
+length = 4.26
+height = 12.0
+depth = 20.0
+thickness = 1.6
+merlon = 1.2
+surface_material = ExtResource("fortress_brick")
+
+[node name="CryptLiftSideR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.1, 6.9899, -134.9455)
+length = 4.26
+height = 12.0
+depth = 20.0
+thickness = 1.6
+merlon = 1.2
+surface_material = ExtResource("fortress_brick")
+
+[node name="ShardPadSideA" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.5, 17.9899, -139.2455)
+length = 3.46
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="ShardPadSideB" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37.04, 17.9899, -139.2455)
+length = 3.36
+height = 0.9
+depth = 1.2
+thickness = 0.8
+merlon = 0.9
+surface_material = ExtResource("fortress_brick")
+
+[node name="CryptPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34.5, 6.9899, -134.5255)
+length = 6
+width = 12
+thickness = 1
+
+[node name="CryptPadWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34.5, 6.9899, -134.5255)
+length = 6
+width = 12
+depth = 20
+rise = 0.000
+
+[node name="BoardCrypt" parent="Stage" instance=ExtResource("board")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34.5, 6.9899, -128.5255)
+columns = 3
+rows = 5
+beat = 2.4
+move_time = 0.9
+
+[node name="BoardCryptWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34.5, 6.9899, -128.5255)
+length = 20
+width = 12
+depth = 20
+
+[node name="CryptRook1" parent="Stage/BoardCrypt" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 1
+path = PackedVector2Array(0, 1, 2, 1, 2, 3, 0, 3)
+
+[node name="CryptPawn1" parent="Stage/BoardCrypt" instance=ExtResource("piece")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+kind = 0
+path = PackedVector2Array(2, 3, 0, 3, 0, 1, 2, 1)
+
+[node name="CryptEnd" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34.5, 6.9899, -108.5255)
+length = 10
+width = 12
+thickness = 1
+
+[node name="CryptEndWall" parent="Stage" instance=ExtResource("rampart")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34.5, 6.9899, -108.5255)
+length = 10
+width = 12
+depth = 20
+rise = 0.000
+
+[node name="CryptWallL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -41.4, 6.9899, -135.3255)
+length = 36.8
+height = 7.0
+depth = 20.0
+thickness = 1.8
+merlon = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="CryptWallR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -27.6, 6.9899, -135.3255)
+length = 36.8
+height = 7.0
+depth = 20.0
+thickness = 1.8
+merlon = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="CryptWallEnd" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -42.3, 6.9899, -97.6255)
+length = 15.6
+height = 7.06
+depth = 20.0
+thickness = 1.8
+merlon = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="CryptWallNearL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -42.2, 6.9899, -135.4255)
+length = 5.2
+height = 7.06
+depth = 20.0
+thickness = 1.7
+merlon = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="CryptWallNearR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -32, 6.9899, -135.4255)
+length = 5.2
+height = 7.06
+depth = 20.0
+thickness = 1.7
+merlon = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Taken1" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, -38.4, 6.9899, -105.9255)
+kind = 4
+number = 40
+
+[node name="Taken2" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -30.6, 6.9899, -105.5255)
+kind = 3
+number = 41
+
+[node name="Taken3" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(-0.342, 0, -0.9397, 0, 1, 0, 0.9397, 0, -0.342, -38.4, 6.9899, -101.1255)
+kind = 2
+number = 42
+
+[node name="Taken4" parent="Stage" instance=ExtResource("broken")]
+transform = Transform3D(0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.342, -30.6, 6.9899, -101.1255)
+kind = 1
+number = 43
+
+[node name="HallAL" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, -1, 24)
+length = 147.0255
+height = 21
+depth = 50.0
+thickness = 2.4
+merlon = 2.0
+surface_material = ExtResource("fortress_brick")
+
+[node name="HallWindow1" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.76, 10.55, 15.8319)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner2" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.64, 16.55, -0.5043)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow3" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.76, 10.55, -16.8404)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner4" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.64, 16.55, -33.1766)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow5" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.76, 10.55, -49.5128)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner6" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.64, 16.55, -65.8489)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow7" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.76, 10.55, -82.1851)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner8" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.64, 16.55, -98.5213)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow9" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.76, 10.55, -114.8575)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallAR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -1, 24)
+length = 147.0255
+height = 21
+depth = 50.0
+thickness = 2.4
+merlon = 2.0
+surface_material = ExtResource("fortress_brick")
+
+[node name="HallWindow10" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 10.55, 15.8319)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner11" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.64, 16.55, -0.5043)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow12" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 10.55, -16.8404)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner13" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.64, 16.55, -33.1766)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow14" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 10.55, -49.5128)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner15" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.64, 16.55, -65.8489)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow16" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 10.55, -82.1851)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner17" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.64, 16.55, -98.5213)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow18" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 10.55, -114.8575)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBL1" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 16.9899, -123.0255)
+length = 18.12
+height = 23
+depth = 50.0
+thickness = 2.4
+merlon = 2.0
+surface_material = ExtResource("fortress_brick")
+
+[node name="HallWindow19" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.76, 29.6399, -132.0855)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBL2" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 16.9899, -148.1455)
+length = 91.0549
+height = 23
+depth = 50.0
+thickness = 2.4
+merlon = 2.0
+surface_material = ExtResource("fortress_brick")
+
+[node name="HallWindow20" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.76, 29.6399, -155.7334)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner21" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.64, 35.6399, -170.9093)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow22" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.76, 29.6399, -186.0851)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner23" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.64, 35.6399, -201.2609)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow24" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.76, 29.6399, -216.4367)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner25" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.64, 35.6399, -231.6125)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallBR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 16.9899, -123.0255)
+length = 116.1749
+height = 23
+depth = 50.0
+thickness = 2.4
+merlon = 2.0
+surface_material = ExtResource("fortress_brick")
+
+[node name="HallWindow26" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 29.6399, -131.3237)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner27" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.64, 35.6399, -147.9202)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow28" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 29.6399, -164.5166)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner29" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.64, 35.6399, -181.113)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow30" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 29.6399, -197.7094)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner31" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.64, 35.6399, -214.3058)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow32" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 29.6399, -230.9022)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="SecretDoor" parent="Stage" instance=ExtResource("fgate")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27, 17.9899, -144.6455)
+opening_width = 3.0
+opening_height = 4.0
+leg_width = 2.05
+height = 14.0
+thickness = 2.8
+depth = 40.0
+
+[node name="HallCR" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 35.3887, -239.2004)
+length = 54
+height = 22
+depth = 50.0
+thickness = 2.4
+merlon = 2.0
+surface_material = ExtResource("fortress_brick")
+
+[node name="HallWindow33" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 47.4887, -248.2004)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner34" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.64, 53.4887, -266.2004)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow35" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25.76, 47.4887, -284.2004)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallCF" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27, 35.3887, -293.2004)
+length = 163.9991
+height = 22.1
+depth = 50.0
+thickness = 2.4
+merlon = 2.0
+surface_material = ExtResource("fortress_brick")
+
+[node name="HallWindow36" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.8, 47.5437, -291.9604)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner37" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4001, 53.5437, -291.8404)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow38" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9998, 47.5437, -291.9604)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner39" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.3997, 53.5437, -291.8404)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow40" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.7996, 47.5437, -291.9604)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner41" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.1995, 53.5437, -291.8404)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow42" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.5994, 47.5437, -291.9604)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner43" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -95.9993, 53.5437, -291.8404)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow44" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112.3992, 47.5437, -291.9604)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner45" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -128.7991, 53.5437, -291.8404)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallCN" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27, 35.3887, -239.2004)
+length = 109.9991
+height = 22.1
+depth = 50.0
+thickness = 2.4
+merlon = 2.0
+surface_material = ExtResource("fortress_brick")
+
+[node name="HallWindow46" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34.8571, 47.5437, -240.4404)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner47" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50.5712, 53.5437, -240.5604)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow48" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -66.2854, 47.5437, -240.4404)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner49" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -81.9995, 53.5437, -240.5604)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow50" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -97.7137, 47.5437, -240.4404)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner51" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -113.4279, 53.5437, -240.5604)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow52" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -129.142, 47.5437, -240.4404)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallStart" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27, -1, 24)
+length = 54
+height = 21.1
+depth = 50.0
+thickness = 2.4
+merlon = 2.0
+surface_material = ExtResource("fortress_brick")
+
+[node name="HallWindow53" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 10.605, 22.76)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner54" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 16.605, 22.64)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow55" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -18, 10.605, 22.76)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallEnd" parent="Stage" instance=ExtResource("castle_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -136.9991, 35.3887, -293.2004)
+length = 54
+height = 26
+depth = 50.0
+thickness = 2.4
+merlon = 2.0
+surface_material = ExtResource("fortress_brick")
+
+[node name="HallWindow56" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -135.7591, 49.6887, -284.2004)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="HallBanner57" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -135.6391, 55.6887, -266.2004)
+size = Vector2(3.4, 9.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="HallWindow58" parent="Stage" instance=ExtResource("window")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -135.7591, 49.6887, -248.2004)
+size = Vector2(5, 11)
+surface_material = ExtResource("fortress_window")
+
+[node name="Arch1" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+span = 49
+pier_height = 14
+depth = 45.0
+whole = Vector2(1, 1)
+
+[node name="Arch2" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -38)
+span = 49
+pier_height = 14
+depth = 45.0
+whole = Vector2(0.62, 1)
+
+[node name="Arch3" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9899, -68.5255)
+span = 49
+pier_height = 14
+depth = 45.0
+whole = Vector2(1, 1)
+
+[node name="Arch4" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9899, -98.5255)
+span = 49
+pier_height = 14
+depth = 45.0
+whole = Vector2(1, 0.45)
+
+[node name="Arch5" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9899, -136.6455)
+span = 49
+pier_height = 14
+depth = 45.0
+whole = Vector2(1, 1)
+
+[node name="Arch6" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9899, -164.6455)
+span = 49
+pier_height = 14
+depth = 45.0
+whole = Vector2(0.62, 1)
+
+[node name="Arch7" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.3887, -195.0804)
+span = 49
+pier_height = 14
+depth = 45.0
+whole = Vector2(0.75, 0.3)
+
+[node name="Arch8" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.3887, -225.0804)
+span = 49
+pier_height = 14
+depth = 45.0
+whole = Vector2(1, 1)
+
+[node name="Arch9" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -18, 36.3887, -266.2004)
+span = 49
+pier_height = 15
+depth = 45.0
+whole = Vector2(1, 1)
+
+[node name="Arch10" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -33.563, 40.5469, -266.2004)
+span = 49
+pier_height = 14
+depth = 45.0
+whole = Vector2(1, 0.45)
+
+[node name="Arch11" parent="Stage" instance=ExtResource("arch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -61.563, 40.5469, -266.2004)
+span = 49
+pier_height = 14
+depth = 45.0
+whole = Vector2(1, 1)
+
+[node name="LampA1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, 6)
+height = 3.0
+depth = 2.5
+
+[node name="LampA2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, 6)
+height = 3.0
+depth = 2.5
+
+[node name="LampA3" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, -6.6)
+height = 3.0
+depth = 2.5
+
+[node name="LampA4" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -6.6)
+height = 3.0
+depth = 2.5
+
+[node name="LampB1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 4.9899, -106.1255)
+height = 3.0
+depth = 2.5
+
+[node name="LampB2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 4.9899, -106.1255)
+height = 3.0
+depth = 2.5
+
+[node name="LampB3" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 4.9899, -119.5255)
+height = 3.0
+depth = 2.5
+
+[node name="LampB4" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 4.9899, -119.5255)
+height = 3.0
+depth = 2.5
+
+[node name="LampC1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 17.9899, -126.6455)
+height = 3.0
+depth = 2.5
+
+[node name="LampC2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 17.9899, -126.6455)
+height = 3.0
+depth = 2.5
+
+[node name="LampC3" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 17.9899, -142.4455)
+height = 3.0
+depth = 2.5
+
+[node name="LampC4" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 17.9899, -146.8455)
+height = 3.0
+depth = 2.5
+
+[node name="LampD1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 23.3887, -236.6804)
+height = 3.0
+depth = 2.5
+
+[node name="LampD2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 23.3887, -236.6804)
+height = 3.0
+depth = 2.5
+
+[node name="LampD3" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 23.3887, -250.0804)
+height = 3.0
+depth = 2.5
+
+[node name="LampD4" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 23.3887, -250.0804)
+height = 3.0
+depth = 2.5
+
+[node name="LampE1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 36.3887, -258.2004)
+height = 3.0
+depth = 2.5
+
+[node name="LampE2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 36.3887, -272.2004)
+height = 3.0
+depth = 2.5
+
+[node name="LampE3" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94.9991, 45.4959, -257.8004)
+height = 3.0
+depth = 2.5
+
+[node name="LampE4" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94.9991, 45.4959, -274.6004)
+height = 3.0
+depth = 2.5
+
+[node name="LampS1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.3, 6.9899, -107.3255)
+height = 3.0
+depth = 2.5
+
+[node name="LampS2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.7, 6.9899, -107.3255)
+height = 3.0
+depth = 2.5
+
+[node name="ClockA" parent="Stage" node_paths=PackedStringArray("board") instance=ExtResource("clock")]
+transform = Transform3D(0.6428, 0, 0.766, 0, 1, 0, -0.766, 0, 0.6428, -16.2, 1, -28)
+board = NodePath("../BoardPawns")
+width = 8.0
+plinth = 30.0
+
+[node name="ClockB" parent="Stage" node_paths=PackedStringArray("board") instance=ExtResource("clock")]
+transform = Transform3D(0.6428, 0, -0.766, 0, 1, 0, 0.766, 0, 0.6428, 16.2, 5.9899, -90.5255)
+board = NodePath("../BoardRooks")
+width = 8.0
+plinth = 30.0
+
+[node name="ClockC" parent="Stage" node_paths=PackedStringArray("board") instance=ExtResource("clock")]
+transform = Transform3D(0.6428, 0, -0.766, 0, 1, 0, 0.766, 0, 0.6428, 18.4, 18.9899, -154.6455)
+board = NodePath("../BoardKnights")
+width = 8.0
+plinth = 30.0
+
+[node name="ClockD" parent="Stage" node_paths=PackedStringArray("board") instance=ExtResource("clock")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -13, 24.3887, -221.0804)
+board = NodePath("../BoardBishops")
+width = 8.0
+plinth = 30.0
+
+[node name="ClockE" parent="Stage" node_paths=PackedStringArray("board") instance=ExtResource("clock")]
+transform = Transform3D(-0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, -0.766, -49.563, 41.5469, -246.7004)
+board = NodePath("../BoardQueen")
+width = 8.0
+plinth = 30.0
+
+[node name="Watcher1" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.6, 0.6, -16)
+kind = 5
+is_white = false
+size = 1.25
+plinth = 20.0
+
+[node name="Watcher2" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.6, 0.6, -14)
+kind = 1
+is_white = false
+size = 1.25
+plinth = 20.0
+
+[node name="Watcher3" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.6, 0.6, -32)
+kind = 3
+is_white = false
+size = 1.25
+plinth = 20.0
+
+[node name="Watcher4" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.6, 5.5899, -76.5255)
+kind = 4
+is_white = false
+size = 1.25
+plinth = 22.0
+
+[node name="Watcher5" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.6, 5.5899, -96.5255)
+kind = 2
+is_white = false
+size = 1.25
+plinth = 22.0
+
+[node name="Watcher6" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.6, 5.5899, -76.5255)
+kind = 0
+is_white = false
+size = 1.25
+plinth = 22.0
+
+[node name="Watcher7" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.6, 18.5899, -140.6455)
+kind = 1
+is_white = false
+size = 1.25
+plinth = 22.0
+
+[node name="Watcher8" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17.6, 18.5899, -160.6455)
+kind = 0
+is_white = false
+size = 1.25
+plinth = 22.0
+
+[node name="Watcher9" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.6, 23.9887, -203.0804)
+kind = 3
+is_white = false
+size = 1.25
+plinth = 24.0
+
+[node name="Watcher10" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.6, 23.9887, -207.0804)
+kind = 2
+is_white = false
+size = 1.25
+plinth = 24.0
+
+[node name="Watcher11" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.6, 23.9887, -225.0804)
+kind = 1
+is_white = false
+size = 1.25
+plinth = 24.0
+
+[node name="Watcher12" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33.563, 41.1469, -246.6004)
+kind = 3
+is_white = false
+size = 1.25
+plinth = 26.0
+
+[node name="Watcher13" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.563, 41.1469, -285.8004)
+kind = 5
+is_white = false
+size = 1.25
+plinth = 26.0
+
+[node name="Watcher14" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.563, 41.1469, -285.8004)
+kind = 2
+is_white = false
+size = 1.25
+plinth = 26.0
+
+[node name="KingL" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -112.9991, 45.4959, -260.6004)
+kind = 5
+is_white = false
+size = 1.0
+
+[node name="KingR" parent="Stage" instance=ExtResource("statue")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -112.9991, 45.4959, -271.8004)
+kind = 4
+is_white = false
+size = 1.0
+
+[node name="Warden" parent="Stage" instance=ExtResource("warden")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -126.9991, 44.4959, -266.2004)
+height = 20.0
+depth = 40.0
+
+[node name="CrystalsE" parent="Stage" instance=ExtResource("crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 36.3887, -259.2004)
+height = 1.8
+first_color = 1
+count = 4
+
+[node name="CrystalsH" parent="Stage" instance=ExtResource("crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96.1991, 45.4959, -259.6004)
+height = 1.6
+first_color = 0
+count = 4
+
+[node name="Tower1" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0, 20)
+radius = 6
+height = 34
+depth = 50.0
+roof_height = 14
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower2" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, 20)
+radius = 6
+height = 30
+depth = 50.0
+roof_height = 14
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower3" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 16.9899, -123.0255)
+radius = 5.5
+height = 34
+depth = 50.0
+roof_height = 14
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower4" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 16.9899, -150)
+radius = 5
+height = 38
+depth = 50.0
+roof_height = 14
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower5" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 35.3887, -297.2004)
+radius = 8
+height = 36
+depth = 50.0
+roof_height = 14
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower6" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 35.3887, -299.2004)
+radius = 6
+height = 32
+depth = 50.0
+roof_height = 14
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower7" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140.9991, 35.3887, -235.2004)
+radius = 7
+height = 34
+depth = 50.0
+roof_height = 14
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower8" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140.9991, 35.3887, -297.2004)
+radius = 7
+height = 40
+depth = 50.0
+roof_height = 14
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower9" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, 16.9899, -170.6455)
+radius = 6
+height = 30
+depth = 50.0
+roof_height = 14
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="SkyCrack1" parent="Stage" instance=ExtResource("crack")]
+transform = Transform3D(0.8515, -0.4652, 0.2419, 0.4794, 0.8776, 0, -0.2123, 0.116, 0.9703, -150, 230, -620)
+length = 260.0
+width = 11.0
+crack_seed = 3
+
+[node name="SkyCrack2" parent="Stage" instance=ExtResource("crack")]
+transform = Transform3D(0.6987, 0.5885, -0.4067, -0.6442, 0.7648, 0, 0.3111, 0.262, 0.9135, 160, 270, -580)
+length = 220.0
+width = 9.0
+crack_seed = 8
+
+[node name="SkyCrack3" parent="Stage" instance=ExtResource("crack")]
+transform = Transform3D(0.0833, -0.0258, 0.9962, 0.2955, 0.9553, 0, -0.9517, 0.2944, 0.0872, -520, 200, -330)
+length = 230.0
+width = 9.0
+crack_seed = 5
+
+[node name="SkyCrack4" parent="Stage" instance=ExtResource("crack")]
+transform = Transform3D(0.2846, 0.1203, -0.9511, -0.3894, 0.9211, 0, 0.876, 0.3704, 0.309, 330, 180, -160)
+length = 200.0
+width = 8.0
+crack_seed = 12

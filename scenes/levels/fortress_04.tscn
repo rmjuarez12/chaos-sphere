@@ -1,0 +1,2843 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="2_ball"]
+[ext_resource type="PackedScene" path="res://scenes/systems/tilt_controller.tscn" id="3_tilt"]
+[ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/goal.tscn" id="6_goal"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="7_fall"]
+[ext_resource type="PackedScene" path="res://scenes/systems/goal_sequence.tscn" id="8_sequence"]
+[ext_resource type="PackedScene" path="res://scenes/systems/level_timer.tscn" id="9_timer"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/slope.tscn" id="11_slope"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/guard_rail.tscn" id="12_rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/narrow_bridge.tscn" id="14_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/items/coin.tscn" id="15_coin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="16_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/systems/start_sequence.tscn" id="70_start"]
+[ext_resource type="PackedScene" path="res://scenes/systems/respawn_sequence.tscn" id="71_respawn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="72_pause"]
+[ext_resource type="PackedScene" path="res://scenes/systems/stage_sounds.tscn" id="75_sounds"]
+[ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="73_results"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_menu.tscn" id="74_gameover"]
+[ext_resource type="Environment" path="res://resources/skies/fortress_01.tres" id="sky"]
+[ext_resource type="Script" path="res://scripts/stage_parts/stage_look.gd" id="look"]
+[ext_resource type="Material" path="res://materials/stages/floor_fortress_01.tres" id="floor"]
+[ext_resource type="Material" path="res://materials/stages/rail_fortress_01.tres" id="rail"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/section_gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/checkpoint.tscn" id="checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/items/health_item.tscn" id="60_health_item"]
+[ext_resource type="PackedScene" path="res://scenes/items/star_shard.tscn" id="shard"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_wall.tscn" id="castle_wall"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/pressure_plate.tscn" id="plate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/drawbridge.tscn" id="drawbridge"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/portcullis.tscn" id="portcullis"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fortress_gate.tscn" id="fgate"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/warden_statue.tscn" id="warden"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/fortress_lamp.tscn" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/sky_crack.tscn" id="crack"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_tower.tscn" id="tower"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_banner.tscn" id="banner"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/round_floor.tscn" id="round"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/golem_wreck.tscn" id="wreck"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/glow_crystals.tscn" id="crystals"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/forge_chain.tscn" id="chain"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_window.tscn" id="window"]
+[ext_resource type="Material" path="res://materials/stages/fortress_brick.tres" id="fortress_brick"]
+[ext_resource type="Material" path="res://materials/stages/fortress_roof.tres" id="fortress_roof"]
+[ext_resource type="Material" path="res://materials/stages/fortress_window.tres" id="fortress_window"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/bastion.tscn" id="bastion"]
+[ext_resource type="PackedScene" path="res://scenes/platforms/chandelier.tscn" id="swing"]
+[ext_resource type="PackedScene" path="res://scenes/platforms/chandelier_wheel.tscn" id="wheel"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/tower_shell.tscn" id="shell"]
+[ext_resource type="Material" path="res://materials/stages/fortress_iron.tres" id="iron"]
+[ext_resource type="Script" path="res://scripts/stage_parts/later_fall_zone.gd" id="later_fall"]
+
+[node name="TheGreatTower" type="Node3D" node_paths=PackedStringArray("ball", "tilt_controller", "camera_rig", "spawn_point", "start_sequence", "respawn_sequence", "goal_sequence", "results_screen", "game_over_menu", "level_timer", "intro_dialogue", "time_attack_dialogue")]
+script = ExtResource("1_level")
+ball = NodePath("Ball")
+tilt_controller = NodePath("TiltController")
+camera_rig = NodePath("CameraRig")
+spawn_point = NodePath("SpawnPoint")
+start_sequence = NodePath("StartSequence")
+respawn_sequence = NodePath("RespawnSequence")
+goal_sequence = NodePath("GoalSequence")
+results_screen = NodePath("ResultsScreen")
+game_over_menu = NodePath("GameOverMenu")
+level_timer = NodePath("LevelTimer")
+intro_dialogue = NodePath("IntroDialogue")
+time_attack_dialogue = NodePath("TimeAttackDialogue")
+s_rank_time = 200.0
+stage_id = "fortress_tower"
+next_level_path = "res://scenes/levels/fortress_05.tscn"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("sky")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+light_color = Color(0.93, 0.88, 1, 1)
+transform = Transform3D(1, 0, 0, 0, 0.5736, 0.8192, 0, -0.8192, 0.5736, 0, 10, 0)
+shadow_enabled = true
+
+[node name="TiltController" parent="." node_paths=PackedStringArray("reference_camera") instance=ExtResource("3_tilt")]
+reference_camera = NodePath("../CameraRig")
+
+[node name="Ball" parent="." instance=ExtResource("2_ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.75, 23.59)
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target", "tilt_controller") instance=ExtResource("5_camera")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.5, 0.75, 23.59)
+target = NodePath("../Ball")
+tilt_controller = NodePath("../TiltController")
+
+[node name="StartSequence" parent="." instance=ExtResource("70_start")]
+circle_degrees = 60.0
+start_distance = 17.0
+start_height = 13.0
+
+[node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
+
+[node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
+
+[node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
+time_limit = 500.0
+
+[node name="Hud" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("10_hud")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "The Great Tower!"
+pages = PackedStringArray("The Warden has to be up there... but half of the stairs aren't built yet! We'll have to ride the [color=#ffd94d]chandeliers[/color]. Roll on when one comes to rest right in front of the ledge, and off again on the other side.", "Once you're on, don't fight the swing: just [color=#ffd94d]stay in the middle[/color] and it carries you along. And don't look down!")
+close_text = "Going up!"
+
+[node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]
+title = "Time Attack!"
+pages = PackedStringArray("Forget the coins, forget the rules! There's only one thing to do here: clear every stage [color=#ffd94d]as fast as you can[/color]!")
+close_text = "Let's Roll!"
+
+[node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
+
+[node name="GameOverMenu" parent="." instance=ExtResource("74_gameover")]
+
+[node name="StageSounds" parent="." node_paths=PackedStringArray("level", "level_timer") instance=ExtResource("75_sounds")]
+level = NodePath("..")
+level_timer = NodePath("../LevelTimer")
+
+[node name="PauseMenu" parent="." node_paths=PackedStringArray("level") instance=ExtResource("72_pause")]
+level = NodePath("..")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.5, 0.75, 23.59)
+
+[node name="Goal" parent="." instance=ExtResource("6_goal")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -18.9295, 45.7119, 14.3931)
+
+[node name="FallZone" parent="." instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20, 0)
+size = Vector3(700, 4, 700)
+
+[node name="Coins" type="Node3D" parent="."]
+
+[node name="Section1" type="Node3D" parent="Coins"]
+
+[node name="Coin1" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9706, 0.8, -16.054)
+
+[node name="Coin2" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8778, -25.59)
+
+[node name="Coin3" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0576, 9.1113, 2.92)
+
+[node name="Coin4" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.1891, -21.59)
+
+[node name="Coin5" parent="Coins/Section1" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.1616, 15.3447, -12.795)
+
+[node name="Section2" type="Node3D" parent="Coins"]
+
+[node name="Coin6" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 17.4225, 23.59)
+
+[node name="Coin7" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0885, 17.4225, -17.5819)
+
+[node name="Coin8" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 18.5769, -21.59)
+
+[node name="Coin9" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 20.4238, -25.59)
+
+[node name="Coin10" parent="Coins/Section2" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4295, 23.656, -11.795)
+
+[node name="Section3" type="Node3D" parent="Coins"]
+
+[node name="Coin11" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 27.8116, 21.59)
+
+[node name="Coin12" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.1616, 31.9672, 12.795)
+
+[node name="Coin13" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4295, 34.045, 16.9912)
+
+[node name="Coin14" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 36.1228, 23.59)
+
+[node name="Coin15" parent="Coins/Section3" instance=ExtResource("15_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 42.3563, -23.59)
+
+[node name="HealthItem" parent="." instance=ExtResource("60_health_item")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.8446, 25.7338, 17.8081)
+
+[node name="StarShard" parent="." instance=ExtResource("shard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5475, 17.6725, -45.9268)
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("look")
+floor_material = ExtResource("floor")
+rail_material = ExtResource("rail")
+
+[node name="Start" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 0, 23.59)
+length = 13.0821
+width = 8
+thickness = 1.2
+
+[node name="StartL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 0, 19.49)
+length = 13.0821
+height = 0.9
+
+[node name="StartR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 0, 27.69)
+length = 13.0821
+height = 0.9
+
+[node name="Bracket1" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10.7295, -1.25, 20.39)
+length = 10.817
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket2" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.1884, -1.25, 20.39)
+length = 12.3431
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="StartBack" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.1, 0, 19.39)
+length = 8.4
+height = 0.9
+
+[node name="BendA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.9179, 0, 23.59)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendAL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, -0.9179, 0, 19.6276)
+length = 2.09
+height = 0.9
+
+[node name="BendAL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 1.1009, 0, 19.0866)
+length = 2.09
+height = 0.9
+
+[node name="BendAR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, 0.0872, -0.9179, 0, 27.7362)
+length = 2.1172
+height = 0.9
+
+[node name="BendAR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, 1.1913, 0, 27.5517)
+length = 2.1172
+height = 0.9
+
+[node name="BendAR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, 0.4226, 3.2364, 0, 27.0037)
+length = 2.1172
+height = 0.9
+
+[node name="BendAR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, 0.5736, 5.1552, 0, 26.1089)
+length = 2.1172
+height = 0.9
+
+[node name="BendAR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 6.8896, 0, 24.8945)
+length = 2.1172
+height = 0.9
+
+[node name="BendAR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 8.3867, 0, 23.3974)
+length = 2.1172
+height = 0.9
+
+[node name="SwingANear" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 6.0099, 0, 19.5905)
+length = 7.732
+width = 8
+thickness = 1.2
+
+[node name="SwingANearL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 2.4592, 0, 17.5405)
+length = 7.732
+height = 0.9
+
+[node name="SwingANearR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 9.5606, 0, 21.6405)
+length = 7.732
+height = 0.9
+
+[node name="SwingAFar" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 16.1048, 0, 2.1057)
+length = 7.732
+width = 8
+thickness = 1.2
+
+[node name="SwingAFarL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 12.5541, 0, 0.0557)
+length = 7.732
+height = 0.9
+
+[node name="SwingAFarR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 19.6555, 0, 4.1557)
+length = 7.732
+height = 0.9
+
+[node name="SwingA" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 12.9904, 0, 7.5)
+radius = 3.4
+rope = 14
+swing_degrees = 11
+phase_offset = 0
+chain_above = 0.0
+
+[node name="Girder1" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 28.752, 13.994, 16.6)
+length = 19
+width = 0.9
+thickness = 0.9
+surface_material = ExtResource("iron")
+
+[node name="SwingANearEndL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 6.2886, 0, 10.7077)
+length = 2
+height = 0.9
+
+[node name="SwingANearEndR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 11.8312, 0, 13.9077)
+length = 2
+height = 0.9
+
+[node name="SwingAFarEndL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 12.4175, 0, 0.0923)
+length = 2
+height = 0.9
+
+[node name="SwingAFarEndR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 17.9601, 0, 3.2923)
+length = 2
+height = 0.9
+
+[node name="BendB" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 19.9708, 0, -4.5905)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendBL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 16.5393, 0, -6.5717)
+length = 2.09
+height = 0.9
+
+[node name="BendBL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 17.0802, 0, -8.5905)
+length = 2.09
+height = 0.9
+
+[node name="BendBR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 23.5616, 0, -2.5174)
+length = 2.1172
+height = 0.9
+
+[node name="BendBR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 24.4563, 0, -4.4362)
+length = 2.1172
+height = 0.9
+
+[node name="BendBR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 25.0043, 0, -6.4813)
+length = 2.1172
+height = 0.9
+
+[node name="BendBR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, 25.1888, 0, -8.5905)
+length = 2.1172
+height = 0.9
+
+[node name="BendBR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 25.0043, 0, -10.6996)
+length = 2.1172
+height = 0.9
+
+[node name="BendBR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, 24.4563, 0, -12.7447)
+length = 2.1172
+height = 0.9
+
+[node name="LedgeA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 19.9706, 0, -12.5899)
+length = 8.0821
+width = 8
+thickness = 1.2
+
+[node name="LedgeAL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 16.4199, 0, -10.5399)
+length = 8.0821
+height = 0.9
+
+[node name="LedgeAR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 23.5213, 0, -14.6399)
+length = 8.0821
+height = 0.9
+
+[node name="Bracket3" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 16.1891, -1.25, -12.7397)
+length = 12.4789
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket4" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 14.1685, -1.25, -16.2394)
+length = 11.8635
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendC" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 15.9295, 0, -19.5892)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendCL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 12.498, 0, -17.608)
+length = 2.09
+height = 0.9
+
+[node name="BendCL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 11.0201, 0, -19.0859)
+length = 2.09
+height = 0.9
+
+[node name="BendCR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, 19.5203, 0, -21.6623)
+length = 2.1172
+height = 0.9
+
+[node name="BendCR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 18.3059, 0, -23.3967)
+length = 2.1172
+height = 0.9
+
+[node name="BendCR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5736, 0, 0.8192, 0, 1, 0, -0.8192, 0, 0.5736, 16.8088, 0, -24.8938)
+length = 2.1172
+height = 0.9
+
+[node name="BendCR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4226, 0, 0.9063, 0, 1, 0, -0.9063, 0, 0.4226, 15.0744, 0, -26.1082)
+length = 2.1172
+height = 0.9
+
+[node name="BendCR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 13.1556, 0, -27.0029)
+length = 2.1172
+height = 0.9
+
+[node name="BendCR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, 0.0872, 11.1105, 0, -27.5509)
+length = 2.1172
+height = 0.9
+
+[node name="RampA" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9, 0, -23.59)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampAL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.225, 0.9744, 0, 0.9744, -0.225, -1, 0, 0, 9, 0, -19.49)
+length = 18.4735
+height = 0.9
+
+[node name="RampAR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.225, 0.9744, 0, 0.9744, -0.225, -1, 0, 0, 9, 0, -27.69)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket5" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, -0.442, -20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket6" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.6359, -20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendD" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9, 4.1556, -23.59)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendDL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, -9, 4.1556, -19.6276)
+length = 2.09
+height = 0.9
+
+[node name="BendDL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -11.0188, 4.1556, -19.0866)
+length = 2.09
+height = 0.9
+
+[node name="BendDR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, -0.0872, -9, 4.1556, -27.7362)
+length = 2.1172
+height = 0.9
+
+[node name="BendDR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, -11.1092, 4.1556, -27.5517)
+length = 2.1172
+height = 0.9
+
+[node name="BendDR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4226, 0, 0.9063, 0, 1, 0, -0.9063, 0, -0.4226, -13.1543, 4.1556, -27.0037)
+length = 2.1172
+height = 0.9
+
+[node name="BendDR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1, 0, -0.8192, 0, -0.5736, -15.0731, 4.1556, -26.1089)
+length = 2.1172
+height = 0.9
+
+[node name="BendDR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -16.8074, 4.1556, -24.8945)
+length = 2.1172
+height = 0.9
+
+[node name="BendDR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, -0.8192, -18.3045, 4.1556, -23.3974)
+length = 2.1172
+height = 0.9
+
+[node name="RampB" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -15.9295, 4.1556, -19.5892)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampBL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0.1125, 0.4872, 0, 0.9744, -0.225, -0.5, -0.1948, -0.8438, -12.3788, 4.1556, -17.5392)
+length = 18.4735
+height = 0.9
+
+[node name="RampBR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0.1125, 0.4872, 0, 0.9744, -0.225, -0.5, -0.1948, -0.8438, -19.4802, 4.1556, -21.6392)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket7" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -15.4083, 3.7137, -14.0921)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket8" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -19.9083, 5.7915, -6.2979)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendE" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -24.9295, 8.3113, -4.0008)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendEL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, -21.498, 8.3113, -2.0196)
+length = 2.09
+height = 0.9
+
+[node name="BendEL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -22.0389, 8.3113, -0.0008)
+length = 2.09
+height = 0.9
+
+[node name="BendER0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, -0.9063, -28.5203, 8.3113, -6.0739)
+length = 2.1172
+height = 0.9
+
+[node name="BendER1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, -29.415, 8.3113, -4.155)
+length = 2.1172
+height = 0.9
+
+[node name="BendER2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, -0.9962, -29.963, 8.3113, -2.1099)
+length = 2.1172
+height = 0.9
+
+[node name="BendER3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, -0.9962, -30.1476, 8.3113, -0.0008)
+length = 2.1172
+height = 0.9
+
+[node name="BendER4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -29.963, 8.3113, 2.1084)
+length = 2.1172
+height = 0.9
+
+[node name="BendER5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, -0.9063, -29.415, 8.3113, 4.1535)
+length = 2.1172
+height = 0.9
+
+[node name="StubA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -24.9295, 8.3113, 4.0008)
+length = 1
+width = 8
+thickness = 1.2
+
+[node name="StubAL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -21.3788, 8.3113, 1.9508)
+length = 1
+height = 0.9
+
+[node name="StubAR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -28.4802, 8.3113, 6.0508)
+length = 1
+height = 0.9
+
+[node name="TurnA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -24.4295, 8.3113, 4.8668)
+length = 12.5664
+width = 8
+thickness = 1.2
+turn_degrees = -90
+segments_per_90_degrees = 12
+
+[node name="TurnAL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -20.998, 8.3113, 2.8856)
+length = 2.09
+height = 0.9
+
+[node name="TurnAL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -19.5201, 8.3113, 4.3634)
+length = 2.09
+height = 0.9
+
+[node name="TurnAL2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, -17.5013, 8.3113, 4.9044)
+length = 2.09
+height = 0.9
+
+[node name="TurnAR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, -0.8192, -28.0203, 8.3113, 6.9399)
+length = 2.1172
+height = 0.9
+
+[node name="TurnAR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -26.8059, 8.3113, 8.6742)
+length = 2.1172
+height = 0.9
+
+[node name="TurnAR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, -0.5736, -25.3088, 8.3113, 10.1713)
+length = 2.1172
+height = 0.9
+
+[node name="TurnAR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, -0.4226, -23.5744, 8.3113, 11.3857)
+length = 2.1172
+height = 0.9
+
+[node name="TurnAR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -21.6556, 8.3113, 12.2805)
+length = 2.1172
+height = 0.9
+
+[node name="TurnAR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, -0.0872, -19.6105, 8.3113, 12.8285)
+length = 2.1172
+height = 0.9
+
+[node name="TurnAR6" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, 0.0872, -17.5013, 8.3113, 13.013)
+length = 2.1172
+height = 0.9
+
+[node name="TurnAR7" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, -15.3922, 8.3113, 12.8285)
+length = 2.1172
+height = 0.9
+
+[node name="TurnAR8" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, 0.4226, -13.3471, 8.3113, 12.2805)
+length = 2.1172
+height = 0.9
+
+[node name="Beam" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, -13.5013, 8.3113, 7.795)
+length = 31.18
+width = 3.2
+thickness = 1.0
+
+[node name="BeamNearL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -15.5147, 8.3113, 4.1077)
+length = 2.5
+height = 0.9
+
+[node name="BeamNearR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -12.5647, 8.3113, 9.2172)
+length = 2.5
+height = 0.9
+
+[node name="Sweeper1" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -8.3052, 14.1356, 4.795)
+radius = 2.2
+rope = 10.0
+swing_degrees = 38
+phase_offset = 0
+chain_above = 0.0
+bowl_depth = 1.6
+opening_degrees = 0.0
+
+[node name="Sweeper2" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -1.81, 14.1356, 1.045)
+radius = 2.2
+rope = 10.0
+swing_degrees = 38
+phase_offset = 0.25
+chain_above = 0.0
+bowl_depth = 1.6
+opening_degrees = 0.0
+
+[node name="Sweeper3" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 4.6852, 14.1356, -2.705)
+radius = 2.2
+rope = 10.0
+swing_degrees = 38
+phase_offset = 0.5
+chain_above = 0.0
+bowl_depth = 1.6
+opening_degrees = 0.0
+
+[node name="GirderLong" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, -28.752, 21.5613, 16.6)
+length = 66.4
+width = 1.1
+thickness = 0.9
+surface_material = ExtResource("iron")
+
+[node name="BeamFarL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, 11.3147, 8.3113, -11.3823)
+length = 2.5
+height = 0.9
+
+[node name="BeamFarR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, 14.2647, 8.3113, -6.2728)
+length = 2.5
+height = 0.9
+
+[node name="TurnB" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 13.5013, 8.3113, -7.795)
+length = 12.5664
+width = 8
+thickness = 1.2
+turn_degrees = -90
+segments_per_90_degrees = 12
+
+[node name="TurnBL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 11.5201, 8.3113, -11.2266)
+length = 2.09
+height = 0.9
+
+[node name="TurnBL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 12.998, 8.3113, -12.7044)
+length = 2.09
+height = 0.9
+
+[node name="TurnBL2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 13.5389, 8.3113, -14.7232)
+length = 2.09
+height = 0.9
+
+[node name="TurnBR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, 0.5736, 15.5744, 8.3113, -4.2043)
+length = 2.1172
+height = 0.9
+
+[node name="TurnBR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 17.3088, 8.3113, -5.4187)
+length = 2.1172
+height = 0.9
+
+[node name="TurnBR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 18.8059, 8.3113, -6.9158)
+length = 2.1172
+height = 0.9
+
+[node name="TurnBR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 20.0203, 8.3113, -8.6501)
+length = 2.1172
+height = 0.9
+
+[node name="TurnBR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 20.915, 8.3113, -10.569)
+length = 2.1172
+height = 0.9
+
+[node name="TurnBR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 21.463, 8.3113, -12.614)
+length = 2.1172
+height = 0.9
+
+[node name="TurnBR6" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, 21.6476, 8.3113, -14.7232)
+length = 2.1172
+height = 0.9
+
+[node name="TurnBR7" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 21.463, 8.3113, -16.8324)
+length = 2.1172
+height = 0.9
+
+[node name="TurnBR8" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, 20.915, 8.3113, -18.8775)
+length = 2.1172
+height = 0.9
+
+[node name="StubB" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 16.4295, 8.3113, -18.7232)
+length = 1
+width = 8
+thickness = 1.2
+
+[node name="StubBL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 12.8788, 8.3113, -16.6732)
+length = 1
+height = 0.9
+
+[node name="StubBR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 19.9802, 8.3113, -20.7732)
+length = 1
+height = 0.9
+
+[node name="BendF" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 15.9295, 8.3113, -19.5892)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendFL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 12.498, 8.3113, -17.608)
+length = 2.09
+height = 0.9
+
+[node name="BendFL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 11.0201, 8.3113, -19.0859)
+length = 2.09
+height = 0.9
+
+[node name="BendFR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, 19.5203, 8.3113, -21.6623)
+length = 2.1172
+height = 0.9
+
+[node name="BendFR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 18.3059, 8.3113, -23.3967)
+length = 2.1172
+height = 0.9
+
+[node name="BendFR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5736, 0, 0.8192, 0, 1, 0, -0.8192, 0, 0.5736, 16.8088, 8.3113, -24.8938)
+length = 2.1172
+height = 0.9
+
+[node name="BendFR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4226, 0, 0.9063, 0, 1, 0, -0.9063, 0, 0.4226, 15.0744, 8.3113, -26.1082)
+length = 2.1172
+height = 0.9
+
+[node name="BendFR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 13.1556, 8.3113, -27.0029)
+length = 2.1172
+height = 0.9
+
+[node name="BendFR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, 0.0872, 11.1105, 8.3113, -27.5509)
+length = 2.1172
+height = 0.9
+
+[node name="RampC" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9, 8.3113, -23.59)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampCL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.225, 0.9744, 0, 0.9744, -0.225, -1, 0, 0, 9, 8.3113, -19.49)
+length = 18.4735
+height = 0.9
+
+[node name="RampCR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.225, 0.9744, 0, 0.9744, -0.225, -1, 0, 0, 9, 8.3113, -27.69)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket9" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 7.8693, -20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket10" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 9.9471, -20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendG" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9, 12.4669, -23.59)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendGL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, -9, 12.4669, -19.6276)
+length = 2.09
+height = 0.9
+
+[node name="BendGL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -11.0188, 12.4669, -19.0866)
+length = 2.09
+height = 0.9
+
+[node name="BendGR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, -0.0872, -9, 12.4669, -27.7362)
+length = 2.1172
+height = 0.9
+
+[node name="BendGR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, -11.1092, 12.4669, -27.5517)
+length = 2.1172
+height = 0.9
+
+[node name="BendGR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4226, 0, 0.9063, 0, 1, 0, -0.9063, 0, -0.4226, -13.1543, 12.4669, -27.0037)
+length = 2.1172
+height = 0.9
+
+[node name="BendGR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1, 0, -0.8192, 0, -0.5736, -15.0731, 12.4669, -26.1089)
+length = 2.1172
+height = 0.9
+
+[node name="BendGR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -16.8074, 12.4669, -24.8945)
+length = 2.1172
+height = 0.9
+
+[node name="BendGR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, -0.8192, -18.3045, 12.4669, -23.3974)
+length = 2.1172
+height = 0.9
+
+[node name="RampD" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -15.9295, 12.4669, -19.5892)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampDL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0.1125, 0.4872, 0, 0.9744, -0.225, -0.5, -0.1948, -0.8438, -12.3788, 12.4669, -17.5392)
+length = 18.4735
+height = 0.9
+
+[node name="RampDR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0.1125, 0.4872, 0, 0.9744, -0.225, -0.5, -0.1948, -0.8438, -19.4802, 12.4669, -21.6392)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket11" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -15.4083, 12.0249, -14.0921)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket12" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -19.9083, 14.1027, -6.2979)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendH" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -24.9295, 16.6225, -4.0008)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendHL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, -21.498, 16.6225, -2.0196)
+length = 2.09
+height = 0.9
+
+[node name="BendHL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -22.0389, 16.6225, -0.0008)
+length = 2.09
+height = 0.9
+
+[node name="BendHR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, -0.9063, -28.5203, 16.6225, -6.0739)
+length = 2.1172
+height = 0.9
+
+[node name="BendHR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, -29.415, 16.6225, -4.155)
+length = 2.1172
+height = 0.9
+
+[node name="BendHR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, -0.9962, -29.963, 16.6225, -2.1099)
+length = 2.1172
+height = 0.9
+
+[node name="BendHR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, -0.9962, -30.1476, 16.6225, -0.0008)
+length = 2.1172
+height = 0.9
+
+[node name="BendHR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -29.963, 16.6225, 2.1084)
+length = 2.1172
+height = 0.9
+
+[node name="BendHR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, -0.9063, -29.415, 16.6225, 4.1535)
+length = 2.1172
+height = 0.9
+
+[node name="PadA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -24.9295, 16.6225, 4.0008)
+length = 18
+width = 8
+thickness = 1.2
+
+[node name="PadAL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -21.3788, 16.6225, 1.9508)
+length = 18
+height = 0.9
+
+[node name="PadAR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -28.4802, 16.6225, 6.0508)
+length = 18
+height = 0.9
+
+[node name="Bracket13" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -19.9083, 15.3725, 6.2979)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket14" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -15.4083, 15.3725, 14.0921)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="GateOne" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -22.4295, 16.6225, 8.3309)
+width = 8.0
+left_wing = 5.0
+right_wing = 2.0
+section = NodePath("../../Coins/Section1")
+
+[node name="CheckpointA" parent="Stage" instance=ExtResource("checkpoint")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -20.6795, 16.6225, 11.362)
+width = 8
+min_time = 250
+
+[node name="BendI" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -15.9295, 16.6225, 19.5892)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendIL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -12.498, 16.6225, 17.608)
+length = 2.09
+height = 0.9
+
+[node name="BendIL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -11.0201, 16.6225, 19.0859)
+length = 2.09
+height = 0.9
+
+[node name="BendIR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, -0.8192, -19.5203, 16.6225, 21.6623)
+length = 2.1172
+height = 0.9
+
+[node name="BendIR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -18.3059, 16.6225, 23.3967)
+length = 2.1172
+height = 0.9
+
+[node name="BendIR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, -0.5736, -16.8088, 16.6225, 24.8938)
+length = 2.1172
+height = 0.9
+
+[node name="BendIR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, -0.4226, -15.0744, 16.6225, 26.1082)
+length = 2.1172
+height = 0.9
+
+[node name="BendIR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -13.1556, 16.6225, 27.0029)
+length = 2.1172
+height = 0.9
+
+[node name="BendIR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, -0.0872, -11.1105, 16.6225, 27.5509)
+length = 2.1172
+height = 0.9
+
+[node name="LedgeB" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9, 16.6225, 23.59)
+length = 4.6179
+width = 8
+thickness = 1.2
+
+[node name="LedgeBL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9, 16.6225, 19.49)
+length = 4.6179
+height = 0.9
+
+[node name="LedgeBR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9, 16.6225, 27.69)
+length = 4.6179
+height = 0.9
+
+[node name="BendJ" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.3821, 16.6225, 23.59)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendJL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, -4.3821, 16.6225, 19.6276)
+length = 2.09
+height = 0.9
+
+[node name="BendJL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, -2.3633, 16.6225, 19.0866)
+length = 2.09
+height = 0.9
+
+[node name="BendJR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, 0.0872, -4.3821, 16.6225, 27.7362)
+length = 2.1172
+height = 0.9
+
+[node name="BendJR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, -2.2729, 16.6225, 27.5517)
+length = 2.1172
+height = 0.9
+
+[node name="BendJR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, 0.4226, -0.2278, 16.6225, 27.0037)
+length = 2.1172
+height = 0.9
+
+[node name="BendJR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, 0.5736, 1.691, 16.6225, 26.1089)
+length = 2.1172
+height = 0.9
+
+[node name="BendJR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 3.4254, 16.6225, 24.8945)
+length = 2.1172
+height = 0.9
+
+[node name="BendJR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 4.9225, 16.6225, 23.3974)
+length = 2.1172
+height = 0.9
+
+[node name="PairNear" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 2.5458, 16.6225, 19.5905)
+length = 4.4001
+width = 8
+thickness = 1.2
+
+[node name="PairNearL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -1.0049, 16.6225, 17.5405)
+length = 4.4001
+height = 0.9
+
+[node name="PairNearR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 6.0965, 16.6225, 21.6405)
+length = 4.4001
+height = 0.9
+
+[node name="PairFar" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 16.0387, 16.6225, -3.7799)
+length = 4.4001
+width = 8
+thickness = 1.2
+
+[node name="PairFarL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 12.488, 16.6225, -5.8299)
+length = 4.4001
+height = 0.9
+
+[node name="PairFarR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 19.5894, 16.6225, -1.7299)
+length = 4.4001
+height = 0.9
+
+[node name="PairNearEndL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 1.1586, 16.6225, 13.5933)
+length = 2
+height = 0.9
+
+[node name="PairNearEndR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 6.7011, 16.6225, 16.7933)
+length = 2
+height = 0.9
+
+[node name="PairFarEndL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 12.3514, 16.6225, -5.7933)
+length = 2
+height = 0.9
+
+[node name="PairFarEndR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 17.894, 16.6225, -2.5933)
+length = 2
+height = 0.9
+
+[node name="PairA" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 7.5741, 16.6225, 10.8813)
+radius = 3.4
+rope = 11
+swing_degrees = 11
+phase_offset = 0
+chain_above = 0.0
+
+[node name="Girder2" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.8207, 0, 0.5713, 0, 1, 0, -0.5713, 0, 0.8207, 18.9669, 27.6717, 27.2488)
+length = 20.7422
+width = 0.9
+thickness = 0.9
+surface_material = ExtResource("iron")
+
+[node name="PairB" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 13.2105, 16.6225, 1.1187)
+radius = 3.4
+rope = 11
+swing_degrees = 11
+phase_offset = 0.5
+chain_above = 0.0
+
+[node name="Girder3" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.0844, 0, 0.9964, 0, 1, 0, -0.9964, 0, 0.0844, 33.0816, 27.6717, 2.8015)
+length = 20.7422
+width = 0.9
+thickness = 0.9
+surface_material = ExtResource("iron")
+
+[node name="BendK" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 18.2388, 16.6225, -7.5905)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendKL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 14.8072, 16.6225, -9.5717)
+length = 2.09
+height = 0.9
+
+[node name="BendKL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 15.3482, 16.6225, -11.5905)
+length = 2.09
+height = 0.9
+
+[node name="BendKR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 21.8295, 16.6225, -5.5174)
+length = 2.1172
+height = 0.9
+
+[node name="BendKR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 22.7243, 16.6225, -7.4363)
+length = 2.1172
+height = 0.9
+
+[node name="BendKR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 23.2723, 16.6225, -9.4813)
+length = 2.1172
+height = 0.9
+
+[node name="BendKR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, 23.4568, 16.6225, -11.5905)
+length = 2.1172
+height = 0.9
+
+[node name="BendKR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 23.2723, 16.6225, -13.6997)
+length = 2.1172
+height = 0.9
+
+[node name="BendKR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, 22.7243, 16.6225, -15.7448)
+length = 2.1172
+height = 0.9
+
+[node name="LedgeC" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 18.2385, 16.6225, -15.59)
+length = 4.6179
+width = 8
+thickness = 1.2
+
+[node name="LedgeCL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 14.6878, 16.6225, -13.54)
+length = 4.6179
+height = 0.9
+
+[node name="LedgeCR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 21.7892, 16.6225, -17.64)
+length = 4.6179
+height = 0.9
+
+[node name="BendL" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 15.9295, 16.6225, -19.5892)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendLL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 12.498, 16.6225, -17.608)
+length = 2.09
+height = 0.9
+
+[node name="BendLL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 11.0201, 16.6225, -19.0859)
+length = 2.09
+height = 0.9
+
+[node name="BendLR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, 19.5203, 16.6225, -21.6623)
+length = 2.1172
+height = 0.9
+
+[node name="BendLR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 18.3059, 16.6225, -23.3967)
+length = 2.1172
+height = 0.9
+
+[node name="BendLR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 13.1556, 16.6225, -27.0029)
+length = 2.1172
+height = 0.9
+
+[node name="BendLR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, 0.0872, 11.1105, 16.6225, -27.5509)
+length = 2.1172
+height = 0.9
+
+[node name="RampE" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9, 16.6225, -23.59)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampEL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.225, 0.9744, 0, 0.9744, -0.225, -1, 0, 0, 9, 16.6225, -19.49)
+length = 18.4735
+height = 0.9
+
+[node name="RampER" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0.225, 0.9744, 0, 0.9744, -0.225, -1, 0, 0, 9, 16.6225, -27.69)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket15" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 16.1805, -20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket16" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 18.2584, -20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendM" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9, 20.7781, -23.59)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendML0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, -9, 20.7781, -19.6276)
+length = 2.09
+height = 0.9
+
+[node name="BendML1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -11.0188, 20.7781, -19.0866)
+length = 2.09
+height = 0.9
+
+[node name="BendMR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, -0.0872, -9, 20.7781, -27.7362)
+length = 2.1172
+height = 0.9
+
+[node name="BendMR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, -11.1092, 20.7781, -27.5517)
+length = 2.1172
+height = 0.9
+
+[node name="BendMR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4226, 0, 0.9063, 0, 1, 0, -0.9063, 0, -0.4226, -13.1543, 20.7781, -27.0037)
+length = 2.1172
+height = 0.9
+
+[node name="BendMR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1, 0, -0.8192, 0, -0.5736, -15.0731, 20.7781, -26.1089)
+length = 2.1172
+height = 0.9
+
+[node name="BendMR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -16.8074, 20.7781, -24.8945)
+length = 2.1172
+height = 0.9
+
+[node name="BendMR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, -0.8192, -18.3045, 20.7781, -23.3974)
+length = 2.1172
+height = 0.9
+
+[node name="RampF" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -15.9295, 20.7781, -19.5892)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampFL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0.1125, 0.4872, 0, 0.9744, -0.225, -0.5, -0.1948, -0.8438, -12.3788, 20.7781, -17.5392)
+length = 18.4735
+height = 0.9
+
+[node name="RampFR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0.1125, 0.4872, 0, 0.9744, -0.225, -0.5, -0.1948, -0.8438, -19.4802, 20.7781, -21.6392)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket17" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -15.4083, 20.3362, -14.0921)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket18" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -19.9083, 22.414, -6.2979)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendN" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -24.9295, 24.9338, -4.0008)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendNL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, -21.498, 24.9338, -2.0196)
+length = 2.09
+height = 0.9
+
+[node name="BendNL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -22.0389, 24.9338, -0.0008)
+length = 2.09
+height = 0.9
+
+[node name="BendNR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, -0.9063, -28.5203, 24.9338, -6.0739)
+length = 2.1172
+height = 0.9
+
+[node name="BendNR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, -29.415, 24.9338, -4.155)
+length = 2.1172
+height = 0.9
+
+[node name="BendNR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, -0.9962, -29.963, 24.9338, -2.1099)
+length = 2.1172
+height = 0.9
+
+[node name="BendNR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, -0.9962, -30.1476, 24.9338, -0.0008)
+length = 2.1172
+height = 0.9
+
+[node name="BendNR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -29.963, 24.9338, 2.1084)
+length = 2.1172
+height = 0.9
+
+[node name="BendNR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, -0.9063, -29.415, 24.9338, 4.1535)
+length = 2.1172
+height = 0.9
+
+[node name="PadB" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -24.9295, 24.9338, 4.0008)
+length = 18
+width = 8
+thickness = 1.2
+
+[node name="PadBL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -21.3788, 24.9338, 1.9508)
+length = 18
+height = 0.9
+
+[node name="PadBR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -28.4802, 24.9338, 6.0508)
+length = 18
+height = 0.9
+
+[node name="Bracket19" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -19.9083, 23.6838, 6.2979)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket20" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -15.4083, 23.6838, 14.0921)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="GateTwo" parent="Stage" node_paths=PackedStringArray("section") instance=ExtResource("gate")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -22.4295, 24.9338, 8.3309)
+width = 8.0
+left_wing = 5.0
+right_wing = 2.0
+section = NodePath("../../Coins/Section2")
+
+[node name="CheckpointB" parent="Stage" instance=ExtResource("checkpoint")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -20.6795, 24.9338, 11.362)
+width = 8
+min_time = 150
+
+[node name="BendO" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -15.9295, 24.9338, 19.5892)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendOL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -12.498, 24.9338, 17.608)
+length = 2.09
+height = 0.9
+
+[node name="BendOL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -11.0201, 24.9338, 19.0859)
+length = 2.09
+height = 0.9
+
+[node name="BendOR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, -0.8192, -19.5203, 24.9338, 21.6623)
+length = 2.1172
+height = 0.9
+
+[node name="BendOR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -18.3059, 24.9338, 23.3967)
+length = 2.1172
+height = 0.9
+
+[node name="BendOR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, -0.5736, -16.8088, 24.9338, 24.8938)
+length = 2.1172
+height = 0.9
+
+[node name="BendOR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, -0.4226, -15.0744, 24.9338, 26.1082)
+length = 2.1172
+height = 0.9
+
+[node name="BendOR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -13.1556, 24.9338, 27.0029)
+length = 2.1172
+height = 0.9
+
+[node name="BendOR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, -0.0872, -11.1105, 24.9338, 27.5509)
+length = 2.1172
+height = 0.9
+
+[node name="RampG" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9, 24.9338, 23.59)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampGL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, -0.225, -0.9744, 0, 0.9744, -0.225, 1, 0, 0, -9, 24.9338, 19.49)
+length = 18.4735
+height = 0.9
+
+[node name="RampGR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, -0.225, -0.9744, 0, 0.9744, -0.225, 1, 0, 0, -9, 24.9338, 27.69)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket21" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.5, 24.4918, 20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket22" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.5, 26.5696, 20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendP" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9, 29.0894, 23.59)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendPL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, 9, 29.0894, 19.6276)
+length = 2.09
+height = 0.9
+
+[node name="BendPL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 11.0188, 29.0894, 19.0866)
+length = 2.09
+height = 0.9
+
+[node name="BendPR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, 0.0872, 9, 29.0894, 27.7362)
+length = 2.1172
+height = 0.9
+
+[node name="BendPR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, 11.1092, 29.0894, 27.5517)
+length = 2.1172
+height = 0.9
+
+[node name="BendPR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, 0.4226, 13.1543, 29.0894, 27.0037)
+length = 2.1172
+height = 0.9
+
+[node name="BendPR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, 0.5736, 15.0731, 29.0894, 26.1089)
+length = 2.1172
+height = 0.9
+
+[node name="BendPR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 16.8074, 29.0894, 24.8945)
+length = 2.1172
+height = 0.9
+
+[node name="BendPR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 18.3045, 29.0894, 23.3974)
+length = 2.1172
+height = 0.9
+
+[node name="RampH" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 15.9295, 29.0894, 19.5892)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampHL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, -0.1125, -0.4872, 0, 0.9744, -0.225, 0.5, 0.1948, 0.8438, 12.3788, 29.0894, 17.5392)
+length = 18.4735
+height = 0.9
+
+[node name="RampHR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, -0.1125, -0.4872, 0, 0.9744, -0.225, 0.5, 0.1948, 0.8438, 19.4802, 29.0894, 21.6392)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket23" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 15.4083, 28.6474, 14.0921)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket24" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 19.9083, 30.7252, 6.2979)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendQ" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 24.9295, 33.245, 4.0008)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendQL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 21.498, 33.245, 2.0196)
+length = 2.09
+height = 0.9
+
+[node name="BendQL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 22.0389, 33.245, 0.0008)
+length = 2.09
+height = 0.9
+
+[node name="BendQR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 28.5203, 33.245, 6.0739)
+length = 2.1172
+height = 0.9
+
+[node name="BendQR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 29.415, 33.245, 4.155)
+length = 2.1172
+height = 0.9
+
+[node name="BendQR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 29.963, 33.245, 2.1099)
+length = 2.1172
+height = 0.9
+
+[node name="BendQR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, 30.1476, 33.245, 0.0008)
+length = 2.1172
+height = 0.9
+
+[node name="BendQR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 29.963, 33.245, -2.1084)
+length = 2.1172
+height = 0.9
+
+[node name="BendQR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, 29.415, 33.245, -4.1535)
+length = 2.1172
+height = 0.9
+
+[node name="DockA" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 24.9295, 33.245, -4.0008)
+length = 14
+width = 8
+thickness = 1.2
+
+[node name="DockAR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 28.4802, 33.245, -6.0508)
+length = 14
+height = 0.9
+
+[node name="Bracket25" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 20.4083, 31.995, -5.4319)
+length = 12.1484
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket26" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 16.9083, 31.995, -11.494)
+length = 12.5759
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="DockALA" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 21.3788, 33.245, -1.9508)
+length = 6.5
+height = 0.9
+
+[node name="DockALB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 15.6288, 33.245, -11.9101)
+length = 2.5
+height = 0.9
+
+[node name="DockAEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 14.2422, 33.245, -14.1117)
+length = 8.4
+height = 0.9
+
+[node name="Wheel" parent="Stage" instance=ExtResource("wheel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 33.245, 0)
+arms = 6
+arm_length = 15.77
+radius = 3.6
+chain_above = 26.0
+
+[node name="DockB" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -22.9295, 33.245, 7.4649)
+length = 14
+width = 8
+thickness = 1.2
+
+[node name="DockBR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -26.4802, 33.245, 9.5149)
+length = 14
+height = 0.9
+
+[node name="Bracket27" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -18.4083, 31.995, 8.896)
+length = 12.5759
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket28" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -14.9083, 31.995, 14.9581)
+length = 12.1484
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="DockBLA" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -19.3788, 33.245, 5.4149)
+length = 2.5
+height = 0.9
+
+[node name="DockBLB" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -15.6288, 33.245, 11.9101)
+length = 6.5
+height = 0.9
+
+[node name="DockBEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -19.3422, 33.245, 5.2783)
+length = 8.4
+height = 0.9
+
+[node name="BendR" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -15.9295, 33.245, 19.5892)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendRL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -12.498, 33.245, 17.608)
+length = 2.09
+height = 0.9
+
+[node name="BendRL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -11.0201, 33.245, 19.0859)
+length = 2.09
+height = 0.9
+
+[node name="BendRR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, -0.8192, -19.5203, 33.245, 21.6623)
+length = 2.1172
+height = 0.9
+
+[node name="BendRR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -18.3059, 33.245, 23.3967)
+length = 2.1172
+height = 0.9
+
+[node name="BendRR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, -0.5736, -16.8088, 33.245, 24.8938)
+length = 2.1172
+height = 0.9
+
+[node name="BendRR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, -0.4226, -15.0744, 33.245, 26.1082)
+length = 2.1172
+height = 0.9
+
+[node name="BendRR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, -13.1556, 33.245, 27.0029)
+length = 2.1172
+height = 0.9
+
+[node name="BendRR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, -0.0872, -11.1105, 33.245, 27.5509)
+length = 2.1172
+height = 0.9
+
+[node name="RampI" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9, 33.245, 23.59)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampIL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, -0.225, -0.9744, 0, 0.9744, -0.225, 1, 0, 0, -9, 33.245, 19.49)
+length = 18.4735
+height = 0.9
+
+[node name="RampIR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, -0.225, -0.9744, 0, 0.9744, -0.225, 1, 0, 0, -9, 33.245, 27.69)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket29" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.5, 32.8031, 20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket30" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.5, 34.8809, 20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendS" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9, 37.4006, 23.59)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendSL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, 9, 37.4006, 19.6276)
+length = 2.09
+height = 0.9
+
+[node name="BendSL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 11.0188, 37.4006, 19.0866)
+length = 2.09
+height = 0.9
+
+[node name="BendSR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, 0.0872, 9, 37.4006, 27.7362)
+length = 2.1172
+height = 0.9
+
+[node name="BendSR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, 11.1092, 37.4006, 27.5517)
+length = 2.1172
+height = 0.9
+
+[node name="BendSR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, 0.4226, 13.1543, 37.4006, 27.0037)
+length = 2.1172
+height = 0.9
+
+[node name="BendSR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, 0.5736, 15.0731, 37.4006, 26.1089)
+length = 2.1172
+height = 0.9
+
+[node name="BendSR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 16.8074, 37.4006, 24.8945)
+length = 2.1172
+height = 0.9
+
+[node name="BendSR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 18.3045, 37.4006, 23.3974)
+length = 2.1172
+height = 0.9
+
+[node name="RampK" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 15.9295, 37.4006, 19.5892)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampKL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, -0.1125, -0.4872, 0, 0.9744, -0.225, 0.5, 0.1948, 0.8438, 12.3788, 37.4006, 17.5392)
+length = 18.4735
+height = 0.9
+
+[node name="RampKR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, -0.1125, -0.4872, 0, 0.9744, -0.225, 0.5, 0.1948, 0.8438, 19.4802, 37.4006, 21.6392)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket31" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 15.4083, 36.9587, 14.0921)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket32" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 19.9083, 39.0365, 6.2979)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendT" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 24.9295, 41.5563, 4.0008)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendTL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 21.498, 41.5563, 2.0196)
+length = 2.09
+height = 0.9
+
+[node name="BendTL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 22.0389, 41.5563, 0.0008)
+length = 2.09
+height = 0.9
+
+[node name="BendTR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 28.5203, 41.5563, 6.0739)
+length = 2.1172
+height = 0.9
+
+[node name="BendTR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 29.415, 41.5563, 4.155)
+length = 2.1172
+height = 0.9
+
+[node name="BendTR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 29.963, 41.5563, 2.1099)
+length = 2.1172
+height = 0.9
+
+[node name="BendTR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, 30.1476, 41.5563, 0.0008)
+length = 2.1172
+height = 0.9
+
+[node name="BendTR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 29.963, 41.5563, -2.1084)
+length = 2.1172
+height = 0.9
+
+[node name="BendTR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, 29.415, 41.5563, -4.1535)
+length = 2.1172
+height = 0.9
+
+[node name="SwingBNear" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 24.9302, 41.5563, -3.9997)
+length = 1.7086
+width = 8
+thickness = 1.2
+
+[node name="SwingBNearL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 21.3795, 41.5563, -1.9497)
+length = 1.7086
+height = 0.9
+
+[node name="SwingBNearR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 28.4809, 41.5563, -6.0497)
+length = 1.7086
+height = 0.9
+
+[node name="SwingBFar" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 16.7832, 41.5563, -18.1107)
+length = 1.7086
+width = 8
+thickness = 1.2
+
+[node name="SwingBFarL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 13.2325, 41.5563, -16.0607)
+length = 1.7086
+height = 0.9
+
+[node name="SwingBFarR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 20.3339, 41.5563, -20.1607)
+length = 1.7086
+height = 0.9
+
+[node name="SwingB" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 20.4295, 41.5563, -11.795)
+radius = 3.3
+rope = 16
+swing_degrees = 14
+phase_offset = 0
+chain_above = 16.0
+
+[node name="SwingBNearEndL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 20.3886, 41.5563, -3.4659)
+length = 2
+height = 0.9
+
+[node name="SwingBNearEndR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 25.9312, 41.5563, -6.6659)
+length = 2
+height = 0.9
+
+[node name="SwingBFarEndL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 13.1959, 41.5563, -15.9241)
+length = 2
+height = 0.9
+
+[node name="SwingBFarEndR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 18.7384, 41.5563, -19.1241)
+length = 2
+height = 0.9
+
+[node name="BendU" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 15.9295, 41.5563, -19.5892)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendUL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 12.498, 41.5563, -17.608)
+length = 2.09
+height = 0.9
+
+[node name="BendUL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 11.0201, 41.5563, -19.0859)
+length = 2.09
+height = 0.9
+
+[node name="BendUR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, 19.5203, 41.5563, -21.6623)
+length = 2.1172
+height = 0.9
+
+[node name="BendUR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 18.3059, 41.5563, -23.3967)
+length = 2.1172
+height = 0.9
+
+[node name="BendUR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.5736, 0, 0.8192, 0, 1, 0, -0.8192, 0, 0.5736, 16.8088, 41.5563, -24.8938)
+length = 2.1172
+height = 0.9
+
+[node name="BendUR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.4226, 0, 0.9063, 0, 1, 0, -0.9063, 0, 0.4226, 15.0744, 41.5563, -26.1082)
+length = 2.1172
+height = 0.9
+
+[node name="BendUR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 13.1556, 41.5563, -27.0029)
+length = 2.1172
+height = 0.9
+
+[node name="BendUR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, 0.0872, 11.1105, 41.5563, -27.5509)
+length = 2.1172
+height = 0.9
+
+[node name="LedgeE" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9, 41.5563, -23.59)
+length = 18
+width = 8
+thickness = 1.2
+
+[node name="LedgeEL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9, 41.5563, -19.49)
+length = 18
+height = 0.9
+
+[node name="LedgeER" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9, 41.5563, -27.69)
+length = 18
+height = 0.9
+
+[node name="Bracket33" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 40.3063, -20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket34" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 40.3063, -20.39)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendV" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9, 41.5563, -23.59)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendVL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, -9, 41.5563, -19.6276)
+length = 2.09
+height = 0.9
+
+[node name="BendVL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -11.0188, 41.5563, -19.0866)
+length = 2.09
+height = 0.9
+
+[node name="BendVR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, -0.0872, -9, 41.5563, -27.7362)
+length = 2.1172
+height = 0.9
+
+[node name="BendVR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, -11.1092, 41.5563, -27.5517)
+length = 2.1172
+height = 0.9
+
+[node name="BendVR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.4226, 0, 0.9063, 0, 1, 0, -0.9063, 0, -0.4226, -13.1543, 41.5563, -27.0037)
+length = 2.1172
+height = 0.9
+
+[node name="BendVR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1, 0, -0.8192, 0, -0.5736, -15.0731, 41.5563, -26.1089)
+length = 2.1172
+height = 0.9
+
+[node name="BendVR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -16.8074, 41.5563, -24.8945)
+length = 2.1172
+height = 0.9
+
+[node name="BendVR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, -0.8192, -18.3045, 41.5563, -23.3974)
+length = 2.1172
+height = 0.9
+
+[node name="RampJ" parent="Stage" instance=ExtResource("11_slope")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -15.9295, 41.5563, -19.5892)
+length = 18.4735
+width = 8
+thickness = 1.2
+angle_degrees = 13
+
+[node name="RampJL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0.1125, 0.4872, 0, 0.9744, -0.225, -0.5, -0.1948, -0.8438, -12.3788, 41.5563, -17.5392)
+length = 18.4735
+height = 0.9
+
+[node name="RampJR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0.1125, 0.4872, 0, 0.9744, -0.225, -0.5, -0.1948, -0.8438, -19.4802, 41.5563, -21.6392)
+length = 18.4735
+height = 0.9
+
+[node name="Bracket35" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -15.4083, 41.1143, -14.0921)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket36" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -19.9083, 43.1921, -6.2979)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="BendW" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -24.9295, 45.7119, -4.0008)
+length = 8.3776
+width = 8
+thickness = 1.2
+turn_degrees = -60
+segments_per_90_degrees = 12
+
+[node name="BendWL0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, -21.498, 45.7119, -2.0196)
+length = 2.09
+height = 0.9
+
+[node name="BendWL1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -22.0389, 45.7119, -0.0008)
+length = 2.09
+height = 0.9
+
+[node name="BendWR0" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, -0.9063, -28.5203, 45.7119, -6.0739)
+length = 2.1172
+height = 0.9
+
+[node name="BendWR1" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, -29.415, 45.7119, -4.155)
+length = 2.1172
+height = 0.9
+
+[node name="BendWR2" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, -0.9962, -29.963, 45.7119, -2.1099)
+length = 2.1172
+height = 0.9
+
+[node name="BendWR3" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, -0.9962, -30.1476, 45.7119, -0.0008)
+length = 2.1172
+height = 0.9
+
+[node name="BendWR4" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, -29.963, 45.7119, 2.1084)
+length = 2.1172
+height = 0.9
+
+[node name="BendWR5" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, -0.9063, -29.415, 45.7119, 4.1535)
+length = 2.1172
+height = 0.9
+
+[node name="GoalPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -24.9295, 45.7119, 4.0008)
+length = 18
+width = 8
+thickness = 1.2
+
+[node name="GoalPadL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -21.3788, 45.7119, 1.9508)
+length = 18
+height = 0.9
+
+[node name="GoalPadR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -28.4802, 45.7119, 6.0508)
+length = 18
+height = 0.9
+
+[node name="Bracket37" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -19.9083, 44.4619, 6.2979)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="Bracket38" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -15.4083, 44.4619, 14.0921)
+length = 12.3017
+width = 1.6
+thickness = 1.4
+surface_material = ExtResource("fortress_brick")
+
+[node name="GoalEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, -12.2422, 45.7119, 17.5758)
+length = 8.4
+height = 0.9
+
+[node name="ShardStep" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 14.935, 16.6225, -25.8682)
+length = 5.13
+width = 2.6
+thickness = 1.0
+
+[node name="ShardDoor" parent="Stage" instance=ExtResource("fgate")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 16.6, 16.6225, -28.752)
+opening_width = 2.9
+opening_height = 4.0
+leg_width = 3.0
+height = 7.9
+thickness = 2.2
+depth = 2.0
+
+[node name="ShardPad" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 17.5, 16.6225, -30.3109)
+length = 6.0
+width = 6.0
+thickness = 1.2
+
+[node name="ShardPadR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 20.1847, 16.6225, -28.7609)
+length = 6
+height = 0.9
+
+[node name="ShardPadEnd" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(-0.5, 0, -0.866, 0, 1, 0, 0.866, 0, -0.5, 17.7787, 16.6225, -37.1936)
+length = 6.4
+height = 0.9
+
+[node name="ShardPadSideL" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 14.8153, 16.6225, -31.8609)
+length = 0.8
+height = 0.9
+
+[node name="ShardPadSideR" parent="Stage" instance=ExtResource("12_rail")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 17.4153, 16.6225, -36.3642)
+length = 0.8
+height = 0.9
+
+[node name="ShardSwing" parent="Stage" instance=ExtResource("swing")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, 10.7573, 16.6225, -37.6679)
+radius = 3.0
+rope = 14
+swing_degrees = 14
+phase_offset = 0
+chain_above = 0.0
+
+[node name="Girder4" parent="Stage" instance=ExtResource("14_bridge")]
+transform = Transform3D(0.9616, 0, -0.2746, 0, 1, 0, 0.2746, 0, 0.9616, 9.2267, 30.3809, -32.3083)
+length = 6.7738
+width = 0.9
+thickness = 0.9
+surface_material = ExtResource("iron")
+
+[node name="ShardFloor" parent="Stage" instance=ExtResource("round")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -0.0834, 16.6225, -43.9268)
+radius = 6.0
+thickness = 1.0
+
+[node name="ShardTower" parent="Stage" instance=ExtResource("shell")]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, 0, -0.866, 0, 0.5, -0.0834, 7.6225, -43.9268)
+radius = 4.6
+sides = 12
+height = 8.2
+depth = 60.0
+ruin = 0.0
+thickness = 1.0
+
+[node name="Shell" parent="Stage" instance=ExtResource("shell")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+radius = 32.0
+sides = 24
+height = 58.0
+depth = 30.0
+ruin = 12.0
+holes = PackedVector3Array(22, 14.6225, 9.8)
+
+[node name="LampA1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 27.99)
+height = 2.6
+depth = 1.6
+
+[node name="LampA2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 27.99)
+height = 2.6
+depth = 1.6
+
+[node name="LampB1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2811, 0, -15.6559)
+height = 2.6
+depth = 1.6
+
+[node name="LampC1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0778, -27.99)
+height = 2.6
+depth = 1.6
+
+[node name="LampD1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.2401, 6.2334, -13.995)
+height = 2.6
+depth = 1.6
+
+[node name="LampE1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.3891, -27.99)
+height = 2.6
+depth = 1.6
+
+[node name="LampF1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.2401, 14.5447, -13.995)
+height = 2.6
+depth = 1.6
+
+[node name="LampG1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.2401, 16.6225, 7.0668)
+height = 2.6
+depth = 1.6
+
+[node name="LampG2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.7401, 16.6225, 20.0572)
+height = 2.6
+depth = 1.6
+
+[node name="LampH1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 17.3151, -27.99)
+height = 2.6
+depth = 1.6
+
+[node name="LampH2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 20.3164, -27.99)
+height = 2.6
+depth = 1.6
+
+[node name="LampI1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.2401, 22.856, -13.995)
+height = 2.6
+depth = 1.6
+
+[node name="LampJ1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.2401, 24.9338, 7.0668)
+height = 2.6
+depth = 1.6
+
+[node name="LampJ2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.7401, 24.9338, 20.0572)
+height = 2.6
+depth = 1.6
+
+[node name="LampK1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 27.0116, 27.99)
+height = 2.6
+depth = 1.6
+
+[node name="LampL1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2401, 31.1672, 13.995)
+height = 2.6
+depth = 1.6
+
+[node name="LampM1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.7401, 33.245, -7.9328)
+height = 2.6
+depth = 1.6
+
+[node name="LampM2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.7401, 33.245, -16.5931)
+height = 2.6
+depth = 1.6
+
+[node name="LampN1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.7401, 33.245, 11.3969)
+height = 2.6
+depth = 1.6
+
+[node name="LampN2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.7401, 33.245, 20.0572)
+height = 2.6
+depth = 1.6
+
+[node name="LampO1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 35.3228, 27.99)
+height = 2.6
+depth = 1.6
+
+[node name="LampP1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 41.5563, -27.99)
+height = 2.6
+depth = 1.6
+
+[node name="LampQ1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.2401, 43.6341, -13.995)
+height = 2.6
+depth = 1.6
+
+[node name="LampR1" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.7401, 45.7119, 7.9328)
+height = 2.6
+depth = 1.6
+
+[node name="LampR2" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.7401, 45.7119, 20.0572)
+height = 2.6
+depth = 1.6
+
+[node name="LampR3" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.119, 45.7119, 3.5328)
+height = 2.6
+depth = 1.6
+
+[node name="LampR4" parent="Stage" instance=ExtResource("lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.119, 45.7119, 15.6572)
+height = 2.6
+depth = 1.6
+
+[node name="Banner1" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -15.75, 22, -27.2798)
+size = Vector2(3.4, 8.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner2" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -31.5, 14, 0)
+size = Vector2(3.4, 8.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner3" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -31.5, 40, 0)
+size = Vector2(3.4, 8.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner4" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, -15.75, 29, 27.2798)
+size = Vector2(3.4, 8.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner5" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 15.75, 13, 27.2798)
+size = Vector2(3.4, 8.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner6" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 15.75, 40, 27.2798)
+size = Vector2(3.4, 8.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner7" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 31.5, 24, 0)
+size = Vector2(3.4, 8.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner8" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, 15.75, 38, -27.2798)
+size = Vector2(3.4, 8.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner9" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 27.2798, 13, -15.75)
+size = Vector2(3.4, 8.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="Banner10" parent="Stage" instance=ExtResource("banner")]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, -15.75, 45, -27.2798)
+size = Vector2(3.4, 8.5)
+motif = 4
+color = Color(0.5, 0.16, 0.62, 1)
+
+[node name="CrystalsA" parent="Stage" instance=ExtResource("crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3315, 16.6225, 4.2328)
+height = 1.4
+first_color = 1
+count = 3
+
+[node name="CrystalsB" parent="Stage" instance=ExtResource("crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5276, 24.9338, 7.2328)
+height = 1.4
+first_color = 0
+count = 3
+
+[node name="CrystalsS" parent="Stage" instance=ExtResource("crystals")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4145, 16.6225, -43.4251)
+height = 2.0
+first_color = 1
+count = 5
+
+[node name="WardenGoalL" parent="Stage" instance=ExtResource("warden")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -18.8812, 45.7119, 19.6768)
+height = 4.5
+depth = 0.0
+
+[node name="WardenGoalR" parent="Stage" instance=ExtResource("warden")]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -14.3779, 45.7119, 17.0768)
+height = 4.5
+depth = 0.0
+
+[node name="Tower1" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.4919, 0, -89.2708)
+radius = 9
+height = 44
+depth = 60.0
+roof_height = 16
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower2" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -106.2518, -4, -28.4701)
+radius = 11
+height = 52
+depth = 60.0
+roof_height = 16
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower3" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.6044, -6, 64.2788)
+radius = 8
+height = 40
+depth = 60.0
+roof_height = 16
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower4" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.8378, 0, 118.1769)
+radius = 10
+height = 60
+depth = 60.0
+roof_height = 16
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower5" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.1751, -4, 67.1751)
+radius = 9
+height = 38
+depth = 60.0
+roof_height = 16
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower6" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.2529, 0, -19.9695)
+radius = 12
+height = 50
+depth = 60.0
+roof_height = 16
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower7" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6166, -4, -91.496)
+radius = 7
+height = 30
+depth = 60.0
+roof_height = 16
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="Tower8" parent="Stage" instance=ExtResource("tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84.8048, -4, -52.9919)
+radius = 8
+height = 36
+depth = 60.0
+roof_height = 16
+window_rows = 3
+roof_material = ExtResource("fortress_roof")
+window_material = ExtResource("fortress_window")
+surface_material = ExtResource("fortress_brick")
+
+[node name="SkyCrack1" parent="Stage" instance=ExtResource("crack")]
+transform = Transform3D(0.8515, -0.4652, 0.2419, 0.4794, 0.8776, 0, -0.2123, 0.116, 0.9703, -120, 260, -520)
+length = 260.0
+width = 11.0
+crack_seed = 3
+
+[node name="SkyCrack2" parent="Stage" instance=ExtResource("crack")]
+transform = Transform3D(0.6987, 0.5885, -0.4067, -0.6442, 0.7648, 0, 0.3111, 0.262, 0.9135, 190, 280, -480)
+length = 220.0
+width = 9.0
+crack_seed = 8
+
+[node name="SkyCrack3" parent="Stage" instance=ExtResource("crack")]
+transform = Transform3D(0.0833, -0.0258, 0.9962, 0.2955, 0.9553, 0, -0.9517, 0.2944, 0.0872, -500, 240, -60)
+length = 230.0
+width = 9.0
+crack_seed = 5
+
+[node name="SkyCrack4" parent="Stage" instance=ExtResource("crack")]
+transform = Transform3D(0.1599, 0.0676, -0.9848, -0.3894, 0.9211, 0, 0.9071, 0.3835, 0.1736, 480, 230, 90)
+length = 220.0
+width = 9.0
+crack_seed = 12
+
+[node name="SkyCrack5" parent="Stage" instance=ExtResource("crack")]
+transform = Transform3D(-0.9176, 0.3879, 0.0872, 0.3894, 0.9211, 0, -0.0803, 0.0339, -0.9962, 60, 270, 520)
+length = 220.0
+width = 9.0
+crack_seed = 6
+
+
+[node name="LaterFallZoneA" parent="Stage" node_paths=PackedStringArray("checkpoint") instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.1225, 0)
+script = ExtResource("later_fall")
+checkpoint = NodePath("../CheckpointA")
+size = Vector3(300, 4, 300)
+
+[node name="LaterFallZoneB" parent="Stage" node_paths=PackedStringArray("checkpoint") instance=ExtResource("7_fall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.4338, 0)
+script = ExtResource("later_fall")
+checkpoint = NodePath("../CheckpointB")
+size = Vector3(300, 4, 300)

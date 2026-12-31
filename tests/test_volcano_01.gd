@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless check for World 3's first stage: up the outside of a volcano, past
+## Headless check for World 4's first stage: up the outside of a volcano, past
 ## fire jets and over sinking rocks. A bot clears it three times without falling
 ## out or getting burned: with every coin, by way of the shard, and in Time
 ## Attack. Also checks the ways back for a coin left behind, and that Pip can't
