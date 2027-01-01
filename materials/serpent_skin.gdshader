@@ -17,8 +17,21 @@ uniform vec4 plate_color : source_color = vec4(0.93, 0.76, 0.5, 1.0);
 uniform float diamond_length = 2.4;
 /// Off for the head, which has no such UVs.
 uniform bool has_pattern = true;
+/// Where it lies between the camera and this place (the ball) it opens up; the last one
+/// is how wide, 0 = not at all.
+instance uniform vec4 window = vec4(0.0);
 
 void fragment() {
+	if (window.w > 0.0 && !IN_SHADOW_PASS) {
+		vec3 place = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 to_ball = window.xyz - CAMERA_POSITION_WORLD;
+		float share = dot(place - CAMERA_POSITION_WORLD, to_ball) / dot(to_ball, to_ball);
+		// Narrower toward the camera, so that it's a circle around the ball on the screen. Not
+		// where it only touches the ball from behind.
+		if (share < 0.88 && length(place - CAMERA_POSITION_WORLD - to_ball * share) < window.w * share) {
+			discard;
+		}
+	}
 	vec3 color = skin_color.rgb;
 	if (has_pattern) {
 		float pixel = max(fwidth(UV.y), 0.002);

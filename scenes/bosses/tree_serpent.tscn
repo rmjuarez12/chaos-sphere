@@ -5,6 +5,8 @@
 [ext_resource type="Material" path="res://materials/stages/serpent_skin.tres" id="skin"]
 [ext_resource type="PackedScene" path="res://scenes/bosses/serpent_head.tscn" id="head"]
 [ext_resource type="Script" path="res://scripts/ui/stat_pips.gd" id="pips"]
+[ext_resource type="Script" path="res://scripts/bosses/serpent_crossing.gd" id="crossing"]
+[ext_resource type="Script" path="res://scripts/bosses/serpent_venom.gd" id="venom"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="font"]
 
 [sub_resource type="Gradient" id="Gradient_dot"]
@@ -71,6 +73,28 @@ bus = &"Sounds"
 collision_layer = 2
 collision_mask = 0
 sync_to_physics = false
+
+[node name="Crossing" type="Node3D" parent="."]
+script = ExtResource("crossing")
+
+[node name="Tube" type="MeshInstance3D" parent="Crossing"]
+material_override = ExtResource("skin")
+custom_aabb = AABB(-40, -10, -40, 80, 60, 80)
+script = ExtResource("tube")
+
+[node name="Solid" type="AnimatableBody3D" parent="Crossing"]
+collision_layer = 2
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Venom" type="Node3D" parent="."]
+script = ExtResource("venom")
+
+[node name="Splash" type="AudioStreamPlayer3D" parent="Venom"]
+volume_db = -6.0
+unit_size = 20.0
+max_distance = 120.0
+bus = &"Sounds"
 
 [node name="Splinters" type="GPUParticles3D" parent="."]
 cast_shadow = 0
