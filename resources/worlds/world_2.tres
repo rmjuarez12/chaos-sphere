@@ -48,3 +48,4 @@ stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("sta
 music = ExtResource("3_music")
 music_gain_db = -2.5
 run_time_factor = 1.65
+farewell = "Into the jungle!"

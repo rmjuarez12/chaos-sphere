@@ -127,6 +127,10 @@ func _test_unlock_message() -> void:
 		await process_frame
 		level.goal_sequence.orbit_duration = 0.1
 		level.goal_sequence.float_duration = 0.1
+		if level.goal_sequence is RiftGoalSequence:
+			(level.goal_sequence as RiftGoalSequence).tear_duration = 0.1
+			(level.goal_sequence as RiftGoalSequence).fly_duration = 0.1
+			(level.goal_sequence as RiftGoalSequence).dialogue = null
 		level.start_sequence.skip()
 		await _until(func() -> bool: return level.state == Level.State.PLAYING)
 		for node: Node in level.find_children("*", "Area3D", true, false):

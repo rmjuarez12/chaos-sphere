@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="5_camera"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/goal.tscn" id="6_goal"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="7_fall"]
-[ext_resource type="PackedScene" path="res://scenes/systems/goal_sequence.tscn" id="8_sequence"]
+[ext_resource type="Script" path="res://scripts/levels/rift_goal_sequence.gd" id="8_sequence"]
+[ext_resource type="Script" path="res://scripts/stage_parts/sky_rift.gd" id="rift"]
 [ext_resource type="PackedScene" path="res://scenes/systems/level_timer.tscn" id="9_timer"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/slope.tscn" id="11_slope"]
@@ -93,7 +94,23 @@ start_height = 24.0
 
 [node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
 
-[node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
+[node name="GoalSequence" type="Node" parent="." node_paths=PackedStringArray("rift", "dialogue", "hud")]
+script = ExtResource("8_sequence")
+rift = NodePath("../SkyRift")
+dialogue = NodePath("../RiftDialogue")
+hud = NodePath("../Hud")
+
+[node name="SkyRift" type="Node3D" parent="." groups=["hidden_in_menus"]]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.7770, -0.6290, 0.0000, -0.6290, -0.7770, 51.076, 107.085, -106.141)
+script = ExtResource("rift")
+view = 1
+size = Vector2(190, 122)
+rim = 5.0
+
+[node name="RiftDialogue" parent="." instance=ExtResource("16_dialogue")]
+pages = PackedStringArray("The sky just [color=#c98aff]cracked open[/color]! Is that the way out?", "[color=#ff9a9a]Hey! You BROKE it! Nobody ever got out of that one before...[/color]", "It's only another world. And there's [color=#8fd0ff]snow[/color] everywhere... brrr!", "[color=#ff9a9a]Oh, you'll LOVE it in there. Mind your step![/color]")
+speakers = PackedStringArray("player", "mystery", "player", "mystery")
+close_text = "Here we go!"
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
 time_limit = 220.0

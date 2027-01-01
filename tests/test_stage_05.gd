@@ -34,6 +34,9 @@ func _open() -> Level:
 	var level: Level = load(STAGE_PATH).instantiate()
 	level.intro_dialogue.queue_free()
 	level.intro_dialogue = null
+	(level.goal_sequence as RiftGoalSequence).tear_duration = 0.2
+	(level.goal_sequence as RiftGoalSequence).fly_duration = 0.2
+	(level.goal_sequence as RiftGoalSequence).dialogue = null
 	level.next_level_path = ""  # stay in this stage
 	level.start_sequence = null  # no opening shot (see test_start_sequence.gd)
 	level.results_screen = null  # carry on by itself after a clear

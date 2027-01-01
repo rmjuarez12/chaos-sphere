@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/camera/camera_rig.tscn" id="5_camera"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/goal.tscn" id="6_goal"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/fall_zone.tscn" id="7_fall"]
-[ext_resource type="PackedScene" path="res://scenes/systems/goal_sequence.tscn" id="8_sequence"]
+[ext_resource type="Script" path="res://scripts/levels/rift_goal_sequence.gd" id="8_sequence"]
+[ext_resource type="Script" path="res://scripts/stage_parts/sky_rift.gd" id="rift"]
 [ext_resource type="PackedScene" path="res://scenes/systems/level_timer.tscn" id="9_timer"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/slope.tscn" id="11_slope"]
@@ -115,7 +116,23 @@ hud = NodePath("../Hud")
 
 [node name="RespawnSequence" parent="." instance=ExtResource("71_respawn")]
 
-[node name="GoalSequence" parent="." instance=ExtResource("8_sequence")]
+[node name="GoalSequence" type="Node" parent="." node_paths=PackedStringArray("rift", "dialogue", "hud")]
+script = ExtResource("8_sequence")
+rift = NodePath("../SkyRift")
+dialogue = NodePath("../RiftDialogue")
+hud = NodePath("../Hud")
+
+[node name="SkyRift" type="Node3D" parent="." groups=["hidden_in_menus"]]
+transform = Transform3D(-1.0000, 0.0000, 0.0000, 0.0000, 0.7770, -0.6290, 0.0000, -0.6290, -0.7770, 238.334, 149.109, -193.400)
+script = ExtResource("rift")
+view = 2
+size = Vector2(190, 122)
+rim = 5.0
+
+[node name="RiftDialogue" parent="." instance=ExtResource("16_dialogue")]
+pages = PackedStringArray("There goes the [color=#c98aff]sky[/color] again! And look at all that [color=#8ee86a]green[/color]... it must be nice and warm in there!", "[color=#ff9a9a]Another world, RUINED! Fine, go on in. Something in there is very, VERY hungry...[/color]")
+speakers = PackedStringArray("player", "mystery")
+close_text = "...Hungry?"
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
 time_limit = 210.0
