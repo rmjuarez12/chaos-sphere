@@ -100,7 +100,8 @@ level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "Against the Current!"
-pages = PackedStringArray("Where does all this lava come from? Let's follow the river up and see! Some rocks [color=#ffd94d]drift[/color] across it: hop on as they come by, but they still [color=#ff9a3d]sink[/color], so don't ride them for long.")
+pages = PackedStringArray("Where does all this lava come from? Let's follow the river up and see!", "Some rocks [color=#ffd94d]drift[/color] across the lava: hop on as they come by, but they still [color=#ff9a3d]sink[/color], so don't ride them for long.")
+speakers = PackedStringArray("player", "")
 close_text = "Upstream!"
 
 [node name="ResultsScreen" parent="." instance=ExtResource("73_results")]

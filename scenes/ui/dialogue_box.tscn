@@ -32,6 +32,29 @@ shadow_size = 6
 shadow_color = Color(0.05, 0.07, 0.16, 1)
 shadow_offset = Vector2(2, 3)
 
+[sub_resource type="StyleBoxFlat" id="Portrait_box"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.137, 0.165, 0.212, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 0.847, 0.451, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="LabelSettings" id="Name_text"]
+font = ExtResource("9_font")
+font_size = 14
+font_color = Color(1, 0.88, 0.45, 1)
+outline_size = 8
+outline_color = Color(0.05, 0.07, 0.16, 1)
+
 [node name="DialogueBox" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_dialogue")
@@ -63,6 +86,7 @@ grow_vertical = 0
 theme_override_styles/panel = SubResource("Panel_box")
 
 [node name="Frame" type="Control" parent="Root/Panel"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3_frame")
@@ -76,19 +100,56 @@ theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 40
 theme_override_constants/margin_bottom = 18
 
-[node name="Rows" type="VBoxContainer" parent="Root/Panel/Margin"]
+[node name="Columns" type="HBoxContainer" parent="Root/Panel/Margin"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Speaker" type="VBoxContainer" parent="Root/Panel/Margin/Columns"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(136, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="PortraitFrame" type="PanelContainer" parent="Root/Panel/Margin/Columns/Speaker"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Portrait_box")
+
+[node name="Portrait" type="TextureRect" parent="Root/Panel/Margin/Columns/Speaker/PortraitFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="Root/Panel/Margin/Columns/Speaker"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Name"
+label_settings = SubResource("Name_text")
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="Root/Panel/Margin/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="TitleLabel" parent="Root/Panel/Margin/Rows" instance=ExtResource("sign")]
+[node name="TitleLabel" parent="Root/Panel/Margin/Columns/Rows" instance=ExtResource("sign")]
 unique_name_in_owner = true
 material = SubResource("Title_gradient")
 layout_mode = 2
 text = "Title"
 label_settings = SubResource("Title_text")
 
-[node name="BodyLabel" type="RichTextLabel" parent="Root/Panel/Margin/Rows"]
+[node name="BodyLabel" type="RichTextLabel" parent="Root/Panel/Margin/Columns/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -101,14 +162,14 @@ text = "Message"
 fit_content = true
 scroll_active = false
 
-[node name="ContinueButton" type="Button" parent="Root/Panel/Margin/Rows"]
+[node name="ContinueButton" type="Button" parent="Root/Panel/Margin/Columns/Rows"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 size_flags_horizontal = 8
 text = "Got It!"
 
-[node name="Highlight" type="Control" parent="Root/Panel/Margin/Rows/ContinueButton"]
+[node name="Highlight" type="Control" parent="Root/Panel/Margin/Columns/Rows/ContinueButton"]
 show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15

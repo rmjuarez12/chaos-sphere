@@ -31,6 +31,7 @@ var _glass := ShaderMaterial.new()
 var _cracks := ShaderMaterial.new()
 var _light := OmniLight3D.new()
 var _shards := ShardBurst.new()
+var _eyes := Node3D.new()
 
 
 func _ready() -> void:
@@ -58,6 +59,7 @@ func _ready() -> void:
 	add_child(_light)
 	add_child(_shards)
 	_shards.setup(radius, 260, radius * 1.5, radius * 1.5, sunk - radius, radius * 1.5, 4)
+	_build_eyes()
 	show_cracks(0.0, 0.0)
 
 
@@ -69,6 +71,18 @@ func show_cracks(share: float, heat: float) -> void:
 	_glass.set_shader_parameter(&"tint", TINT.lerp(Color(0.95, 0.85, 1.0), heat))
 	_glass.set_shader_parameter(&"center_alpha", lerpf(0.2, 0.85, heat * heat))
 	_light.light_energy = 1.5 * share + 5.0 * heat
+
+
+## Before anything went wrong with it. `size`: 1 = its full size. `eyes`: how far they're
+## open; they look toward its +Z. `glow`: how brightly it lights up what's around it.
+func show_awake(size: float, eyes: float, glow: float) -> void:
+	show_cracks(0.0, 0.0)
+	scale = Vector3.ONE * size
+	_eyes.visible = eyes > 0.0
+	_eyes.scale = Vector3(1.0, maxf(eyes, 0.01), 1.0)
+	_glass.set_shader_parameter(&"ink_width", lerpf(0.03, 0.008, size))
+	_light.omni_range = lerpf(3.0, radius * 4.0, size)
+	_light.light_energy = glow
 
 
 ## Seconds since it broke.
@@ -90,6 +104,31 @@ func _add_sphere(size: float, material: Material) -> MeshInstance3D:
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_whole.add_child(instance)
 	return instance
+
+
+## Two angry ones, in front of the fortress.
+func _build_eyes() -> void:
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color(1.0, 0.07, 0.0)
+	glow.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for side: float in [-1.0, 1.0]:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		# From the inner corner to the outer one, which is higher.
+		var corners: Array[Vector2] = [Vector2(0.1, 0.0), Vector2(0.3, 0.13), Vector2(0.46, 0.24), Vector2(0.43, 0.08), Vector2(0.31, -0.04), Vector2(0.18, -0.06)]
+		for i: int in corners.size() - 2:
+			for corner: Vector2 in [corners[0], corners[i + 1], corners[i + 2]]:
+				surface.set_normal(Vector3.BACK)
+				surface.add_vertex(Vector3(corner.x * side, corner.y, 0.0) * radius)
+		surface.set_material(glow)
+		var eye := MeshInstance3D.new()
+		eye.mesh = surface.commit()
+		eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_eyes.add_child(eye)
+	_eyes.position = Vector3(0.0, 0.2, 0.76) * radius
+	_eyes.hide()
+	_whole.add_child(_eyes)
 
 
 ## On a rock that fills the bottom of the ball.

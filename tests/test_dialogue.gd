@@ -1,0 +1,93 @@
+extends SceneTree
+## Headless check for who says what: the portrait and the name in the DialogueBox follow
+## the page, the chosen character and the names in the text; and every speaker in every
+## stage and story scene exists.
+## Run: godot --headless --path . --script res://tests/test_dialogue.gd
+
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	await process_frame
+	var progress: PlayerProgress = root.get_node("GameProgress")
+	progress.clear()
+
+	print("  -- who")
+	for chosen: String in ["bolt", "pip"]:
+		progress.selected_character = chosen
+		var other: String = "Pip" if chosen == "bolt" else "Bolt"
+		_check(SpeakerData.find("player", root).display_name == chosen.capitalize() and SpeakerData.find("partner", root).display_name == other, "%s, with %s" % [chosen, other])
+	_check(SpeakerData.find("bolt", root).portrait != null and SpeakerData.find("warden", root).display_name == "The Warden", "by id, bosses too")
+	_check(SpeakerData.find("nobody", root) == null, "nobody else")
+	progress.selected_character = ""
+	_check(SpeakerData.find("player", root) != null and SpeakerData.find("partner", root).display_name != SpeakerData.find("player", root).display_name, "even before there's a choice")
+
+	print("  -- the box")
+	progress.selected_character = "pip"
+	var box: DialogueBox = load("res://scenes/ui/dialogue_box.tscn").instantiate()
+	box.title = "Title"
+	box.pages = PackedStringArray(["{player} and {partner}", "The Warden", "Nobody"])
+	box.speakers = PackedStringArray(["player", "warden"])
+	root.add_child(box)
+	box.open()
+	await _until(func() -> bool: return not box._button.disabled)
+	_check(box._speaker_box.visible and box._name_label.text == "Pip" and box._portrait.texture == CharacterCatalog.find("pip").portrait, "the chosen character")
+	_check(not box._title_label.visible, "has no title")
+	_check(box._body_label.text == "Pip and Bolt", "names in the text")
+	box._on_button_pressed()
+	_check(box._name_label.text == "The Warden" and box._portrait.texture != null, "then the Warden")
+	box._on_button_pressed()
+	_check(not box._speaker_box.visible and box._title_label.visible, "then nobody in particular, with the title")
+	box.free()
+
+	print("  -- all of them")
+	var paths: Array[String] = ["res://scenes/story/capture_story.tscn", "res://scenes/story/escape_story.tscn"]
+	for stage: StageData in WorldCatalog.get_stages():
+		paths.append(stage.scene_path)
+	var spoken: int = 0
+	for path: String in paths:
+		var scene: Node = load(path).instantiate()
+		for node: Node in scene.find_children("*", "DialogueBox", true, false):
+			var words := node as DialogueBox
+			# The game itself isn't one of us, and what it explains has a title.
+			var us := RegEx.create_from_string("(?i)\\b(we|us|our|we're|we'll)\\b")
+			var is_right: bool = true
+			var has_system: bool = false
+			for page: int in words.pages.size():
+				if page >= words.speakers.size() or words.speakers[page].is_empty():
+					has_system = true
+					is_right = is_right and us.search(words.pages[page]) == null
+			is_right = is_right and has_system != words.title.is_empty()
+			if not is_right:
+				_check(false, "%s: %s, who says what" % [path.get_file(), words.name])
+			if words.speakers.is_empty():
+				continue
+			spoken += 1
+			is_right = words.speakers.size() == words.pages.size()
+			for id: String in words.speakers:
+				var speaker: SpeakerData = SpeakerData.find(id, root)
+				is_right = is_right and (id.is_empty() or (speaker != null and speaker.portrait != null and not speaker.display_name.is_empty()))
+			if not is_right:
+				_check(false, "%s: %s" % [path.get_file(), words.name])
+		scene.free()
+	_check(spoken > 20, "%d dialogues, somebody there for each page" % spoken)
+
+	for _i in 10:
+		await process_frame
+	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
+	quit(0 if _failures == 0 else 1)
+
+
+func _until(condition: Callable) -> bool:
+	var give_up_at: int = Time.get_ticks_msec() + 10000
+	while Time.get_ticks_msec() < give_up_at:
+		if condition.call():
+			return true
+		await process_frame
+	return false
+
+
+func _check(condition: bool, label: String) -> void:
+	print(("  ok   " if condition else "  FAIL ") + label)
+	if not condition:
+		_failures += 1

@@ -109,8 +109,9 @@ level = NodePath("..")
 level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "The Chess Hall!"
-pages = PackedStringArray("So this is where the Warden plays... and it's [color=#ffd94d]his move[/color]! All of his black pieces move at the same moment, over and over. The [color=#ff7050]red marks[/color] on the floor show where each of them goes next. Get out of the way in time!", "Knights leap, and only hit the square they land on. And the big white [color=#ffd94d]rook[/color]? That one's on our side. Roll onto it and it takes us up!")
+title = "The Chess Pieces!"
+pages = PackedStringArray("So this is where the Warden plays... and it's [color=#ffd94d]the Warden's move[/color]!", "All of the black pieces move at the same moment, over and over. The [color=#ff7050]red marks[/color] on the floor show where each of them goes next. Get out of the way in time!", "Knights leap, and only hit the square they land on. The big white [color=#ffd94d]rook[/color] is on your side: roll onto it and it takes you up!")
+speakers = PackedStringArray("player", "", "")
 close_text = "Your move!"
 
 [node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]

@@ -290,7 +290,7 @@ func _choose(stage: StageData) -> void:
 	var progress: PlayerProgress = _progress()
 	if progress != null:
 		progress.start_new_run()
-	ScreenTransition.go_to(self, stage.scene_path)
+	ScreenTransition.go_to(self, _worlds[_world_index].get_way_to(stage, _is_time_attack()))
 
 
 func _go_back() -> void:

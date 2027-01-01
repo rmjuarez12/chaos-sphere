@@ -18,12 +18,22 @@ extends Resource
 @export_range(-24.0, 24.0, 0.5, "suffix:dB") var music_gain_db: float = 0.0
 ## Said on the ending screen once it's cleared, about what comes next.
 @export var farewell: String = "On to the next one!"
+## A scene that tells what happens before its first stage (which it should lead to). Not in
+## Time Attack. Empty = none.
+@export_file("*.tscn") var prologue_path: String = ""
 ## A scene that tells what happens once its last stage is cleared, before the ending screen
 ## (which it should lead to). Not in Time Attack. Empty = none.
 @export_file("*.tscn") var story_path: String = ""
 ## Time Attack ranks: the characters' run times (see CharacterData) are meant for
 ## the first world. 1.5 = this world allows half as much time again.
 @export_range(0.1, 10.0, 0.05) var run_time_factor: float = 1.0
+
+
+## The scene that starts one of its stages: the stage itself, unless a prologue comes first.
+func get_way_to(stage: StageData, is_time_attack: bool) -> String:
+	if stage == stages[0] and not prologue_path.is_empty() and not is_time_attack:
+		return prologue_path
+	return stage.scene_path
 
 
 func get_title() -> String:
