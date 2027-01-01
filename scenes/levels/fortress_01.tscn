@@ -102,8 +102,8 @@ level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "Golden Plates!"
-pages = PackedStringArray("Look at the sky... those are [color=#e0b0ff]cracks[/color]! Every world we cleared left one. This fortress belongs to the [color=#e0b0ff]Warden[/color], who built the Chaos Sphere, so the way out must be in there!", "Roll over a [color=#ffd94d]golden plate[/color] and it opens a drawbridge or a gate, but only until its [color=#ffd94d]light[/color] runs out. Too slow? Just try again. Once you're through, it stays open for good!")
-speakers = PackedStringArray("player", "")
+pages = PackedStringArray("Look at the sky... those are [color=#e0b0ff]cracks[/color]! Every world we cleared left one!", "[color=#ff9a9a]YOU again?! Turn around! This is the castle of the WARDEN, and the Warden does NOT take visitors anymore![/color]", "So that's your name! The [color=#ffd94d]way out[/color] must be in there. Ready, {partner}?", "Roll over a [color=#ffd94d]golden plate[/color] and it opens a drawbridge or a gate, but only until its [color=#ffd94d]light[/color] runs out. Too slow? Just try again. Once you're through, it stays open for good!")
+speakers = PackedStringArray("partner", "mystery", "player", "")
 close_text = "Knock, knock!"
 
 [node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]

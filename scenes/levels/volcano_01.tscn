@@ -97,7 +97,8 @@ level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "Up the Volcano!"
-pages = PackedStringArray("The crater is all the way up there! When a nozzle starts to [color=#ff9a3d]glow[/color], fire shoots out right after. Wait in a safe spot, then roll past once it dies down. And don't rest on the rocks in the lava: they [color=#ff9a3d]sink[/color] under you!")
+pages = PackedStringArray("Hot, hot, HOT! {player}, can these balls [color=#ff9a3d]melt[/color]?!", "Let's not find out! Stay away from the [color=#ff9a3d]lava[/color], {partner}!", "The crater is all the way up there! When a nozzle starts to [color=#ff9a3d]glow[/color], fire shoots out right after. Wait in a safe spot, then roll past once it dies down. And don't rest on the rocks in the lava: they [color=#ff9a3d]sink[/color] under you!")
+speakers = PackedStringArray("partner", "player", "")
 close_text = "Turn Up the Heat!"
 
 [node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]

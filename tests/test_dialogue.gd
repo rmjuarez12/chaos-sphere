@@ -70,6 +70,11 @@ func _initialize() -> void:
 			if not is_right:
 				_check(false, "%s: %s" % [path.get_file(), words.name])
 		scene.free()
+	for world: WorldData in WorldCatalog.get_playable():
+		var first: Node = load(world.stages[0].scene_path).instantiate()
+		var words: DialogueBox = (first as Level).get_node("IntroDialogue")
+		_check(words.speakers.size() > 2 and words.speakers[0] == "partner" and words.speakers.has("player") and words.speakers[-1].is_empty(), "world %d opens with the two of them, then explains" % world.number)
+		first.free()
 	_check(spoken > 20, "%d dialogues, somebody there for each page" % spoken)
 
 	for _i in 10:

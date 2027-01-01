@@ -380,7 +380,7 @@ func _open(time_attack: bool) -> void:
 	_level.start_sequence = null
 	_level.results_screen = null
 	if not time_attack:
-		_check("mushroom" in _level.intro_dialogue.pages[0] and "tip" in _level.intro_dialogue.pages[0], "the intro explains mushrooms and leaves")
+		_check("mushroom" in _level.intro_dialogue.pages[-1] and "tip" in _level.intro_dialogue.pages[-1], "the intro explains mushrooms and leaves")
 	_level.intro_dialogue = null
 	_level.time_attack_dialogue = null
 	root.add_child(_level)

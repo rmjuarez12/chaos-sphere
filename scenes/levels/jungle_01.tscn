@@ -98,7 +98,8 @@ level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "Into the Jungle!"
-pages = PackedStringArray("There's a lost temple somewhere up there! Roll into a [color=#ff6b6b]mushroom[/color] and it bounces you the way its cap leans. Giant [color=#8fe05a]leaves[/color] hold you near the trunk, but the closer you get to the [color=#ffc04d]tip[/color], the faster they tip over!")
+pages = PackedStringArray("Ahh, finally warm! But... didn't that voice say something in here is [color=#ff7a7a]hungry[/color]?", "Very hungry. Let's roll veeery quietly, {partner}...", "There's a lost temple somewhere up there! Roll into a [color=#ff6b6b]mushroom[/color] and it bounces you the way its cap leans. Giant [color=#8fe05a]leaves[/color] hold you near the trunk, but the closer you get to the [color=#ffc04d]tip[/color], the faster they tip over!")
+speakers = PackedStringArray("partner", "player", "")
 close_text = "Get Rolling!"
 
 [node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]

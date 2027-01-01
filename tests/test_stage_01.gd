@@ -49,7 +49,7 @@ func _initialize() -> void:
 		root.add_child(viewport)
 		var copy: DialogueBox = (load("res://scenes/ui/dialogue_box.tscn") as PackedScene).instantiate()
 		copy.title = dialogue.title
-		copy.pages = dialogue.pages.slice(1)  # the longest one, with the title
+		copy.pages = dialogue.pages.slice(-1)  # the longest one, with the title
 		viewport.add_child(copy)
 		copy.open()
 		await _wait_physics(40)
@@ -60,8 +60,9 @@ func _initialize() -> void:
 	button.grab_focus()
 
 	# 3. Accept closes it and play starts.
-	await _press_accept()
-	_check(dialogue.visible, "accept turns the page")
+	for page in dialogue.pages.size() - 1:
+		await _press_accept()
+		_check(dialogue.visible and dialogue._page == page + 1, "accept turns the page")
 	await _press_accept()
 	_check(not dialogue.visible and _level.state == Level.State.PLAYING, "accept closes it and starts play")
 	await _wait_physics(10)
