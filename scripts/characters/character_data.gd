@@ -25,6 +25,17 @@ extends Resource
 ## with the model's float clip if it has one.
 @export var floats: bool = false
 
+## What the character select shows while this one is selected.
+@export_group("Character Select")
+## Behind everybody.
+@export var select_color: Color = Color(0.35, 0.45, 0.7)
+## White on nothing; drifts across it.
+@export var select_sign: Texture2D
+## One of them is said on being selected.
+@export var select_lines: PackedStringArray = []
+## On being chosen.
+@export var chosen_line: String = ""
+
 ## Played by CharacterVoice. Lists can hold any number of sounds: one is picked
 ## at random, never the same twice in a row. Leave them empty for silence.
 @export_group("Sounds")

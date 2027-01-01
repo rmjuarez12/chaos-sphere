@@ -9,6 +9,10 @@
 [ext_resource type="Shader" path="res://shaders/cel.gdshader" id="cel"]
 [ext_resource type="PackedScene" path="res://scenes/camera/ink_outline.tscn" id="ink"]
 [ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
+[ext_resource type="Script" path="res://scripts/ui/select_lineup.gd" id="lineup"]
+[ext_resource type="Script" path="res://scripts/ui/speech_bubble.gd" id="bubble"]
+[ext_resource type="Script" path="res://scripts/ui/typed_text.gd" id="typed"]
+[ext_resource type="Shader" path="res://shaders/select_backdrop.gdshader" id="backdrop"]
 
 [sub_resource type="StyleBoxFlat" id="Panel_box"]
 bg_color = Color(0, 0, 0, 0)
@@ -34,44 +38,42 @@ shadow_size = 6
 shadow_color = Color(0.05, 0.07, 0.16, 1)
 shadow_offset = Vector2(2, 3)
 
-[sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
-sky_top_color = Color(0.03, 0.05, 0.1, 1)
-sky_horizon_color = Color(0.12, 0.27, 0.36, 1)
-ground_bottom_color = Color(0.02, 0.03, 0.05, 1)
-ground_horizon_color = Color(0.12, 0.27, 0.36, 1)
-sun_angle_max = 0.0
-
-[sub_resource type="Sky" id="Sky"]
-sky_material = SubResource("Sky_material")
-
 [sub_resource type="Environment" id="Environment"]
-background_mode = 2
-sky = SubResource("Sky")
+background_mode = 1
+background_color = Color(0.1, 0.1, 0.2, 1)
 ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.5
+ambient_light_color = Color(0.8, 0.84, 1, 1)
+ambient_light_energy = 0.33
 tonemap_mode = 2
 
 [sub_resource type="ShaderMaterial" id="Stand_material"]
 render_priority = 0
 shader = ExtResource("cel")
-shader_parameter/color = Color(0.1, 0.12, 0.15, 1)
+shader_parameter/color = Color(0.16, 0.2, 0.42, 1)
 
 [sub_resource type="CylinderMesh" id="Stand_mesh"]
 material = SubResource("Stand_material")
-top_radius = 0.42
-bottom_radius = 0.48
-height = 0.08
+top_radius = 1.38
+bottom_radius = 1.48
+height = 0.16
+radial_segments = 96
 
 [sub_resource type="StandardMaterial3D" id="Ring_material"]
-albedo_color = Color(0.2, 0.85, 0.45, 1)
-emission_enabled = true
-emission = Color(0.12, 0.7, 0.35, 1)
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(1, 0.8, 0.5, 1)
 
 [sub_resource type="TorusMesh" id="Ring_mesh"]
-material = SubResource("Ring_material")
-inner_radius = 0.41
-outer_radius = 0.43
+inner_radius = 1.34
+outer_radius = 1.4
+rings = 96
+
+[sub_resource type="ShaderMaterial" id="Backdrop_material"]
+resource_local_to_scene = true
+render_priority = -100
+shader = ExtResource("backdrop")
+
+[sub_resource type="QuadMesh" id="Backdrop_mesh"]
 
 [node name="CharacterSelect" type="Node3D"]
 script = ExtResource("1_select")
@@ -80,30 +82,39 @@ script = ExtResource("1_select")
 environment = SubResource("Environment")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-40, 30, 0)
-light_energy = 1.1
+rotation_degrees = Vector3(-38, 28, 0)
 shadow_enabled = true
 
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 0.2, 3.1)
-rotation_degrees = Vector3(-6, 0, 0)
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(0, 1.02, 4.5)
+rotation_degrees = Vector3(-7, 0, 0)
 current = true
 fov = 32.0
-v_offset = -0.03
 
-[node name="InkOutline" parent="Camera3D" instance=ExtResource("ink")]
+[node name="InkOutline" parent="Camera" instance=ExtResource("ink")]
+
+[node name="Backdrop" type="MeshInstance3D" parent="Camera"]
+unique_name_in_owner = true
+position = Vector3(0, 0, -5)
+material_override = SubResource("Backdrop_material")
+cast_shadow = 0
+extra_cull_margin = 100.0
+mesh = SubResource("Backdrop_mesh")
 
 [node name="Stand" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.35, 0)
+position = Vector3(-0.72, -0.08, -0.3)
 mesh = SubResource("Stand_mesh")
 
 [node name="Ring" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.31, 0)
+unique_name_in_owner = true
+position = Vector3(-0.72, -0.01, -0.3)
+material_override = SubResource("Ring_material")
 mesh = SubResource("Ring_mesh")
 
-[node name="ModelPivot" type="Node3D" parent="."]
+[node name="Lineup" type="Node3D" parent="."]
 unique_name_in_owner = true
-physics_interpolation_mode = 2
+script = ExtResource("lineup")
 
 [node name="Ui" type="CanvasLayer" parent="."]
 
@@ -118,6 +129,7 @@ mouse_filter = 2
 theme = ExtResource("2_theme")
 
 [node name="TitleLabel" parent="Ui/Root" instance=ExtResource("sign")]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 44.0
 offset_top = 26.0
@@ -272,7 +284,9 @@ theme_override_constants/separation = 0
 
 [node name="Caption" type="Label" parent="Ui/Root/BestRun"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.051, 0.071, 0.161, 1)
+theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 26
 text = "Time Attack"
 horizontal_alignment = 1
@@ -291,6 +305,8 @@ horizontal_alignment = 1
 [node name="RunTimeLabel" type="Label" parent="Ui/Root/BestRun"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.051, 0.071, 0.161, 1)
+theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 32
 text = "00.00"
 horizontal_alignment = 1
@@ -324,3 +340,22 @@ grow_vertical = 0
 focus_mode = 0
 text = "Back"
 alignment = 0
+
+[node name="Bubble" type="Control" parent="Ui/Root"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("bubble")
+
+[node name="Words" type="Label" parent="Ui/Root/Bubble"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_override_colors/font_color = Color(0.09, 0.1, 0.24, 1)
+theme_override_font_sizes/font_size = 28
+visible_characters_behavior = 1
+
+[node name="Voice" type="AudioStreamPlayer" parent="Ui/Root/Bubble"]
+unique_name_in_owner = true
+max_polyphony = 4
+bus = &"Voices"
+script = ExtResource("typed")

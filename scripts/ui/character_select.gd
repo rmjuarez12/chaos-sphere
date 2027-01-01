@@ -5,24 +5,36 @@ extends Node3D
 ## Lists every character in CharacterCatalog.
 
 const SCENE_PATH := "res://scenes/ui/character_select.tscn"
+const WIDE: float = 16.0 / 9.0
 
-@export_group("Model")
-## How fast the shown model turns.
-@export_range(-180.0, 180.0, 1.0, "suffix:°/s") var turn_speed: float = 30.0
-## Where it starts turning from (0 = facing the player).
-@export_range(-180.0, 180.0, 1.0, "suffix:°") var start_angle: float = -20.0
-## The model celebrates this long before the stage loads.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var chosen_duration: float = 0.7
+@export_group("Stage")
+## The colours behind everybody change in this time.
+@export_range(0.05, 3.0, 0.05, "suffix:s") var sweep_duration: float = 0.45
+
+## Room between what they say and the panel.
+@export_range(0.0, 200.0, 1.0, "suffix:px") var bubble_gap: float = 14.0
+
+@export_group("Leaving")
+## The panels are off the screen after this time.
+@export_range(0.05, 3.0, 0.05, "suffix:s") var clear_duration: float = 0.4
 
 @export_group("Roster")
 @export var portrait_size: Vector2 = Vector2(92.0, 92.0)
 
 var _characters: Array[CharacterData] = []
 var _shown: CharacterData
-var _animation_player: AnimationPlayer
 var _is_leaving: bool = false
+var _has_greeted: bool = true
+var _last_line: String = ""
+var _sweep: Tween
 
-@onready var _pivot: Node3D = %ModelPivot
+@onready var _camera: Camera3D = %Camera
+@onready var _wide_fov: float = _camera.fov
+@onready var _lineup: SelectLineup = %Lineup
+@onready var _bubble: SpeechBubble = %Bubble
+@onready var _backdrop: ShaderMaterial = (%Backdrop as MeshInstance3D).material_override
+@onready var _ring: StandardMaterial3D = (%Ring as MeshInstance3D).material_override
+@onready var _info_panel: Control = %InfoPanel
 @onready var _roster: HBoxContainer = %Roster
 @onready var _name_label: Label = %NameLabel
 @onready var _power_label: Label = %PowerLabel
@@ -37,6 +49,10 @@ func _ready() -> void:
 		push_warning("CharacterSelect: no characters in %s." % CharacterCatalog.FOLDER)
 		_start.call_deferred()
 		return
+	_fit_view()
+	get_viewport().size_changed.connect(_fit_view)
+	_lineup.setup(_characters)
+	_bubble.mouth_moved.connect(_on_mouth_moved)
 	var progress: PlayerProgress = _progress()
 	var first: Button
 	for character: CharacterData in _characters:
@@ -46,8 +62,19 @@ func _ready() -> void:
 	first.grab_focus()
 
 
-func _process(delta: float) -> void:
-	_pivot.rotation.y = wrapf(_pivot.rotation.y + deg_to_rad(turn_speed) * delta, -PI, PI)
+func _process(_delta: float) -> void:
+	if not _has_greeted and _lineup.is_settled():
+		_has_greeted = true
+		_say(_pick_line(_shown))
+	if _bubble.visible and not _is_leaving:
+		_place_bubble()
+
+
+## On screens that are less wide, as much fits next to the panel as on a wide one.
+func _fit_view() -> void:
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	var narrowness: float = maxf(WIDE * screen.y / screen.x, 1.0)
+	_camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(_wide_fov) * 0.5) * narrowness))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -78,7 +105,12 @@ func _add_portrait(character: CharacterData) -> Button:
 func _show_character(character: CharacterData) -> void:
 	if _is_leaving or character == _shown:
 		return
+	var is_first: bool = _shown == null
 	_shown = character
+	_has_greeted = false
+	_bubble.stop()
+	_lineup.bring_forward(character, is_first)
+	_show_colors(character, is_first)
 	_name_label.text = character.display_name
 	_description_label.text = character.description
 	(%SpeedPips as StatPips).value = character.speed
@@ -88,18 +120,58 @@ func _show_character(character: CharacterData) -> void:
 	_power_label.visible = character.power != null
 	_power_label.text = "%s: %s" % [character.power_name, character.power_description]
 	_show_best_run(character)
-	for old: Node in _pivot.get_children():
-		_pivot.remove_child(old)
-		old.queue_free()
-	_animation_player = null
-	# Models face -Z; the camera looks from +Z.
-	_pivot.rotation.y = PI + deg_to_rad(start_angle)
-	if character.model == null:
+
+
+## The new ones sweep across the old ones.
+func _show_colors(character: CharacterData, is_instant: bool) -> void:
+	if _sweep != null:
+		_sweep.kill()
+		_settle_colors()
+	_backdrop.set_shader_parameter(&"next_color", character.select_color)
+	_backdrop.set_shader_parameter(&"next_sign_texture", character.select_sign)
+	if is_instant:
+		_ring.albedo_color = character.select_color.lightened(0.45)
+		_settle_colors()
 		return
-	var model: Node = character.model.instantiate()
-	_pivot.add_child(model)
-	_animation_player = CharacterData.find_animation_player(model)
-	_play(BallCharacter.ANIM_IDLE)
+	_sweep = create_tween()
+	_sweep.tween_property(_backdrop, "shader_parameter/sweep", 1.0, sweep_duration).from(0.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_sweep.parallel().tween_property(_ring, "albedo_color", character.select_color.lightened(0.45), sweep_duration)
+	_sweep.tween_callback(_settle_colors)
+
+
+func _settle_colors() -> void:
+	for parameter: String in ["color", "sign_texture"]:
+		_backdrop.set_shader_parameter(parameter, _backdrop.get_shader_parameter("next_" + parameter))
+	_backdrop.set_shader_parameter(&"sweep", 0.0)
+
+
+## Not the same one twice in a row.
+func _pick_line(character: CharacterData) -> String:
+	var lines: Array = Array(character.select_lines)
+	if lines.size() > 1:
+		lines.erase(_last_line)
+	_last_line = lines.pick_random() if not lines.is_empty() else ""
+	return _last_line
+
+
+func _say(line: String) -> void:
+	var speaker: StoryCharacter = _lineup.get_front()
+	if line.is_empty() or speaker == null:
+		return
+	speaker.speak(CharacterModel.Face.JOY)
+	_bubble.say(line, SpeakerData.find(speaker.data.id, self))
+	_place_bubble()
+
+
+func _place_bubble() -> void:
+	_bubble.right_limit = _info_panel.position.x - bubble_gap
+	_bubble.target = _camera.unproject_position(_lineup.get_speech_place())
+
+
+func _on_mouth_moved(is_moved: bool) -> void:
+	var speaker: StoryCharacter = _lineup.get_front()
+	if speaker != null:
+		speaker.move_mouth(is_moved)
 
 
 ## Rank and time of the character's best Time Attack run; only shown in that
@@ -127,9 +199,21 @@ func _choose(character: CharacterData) -> void:
 	var progress: PlayerProgress = _progress()
 	if progress != null:
 		progress.selected_character = character.id
-	_play(BallCharacter.ANIM_CELEBRATE)
-	await get_tree().create_timer(chosen_duration).timeout
+	_has_greeted = true
+	_say(character.chosen_line)
+	_clear_screen()
+	_lineup.rolling.connect(_bubble.stop)
+	await _lineup.leave()
 	_start()
+
+
+## Everything but the characters, out over the nearest edge.
+func _clear_screen() -> void:
+	var away: Tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	for panel: Control in [_info_panel, %BestRun, %TitleLabel, _roster, %BackButton]:
+		var way := Vector2(400.0, 0.0) if panel == _info_panel else Vector2(-300.0, 0.0) if panel == %BestRun \
+				else Vector2(0.0, -150.0) if panel == %TitleLabel else Vector2(0.0, 150.0)
+		away.tween_property(panel, "position", way, clear_duration).as_relative()
 
 
 func _start() -> void:
@@ -169,11 +253,6 @@ func _go_back() -> void:
 	_is_leaving = true
 	MenuSounds.cancel(self)
 	ScreenTransition.go_to(self, TitleScreen.SCENE_PATH, ScreenTransition.Style.PANELS)
-
-
-func _play(clip: StringName) -> void:
-	if _animation_player != null and _animation_player.has_animation(clip):
-		_animation_player.play(clip)
 
 
 func _progress() -> PlayerProgress:

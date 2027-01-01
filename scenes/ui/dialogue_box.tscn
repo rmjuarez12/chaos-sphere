@@ -7,6 +7,7 @@
 [ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="5_gradient"]
 [ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
+[ext_resource type="Script" path="res://scripts/ui/typed_text.gd" id="5_typed"]
 
 [sub_resource type="StyleBoxFlat" id="Panel_box"]
 bg_color = Color(0, 0, 0, 0)
@@ -63,6 +64,7 @@ script = ExtResource("1_dialogue")
 unique_name_in_owner = true
 max_polyphony = 4
 bus = &"Voices"
+script = ExtResource("5_typed")
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3

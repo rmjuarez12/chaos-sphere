@@ -22,6 +22,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_i.wav" id="talk_i"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_o.wav" id="talk_o"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_u.wav" id="talk_u"]
+[ext_resource type="Texture2D" path="res://assets/ui/select_bolt.svg" id="5_sign"]
 
 [resource]
 script = ExtResource("1_data")
@@ -32,6 +33,10 @@ order = 0
 portrait = ExtResource("3_portrait")
 expressions = ExtResource("4_expressions")
 model = ExtResource("2_model")
+select_color = Color(0.96, 0.49, 0.13, 1)
+select_sign = ExtResource("5_sign")
+select_lines = PackedStringArray("Ready to roll!", "Full power!", "Pick me! I'm FAST!")
+chosen_line = "Let's GO!"
 hit_sounds = Array[AudioStream]([ExtResource("hit_1"), ExtResource("hit_2"), ExtResource("hit_3")])
 impact_sounds = Array[AudioStream]([ExtResource("impact_1"), ExtResource("impact_2")])
 fall_sound = ExtResource("fall")

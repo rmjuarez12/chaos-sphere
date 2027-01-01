@@ -43,13 +43,13 @@ func _initialize() -> void:
 	var lengths: Array[int] = []
 	var voices: Dictionary[AudioStream, bool] = {}
 	for _step: int in 60:
-		box._process(0.02)
+		box._voice._process(0.02)
 		lengths.append(box._body_label.visible_characters)
 		if box._voice.stream != null:
 			voices[box._voice.stream] = true
 		looks[(box._portrait.texture as AtlasTexture).region] = true
 	_check(looks.size() == 2, "whose mouth moves")
-	_check(not box.is_processing() and (box._portrait.texture as AtlasTexture).region == Rect2(768.0, 0.0, 256.0, 256.0), "and comes to rest in a smile")
+	_check(not box._voice.is_processing() and (box._portrait.texture as AtlasTexture).region == Rect2(768.0, 0.0, 256.0, 256.0), "and comes to rest in a smile")
 	_check(lengths[5] < lengths[10] and lengths[-1] == -1, "letter by letter, to the end")
 	_check(voices.size() >= 2 and voices.keys().all(func(sound: AudioStream) -> bool: return sound in CharacterCatalog.find("pip").talk_sounds), "with her own voice")
 	box._on_button_pressed()

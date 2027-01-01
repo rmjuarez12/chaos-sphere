@@ -22,6 +22,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/voices/pip/talk_i.wav" id="talk_i"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/pip/talk_o.wav" id="talk_o"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/pip/talk_u.wav" id="talk_u"]
+[ext_resource type="Texture2D" path="res://assets/ui/select_leaf.svg" id="5_sign"]
 
 [resource]
 script = ExtResource("1_data")
@@ -33,6 +34,10 @@ portrait = ExtResource("3_portrait")
 expressions = ExtResource("4_expressions")
 model = ExtResource("2_model")
 floats = true
+select_color = Color(0.16, 0.72, 0.52, 1)
+select_sign = ExtResource("5_sign")
+select_lines = PackedStringArray("Up, up and away!", "Shall we fly?", "Hi! I'm Pip!")
+chosen_line = "Here we go!"
 hit_sounds = Array[AudioStream]([ExtResource("hit_1"), ExtResource("hit_2"), ExtResource("hit_3")])
 impact_sounds = Array[AudioStream]([ExtResource("impact_1"), ExtResource("impact_2")])
 fall_sound = ExtResource("fall")
