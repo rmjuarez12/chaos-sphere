@@ -44,7 +44,7 @@ func _open() -> void:
 	_level.start_sequence = null
 	_level.results_screen = null
 	var intro: DialogueBox = _level.intro_dialogue
-	_check("slick ice" in intro.pages[0], "the intro explains slick ice")
+	_check("slick ice" in intro.pages[-1], "the intro explains slick ice")
 	_level.intro_dialogue = null
 	root.add_child(_level)
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 200)

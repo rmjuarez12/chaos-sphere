@@ -283,7 +283,7 @@ func _open(time_attack: bool) -> void:
 	_level.start_sequence = null
 	_level.results_screen = null
 	if not time_attack:
-		_check("glow" in _level.intro_dialogue.pages[0] and "sink" in _level.intro_dialogue.pages[0], "the intro explains fire jets and sinking rocks")
+		_check("glow" in _level.intro_dialogue.pages[-1] and "sink" in _level.intro_dialogue.pages[-1], "the intro explains fire jets and sinking rocks")
 	_level.intro_dialogue = null
 	_level.time_attack_dialogue = null
 	root.add_child(_level)
