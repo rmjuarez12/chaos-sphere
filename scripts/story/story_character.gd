@@ -36,7 +36,7 @@ func setup(character: CharacterData) -> void:
 		foot_height = maxf(foot_height, -(at * part.get_aabb()).position.y * MODEL_SCALE)
 	var glass := ShaderMaterial.new()
 	glass.shader = SHELL_SHADER
-	glass.set_shader_parameter(&"center_alpha", 0.16)
+	glass.set_shader_parameter(&"center_alpha", 0.06)
 	var ball := SphereMesh.new()
 	ball.radius = RADIUS
 	ball.height = RADIUS * 2.0

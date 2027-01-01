@@ -21,7 +21,7 @@
 script = ExtResource("1_data")
 id = "bolt"
 display_name = "Bolt"
-description = "A sturdy little robot. Fast and hard to push around, but slow to stop."
+description = "A sturdy robot boy. Fast and hard to push around, but slow to stop."
 order = 0
 portrait = ExtResource("3_portrait")
 model = ExtResource("2_model")

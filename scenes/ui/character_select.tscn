@@ -85,11 +85,11 @@ light_energy = 1.1
 shadow_enabled = true
 
 [node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 0.1, 2.55)
+position = Vector3(0, 0.2, 3.1)
 rotation_degrees = Vector3(-6, 0, 0)
 current = true
 fov = 32.0
-v_offset = -0.06
+v_offset = -0.03
 
 [node name="InkOutline" parent="Camera3D" instance=ExtResource("ink")]
 
