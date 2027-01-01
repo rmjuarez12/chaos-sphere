@@ -53,7 +53,9 @@ func _initialize() -> void:
 	await _press(KEY_RIGHT)
 	await _press(KEY_ENTER)
 	await _press(KEY_ESCAPE)  # too late to go back
-	_check(await _until(func() -> bool: return current_scene is Level), "choosing starts the game")
+	_check(await _until(func() -> bool: return current_scene is CaptureStory), "choosing starts the story")
+	await _press(KEY_ESCAPE)
+	_check(await _until(func() -> bool: return current_scene is Level), "and then the game")
 	var level := current_scene as Level
 	_check(level.get_stage_id() == "stage_01" and level.health == level.max_health, "stage 1, full health")
 	_check(_progress.selected_character == characters[1].id and _rides_in(level.ball, characters[1]), "with that character in the ball")

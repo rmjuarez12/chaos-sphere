@@ -1,0 +1,162 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/capture_story.gd" id="story"]
+[ext_resource type="Script" path="res://scripts/story/chaos_ball.gd" id="chaos"]
+[ext_resource type="Script" path="res://scripts/story/leaf_storm.gd" id="leaves"]
+[ext_resource type="Environment" path="res://resources/skies/freedom.tres" id="day"]
+[ext_resource type="PackedScene" path="res://scenes/camera/ink_outline.tscn" id="ink"]
+[ext_resource type="PackedScene" path="res://scenes/story/meadow.tscn" id="meadow"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_tree.tscn" id="tree"]
+[ext_resource type="Shader" path="res://materials/chaos_tunnel.gdshader" id="tunnel"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="dialogue"]
+[ext_resource type="Script" path="res://scripts/ui/input_glyph.gd" id="glyph"]
+[ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="theme"]
+
+[sub_resource type="LabelSettings" id="Hint_text"]
+font_size = 26
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="Environment" id="Tunnel_sky"]
+background_mode = 1
+background_color = Color(1, 0.95, 1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.6, 1, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="Tunnel_material"]
+render_priority = 0
+shader = ExtResource("tunnel")
+
+[sub_resource type="CylinderMesh" id="Tunnel_mesh"]
+material = SubResource("Tunnel_material")
+top_radius = 5.0
+bottom_radius = 5.0
+height = 120.0
+radial_segments = 48
+rings = 40
+cap_top = false
+cap_bottom = false
+
+[node name="CaptureStory" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("story")
+tunnel_sky = SubResource("Tunnel_sky")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+unique_name_in_owner = true
+environment = ExtResource("day")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(0.8192, -0.4698, 0.3289, 0, 0.5736, 0.8192, -0.5736, -0.6710, 0.4698, 0, 10, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+current = true
+fov = 60.0
+far = 3000.0
+
+[node name="InkOutline" parent="Camera" instance=ExtResource("ink")]
+
+[node name="Outside" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Meadow" parent="Outside" instance=ExtResource("meadow")]
+unique_name_in_owner = true
+
+[node name="NearTree1" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 26)
+radius = 0.6
+height = 5.5
+depth = 2.0
+crown_radius = 4.6
+tree_seed = 21
+
+[node name="NearTree2" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 34)
+radius = 0.75
+height = 7
+depth = 2.0
+crown_radius = 6
+tree_seed = 22
+
+[node name="NearTree3" parent="Outside" instance=ExtResource("tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 48)
+radius = 0.8
+height = 7
+depth = 2.0
+crown_radius = 6
+tree_seed = 23
+
+[node name="ChaosBall" type="Node3D" parent="Outside"]
+unique_name_in_owner = true
+script = ExtResource("chaos")
+
+[node name="LeafStorm" type="MultiMeshInstance3D" parent="Outside"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+script = ExtResource("leaves")
+
+[node name="Tunnel" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -50)
+visible = false
+mesh = SubResource("Tunnel_mesh")
+
+[node name="Flash" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Flash" type="ColorRect" parent="Flash"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="Hints" type="CanvasLayer" parent="."]
+layer = 4
+
+[node name="SkipHint" type="HBoxContainer" parent="Hints"]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 62.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="Glyph" type="Control" parent="Hints/SkipHint"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("glyph")
+actions = Array[StringName]([&"ui_cancel"])
+button_radius = 17.0
+
+[node name="Label" type="Label" parent="Hints/SkipHint"]
+layout_mode = 2
+text = "Skip"
+label_settings = SubResource("Hint_text")
+
+[node name="FindingWords" parent="." instance=ExtResource("dialogue")]
+unique_name_in_owner = true
+pages = PackedStringArray("Hey {player}, look what's lying here! What is it?", "It's a [color=#c98aff]glass ball[/color]... with a tiny [color=#ffd94d]castle[/color] inside!", "Um, {player}? I think somebody just turned the [color=#ff7a7a]lights[/color] on in there...")
+speakers = PackedStringArray("partner", "player", "partner")
+close_text = "Huh?"
+
+[node name="VoiceWords" parent="." instance=ExtResource("dialogue")]
+unique_name_in_owner = true
+pages = PackedStringArray("[color=#ff9a9a]VISITORS! It's been so long since anybody came to play...[/color]", "D-did that ball just TALK?!", "[color=#ff9a9a]Come in, come in! My Chaos Sphere is MUCH bigger on the inside. And once you're in... you'll NEVER get out![/color]")
+speakers = PackedStringArray("mystery", "player", "mystery")
+close_text = "Uh-oh!"

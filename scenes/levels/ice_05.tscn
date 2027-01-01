@@ -125,8 +125,8 @@ level = NodePath("..")
 level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "The Summit"
 pages = PackedStringArray("Phew, the top of the world! And the expedition's flag is still here. From here it's all [color=#7ab8ff]downhill[/color]: just a nice, quiet roll home...", "...did you hear that?")
+speakers = PackedStringArray("player", "player")
 close_text = "Uh-oh..."
 
 [node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
@@ -396,8 +396,8 @@ longest_lead = 24.0
 width = 17.0
 
 [node name="CheckpointDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "Safe!"
 pages = PackedStringArray("Whoa, that was close! The [color=#7ab8ff]avalanche[/color] can't follow you across this gap.", "Listen... here it comes!")
+speakers = PackedStringArray("player", "player")
 close_text = "Look back"
 
 [node name="ChaseFinale" type="Node" parent="." node_paths=PackedStringArray("checkpoint", "chase", "camera_rig", "ball", "dialogue", "hud")]

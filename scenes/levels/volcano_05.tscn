@@ -141,8 +141,8 @@ size = Vector2(190, 122)
 rim = 5.0
 
 [node name="RiftDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "The sky!"
 pages = PackedStringArray("The sky just [color=#c98aff]cracked open[/color]! And look, there's a [color=#e0b0ff]castle[/color] on the other side!", "That's no volcano... Whoever [color=#e0b0ff]built all these worlds[/color] must live in there. If anybody knows the [color=#ffd94d]way out[/color] of this Sphere, it's them!")
+speakers = PackedStringArray("player", "player")
 close_text = "Let's pay them a visit!"
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
@@ -153,8 +153,8 @@ level = NodePath("..")
 level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "The Heart"
 pages = PackedStringArray("We're in the smiths' [color=#ffd94d]throne hall[/color], right inside the crater! They tried to build something here, again and again... So who sits on a throne [color=#ff9a3d]that big[/color]?")
+speakers = PackedStringArray("player")
 close_text = "Let's look"
 
 [node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
@@ -181,8 +181,9 @@ size = Vector3(900, 4, 900)
 [node name="Embers" parent="." instance=ExtResource("embers")]
 
 [node name="GolemDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "It's alive!"
-pages = PackedStringArray("It's guarding the way out! Look at its chest: that [color=#ffd94d]glowing core[/color] must be its weak spot.", "Watch its [color=#ff5a3d]fists[/color]: once it roars and holds still, it's about to strike right where we are, so roll aside! And when its fist gets stuck... roll [color=#ffd94d]up its arm[/color] and ram that core!", "Oh, and it just [color=#ff5a3d]closed the way back[/color]. It's us or him!")
+title = "The Golem!"
+pages = PackedStringArray("It's alive! And it just [color=#ff5a3d]closed the way back[/color]. It's us or that golem!", "The [color=#ffd94d]glowing core[/color] in its chest is its weak spot. Watch its [color=#ff5a3d]fists[/color]: once it roars and holds still, it's about to strike right where you are, so roll aside!", "When its fist gets stuck, roll [color=#ffd94d]up its arm[/color] and ram that core!")
+speakers = PackedStringArray("player", "", "")
 close_text = "Bring it on!"
 
 [node name="GolemIntro" type="Node" parent="." node_paths=PackedStringArray("golem", "camera_rig", "dialogue", "hud")]
@@ -190,7 +191,7 @@ script = ExtResource("golemintro")
 golem = NodePath("../Stage/Golem")
 camera_rig = NodePath("../CameraRig")
 dialogue = NodePath("../GolemDialogue")
-curse_page = "Huh? The [color=#c98aff]golem's curse[/color] has [color=#ff5a3d]disabled your ability[/color]! It won't come back until that thing is beaten. We'll have to win this by rolling!"
+curse_page = "The [color=#c98aff]golem's curse[/color] has [color=#ff5a3d]disabled your ability[/color]! It won't come back until the golem is beaten. You'll have to win this by rolling!"
 hud = NodePath("../Hud")
 
 [node name="LavaFlood" parent="." node_paths=PackedStringArray("ball") instance=ExtResource("flood")]
@@ -205,8 +206,8 @@ longest_lead = 24.0
 widths = PackedVector2Array(0, 10, 13, 10, 15, 5.4, 22, 6.7, 30, 7.7, 42, 8.7, 58, 9.7, 92, 9.7, 98, 7.2, 106, 7.2, 112, 5.3, 124, 5.3, 132, 8.7, 138, 13.7, 153, 13.7, 160, 8.7, 199.5, 8.7, 208.4392, 9, 241.7061, 14)
 
 [node name="FloodDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "The way out!"
 pages = PackedStringArray("Ha, that golem won't bother anyone again! This tunnel must lead [color=#ffd94d]outside[/color]. Nice and easy from here...", "...why is it getting so [color=#ff5a3d]hot[/color] in here?")
+speakers = PackedStringArray("player", "player")
 close_text = "Uh-oh..."
 
 [node name="FloodIntro" parent="." node_paths=PackedStringArray("chase", "camera_rig", "ball", "dialogue", "hud") instance=ExtResource("floodintro")]
@@ -218,8 +219,8 @@ hud = NodePath("../Hud")
 end_front = 21.0
 
 [node name="SafeDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "Fresh air!"
 pages = PackedStringArray("We made it out! And the [color=#ff5a3d]lava[/color] can't follow us across this gorge.", "So this is where the smiths lived! Only the [color=#ffd94d]last five coins[/color] now, and we can roll out of here.", "I wonder where they [color=#8fd3ff]built[/color] those golems, though. Must be somewhere under that tunnel...")
+speakers = PackedStringArray("player", "player", "player")
 close_text = "Look back"
 
 [node name="ChaseFinale" type="Node" parent="." node_paths=PackedStringArray("checkpoint", "chase", "camera_rig", "ball", "dialogue", "hud")]

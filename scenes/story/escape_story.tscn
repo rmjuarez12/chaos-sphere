@@ -10,21 +10,10 @@
 [ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/sky_crack.tscn" id="crack"]
 [ext_resource type="PackedScene" path="res://scenes/stage_parts/castle_tower.tscn" id="tower"]
-[ext_resource type="PackedScene" path="res://scenes/stage_parts/jungle_tree.tscn" id="tree"]
-[ext_resource type="PackedScene" path="res://scenes/stage_parts/windmill.tscn" id="windmill"]
-[ext_resource type="Material" path="res://materials/stages/meadow.tres" id="meadow"]
+[ext_resource type="PackedScene" path="res://scenes/story/meadow.tscn" id="meadow"]
 [ext_resource type="Material" path="res://materials/stages/fortress_brick.tres" id="brick"]
 [ext_resource type="Material" path="res://materials/stages/fortress_roof.tres" id="roof"]
 [ext_resource type="Material" path="res://materials/stages/fortress_window.tres" id="window"]
-
-[sub_resource type="PlaneMesh" id="Ground"]
-material = ExtResource("meadow")
-size = Vector2(3000, 3000)
-
-[sub_resource type="SphereMesh" id="Hill"]
-material = ExtResource("meadow")
-radius = 1.0
-height = 2.0
 
 [node name="EscapeStory" type="Node3D"]
 physics_interpolation_mode = 2
@@ -164,124 +153,12 @@ crack_seed = 12
 [node name="Outside" type="Node3D" parent="."]
 unique_name_in_owner = true
 
-[node name="Ground" type="MeshInstance3D" parent="Outside"]
-mesh = SubResource("Ground")
+[node name="Meadow" parent="Outside" instance=ExtResource("meadow")]
 
 [node name="ChaosBall" type="Node3D" parent="Outside"]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 8.4, -30)
 script = ExtResource("chaos")
-
-[node name="Hill1" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(60, 0, 0, 0, 13, 0, 0, 0, 48.0, -75, -1, -120)
-mesh = SubResource("Hill")
-
-[node name="Hill2" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(80, 0, 0, 0, 20, 0, 0, 0, 64.0, 60, -1, -150)
-mesh = SubResource("Hill")
-
-[node name="Hill3" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(130, 0, 0, 0, 26, 0, 0, 0, 104.0, -10, -1, -260)
-mesh = SubResource("Hill")
-
-[node name="Hill4" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(110, 0, 0, 0, 34, 0, 0, 0, 88.0, -190, -1, -230)
-mesh = SubResource("Hill")
-
-[node name="Hill5" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(120, 0, 0, 0, 38, 0, 0, 0, 96.0, 180, -1, -260)
-mesh = SubResource("Hill")
-
-[node name="Hill6" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(45, 0, 0, 0, 9, 0, 0, 0, 36.0, 110, -1, -70)
-mesh = SubResource("Hill")
-
-[node name="Hill7" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(45, 0, 0, 0, 8, 0, 0, 0, 36.0, -120, -1, -50)
-mesh = SubResource("Hill")
-
-[node name="Tree1" parent="Outside" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -34)
-radius = 0.65
-height = 6
-depth = 2.0
-crown_radius = 5
-tree_seed = 1
-
-[node name="Tree2" parent="Outside" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -44)
-radius = 0.84
-height = 7.5
-depth = 2.0
-crown_radius = 6.5
-tree_seed = 2
-
-[node name="Tree3" parent="Outside" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, -40)
-radius = 0.72
-height = 6.5
-depth = 2.0
-crown_radius = 5.5
-tree_seed = 3
-
-[node name="Tree4" parent="Outside" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, -52)
-radius = 0.91
-height = 8
-depth = 2.0
-crown_radius = 7
-tree_seed = 4
-
-[node name="Tree5" parent="Outside" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -52)
-radius = 0.58
-height = 5
-depth = 2.0
-crown_radius = 4.5
-tree_seed = 5
-
-[node name="Tree6" parent="Outside" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -58)
-radius = 0.65
-height = 6
-depth = 2.0
-crown_radius = 5
-tree_seed = 6
-
-[node name="Tree7" parent="Outside" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 1, -70)
-radius = 0.91
-height = 8
-depth = 2.0
-crown_radius = 7
-tree_seed = 7
-
-[node name="Tree8" parent="Outside" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 1, -66)
-radius = 0.78
-height = 7
-depth = 2.0
-crown_radius = 6
-tree_seed = 8
-
-[node name="Tree9" parent="Outside" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -22)
-radius = 0.47
-height = 4.5
-depth = 2.0
-crown_radius = 3.6
-tree_seed = 9
-
-[node name="Tree10" parent="Outside" instance=ExtResource("tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -17)
-radius = 0.42
-height = 4
-depth = 2.0
-crown_radius = 3.2
-tree_seed = 10
-
-[node name="Windmill" parent="Outside" instance=ExtResource("windmill")]
-transform = Transform3D(0.9, 0, 0.436, 0, 1, 0, -0.436, 0, 0.9, 46, 14.5, -128)
 
 [node name="Flash" type="CanvasLayer" parent="."]
 layer = 5
@@ -323,12 +200,12 @@ text = "The End"
 
 [node name="FreeWords" parent="." instance=ExtResource("dialogue")]
 unique_name_in_owner = true
-title = "Free at Last!"
 pages = PackedStringArray("Is that... [color=#8ee86a]real grass[/color]? And a [color=#8fd0ff]real sky[/color], without a single crack in it!", "The [color=#c98aff]Chaos Ball[/color] is broken. We did it... we're [color=#ffd94d]finally out[/color]!")
+speakers = PackedStringArray("player", "partner")
 close_text = "Hooray!"
 
 [node name="WardenWords" parent="." instance=ExtResource("dialogue")]
 unique_name_in_owner = true
-title = "Nearly Everybody..."
-pages = PackedStringArray("[color=#e0b0ff]\"H-HEY! Down here! You can't just leave me in this thing!\"[/color]", "Don't worry, Warden! The way out is easy: just clear [color=#ffd94d]all the stages[/color]. Good luck, you'll need it!")
+pages = PackedStringArray("[color=#e0b0ff]H-HEY! Down here! You can't just leave me in this thing![/color]", "Don't worry, Warden! The way out is easy: just clear [color=#ffd94d]all the stages[/color]. Good luck, you'll need it!")
+speakers = PackedStringArray("warden", "player")
 close_text = "Bye!"

@@ -54,7 +54,9 @@ func _initialize() -> void:
 	_check(await _until(func() -> bool: return current_scene is StageSelect), "then to the stage select, with stage 1 cleared")
 	await _press(KEY_UP)
 	await _press(KEY_ENTER)
-	_check(await _until_level(), "choosing a stage loads it")
+	_check(await _until(func() -> bool: return current_scene is CaptureStory), "stage 1 starts with the story")
+	await _press(KEY_ESCAPE)
+	_check(await _until_level(), "which leads to it")
 	_check((root.get_node("Transition/Circle") as Control).visible, "with the circle")
 	_level = current_scene as Level
 	_check(_level.get_stage_id() == "stage_01" and _level.health == 100, "stage 1, full health (%d)" % _level.health)

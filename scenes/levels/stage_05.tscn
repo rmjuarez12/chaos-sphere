@@ -103,8 +103,8 @@ level = NodePath("..")
 level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "Last Stop!"
 pages = PackedStringArray("Are you ready for the hardest trial? Let's see if you are worthy of being free of the Chaos Sphere! Good luck, you'll need it!")
+speakers = PackedStringArray("mystery")
 close_text = "Let's Rock!"
 
 [node name="ResultsScreen" parent="." instance=ExtResource("73_results")]

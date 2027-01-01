@@ -72,6 +72,19 @@ func show_free(feet: Vector3, yaw: float, ball_at: Vector3, age: float) -> void:
 	_body.basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3.ONE * MODEL_SCALE)
 
 
+## Out of its ball, turned any way, e.g. in the air. `middle`: where the middle of its body is.
+func show_loose(middle: Vector3, turned: Basis) -> void:
+	position = middle
+	_shell.hide()
+	_shards.set_age(-1.0)
+	_body.basis = turned * Basis.from_scale(Vector3.ONE * MODEL_SCALE)
+
+
+## How big its ball is, compared with the usual size, e.g. while it closes around it.
+func set_shell_size(size: float) -> void:
+	_shell.scale = Vector3.ONE * size
+
+
 ## Goes on if it's the one playing. Models don't need to have every clip.
 func play(clip: StringName, speed: float = 1.0) -> void:
 	if _animations == null or not _animations.has_animation(clip):

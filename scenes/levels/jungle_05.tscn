@@ -144,8 +144,8 @@ level = NodePath("..")
 level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "A Quiet Clearing"
 pages = PackedStringArray("Drums, totems, flowers... somebody really loves this old tree! And look at that huge [color=#7ad66a]vine[/color] around it, with those pretty diamonds...", "...since when do vines [color=#ff5a3d]breathe[/color]?")
+speakers = PackedStringArray("player", "player")
 close_text = "Uh-oh..."
 
 [node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
@@ -187,8 +187,9 @@ longest_lead = 14.0
 coiled_until = 61.6949
 
 [node name="BossDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "It's inside the tree!"
-pages = PackedStringArray("It hides behind the walls and strikes from the [color=#ffd94d]holes[/color]. Watch for its [color=#ffd94d]eyes[/color]. When it [color=#ff5a3d]pulls back[/color], get out of the way!", "When its fangs get [color=#ffd94d]stuck in the floor[/color], take a run-up and [color=#59fff2]ram its head[/color], as hard as you can! Just like in those [color=#ffd94d]paintings[/color]!", "And those roots just [color=#ff5a3d]closed the way back[/color]...")
+title = "The Serpent!"
+pages = PackedStringArray("It's inside the tree! And those roots just [color=#ff5a3d]closed the way back[/color]...", "The serpent hides behind the walls and strikes from the [color=#ffd94d]holes[/color]. Watch for its [color=#ffd94d]eyes[/color]. When it [color=#ff5a3d]pulls back[/color], get out of the way!", "When its fangs get [color=#ffd94d]stuck in the floor[/color], take a run-up and [color=#59fff2]ram its head[/color], as hard as you can! Just like in the [color=#ffd94d]paintings[/color]!")
+speakers = PackedStringArray("player", "", "")
 close_text = "Let's do this!"
 
 [node name="BossIntro" type="Node" parent="." node_paths=PackedStringArray("serpent", "chase", "camera_rig", "dialogue", "hud")]
@@ -197,7 +198,7 @@ serpent = NodePath("../Stage/Boss")
 chase = NodePath("../Serpent")
 camera_rig = NodePath("../CameraRig")
 dialogue = NodePath("../BossDialogue")
-curse_page = "Huh? The [color=#c98aff]serpent's curse[/color] has [color=#ff5a3d]disabled your ability[/color]! It won't come back until that thing is beaten. We'll have to win this by rolling!"
+curse_page = "The [color=#c98aff]serpent's curse[/color] has [color=#ff5a3d]disabled your ability[/color]! It won't come back until the serpent is beaten. You'll have to win this by rolling!"
 hud = NodePath("../Hud")
 
 [node name="Forest" parent="." instance=ExtResource("forest")]
@@ -4301,8 +4302,8 @@ longest_lead = 10.0
 warning_distance = 13.0
 
 [node name="CollapseDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "We did it!"
 pages = PackedStringArray("That snake won't be chasing anyone again! And look, this hollow [color=#ffd94d]branch[/color] leads outside. Nice and easy from here...", "...did you hear that [color=#ff5a3d]crack[/color]?")
+speakers = PackedStringArray("player", "player")
 close_text = "Uh-oh..."
 
 [node name="CollapseIntro" parent="." node_paths=PackedStringArray("chase", "camera_rig", "ball", "dialogue", "hud") instance=ExtResource("floodintro")]
@@ -4316,8 +4317,8 @@ camera_offset = Vector3(1.6, 1.4, -13)
 look_offset = Vector3(0, 8, 8)
 
 [node name="SafeDialogue" parent="." instance=ExtResource("16_dialogue")]
-title = "Phew!"
 pages = PackedStringArray("Solid ground! That was close... and there goes the [color=#ffd94d]whole tree[/color]!", "But this one looks healthy, and a whole [color=#ffd94d]village[/color] lives in it! The way out is at the [color=#ffd94d]top[/color]. Just the [color=#ffd94d]last five coins[/color], and nothing to run from.")
+speakers = PackedStringArray("player", "player")
 close_text = "Look back"
 
 [node name="CollapseFinale" parent="." node_paths=PackedStringArray("checkpoint", "chase", "camera_rig", "ball", "dialogue", "hud") instance=ExtResource("finale")]

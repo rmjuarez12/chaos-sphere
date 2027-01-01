@@ -1,11 +1,9 @@
 class_name EscapeStory
-extends Node3D
+extends StoryScene
 ## The end of the story, between the last stage and its results: the ball flies up into
 ## the cracks in the sky, and out of the Chaos Ball, which breaks to pieces on a meadow.
 ## The characters are free. Only the Warden isn't: it's stuck in a ball of its own.
 ## Accept skips each scene, except for the words. See WorldData.story_path.
-
-signal _shot_ended
 
 ## When things happen, in seconds from the start...
 const HIT: float = 3.7
@@ -42,16 +40,7 @@ const SOUND_KNOCK: AudioStream = preload("res://assets/audio/impact_clank.wav")
 @export_file("*.tscn") var next_path: String = EndingScreen.SCENE_PATH
 ## Where they come to rest, the chosen character first.
 @export var places: Array[Vector3] = [Vector3(-0.85, 0.0, 0.4), Vector3(0.95, 0.0, 0.0), Vector3(0.0, 0.0, -1.6)]
-@export_range(0.0, 1.0, 0.01, "suffix:m") var shake: float = 0.16
 
-var characters: Array[StoryCharacter] = []
-var is_playing: bool = false
-
-var _tween: Tween
-var _shot: Callable
-var _length: float = 0.0
-var _is_skipping: bool = false
-var _last_time: float = 0.0
 var _warden := WardenBody.new()
 var _marble := Node3D.new()
 
@@ -59,8 +48,6 @@ var _marble := Node3D.new()
 @onready var _outside: Node3D = %Outside
 @onready var _sky_cracks: Node3D = %SkyCracks
 @onready var _chaos_ball: ChaosBall = %ChaosBall
-@onready var _camera: Camera3D = %Camera
-@onready var _flash: ColorRect = %Flash
 @onready var _the_end: Control = %TheEnd
 @onready var _world: WorldEnvironment = %WorldEnvironment
 @onready var _night: Environment = _world.environment
@@ -71,27 +58,12 @@ var _marble := Node3D.new()
 
 
 func _ready() -> void:
-	_create_characters()
+	_create_characters(places.size())
 	_create_marble()
 	_the_end.modulate.a = 0.0
 	GameMusic.play(self, GameMusic.Track.NONE)
 	_show_escape(0.0)
 	_play()
-
-
-func skip() -> void:
-	if is_playing and _tween != null:
-		_tween.kill()
-		_is_skipping = true
-		_shot.call(_length)
-		_is_skipping = false
-		_shot_ended.emit()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if is_playing and event.is_action_pressed(&"ui_accept"):
-		get_viewport().set_input_as_handled()
-		skip()
 
 
 func _play() -> void:
@@ -102,37 +74,6 @@ func _play() -> void:
 	await _say(_warden_words)
 	await _run(_show_farewell, FAREWELL_TIME)
 	ScreenTransition.go_to(self, next_path)
-
-
-## `shot` gets the time since it began.
-func _run(shot: Callable, length: float) -> void:
-	_shot = shot
-	_length = length
-	_last_time = 0.0
-	is_playing = true
-	_tween = create_tween()
-	_tween.tween_method(shot, 0.0, length, length)
-	_tween.finished.connect(_shot_ended.emit)
-	await _shot_ended
-	is_playing = false
-
-
-func _say(words: DialogueBox) -> void:
-	words.open()
-	await words.closed
-
-
-## The one that was played, and next to it everybody else.
-func _create_characters() -> void:
-	var chosen: CharacterData = CharacterCatalog.get_selected(self)
-	var all: Array[CharacterData] = CharacterCatalog.get_all().filter(func(one: CharacterData) -> bool: return one.model != null)
-	all.sort_custom(func(a: CharacterData, b: CharacterData) -> bool:
-		return chosen != null and a.id == chosen.id and b.id != chosen.id)
-	for data: CharacterData in all.slice(0, places.size()):
-		var character := StoryCharacter.new()
-		add_child(character)
-		character.setup(data)
-		characters.append(character)
 
 
 ## The Warden, in the last ball of all.
@@ -322,11 +263,6 @@ func _get_marble_view() -> Vector3:
 	return MARBLE_PLACE + Vector3(-0.35, 0.36, 1.75)
 
 
-## The yaw that makes a character look from one place to another.
-func _get_heading(from: Vector3, to: Vector3) -> float:
-	return atan2(from.x - to.x, from.z - to.z)
-
-
 # ---- Into the morning
 
 ## They run off toward the sun, with the camera behind them, and the Warden stays where it is.
@@ -348,27 +284,3 @@ func _show_farewell(time: float) -> void:
 	_the_end.pivot_offset = Vector2(_the_end.size.x * 0.5, 145.0)
 	_the_end.scale = Vector2.ONE * lerpf(1.6, 2.0, smoothstep(SIGN, SIGN + 0.5, time))
 	_last_time = time
-
-
-# ---- Helpers
-
-func _look(from: Vector3, at: Vector3, strength: float) -> void:
-	var offset := Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * shake * strength
-	_camera.transform = Transform3D(Basis.IDENTITY, from).looking_at(at).translated_local(offset)
-
-
-func _is_passing(moment: float, time: float) -> bool:
-	return _last_time < moment and time >= moment
-
-
-func _sound_at(moment: float, time: float, sound: AudioStream, pitch: float = 1.0, volume_db: float = -2.0) -> void:
-	if _is_skipping or not _is_passing(moment, time):
-		return
-	var player := AudioStreamPlayer.new()
-	player.stream = sound
-	player.pitch_scale = pitch
-	player.volume_db = volume_db
-	player.bus = &"Sounds"
-	add_child(player)
-	player.finished.connect(player.queue_free)
-	player.play()

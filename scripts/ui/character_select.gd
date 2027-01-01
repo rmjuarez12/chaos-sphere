@@ -144,7 +144,11 @@ func _start() -> void:
 		has_choice = world == null
 		if world != null:
 			first = world.stages[0]
-	ScreenTransition.go_to(self, StageSelect.SCENE_PATH if has_choice else first.scene_path)
+	if has_choice:
+		ScreenTransition.go_to(self, StageSelect.SCENE_PATH)
+		return
+	var is_time_attack: bool = progress != null and progress.is_time_attack
+	ScreenTransition.go_to(self, WorldCatalog.find_with_stage(first.id).get_way_to(first, is_time_attack))
 
 
 ## The world Time Attack starts in when there's no choice, or null if there is

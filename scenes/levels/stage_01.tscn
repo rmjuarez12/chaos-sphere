@@ -87,7 +87,8 @@ level_timer = NodePath("../LevelTimer")
 
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "Welcome to Chaos Sphere!"
-pages = PackedStringArray("You are trapped inside a Chaos Sphere. To be set free, you MUST clear all trials! To move across dimensions, you will need special [color=#ffd94d]coins[/color] in order to activate the portal. Collect [color=#ffd94d]every last one[/color] before you roll into the portal. Miss even one and the portal won't activate. No coins, no clear, no excuses! Easy, right? ...Right?")
+pages = PackedStringArray("[color=#ff9a9a]You are trapped inside my Chaos Sphere! To be set free, you MUST clear all trials![/color]", "To move across dimensions, you will need special [color=#ffd94d]coins[/color] in order to activate the portal. Collect [color=#ffd94d]every last one[/color] before you roll into the portal. Miss even one and the portal won't activate. No coins, no clear, no excuses! Easy, right? ...Right?")
+speakers = PackedStringArray("mystery", "")
 close_text = "Let's Roll!"
 
 [node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]
