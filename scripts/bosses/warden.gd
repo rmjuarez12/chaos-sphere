@@ -175,7 +175,19 @@ const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
 ## Louder or quieter than that, to even out how loud it was recorded.
 @export_range(-24.0, 24.0, 0.5, "suffix:dB") var music_gain_db: float = 0.0
 ## Swap for any AudioStream, or clear it for none.
-@export var roar_sound: AudioStream = preload("res://assets/audio/golem_roar.wav")
+## The full roar is only for the start of a phase and for its end, or it gets old fast.
+@export var roar_sound: AudioStream = preload("res://assets/audio/warden_roar.wav")
+## Under his breath: when he wakes up, gets angry or pulls at something. They take turns.
+@export var growl_sounds: Array[AudioStream] = [
+	preload("res://assets/audio/warden_growl_1.wav"),
+	preload("res://assets/audio/warden_growl_2.wav"),
+]
+## When something hits him. They take turns.
+@export var grunt_sounds: Array[AudioStream] = [
+	preload("res://assets/audio/warden_grunt_1.wav"),
+	preload("res://assets/audio/warden_grunt_2.wav"),
+	preload("res://assets/audio/warden_grunt_3.wav"),
+]
 @export var warn_sound: AudioStream = preload("res://assets/audio/impact_clank.wav")
 @export var swing_sound: AudioStream = preload("res://assets/audio/scythe_cut.wav")
 @export var charge_sound: AudioStream = preload("res://assets/audio/power_charge.wav")
@@ -246,6 +258,8 @@ var _step_shares: Array[float] = [-1.0, -1.0]
 var _weight: float = 0.0
 ## Its knees give way when something heavy comes down: how far, and how fast.
 var _dip: float = 0.0
+var _growls: int = 0
+var _grunts: int = 0
 var _dip_velocity: float = 0.0
 var _life: float = 0.0
 var _gaze := Vector2.ZERO
@@ -432,7 +446,7 @@ func _advance_state() -> void:
 				_has_turned = true
 				_body.set_awake(true)
 				_hold(WardenPose.standing(), rise_time * 0.5, Ease.SMOOTH, WardenPose.heaving())
-				_play(_voice, roar_sound, 0.75)
+				_growl()
 			_body.position = throne + OFF_THRONE * smoothstep(0.25, 0.65, share)
 			if share >= 0.82 and not _has_crouched:
 				_has_crouched = true
@@ -448,7 +462,7 @@ func _advance_state() -> void:
 			if share >= 0.3 and not _has_turned:
 				_has_turned = true
 				_hold(WardenPose.roaring(), 0.4, Ease.SMOOTH, WardenPose.hoisting())
-				_play(_voice, roar_sound, 0.9)
+				_roar()
 				_bar.show()
 			if share >= 1.0:
 				_bar.show()
@@ -490,7 +504,7 @@ func _advance_state() -> void:
 			if share >= 0.6 and not _has_turned:
 				_has_turned = true
 				_hold(WardenPose.roaring(), 0.4, Ease.SMOOTH, WardenPose.hoisting())
-				_play(_voice, roar_sound, 1.0 + 0.1 * hits)
+				_growl()
 			if share >= 1.0:
 				_enter(State.WAITING)
 		State.FALLING:
@@ -613,14 +627,15 @@ func _enter(to: State) -> void:
 			_let_go_of_floor()
 		State.FALLING:
 			_let_go_of_floor()
-			_play(_voice, roar_sound, 0.65)
+			if _is_in_sphere:
+				_roar()
 		State.REBORN:
 			_is_whole_rebirth = false
 			rebirth_began.emit()
 			if not _is_whole_rebirth:
 				_burst_out()
 				_hold(WardenPose.roaring(), 0.45, Ease.SMOOTH, WardenPose.hoisting())
-				_play(_voice, roar_sound, 1.15)
+				_roar()
 				_strike_floor(_body.position, 0.5)
 		State.DEFEATED:
 			if _is_in_sphere:
@@ -870,7 +885,7 @@ func _reach_moment(which: int) -> void:
 	match which:
 		0:
 			_body.set_awake(true)
-			_play(_voice, roar_sound, 0.55)
+			_growl()
 		1, 2, 3:
 			var trophy: int = which - 1
 			if trophy < trophies.size() and trophies[trophy] != null:
@@ -882,7 +897,7 @@ func _reach_moment(which: int) -> void:
 			_burst_out()
 			_fx.burst()
 			_play(_impact, hurt_sound, 0.6)
-			_play(_voice, roar_sound, 1.3)
+			_grunt()
 		6:
 			_hold(WardenPose.leaping(), REBIRTH_LAND - REBIRTH_DROP, Ease.SMOOTH, WardenPose.hoisting())
 		7:
@@ -893,7 +908,7 @@ func _reach_moment(which: int) -> void:
 			_fx.send_ring(to_global(_body.position))
 		8:
 			_hold(WardenPose.roaring(), 0.4, Ease.SMOOTH, WardenPose.hoisting())
-			_play(_voice, roar_sound, 0.85)
+			_roar()
 			_pips.value = 0
 			_bar.show()
 
@@ -938,7 +953,7 @@ func _reach_last_moment(which: int) -> void:
 	match which:
 		0:
 			_body.set_awake(true)
-			_play(_voice, roar_sound, 0.5)
+			_growl()
 		1:
 			# Not behind its head: there are its horns and its halo.
 			_hold(WardenPose.hewing(), SEAL_SMASH - 0.2 - SEAL_RAISE, Ease.WINDUP, WardenPose.heaving())
@@ -949,7 +964,7 @@ func _reach_last_moment(which: int) -> void:
 			_shatter_sword()
 		4:
 			_hold(WardenPose.reaching(), 0.6, Ease.SMOOTH, WardenPose.heaving())
-			_play(_voice, roar_sound, 0.9)
+			_growl()
 			_play(_impact, charge_sound, 0.7)
 			# Out of the cracks in the sky.
 			for i: int in 3:
@@ -958,12 +973,11 @@ func _reach_last_moment(which: int) -> void:
 		5:
 			# It isn't worthy.
 			_play(_impact, hurt_sound, 0.7)
-			_play(_voice, roar_sound, 1.35)
+			_grunt()
 			_shake(0.4, 0.5)
 		6:
 			_fx.burst()
 			_put_in_sphere(true)
-			_play(_voice, roar_sound, 1.2)
 			_play(_impact, hurt_sound, 0.5)
 		7:
 			_play(_impact, swing_sound, 0.5)
@@ -971,7 +985,7 @@ func _reach_last_moment(which: int) -> void:
 			_strike_floor(_seal_place, 0.8)
 			_fx.send_ring(to_global(_seal_place))
 		9:
-			_play(_voice, roar_sound, 1.0)
+			_roar()
 			_pips.value = 0
 			_pips.lit_color = PIP_COLORS[phase - 1]
 			_name.text = NAMES[phase - 1]
@@ -996,7 +1010,7 @@ func _shatter_sword() -> void:
 	_strike_floor(_body.position + line * 8.0, 0.8)
 	_fx.send_ring(to_global(_body.position))
 	_dip_velocity = -5.0
-	_play(_voice, hurt_sound, 0.8)
+	_grunt()
 	hall_opened.emit(true)
 
 
@@ -1008,8 +1022,6 @@ func _on_sphere_tipped(toward: Vector3) -> void:
 	_suffer(-toward, ram_kick)
 	if hits >= ROUNDS:
 		_enter(State.FALLING)
-	else:
-		_play(_voice, roar_sound, 0.9 + 0.1 * hits)
 
 
 func _on_sphere_fell(place: Vector3) -> void:
@@ -1123,6 +1135,7 @@ func _suffer(out: Vector3, kick: Vector2) -> void:
 	ball.linear_velocity = away * kick.x + Vector3.UP * kick.y
 	ball.impacted.emit(ball.global_position - away * ball.ball_radius, away, 14.0)
 	_play(_impact, hurt_sound)
+	_grunt()
 	_shake(0.35, 0.6)
 	hurt.emit(hits)
 	_dip_velocity = -4.5
@@ -1629,6 +1642,26 @@ func _focus_camera() -> void:
 func _shake(distance: float, duration: float) -> void:
 	if _level != null and _level.camera_rig != null:
 		_level.camera_rig.shake(distance, duration)
+
+
+func _roar() -> void:
+	_play(_voice, roar_sound)
+
+
+func _growl() -> void:
+	_growls += 1
+	_say(growl_sounds, _growls)
+
+
+func _grunt() -> void:
+	_grunts += 1
+	_say(grunt_sounds, _grunts)
+
+
+## One of `sounds` after the other, so that he never makes the same one twice in a row.
+func _say(sounds: Array[AudioStream], turn: int) -> void:
+	if not sounds.is_empty():
+		_play(_voice, sounds[turn % sounds.size()], randf_range(0.95, 1.05))
 
 
 func _play(player: AudioStreamPlayer3D, sound: AudioStream, pitch: float = 1.0) -> void:
