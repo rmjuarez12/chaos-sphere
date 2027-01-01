@@ -110,6 +110,7 @@ rim = 5.0
 [node name="RiftDialogue" parent="." instance=ExtResource("16_dialogue")]
 pages = PackedStringArray("The sky just [color=#c98aff]cracked open[/color]! Is that the way out?", "[color=#ff9a9a]Hey! You BROKE it! Nobody ever got out of that one before...[/color]", "It's only another world. And there's [color=#8fd0ff]snow[/color] everywhere... brrr!", "[color=#ff9a9a]Oh, you'll LOVE it in there. Mind your step![/color]")
 speakers = PackedStringArray("player", "mystery", "player", "mystery")
+expressions = PackedStringArray("surprised", "", "hurt", "")
 close_text = "Here we go!"
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]

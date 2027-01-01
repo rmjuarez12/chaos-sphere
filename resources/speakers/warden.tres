@@ -2,8 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/ui/speaker_data.gd" id="1_speaker"]
 [ext_resource type="Texture2D" path="res://assets/portraits/warden.png" id="2_portrait"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/warden/talk_a.wav" id="talk_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/warden/talk_e.wav" id="talk_e"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/warden/talk_i.wav" id="talk_i"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/warden/talk_o.wav" id="talk_o"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/warden/talk_u.wav" id="talk_u"]
 
 [resource]
 script = ExtResource("1_speaker")
 display_name = "The Warden"
 portrait = ExtResource("2_portrait")
+talk_sounds = Array[AudioStream]([ExtResource("talk_a"), ExtResource("talk_e"), ExtResource("talk_i"), ExtResource("talk_o"), ExtResource("talk_u")])

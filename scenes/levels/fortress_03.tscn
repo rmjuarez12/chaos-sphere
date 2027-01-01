@@ -112,6 +112,7 @@ level_timer = NodePath("../LevelTimer")
 title = "The Chess Pieces!"
 pages = PackedStringArray("So this is where the Warden plays... and it's [color=#ffd94d]the Warden's move[/color]!", "All of the black pieces move at the same moment, over and over. The [color=#ff7050]red marks[/color] on the floor show where each of them goes next. Get out of the way in time!", "Knights leap, and only hit the square they land on. The big white [color=#ffd94d]rook[/color] is on your side: roll onto it and it takes you up!")
 speakers = PackedStringArray("player", "", "")
+expressions = PackedStringArray("focus", "", "")
 close_text = "Your move!"
 
 [node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]

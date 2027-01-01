@@ -66,6 +66,7 @@ func _test(world: WorldData, is_time_attack: bool) -> void:
 			_check(seen == 3, "which is in full sight (%d of 3)" % seen)
 			for page in sequence.dialogue.pages.size():
 				await _until(func() -> bool: return not sequence.dialogue._button.disabled)
+				sequence.dialogue.finish_typing()
 				sequence.dialogue._on_button_pressed()
 			await _until(func() -> bool: return sequence._is_shot and sequence._last_time > sequence.fly_duration * 0.9)
 			_check(level.ball.global_position.distance_to(rift.global_position) < 110.0, "the ball is on its way in")

@@ -132,6 +132,7 @@ rim = 5.0
 [node name="RiftDialogue" parent="." instance=ExtResource("16_dialogue")]
 pages = PackedStringArray("There goes the [color=#c98aff]sky[/color] again! And look at all that [color=#8ee86a]green[/color]... it must be nice and warm in there!", "[color=#ff9a9a]Another world, RUINED! Fine, go on in. Something in there is very, VERY hungry...[/color]")
 speakers = PackedStringArray("player", "mystery")
+expressions = PackedStringArray("joy", "")
 close_text = "...Hungry?"
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]
@@ -144,6 +145,7 @@ level_timer = NodePath("../LevelTimer")
 [node name="IntroDialogue" parent="." instance=ExtResource("16_dialogue")]
 pages = PackedStringArray("Phew, the top of the world! And the expedition's flag is still here. From here it's all [color=#7ab8ff]downhill[/color]: just a nice, quiet roll home...", "...did you hear that?")
 speakers = PackedStringArray("player", "player")
+expressions = PackedStringArray("joy", "surprised")
 close_text = "Uh-oh..."
 
 [node name="ResultsScreen" parent="." instance=ExtResource("73_results")]
@@ -415,6 +417,7 @@ width = 17.0
 [node name="CheckpointDialogue" parent="." instance=ExtResource("16_dialogue")]
 pages = PackedStringArray("Whoa, that was close! The [color=#7ab8ff]avalanche[/color] can't follow you across this gap.", "Listen... here it comes!")
 speakers = PackedStringArray("player", "player")
+expressions = PackedStringArray("surprised", "panic")
 close_text = "Look back"
 
 [node name="ChaseFinale" type="Node" parent="." node_paths=PackedStringArray("checkpoint", "chase", "camera_rig", "ball", "dialogue", "hud")]

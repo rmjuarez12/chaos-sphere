@@ -118,6 +118,7 @@ level_timer = NodePath("../LevelTimer")
 title = "The Statues!"
 pages = PackedStringArray("This is it... the [color=#e0b0ff]Warden's throne hall[/color], at the very top! Beat the Warden, and nothing can keep us inside this Sphere anymore.", "Careful, the [color=#e0b0ff]statues[/color] aren't just for show. When a blade starts to [color=#ff5a3d]glow red[/color], it's about to come down!")
 speakers = PackedStringArray("player", "")
+expressions = PackedStringArray("focus", "")
 close_text = "Let's end this!"
 
 [node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]
@@ -150,6 +151,7 @@ size = Vector3(700, 4, 700)
 title = "The Warden!"
 pages = PackedStringArray("[color=#e0b0ff]So you broke out of every world I made... NOBODY leaves my Sphere![/color]", "Yikes, that's one big suit of armor!", "Watch the [color=#ff5a3d]sword[/color]: when it glows red, the Warden can't change its aim anymore. That's when to move!", "The sword is so heavy that it gets [color=#ffd94d]stuck in the floor[/color]. Ram a leg that's [color=#ffd94d]shining[/color] then, as hard as you can!")
 speakers = PackedStringArray("warden", "player", "", "")
+expressions = PackedStringArray("", "panic", "", "")
 close_text = "Bring it on!"
 
 [node name="WardenIntro" type="Node" parent="." node_paths=PackedStringArray("warden", "camera_rig", "dialogue", "hud")]
@@ -164,6 +166,7 @@ hud = NodePath("../Hud")
 title = "The Warden's Worlds!"
 pages = PackedStringArray("[color=#e0b0ff]You think THIS is all I am? I made every world you crossed... and I'll bring them ALL down on you![/color]", "Look, there's [color=#ffd94d]light[/color] inside that armor! And it's falling apart already!", "Every world the Warden calls wears it out. Hold on until it drops to its knee!", "When a [color=#ffd94d]piece of its armor[/color] drops off, bounce on it, right into the light!")
 speakers = PackedStringArray("warden", "player", "", "")
+expressions = PackedStringArray("", "surprised", "", "")
 close_text = "Let's bounce!"
 
 [node name="WardenRebirth" type="Node" parent="." node_paths=PackedStringArray("warden", "camera_rig", "dialogue", "hud")]
@@ -177,6 +180,7 @@ hud = NodePath("../Hud")
 title = "The Chaos Ball's Curse!"
 pages = PackedStringArray("[color=#e0b0ff]W-what is this?! Let me OUT! I MADE this Sphere... its curse can't take ME![/color]", "It tried to grab the power of the [color=#c98aff]Chaos Ball[/color] itself... but it wasn't worthy! Now it's trapped in there, just like us.", "The [color=#ff5a3d]railings[/color] are gone: [color=#ff5a3d]one fall and you start all over[/color]! Slip through whatever the Warden throws, get out of its way when it glows red... and when it [color=#ffd94d]wobbles at the edge[/color], ram it right off!")
 speakers = PackedStringArray("warden", "player", "")
+expressions = PackedStringArray("", "sad", "")
 close_text = "Let's roll!"
 
 [node name="WardenSealing" type="Node" parent="." node_paths=PackedStringArray("warden", "camera_rig", "dialogue", "hud")]

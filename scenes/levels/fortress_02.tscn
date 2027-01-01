@@ -108,6 +108,7 @@ level_timer = NodePath("../LevelTimer")
 title = "Cannons!"
 pages = PackedStringArray("We're on top of the walls... and the Warden has woken up the cannons!", "The [color=#ffd94d]cannons[/color] always fire at the same places, in the same order. A [color=#ff7050]red mark[/color] shows where the next ball comes down. When the ring closes, don't be in it!", "And if a cannon is big enough for us to [color=#ffd94d]roll into[/color]... well, we do need to get up there somehow!")
 speakers = PackedStringArray("player", "", "player")
+expressions = PackedStringArray("surprised", "", "wink")
 close_text = "Fire away!"
 
 [node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]

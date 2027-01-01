@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/cel_character.gdshader" id="1_shader"]
+[ext_resource type="Material" path="res://materials/characters/character_line.tres" id="2_line"]
+
+[resource]
+next_pass = ExtResource("2_line")
+shader = ExtResource("1_shader")
+shader_parameter/color = Color(0.27, 0.84, 0.74, 1)
