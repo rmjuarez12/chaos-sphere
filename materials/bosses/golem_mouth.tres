@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/cel.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/color = Color(0.4, 0.15, 0.03, 1)
+shader_parameter/glow_color = Color(1, 0.72, 0.2, 1)
+shader_parameter/glow = 0.9

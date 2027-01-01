@@ -40,6 +40,8 @@ const PLATE_OFFSET: float = 0.86
 const PLATE_OPEN_OFFSET: float = 2.7
 const SHOULDER := Vector3(4.9, 5.2, 0.0)
 const FIST_AT: float = 15.6
+## How steeply its arm goes down into the middle for the fire wheel. The ball has to fit under it.
+const WHEEL_ARM_ANGLE: float = 45.0
 ## The ball's middle this close to the middle of its arm or its fist is a hit.
 const BLOW_HALF_WIDTH: float = 2.2
 const BLOW_FIST_RADIUS: float = 3.3
@@ -55,8 +57,8 @@ const ENTRANCE_DEPTH: float = 1.0
 const EDGE_MARGIN: float = 0.6
 ## Beyond the gate.
 const LET_OUT_MARGIN: float = 2.4
-const ROCK: Material = preload("res://materials/stages/golem_rock.tres")
-const MAGMA: Material = preload("res://materials/stages/lava_column.tres")
+## What it looks like; the solid shapes are built in _build(). See source_art/bosses/build_golem.py.
+const BODY: PackedScene = preload("res://assets/bosses/golem_body.glb")
 
 @export var ball: Ball
 ## It stays under the lava until the ball has reached this one. Optional, and not
@@ -142,10 +144,16 @@ var _magma_cooldown_left: float = 0.0
 var _level: Level
 var _arms: Array[GolemArm] = []
 ## Between each shoulder and elbow.
-var _strand_meshes: Array[MeshInstance3D] = []
-var _strand_shapes: Array[CollisionShape3D] = []
+var _upper_arms: Array[GolemUpperArm] = []
 var _rock_meshes: Array[MeshInstance3D] = []
-var _head_parts: Array[Node3D] = []
+var _jaw: Node3D
+## Its eyes are painted on it, see golem_face.gdshader.
+var _skull: MeshInstance3D
+## Left and right, and how they lie when it's calm.
+var _brows: Array[Node3D] = []
+var _brow_homes: Array[Transform3D] = []
+## How far its brows and lids come down toward its nose; less than 0 = worried.
+var _anger: float = 0.6
 var _plates: Array[Node3D] = []
 ## The solid shapes of the head and the plates, and what each one moves with.
 var _held_shapes: Dictionary[CollisionShape3D, Node3D] = {}
@@ -154,8 +162,6 @@ var _held_shapes: Dictionary[CollisionShape3D, Node3D] = {}
 @onready var _core: MeshInstance3D = $Torso/Core
 @onready var _core_trigger: Area3D = $Torso/CoreTrigger
 @onready var _head: Node3D = $Torso/Head
-@onready var _eyes: Array[Node3D] = [$Torso/Head/EyeLeft, $Torso/Head/EyeRight]
-@onready var _jaw: Node3D = $Torso/Head/Jaw
 @onready var _wheel: Node3D = $Wheel
 @onready var _wheel_flames: Array[FireJet] = [$Wheel/FlameA, $Wheel/FlameB]
 @onready var _magma: MeshInstance3D = $Magma
@@ -249,7 +255,7 @@ func _physics_process(delta: float) -> void:
 	_turn(delta)
 	_take_stance()
 	_move_body(delta)
-	_place_strands()
+	_place_joints()
 	_open_core(delta)
 	_spread_magma(delta)
 	if _is_getting_solid and not _is_ball_in_arm():
@@ -358,7 +364,7 @@ func _enter(to: State) -> void:
 			_play(_voice, roar_sound, 1.35)
 		State.SLAMMING:
 			arm.set_tremble(0.0)
-			arm.move_to(_planted_pose(), _get_duration(), true)
+			arm.move_to(_planted_pose(), _get_duration(), true, _get_swing_detour())
 			_play(_voice, swing_sound, 0.7)
 		State.PLANTED:
 			_is_getting_solid = true
@@ -368,7 +374,7 @@ func _enter(to: State) -> void:
 				_run_floor_jets(false)
 		State.LIFTING:
 			_let_go_of_floor()
-			arm.move_to(_rest_pose(_striking), lift_time)
+			arm.move_to(_rest_pose(_striking), lift_time, false, _get_swing_detour())
 		State.HURT:
 			_let_go_of_floor()
 			for side in 2:
@@ -481,6 +487,8 @@ func _seen_from_blow(place: Vector3) -> Vector3:
 
 
 func _is_ball_in_arm() -> bool:
+	if _upper_arms[_striking].is_touching(ball.global_position, ball.ball_radius):
+		return true
 	var at: Vector3 = _arms[_striking].to_local(ball.global_position)
 	return at.z > -1.0 and at.z < GolemArm.LENGTH + 0.8 and absf(at.x) < GolemArm.FIST_HALF_WIDTH + ball.ball_radius \
 			and at.y < ball.ball_radius - 0.05 and at.y > -3.8
@@ -551,7 +559,7 @@ func _collapse(share: float) -> void:
 	_set_heat(1.0 - share)
 	_height = -TORSO_TOP * smoothstep(0.3, 1.0, share)
 	_tremble = 0.08 * (1.0 - share)
-	_head.position.y = lerpf(TORSO_TOP - 0.2, TORSO_TOP - 4.0, smoothstep(0.25, 0.6, share))
+	_head.position.y = lerpf(TORSO_TOP - 0.2, TORSO_TOP - 5.5, smoothstep(0.25, 0.7, share))
 	if share >= 0.3 and not _has_turned:
 		_has_turned = true
 		_splash.restart()
@@ -559,9 +567,9 @@ func _collapse(share: float) -> void:
 		for side in 2:
 			_arms[side].move_to(_pose(side, Vector3(5.4, -9.0, 0.5), -88.0, 0.0), collapse_time * 0.5)
 	if share >= 1.0:
-		for part: Node3D in _arms + _strand_meshes + _head_parts:
+		for part: Node3D in _arms + _upper_arms + [_head]:
 			part.visible = false
-		for shape: CollisionShape3D in _strand_shapes + _held_shapes.keys():
+		for shape: CollisionShape3D in _held_shapes:
 			shape.disabled = true
 		_bar.hide()
 
@@ -594,7 +602,9 @@ func _take_stance() -> void:
 				0.9 - 0.6 * smoothstep(0.35, 0.6, share), 1.6, 0.5 if is_wheel else 0.2)
 			_tremble = 0.05 * share
 		State.SLAMMING:
-			_motion.strike_pose(20.0, 0.0, 1.0, 1.3, -0.3)
+			# Not so far that a door of its furnace gets in the way of the ball.
+			var is_core_ahead: bool = get_attack() == Attack.STUCK_SLAM
+			_motion.strike_pose(20.0, 0.0 if is_core_ahead else -side * 14.0, 1.0, 1.3, -0.3)
 		State.PLANTED:
 			_take_planted_stance()
 		State.HURT:
@@ -618,12 +628,14 @@ func _take_roar_stance() -> void:
 
 ## Its fist is in the floor: it leans on it, or tugs at it.
 func _take_planted_stance() -> void:
+	# The shoulder of that arm goes along with it, unless the way to its core has to be clear.
+	var twist: float = -8.0 * (_striking * 2.0 - 1.0)
 	match get_attack():
 		Attack.WHEEL:
-			_motion.strike_pose(12.0, 0.0, 0.5, 1.2)
+			_motion.strike_pose(12.0, twist, 0.5, 1.2)
 			_motion.sway.target = sin(_time * 3.0) * 5.0
 		Attack.SLAM:
-			_motion.strike_pose(12.0, 0.0, 0.3, 1.0)
+			_motion.strike_pose(12.0, twist, 0.3, 1.0)
 		Attack.STUCK_SLAM:
 			var tug: float = fmod(_time, TUG_TIME) / TUG_TIME
 			var is_tugging: bool = _time > TUG_TIME * 0.5 and tug > 0.5
@@ -663,11 +675,14 @@ func _move_body(delta: float) -> void:
 	var straight := Transform3D(Basis(Vector3.UP, _yaw), Vector3.UP * _height)
 	var tremble := Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)) * _tremble
 	_torso.transform = Transform3D(straight.basis * _motion.get_body_basis(share), straight.origin + Vector3.UP * _motion.lift.value * share + tremble)
-	_head.basis = _motion.get_head_basis()
+	# Its head is too big to go into its chest as it is.
+	var head_size: float = 1.0
+	if state in [State.COLLAPSING, State.DEFEATED]:
+		head_size = lerpf(1.0, 0.45, smoothstep(0.3, 0.7, _time / collapse_time)) if state == State.COLLAPSING else 0.45
+	_head.basis = _motion.get_head_basis().scaled(Vector3.ONE * head_size)
 	var opened: float = clampf(_motion.jaw.value, 0.0, 1.2)
-	_jaw.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(20.0) * opened), Vector3(0.0, -0.75 * opened, 0.0))
-	for eye: Node3D in _eyes:
-		eye.scale = Vector3(1.0, clampf(_motion.eyes.value, 0.1, 2.0), 1.0)
+	_jaw.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(17.0) * opened), Vector3(0.0, -0.6 * opened, 0.0))
+	_make_face(delta)
 	var straightened: Transform3D = _torso.transform.affine_inverse() * straight
 	for side in 2:
 		var arm: GolemArm = _arms[side]
@@ -675,6 +690,46 @@ func _move_body(delta: float) -> void:
 		arm.hold = move_toward(arm.hold, 1.0 if is_held else 0.0, delta / (0.15 if is_held else 0.4))
 		var wobble := Vector3(0.0, sin(Time.get_ticks_msec() * 0.0021 + side * 1.3), 0.0) * 0.3
 		arm.advance(delta, straightened, wobble)
+
+
+## Its eyes and brows.
+func _make_face(delta: float) -> void:
+	var share: float = clampf(_time / _get_duration(), 0.0, 1.0)
+	var shape: int = 0
+	var anger: float = 0.55
+	var pupil: float = 1.0
+	var fire: float = 1.0
+	match state:
+		State.RISING:
+			# They light up as it comes out of the lava.
+			fire = smoothstep(0.25, 0.5, share)
+			anger = 0.8
+		State.AIMING:
+			anger = 0.75
+		State.WARNING, State.SLAMMING:
+			anger = 0.95
+			pupil = 0.6
+		State.PLANTED:
+			if get_attack() == Attack.STUCK_SLAM:
+				# It's stuck, and its core is open: now it's worried.
+				anger = -0.6
+				pupil = 0.65
+		State.HURT:
+			shape = 1 if share < REEL_SHARE else 0
+			anger = 0.9
+		State.COLLAPSING, State.DEFEATED:
+			shape = 2
+			anger = -0.5
+			fire = 1.0 - smoothstep(0.35, 0.65, share)
+	_anger = move_toward(_anger, anger, delta * 6.0)
+	_skull.set_instance_shader_parameter(&"shape", shape)
+	_skull.set_instance_shader_parameter(&"openness", clampf(0.35 + 0.5 * _motion.eyes.value, 0.1, 1.2))
+	_skull.set_instance_shader_parameter(&"anger", _anger)
+	_skull.set_instance_shader_parameter(&"pupil", pupil)
+	_skull.set_instance_shader_parameter(&"fire", fire)
+	for side in 2:
+		var turn: float = (_anger - 0.35) * 0.42 * (side * 2 - 1)
+		_brows[side].transform = _brow_homes[side] * Transform3D(Basis(Vector3.BACK, turn), Vector3.DOWN * (0.15 if _anger > 0.0 else 0.6) * _anger)
 
 
 ## With its arms wide.
@@ -700,9 +755,10 @@ func _go_dormant() -> void:
 	_bar.hide()
 	_pips.value = _rounds.size()
 	_head.position.y = TORSO_TOP - 0.2
-	for part: Node3D in _arms + _strand_meshes + _head_parts:
+	_head.scale = Vector3.ONE
+	for part: Node3D in _arms + _upper_arms + [_head]:
 		part.visible = true
-	for shape: CollisionShape3D in _strand_shapes + _held_shapes.keys():
+	for shape: CollisionShape3D in _held_shapes:
 		shape.disabled = false
 	for side in 2:
 		_arms[side].move_to(_folded_pose(side), 0.0)
@@ -834,103 +890,107 @@ func _flung_pose(side: int) -> Transform3D:
 
 func _raised_pose() -> Transform3D:
 	if get_attack() == Attack.WHEEL:
-		return _planted_pose().translated(Vector3.UP * 4.0)
-	return _pose(_striking, Vector3(4.9, 3.8, -2.2), -56.0, 0.0)
+		return _pose(_striking, Vector3(5.6, 7.0, 0.6), 10.0, -25.0)  # its fist over the middle
+	return _pose(_striking, Vector3(5.6, 3.8, -2.2), -56.0, 0.0)
 
 
 ## As far back as it gets, right before the blow.
 func _wound_pose() -> Transform3D:
 	if get_attack() == Attack.WHEEL:
-		return _planted_pose().translated(Vector3.UP * 6.0)
-	return _pose(_striking, Vector3(4.8, 3.8, -1.6), -84.0, 0.0)
+		return _pose(_striking, Vector3(5.6, 8.6, 0.6), 4.0, -25.0)
+	return _pose(_striking, Vector3(5.4, 3.8, -1.6), -84.0, 0.0)
 
 
 ## The end of the top is level with the floor, and the fist is in it.
 func _planted_pose() -> Transform3D:
 	if get_attack() == Attack.WHEEL:
-		var down: float = deg_to_rad(50.0)
-		var elbow := Vector3(0.0, sin(down), arena_distance / GolemArm.LENGTH - cos(down)) * GolemArm.LENGTH
-		return _pose(_striking, elbow, 50.0, 0.0)
+		# From above its shoulder, at a slant, into the middle.
+		var down: float = deg_to_rad(WHEEL_ARM_ANGLE)
+		var reach: float = GolemArm.LENGTH * cos(down)
+		var inward: float = asin(SHOULDER.x / reach)
+		var elbow := Vector3(SHOULDER.x, GolemArm.LENGTH * sin(down), arena_distance - reach * cos(inward))
+		return _pose(_striking, elbow, WHEEL_ARM_ANGLE, -rad_to_deg(inward))
 	return _pose(_striking, Vector3(0.0, 3.2, 3.6), rad_to_deg(asin(3.2 / GolemArm.LENGTH)), 0.0)
+
+
+## The elbow goes around its chest, not through it.
+func _get_swing_detour() -> Vector3:
+	return Vector3((_striking * 2.0 - 1.0) * 2.2, 1.6, 2.2)
 
 
 # ---- Body
 
 func _build() -> void:
 	var upright := Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP)
-	_add_rock(_torso, [Vector4(3.0, 2.2, 0.0, -5.0), Vector4(3.4, 2.7, 0.0, 0.0), Vector4(4.3, 3.1, 0.0, 4.2), Vector4(3.9, 3.0, 0.0, TORSO_TOP)], upright, 0.0, 1)
+	var looks: Node = BODY.instantiate()
+	_add_shape([Vector4(3.0, 2.2, 0.0, -5.0), Vector4(3.4, 2.7, 0.0, 0.0), Vector4(4.3, 3.1, 0.0, 4.2), Vector4(3.9, 3.0, 0.0, TORSO_TOP)], upright)
+	_add_look(looks.get_node("Torso"), _torso)
 	for side in 2:
-		var shoulder: Array[Vector4] = [Vector4(1.1, 1.1, 0.0, -1.9), Vector4(2.0, 1.9, 0.0, -0.6), Vector4(2.0, 1.9, 0.0, 0.7), Vector4(1.1, 1.1, 0.0, 1.8)]
-		_add_rock(_torso, shoulder, upright, 0.12, 4 + side, Vector3(SHOULDER.x * (side * 2 - 1), SHOULDER.y, SHOULDER.z))
-	for part: Node3D in _add_rock(_torso, [Vector4(1.7, 1.5, 0.0, 0.0), Vector4(2.3, 1.95, 0.0, 1.2), Vector4(1.8, 1.5, 0.0, 3.1)], upright, 0.1, 6, Vector3(0.0, 0.0, 1.1), _head):
-		_head_parts.append(part)
-	_head_parts.append(_head)
-	_add_rock(_torso, [Vector4(1.7, 0.55, 0.0, 0.0), Vector4(1.45, 0.45, 0.0, 1.5)], Basis.IDENTITY, 0.1, 12, Vector3(0.0, 0.4, 2.1), _jaw)
+		var at := Vector3(SHOULDER.x * (side * 2 - 1), SHOULDER.y, SHOULDER.z)
+		_add_shape([Vector4(1.1, 1.1, 0.0, -1.9), Vector4(2.0, 1.9, 0.0, -0.6), Vector4(2.0, 1.9, 0.0, 0.7), Vector4(1.1, 1.1, 0.0, 1.8)], upright, at)
+		var shoulder: Node3D = looks.get_node("Shoulder").duplicate()
+		_add_look(shoulder, _torso)
+		# Modelled for the one at +X.
+		shoulder.transform = Transform3D(Basis(Vector3.UP, PI * (1 - side)), at)
+	_add_shape([Vector4(1.7, 1.4, 0.0, -0.3), Vector4(2.9, 2.6, 0.0, 2.0), Vector4(3.1, 2.7, 0.0, 3.4), Vector4(2.0, 1.8, 0.0, 5.3)], upright, Vector3(0.0, 0.0, 0.9), _head)
+	var head: Node = looks.get_node("Head")
+	_add_look(head, _head)
+	_skull = head.get_node("Skull")
+	_jaw = head.get_node("Jaw")
+	_brows = [head.get_node("BrowLeft"), head.get_node("BrowRight")]
+	_brow_homes = [_brows[0].transform, _brows[1].transform]
+	_add_shape([Vector4(2.0, 0.6, 0.0, 0.0), Vector4(2.4, 0.75, 0.0, 2.2), Vector4(1.6, 0.6, 0.0, 3.5)], Basis.IDENTITY, Vector3(0.0, 0.5, 0.0), _jaw)
 	for side in 2:
 		var plate := Node3D.new()
 		_torso.add_child(plate)
 		plate.position = Vector3(0.0, CORE_CENTRE.y, 4.0)
 		_plates.append(plate)
-		_add_rock(_torso, [Vector4(0.86, 1.7, 0.0, -0.3), Vector4(0.7, 1.4, 0.0, 0.4)], Basis.IDENTITY, 0.1, 9 + side, Vector3.ZERO, plate)
+		_add_shape([Vector4(0.86, 1.7, 0.0, -0.3), Vector4(0.7, 1.4, 0.0, 0.4)], Basis.IDENTITY, Vector3.ZERO, plate)
+		_add_look(looks.get_node(["DoorLeft", "DoorRight"][side]), plate)
+	looks.free()
 	for side in 2:
 		var arm := GolemArm.new()
 		arm.name = ["ArmLeft", "ArmRight"][side]
 		_torso.add_child(arm)
 		_arms.append(arm)
-		_add_strand()
+		var upper_arm := GolemUpperArm.new()
+		upper_arm.name = ["UpperArmLeft", "UpperArmRight"][side]
+		_torso.add_child(upper_arm)
+		_upper_arms.append(upper_arm)
+		arm.upper_arm = upper_arm
 
 
 ## A solid rock on the torso. With a holder it moves along with that.
-func _add_rock(body: AnimatableBody3D, outlines: Array[Vector4], axis: Basis, roughness: float, rock_seed: int, at := Vector3.ZERO, holder: Node3D = null) -> Array[Node3D]:
-	var rings: Array[PackedVector3Array] = RockHull.outline_corners(outlines, axis, roughness, rock_seed)
-	var added: Array[Node3D] = []
+func _add_shape(outlines: Array[Vector4], axis: Basis, at := Vector3.ZERO, holder: Node3D = null) -> void:
 	var shape := CollisionShape3D.new()
-	shape.shape = RockHull.create_shape(rings)
+	shape.shape = RockHull.create_shape(RockHull.outline_corners(outlines, axis, 0.0, 0))
 	shape.position = at
-	body.add_child(shape)
+	_torso.add_child(shape)
 	if holder != null:
 		_held_shapes[shape] = holder
 		shape.set_meta(&"offset", at)
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = RockHull.create_mesh(rings, ROCK)
-	mesh.position = at
-	(holder if holder != null else body as Node3D).add_child(mesh)
-	_rock_meshes.append(mesh)
-	added.append(mesh)
-	return added
 
 
-func _add_strand() -> void:
-	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(1.5, 1.0, 1.5)
-	box.material = MAGMA
-	mesh.mesh = box
-	_torso.add_child(mesh)
-	_strand_meshes.append(mesh)
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	(shape.shape as BoxShape3D).size = box.size
-	_torso.add_child(shape)
-	_strand_shapes.append(shape)
+## Takes a part of the model, with all that hangs on it.
+func _add_look(part: Node, holder: Node3D) -> void:
+	part.owner = null
+	for child: Node in part.find_children("*", "", true, false):
+		child.owner = null
+	if part.get_parent() != null:
+		part.get_parent().remove_child(part)
+	holder.add_child(part)
+	for mesh: Node in [part] + part.find_children("*", "MeshInstance3D", true, false):
+		_rock_meshes.append(mesh as MeshInstance3D)
 
 
-## Magma that holds the elbows, however far away they are.
-func _place_strands() -> void:
+## Its upper arms reach for the elbows, and the solid shapes follow the head and the plates.
+func _place_joints() -> void:
 	var into_torso: Transform3D = _torso.global_transform.affine_inverse()
 	for shape: CollisionShape3D in _held_shapes:
 		shape.transform = into_torso * _held_shapes[shape].global_transform * Transform3D(Basis.IDENTITY, shape.get_meta(&"offset") as Vector3)
 	for side in 2:
-		var from := Vector3(SHOULDER.x * (side * 2 - 1), SHOULDER.y, SHOULDER.z)
-		var to: Vector3 = _arms[side].transform * Vector3(0.0, -0.9, 0.5)
-		var along: Vector3 = to - from
-		var length: float = maxf(along.length(), 0.1)
-		var up: Vector3 = along / length
-		var right: Vector3 = up.cross(Vector3.FORWARD if absf(up.z) < 0.9 else Vector3.RIGHT).normalized()
-		var turned := Basis(right, up, right.cross(up))
-		_strand_meshes[side].transform = Transform3D(turned.scaled_local(Vector3(1.0, length, 1.0)), (from + to) * 0.5)
-		_strand_shapes[side].transform = Transform3D(turned, (from + to) * 0.5)
-		(_strand_shapes[side].shape as BoxShape3D).size.y = length
+		var out: float = side * 2.0 - 1.0
+		_upper_arms[side].reach(Vector3(SHOULDER.x * out, SHOULDER.y, SHOULDER.z), _arms[side].transform * Vector3(0.5 * out, -1.5, 0.7))
 
 
 func _play(player: AudioStreamPlayer3D, sound: AudioStream, pitch: float = 1.0) -> void:

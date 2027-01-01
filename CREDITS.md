@@ -11,7 +11,7 @@ Where every asset comes from, so it stays clear what may be released. Add a line
 | `assets/audio/music/chase.mp3` | "Battle Theme (Regular)" by Thor Arisland (tcarisland.com), from [OpenGameArt](https://opengameart.org). Its tags name a vocal sample from [Sample Focus](https://samplefocus.com/samples/hey-aggressive-vocal-female) | Posted as public domain. Link to its page to be added |
 | `assets/audio/music/` (all other tracks) | [OpenGameArt](https://opengameart.org) | Posted as public domain. Authors and links to their pages to be added |
 | `assets/characters/`, `scenes/characters/` (Bolt and Pip) | Modelled, drawn and animated by scripts written for this project (`source_art/characters/`) | In use |
-| `assets/bosses/` (the giant serpent's head) | Modelled by a script written for this project (`source_art/bosses/`) | In use |
+| `assets/bosses/` (the giant serpent's head, the magma golem) | Modelled by scripts written for this project (`source_art/bosses/`) | In use |
 | `assets/portraits/` | Made for this project from basic shapes | Placeholder |
 | `icon.svg`, `materials/`, `shaders/`, `themes/`, `resources/skies/` | Made for this project | In use, look to be reviewed |
 
