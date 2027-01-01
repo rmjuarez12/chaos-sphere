@@ -56,6 +56,13 @@ func setup(character: CharacterData) -> void:
 	add_child(_voice)
 
 
+## The meshes of its model, without its ball.
+func get_model_parts() -> Array[MeshInstance3D]:
+	var parts: Array[MeshInstance3D] = []
+	parts.assign(_body.find_children("*", "MeshInstance3D", true, false))
+	return parts
+
+
 ## `rolled`: how far its ball has turned, in radians. `tumble`: the same for the character.
 func show_in_ball(at: Vector3, rolled: float, tumble: float, yaw: float) -> void:
 	position = at

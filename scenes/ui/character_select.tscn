@@ -3,22 +3,28 @@
 [ext_resource type="Script" path="res://scripts/ui/character_select.gd" id="1_select"]
 [ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="3_frame"]
-[ext_resource type="Script" path="res://scripts/ui/stat_pips.gd" id="4_pips"]
+[ext_resource type="Script" path="res://scripts/ui/stat_bar.gd" id="4_bar"]
 [ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="5_gradient"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
 [ext_resource type="Shader" path="res://shaders/cel.gdshader" id="cel"]
 [ext_resource type="PackedScene" path="res://scenes/camera/ink_outline.tscn" id="ink"]
 [ext_resource type="PackedScene" path="res://scenes/ui/title_sign.tscn" id="sign"]
+[ext_resource type="Script" path="res://scripts/ui/select_lineup.gd" id="lineup"]
+[ext_resource type="Script" path="res://scripts/ui/floating_piece.gd" id="floating"]
+[ext_resource type="Shader" path="res://materials/ornate_floor.gdshader" id="floor"]
+[ext_resource type="Script" path="res://scripts/ui/speech_bubble.gd" id="bubble"]
+[ext_resource type="Script" path="res://scripts/ui/typed_text.gd" id="typed"]
+[ext_resource type="Shader" path="res://shaders/select_backdrop.gdshader" id="backdrop"]
 
 [sub_resource type="StyleBoxFlat" id="Panel_box"]
 bg_color = Color(0, 0, 0, 0)
 
 [sub_resource type="ShaderMaterial" id="Title_gradient"]
 shader = ExtResource("5_gradient")
-shader_parameter/top_color = Color(1, 0.9, 0.3, 1)
-shader_parameter/bottom_color = Color(1, 0.55, 0.15, 1)
-shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 40.0
+shader_parameter/top_color = Color(1, 1, 1, 1)
+shader_parameter/bottom_color = Color(1, 0.87, 0.55, 1)
+shader_parameter/top_y = 14.0
+shader_parameter/bottom_y = 58.0
 
 [sub_resource type="FontVariation" id="Title_font"]
 base_font = ExtResource("9_font")
@@ -27,51 +33,106 @@ spacing_bottom = 8
 
 [sub_resource type="LabelSettings" id="Name_text"]
 font = SubResource("Title_font")
-font_size = 24
-outline_size = 10
+font_size = 46
+outline_size = 14
 outline_color = Color(0.05, 0.07, 0.16, 1)
-shadow_size = 6
+shadow_size = 9
 shadow_color = Color(0.05, 0.07, 0.16, 1)
-shadow_offset = Vector2(2, 3)
+shadow_offset = Vector2(3, 5)
 
-[sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
-sky_top_color = Color(0.03, 0.05, 0.1, 1)
-sky_horizon_color = Color(0.12, 0.27, 0.36, 1)
-ground_bottom_color = Color(0.02, 0.03, 0.05, 1)
-ground_horizon_color = Color(0.12, 0.27, 0.36, 1)
-sun_angle_max = 0.0
+[sub_resource type="StyleBoxFlat" id="Power_box"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.086, 0.149, 0.31, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
-[sub_resource type="Sky" id="Sky"]
-sky_material = SubResource("Sky_material")
+[sub_resource type="StyleBoxFlat" id="Icon_box"]
+resource_local_to_scene = true
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.96, 0.49, 0.13, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.051, 0.071, 0.161, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
 
 [sub_resource type="Environment" id="Environment"]
-background_mode = 2
-sky = SubResource("Sky")
+background_mode = 1
+background_color = Color(0.1, 0.1, 0.2, 1)
 ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.5
+ambient_light_color = Color(0.8, 0.84, 1, 1)
+ambient_light_energy = 0.33
 tonemap_mode = 2
 
-[sub_resource type="ShaderMaterial" id="Stand_material"]
+[sub_resource type="ShaderMaterial" id="Floor_material"]
+render_priority = 0
+shader = ExtResource("floor")
+shader_parameter/tile_color_a = Color(0.89, 0.914, 0.957, 1)
+shader_parameter/tile_color_b = Color(0.616, 0.741, 0.925, 1)
+shader_parameter/accent_color = Color(0.29, 0.447, 0.761, 1)
+shader_parameter/trim_color = Color(0.925, 0.784, 0.451, 1)
+shader_parameter/side_color = Color(0.353, 0.471, 0.722, 1)
+shader_parameter/motif = 1
+shader_parameter/world_space = false
+
+[sub_resource type="BoxMesh" id="Floor_mesh"]
+material = SubResource("Floor_material")
+size = Vector3(8, 0.9, 8)
+
+[sub_resource type="BoxMesh" id="Tile_mesh"]
+material = SubResource("Floor_material")
+size = Vector3(2, 0.7, 2)
+
+[sub_resource type="ShaderMaterial" id="Rock_material"]
 render_priority = 0
 shader = ExtResource("cel")
-shader_parameter/color = Color(0.1, 0.12, 0.15, 1)
+shader_parameter/color = Color(0.56, 0.62, 0.8, 1)
+shader_parameter/shadow_tint = Color(0.5, 0.54, 0.78, 1)
 
-[sub_resource type="CylinderMesh" id="Stand_mesh"]
-material = SubResource("Stand_material")
-top_radius = 0.42
-bottom_radius = 0.48
-height = 0.08
+[sub_resource type="CylinderMesh" id="Rock_mesh"]
+material = SubResource("Rock_material")
+top_radius = 1.08
+bottom_radius = 0.86
+height = 0.26
+radial_segments = 9
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Rock_tip_mesh"]
+material = SubResource("Rock_material")
+top_radius = 0.74
+bottom_radius = 0.34
+height = 0.4
+radial_segments = 7
+rings = 0
 
 [sub_resource type="StandardMaterial3D" id="Ring_material"]
-albedo_color = Color(0.2, 0.85, 0.45, 1)
-emission_enabled = true
-emission = Color(0.12, 0.7, 0.35, 1)
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(1, 0.8, 0.5, 1)
 
 [sub_resource type="TorusMesh" id="Ring_mesh"]
-material = SubResource("Ring_material")
-inner_radius = 0.41
-outer_radius = 0.43
+inner_radius = 0.26
+outer_radius = 0.3
+rings = 64
+
+[sub_resource type="ShaderMaterial" id="Backdrop_material"]
+resource_local_to_scene = true
+render_priority = -100
+shader = ExtResource("backdrop")
+
+[sub_resource type="QuadMesh" id="Backdrop_mesh"]
 
 [node name="CharacterSelect" type="Node3D"]
 script = ExtResource("1_select")
@@ -80,30 +141,85 @@ script = ExtResource("1_select")
 environment = SubResource("Environment")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-40, 30, 0)
-light_energy = 1.1
+rotation_degrees = Vector3(-38, 28, 0)
 shadow_enabled = true
 
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 0.2, 3.1)
-rotation_degrees = Vector3(-6, 0, 0)
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(0, 0.94, 4.5)
+rotation_degrees = Vector3(-7, 0, 0)
 current = true
 fov = 32.0
-v_offset = -0.03
 
-[node name="InkOutline" parent="Camera3D" instance=ExtResource("ink")]
+[node name="InkOutline" parent="Camera" instance=ExtResource("ink")]
 
-[node name="Stand" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.35, 0)
-mesh = SubResource("Stand_mesh")
+[node name="Backdrop" type="MeshInstance3D" parent="Camera"]
+unique_name_in_owner = true
+position = Vector3(0, 0, -5)
+material_override = SubResource("Backdrop_material")
+cast_shadow = 0
+extra_cull_margin = 100.0
+mesh = SubResource("Backdrop_mesh")
 
-[node name="Ring" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.31, 0)
+[node name="Island" type="Node3D" parent="."]
+script = ExtResource("floating")
+height = 0.025
+
+[node name="Floor" type="MeshInstance3D" parent="Island"]
+position = Vector3(-0.72, -0.122, -0.3)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(0.27, 0.27, 0.27)
+instance_shader_parameters/half_size = Vector3(4, 0.45, 4)
+mesh = SubResource("Floor_mesh")
+
+[node name="Rock" type="MeshInstance3D" parent="Island"]
+position = Vector3(-0.72, -0.37, -0.3)
+rotation_degrees = Vector3(0, 12, 0)
+mesh = SubResource("Rock_mesh")
+
+[node name="RockTip" type="MeshInstance3D" parent="Island"]
+position = Vector3(-0.8, -0.68, -0.25)
+rotation_degrees = Vector3(0, 30, 0)
+mesh = SubResource("Rock_tip_mesh")
+
+[node name="Ring" type="MeshInstance3D" parent="Island"]
+unique_name_in_owner = true
+position = Vector3(-0.38, 0.012, 0.35)
+scale = Vector3(1, 0.4, 1)
+material_override = SubResource("Ring_material")
 mesh = SubResource("Ring_mesh")
 
-[node name="ModelPivot" type="Node3D" parent="."]
+[node name="Lineup" type="Node3D" parent="Island"]
 unique_name_in_owner = true
-physics_interpolation_mode = 2
+script = ExtResource("lineup")
+
+[node name="Tile1" type="Node3D" parent="."]
+position = Vector3(0.47, -0.52, 0.3)
+rotation_degrees = Vector3(20, -30, 8)
+script = ExtResource("floating")
+height = 0.05
+period = 4.4
+sway = 6.0
+phase = 0.65
+
+[node name="Mesh" type="MeshInstance3D" parent="Tile1"]
+scale = Vector3(0.125, 0.125, 0.125)
+instance_shader_parameters/half_size = Vector3(1, 0.35, 1)
+mesh = SubResource("Tile_mesh")
+
+[node name="Tile2" type="Node3D" parent="."]
+position = Vector3(-1.95, -0.3, 0.25)
+rotation_degrees = Vector3(10, 50, 14)
+script = ExtResource("floating")
+height = 0.04
+period = 5.1
+sway = 6.0
+phase = 0.3
+
+[node name="Mesh" type="MeshInstance3D" parent="Tile2"]
+scale = Vector3(0.08, 0.08, 0.08)
+instance_shader_parameters/half_size = Vector3(1, 0.35, 1)
+mesh = SubResource("Tile_mesh")
 
 [node name="Ui" type="CanvasLayer" parent="."]
 
@@ -118,6 +234,7 @@ mouse_filter = 2
 theme = ExtResource("2_theme")
 
 [node name="TitleLabel" parent="Ui/Root" instance=ExtResource("sign")]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 44.0
 offset_top = 26.0
@@ -138,9 +255,9 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = -394.0
-offset_top = -206.0
+offset_top = -190.0
 offset_right = -44.0
-offset_bottom = 124.0
+offset_bottom = 190.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
@@ -154,26 +271,19 @@ script = ExtResource("3_frame")
 [node name="Margin" type="MarginContainer" parent="Ui/Root/InfoPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 34
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 26
 
 [node name="Rows" type="VBoxContainer" parent="Ui/Root/InfoPanel/Margin"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="NameLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows"]
-unique_name_in_owner = true
-material = SubResource("Title_gradient")
-layout_mode = 2
-text = "Name"
-label_settings = SubResource("Name_text")
-
 [node name="DescriptionLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 94)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 theme_override_font_sizes/font_size = 22
@@ -194,14 +304,14 @@ theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Speed"
 
-[node name="SpeedPips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
+[node name="SpeedBar" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-script = ExtResource("4_pips")
+script = ExtResource("4_bar")
 
 [node name="BrakeName" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 custom_minimum_size = Vector2(74, 0)
@@ -210,14 +320,14 @@ theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Brake"
 
-[node name="BrakePips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
+[node name="BrakeBar" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-script = ExtResource("4_pips")
+script = ExtResource("4_bar")
 
 [node name="WeightName" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 custom_minimum_size = Vector2(74, 0)
@@ -226,14 +336,14 @@ theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Weight"
 
-[node name="WeightPips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
+[node name="WeightBar" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-script = ExtResource("4_pips")
+script = ExtResource("4_bar")
 
 [node name="AirName" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 custom_minimum_size = Vector2(74, 0)
@@ -242,37 +352,98 @@ theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Air"
 
-[node name="AirPips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
+[node name="AirBar" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-script = ExtResource("4_pips")
+script = ExtResource("4_bar")
 
-[node name="PowerLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows"]
+[node name="PowerBox" type="PanelContainer" parent="Ui/Root/InfoPanel/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Power_box")
+
+[node name="Columns" type="HBoxContainer" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="PowerBadge" type="PanelContainer" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Icon_box")
+
+[node name="PowerIcon" type="TextureRect" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns/PowerBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Texts" type="VBoxContainer" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="PowerLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="PowerDescriptionLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns/Texts"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
 
-[node name="BestRun" type="VBoxContainer" parent="Ui/Root"]
+[node name="NameSpot" type="Control" parent="Ui/Root/InfoPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NameLabel" parent="Ui/Root/InfoPanel/NameSpot" instance=ExtResource("sign")]
+unique_name_in_owner = true
+material = SubResource("Title_gradient")
+layout_mode = 0
+offset_left = 34.0
+offset_top = -26.0
+text = "Name"
+label_settings = SubResource("Name_text")
+
+[node name="BestRun" type="HBoxContainer" parent="Ui/Root"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 0
-offset_left = 52.0
-offset_top = 128.0
-offset_right = 222.0
-offset_bottom = 340.0
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -394.0
+offset_top = 228.0
+offset_right = -44.0
+offset_bottom = 304.0
+grow_horizontal = 0
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 20
+alignment = 1
 
 [node name="Caption" type="Label" parent="Ui/Root/BestRun"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.051, 0.071, 0.161, 1)
+theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 26
 text = "Time Attack"
 horizontal_alignment = 1
@@ -284,31 +455,32 @@ theme_override_colors/font_shadow_color = Color(0.05, 0.07, 0.16, 1)
 theme_override_constants/shadow_offset_x = 5
 theme_override_constants/shadow_offset_y = 5
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 96
+theme_override_font_sizes/font_size = 60
 text = "S"
 horizontal_alignment = 1
 
 [node name="RunTimeLabel" type="Label" parent="Ui/Root/BestRun"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.051, 0.071, 0.161, 1)
+theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 32
 text = "00.00"
 horizontal_alignment = 1
 
-[node name="Roster" type="HBoxContainer" parent="Ui/Root"]
+[node name="Roster" type="VBoxContainer" parent="Ui/Root"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_top = -124.0
-offset_bottom = -32.0
-grow_horizontal = 2
-grow_vertical = 0
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 24.0
+offset_top = -82.0
+offset_right = 168.0
+offset_bottom = -82.0
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 4
 
 [node name="BackButton" type="Button" parent="Ui/Root"]
 unique_name_in_owner = true
@@ -324,3 +496,22 @@ grow_vertical = 0
 focus_mode = 0
 text = "Back"
 alignment = 0
+
+[node name="Bubble" type="Control" parent="Ui/Root"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("bubble")
+
+[node name="Words" type="Label" parent="Ui/Root/Bubble"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_override_colors/font_color = Color(0.09, 0.1, 0.24, 1)
+theme_override_font_sizes/font_size = 28
+visible_characters_behavior = 1
+
+[node name="Voice" type="AudioStreamPlayer" parent="Ui/Root/Bubble"]
+unique_name_in_owner = true
+max_polyphony = 4
+bus = &"Voices"
+script = ExtResource("typed")

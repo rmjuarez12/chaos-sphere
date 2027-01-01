@@ -40,7 +40,13 @@ func _initialize() -> void:
 	_check((roster.get_child(0) as Button).has_focus() and _shows(select, characters[0]), "the first one is selected and shown")
 	await _press(KEY_RIGHT)
 	_check((roster.get_child(1) as Button).has_focus() and _shows(select, characters[1]), "right shows the next one")
+	await _press(KEY_UP)
+	_check((roster.get_child(0) as Button).has_focus(), "up goes back")
+	await _press(KEY_DOWN)
+	_check((roster.get_child(1) as Button).has_focus() and _shows(select, characters[1]), "down works like right")
+	_check(characters.all(func(c: CharacterData) -> bool: return c.badge != null and c.badge_selected != null), "a picture for each, and a happy one")
 	_check(_progress.selected_character.is_empty(), "nothing chosen yet")
+	await _test_lineup(select, characters)
 
 	# 3. Back to the title, without choosing.
 	await _press(KEY_ESCAPE)
@@ -52,6 +58,7 @@ func _initialize() -> void:
 	select = await _open()
 	await _press(KEY_RIGHT)
 	await _press(KEY_ENTER)
+	_check((select.get_node("%Words") as Label).text == characters[1].chosen_line, "who is chosen says so")
 	await _press(KEY_ESCAPE)  # too late to go back
 	_check(await _until(func() -> bool: return current_scene is CaptureStory), "choosing starts the story")
 	await _press(KEY_ESCAPE)
@@ -151,6 +158,33 @@ func _test_best_run() -> void:
 	_progress.clear()
 
 
+## Everybody is there, whoever is selected in front and in the light, and greets us in front
+## of their own colors.
+func _test_lineup(select: CharacterSelect, characters: Array[CharacterData]) -> void:
+	var lineup: SelectLineup = select.get_node("%Lineup")
+	var bubble: SpeechBubble = select.get_node("%Bubble")
+	var backdrop: ShaderMaterial = (select.get_node("%Backdrop") as MeshInstance3D).material_override
+	_check(lineup._members.size() == characters.size(), "everybody is there")
+	for index: int in [0, 1]:
+		var character: CharacterData = characters[index]
+		(select.get_node("%Roster").get_child(index) as Button).grab_focus()
+		_check(await _until(func() -> bool: return bubble.visible), "%s says something" % character.id)
+		_check((select.get_node("%Words") as Label).text in character.select_lines, "one of their lines")
+		await create_timer(0.5).timeout
+		_check(backdrop.get_shader_parameter(&"color") == character.select_color
+			and backdrop.get_shader_parameter(&"sign_texture") == character.select_sign, "in front of their colors")
+		await create_timer(0.6).timeout
+		_check([["Speed", character.speed], ["Brake", character.brake], ["Weight", character.weight], ["Air", character.air]].all(func(stat: Array) -> bool:
+			return is_equal_approx((select.get_node("%%%sBar" % stat[0]) as StatBar).filled, stat[1])), "the bars are filled as far as their stats")
+		_check((select.get_node("%PowerLabel") as Label).text == character.power_name
+			and (select.get_node("%PowerIcon") as TextureRect).texture == character.power_icon and character.power_icon != null, "their ability with its icon")
+		for member: SelectLineup.Member in lineup._members:
+			var is_front: bool = member.character.data == character
+			_check(member.character.global_position.z > 0.0 if is_front else member.character.global_position.z < 0.0,
+				"%s is %s" % [member.character.data.id, "in front" if is_front else "behind"])
+			_check(is_zero_approx(member.shade) if is_front else is_equal_approx(member.shade, 1.0), "and %s" % ["lit" if is_front else "in the shade"])
+
+
 func _test_layout() -> void:
 	for size: Vector2i in SIZES:
 		var viewport := SubViewport.new()
@@ -165,6 +199,17 @@ func _test_layout() -> void:
 		_check(outside.is_empty(), "fits at %s %s" % [size, outside])
 		var info: Rect2 = (select.get_node("%InfoPanel") as Control).get_global_rect()
 		_check(not info.intersects((select.get_node("%Roster") as Control).get_global_rect()), "the panel doesn't cover the portraits")
+		for index: int in CharacterCatalog.get_all().size():
+			(select.get_node("%Roster").get_child(index) as Button).grab_focus()
+			var character: CharacterData = select._shown
+			select._lineup.bring_forward(character, true)
+			select._has_greeted = true
+			await _wait(2)
+			for line: String in character.select_lines + PackedStringArray([character.chosen_line]):
+				select._say(line)
+				var box: Rect2 = Rect2(select._bubble.position, select._bubble.size)
+				_check(screen.encloses(box) and not box.intersects(info)
+					and not box.intersects((select.get_node("%TitleLabel") as Control).get_global_rect()), "room for \"%s\"" % line)
 		viewport.free()
 
 
@@ -177,11 +222,10 @@ func _open() -> CharacterSelect:
 
 
 func _shows(select: CharacterSelect, character: CharacterData) -> bool:
-	var pivot: Node = select.get_node("%ModelPivot")
 	return (select.get_node("%NameLabel") as Label).text == character.display_name \
-			and (select.get_node("%SpeedPips") as StatPips).value == character.speed \
-			and (select.get_node("%AirPips") as StatPips).value == character.air \
-			and pivot.get_child_count() == 1 and pivot.get_child(0).scene_file_path == character.model.resource_path
+			and (select.get_node("%SpeedBar") as StatBar).value == character.speed \
+			and (select.get_node("%AirBar") as StatBar).value == character.air \
+			and select._lineup.get_front().data == character
 
 
 func _rides_in(ball: Ball, character: CharacterData) -> bool:

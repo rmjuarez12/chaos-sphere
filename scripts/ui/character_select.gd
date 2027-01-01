@@ -5,27 +5,47 @@ extends Node3D
 ## Lists every character in CharacterCatalog.
 
 const SCENE_PATH := "res://scenes/ui/character_select.tscn"
+const WIDE: float = 16.0 / 9.0
 
-@export_group("Model")
-## How fast the shown model turns.
-@export_range(-180.0, 180.0, 1.0, "suffix:°/s") var turn_speed: float = 30.0
-## Where it starts turning from (0 = facing the player).
-@export_range(-180.0, 180.0, 1.0, "suffix:°") var start_angle: float = -20.0
-## The model celebrates this long before the stage loads.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var chosen_duration: float = 0.7
+@export_group("Stage")
+## The colours behind everybody change in this time.
+@export_range(0.05, 3.0, 0.05, "suffix:s") var sweep_duration: float = 0.45
+
+## A new name and ability pop in from this size.
+@export_range(0.1, 3.0, 0.05) var pop_scale: float = 0.6
+@export_range(0.05, 3.0, 0.05, "suffix:s") var pop_duration: float = 0.35
+## From one stat to the next.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var stat_delay: float = 0.06
+## Room between what they say and the panel.
+@export_range(0.0, 200.0, 1.0, "suffix:px") var bubble_gap: float = 14.0
+
+@export_group("Leaving")
+## The panels are off the screen after this time.
+@export_range(0.05, 3.0, 0.05, "suffix:s") var clear_duration: float = 0.4
 
 @export_group("Roster")
-@export var portrait_size: Vector2 = Vector2(92.0, 92.0)
+@export var badge_size: Vector2 = Vector2(144.0, 144.0)
 
 var _characters: Array[CharacterData] = []
 var _shown: CharacterData
-var _animation_player: AnimationPlayer
 var _is_leaving: bool = false
+var _has_greeted: bool = true
+var _last_line: String = ""
+var _sweep: Tween
+var _pop: Tween
 
-@onready var _pivot: Node3D = %ModelPivot
-@onready var _roster: HBoxContainer = %Roster
+@onready var _camera: Camera3D = %Camera
+@onready var _wide_fov: float = _camera.fov
+@onready var _lineup: SelectLineup = %Lineup
+@onready var _bubble: SpeechBubble = %Bubble
+@onready var _backdrop: ShaderMaterial = (%Backdrop as MeshInstance3D).material_override
+@onready var _ring: StandardMaterial3D = (%Ring as MeshInstance3D).material_override
+@onready var _info_panel: Control = %InfoPanel
+@onready var _roster: VBoxContainer = %Roster
 @onready var _name_label: Label = %NameLabel
-@onready var _power_label: Label = %PowerLabel
+@onready var _name_tag: TitleSign = $Ui/Root/InfoPanel/NameSpot/NameLabel/Board
+@onready var _power_box: Control = %PowerBox
+@onready var _power_badge: PanelContainer = %PowerBadge
 @onready var _description_label: Label = %DescriptionLabel
 
 
@@ -37,17 +57,33 @@ func _ready() -> void:
 		push_warning("CharacterSelect: no characters in %s." % CharacterCatalog.FOLDER)
 		_start.call_deferred()
 		return
+	_fit_view()
+	get_viewport().size_changed.connect(_fit_view)
+	_lineup.setup(_characters)
+	_bubble.mouth_moved.connect(_on_mouth_moved)
 	var progress: PlayerProgress = _progress()
 	var first: Button
 	for character: CharacterData in _characters:
-		var button: Button = _add_portrait(character)
+		var button: Button = _add_badge(character)
 		if first == null or (progress != null and progress.selected_character == character.id):
 			first = button
+	_link_badges()
 	first.grab_focus()
 
 
-func _process(delta: float) -> void:
-	_pivot.rotation.y = wrapf(_pivot.rotation.y + deg_to_rad(turn_speed) * delta, -PI, PI)
+func _process(_delta: float) -> void:
+	if not _has_greeted and _lineup.is_settled():
+		_has_greeted = true
+		_say(_pick_line(_shown))
+	if _bubble.visible and not _is_leaving:
+		_place_bubble()
+
+
+## On screens that are less wide, as much fits next to the panel as on a wide one.
+func _fit_view() -> void:
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	var narrowness: float = maxf(WIDE * screen.y / screen.x, 1.0)
+	_camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(_wide_fov) * 0.5) * narrowness))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -56,50 +92,116 @@ func _unhandled_input(event: InputEvent) -> void:
 		_go_back()
 
 
-func _add_portrait(character: CharacterData) -> Button:
-	var button := Button.new()
-	button.theme_type_variation = &"PortraitButton"
-	button.custom_minimum_size = portrait_size
-	button.tooltip_text = character.display_name
-	if character.portrait != null:
-		button.icon = character.portrait
-		button.expand_icon = true
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	else:
-		button.text = character.display_name.left(1)
-	button.focus_entered.connect(_show_character.bind(character))
-	button.pressed.connect(_choose.bind(character))
-	MouseFocus.follow(button)
-	MenuSounds.watch(button)
-	_roster.add_child(button)
-	return button
+func _add_badge(character: CharacterData) -> Button:
+	var badge := CharacterBadge.new(character)
+	badge.custom_minimum_size = badge_size
+	badge.focus_entered.connect(_show_character.bind(character))
+	badge.pressed.connect(_choose.bind(character))
+	MouseFocus.follow(badge)
+	MenuSounds.watch(badge)
+	_roster.add_child(badge)
+	return badge
+
+
+## They are above each other, but left and right go through them as well.
+func _link_badges() -> void:
+	for i: int in range(1, _roster.get_child_count()):
+		var above := _roster.get_child(i - 1) as Control
+		var below := _roster.get_child(i) as Control
+		above.focus_neighbor_right = above.get_path_to(below)
+		below.focus_neighbor_left = below.get_path_to(above)
 
 
 func _show_character(character: CharacterData) -> void:
 	if _is_leaving or character == _shown:
 		return
+	var is_first: bool = _shown == null
 	_shown = character
-	_name_label.text = character.display_name
-	_description_label.text = character.description
-	(%SpeedPips as StatPips).value = character.speed
-	(%BrakePips as StatPips).value = character.brake
-	(%WeightPips as StatPips).value = character.weight
-	(%AirPips as StatPips).value = character.air
-	_power_label.visible = character.power != null
-	_power_label.text = "%s: %s" % [character.power_name, character.power_description]
+	_has_greeted = false
+	_bubble.stop()
+	_lineup.bring_forward(character, is_first)
+	_show_colors(character, is_first)
+	_show_info(character)
 	_show_best_run(character)
-	for old: Node in _pivot.get_children():
-		_pivot.remove_child(old)
-		old.queue_free()
-	_animation_player = null
-	# Models face -Z; the camera looks from +Z.
-	_pivot.rotation.y = PI + deg_to_rad(start_angle)
-	if character.model == null:
+
+
+func _show_info(character: CharacterData) -> void:
+	_name_label.text = character.display_name
+	_name_label.reset_size()
+	_name_tag.tag_color = character.select_color.darkened(0.1)
+	_description_label.text = character.description
+	var bars: Array[StatBar] = [%SpeedBar, %BrakeBar, %WeightBar, %AirBar]
+	var values: Array[int] = [character.speed, character.brake, character.weight, character.air]
+	for i: int in bars.size():
+		bars[i].lit_color = character.select_color
+		bars[i].flow_to(values[i], stat_delay * i)
+	_power_box.visible = character.power != null
+	(%PowerLabel as Label).text = character.power_name
+	(%PowerDescriptionLabel as Label).text = character.power_description
+	(%PowerIcon as TextureRect).texture = character.power_icon
+	(_power_badge.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color = character.select_color
+	_pop_in([_name_label, _power_badge])
+
+
+func _pop_in(items: Array[Control]) -> void:
+	if _pop != null:
+		_pop.kill()
+	_pop = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for item: Control in items:
+		item.pivot_offset = item.size * 0.5
+		_pop.tween_property(item, "scale", Vector2.ONE, pop_duration).from(Vector2.ONE * pop_scale)
+
+
+## The new ones sweep across the old ones.
+func _show_colors(character: CharacterData, is_instant: bool) -> void:
+	if _sweep != null:
+		_sweep.kill()
+		_settle_colors()
+	_backdrop.set_shader_parameter(&"next_color", character.select_color)
+	_backdrop.set_shader_parameter(&"next_sign_texture", character.select_sign)
+	if is_instant:
+		_ring.albedo_color = character.select_color.lightened(0.45)
+		_settle_colors()
 		return
-	var model: Node = character.model.instantiate()
-	_pivot.add_child(model)
-	_animation_player = CharacterData.find_animation_player(model)
-	_play(BallCharacter.ANIM_IDLE)
+	_sweep = create_tween()
+	_sweep.tween_property(_backdrop, "shader_parameter/sweep", 1.0, sweep_duration).from(0.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_sweep.parallel().tween_property(_ring, "albedo_color", character.select_color.lightened(0.45), sweep_duration)
+	_sweep.tween_callback(_settle_colors)
+
+
+func _settle_colors() -> void:
+	for parameter: String in ["color", "sign_texture"]:
+		_backdrop.set_shader_parameter(parameter, _backdrop.get_shader_parameter("next_" + parameter))
+	_backdrop.set_shader_parameter(&"sweep", 0.0)
+
+
+## Not the same one twice in a row.
+func _pick_line(character: CharacterData) -> String:
+	var lines: Array = Array(character.select_lines)
+	if lines.size() > 1:
+		lines.erase(_last_line)
+	_last_line = lines.pick_random() if not lines.is_empty() else ""
+	return _last_line
+
+
+func _say(line: String) -> void:
+	var speaker: StoryCharacter = _lineup.get_front()
+	if line.is_empty() or speaker == null:
+		return
+	speaker.speak(CharacterModel.Face.JOY)
+	_bubble.say(line, SpeakerData.find(speaker.data.id, self))
+	_place_bubble()
+
+
+func _place_bubble() -> void:
+	_bubble.right_limit = _info_panel.position.x - bubble_gap
+	_bubble.target = _camera.unproject_position(_lineup.get_speech_place())
+
+
+func _on_mouth_moved(is_moved: bool) -> void:
+	var speaker: StoryCharacter = _lineup.get_front()
+	if speaker != null:
+		speaker.move_mouth(is_moved)
 
 
 ## Rank and time of the character's best Time Attack run; only shown in that
@@ -127,9 +229,23 @@ func _choose(character: CharacterData) -> void:
 	var progress: PlayerProgress = _progress()
 	if progress != null:
 		progress.selected_character = character.id
-	_play(BallCharacter.ANIM_CELEBRATE)
-	await get_tree().create_timer(chosen_duration).timeout
+	_has_greeted = true
+	_say(character.chosen_line)
+	_clear_screen()
+	_lineup.rolling.connect(_bubble.stop)
+	await _lineup.leave()
 	_start()
+
+
+## Everything but the characters, out over the nearest edge.
+func _clear_screen() -> void:
+	var away: Tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	var ways: Dictionary[Control, Vector2] = {
+		_info_panel: Vector2(420.0, 0.0), %BestRun: Vector2(420.0, 0.0), _roster: Vector2(-300.0, 0.0),
+		%TitleLabel: Vector2(0.0, -150.0), %BackButton: Vector2(0.0, 150.0),
+	}
+	for panel: Control in ways:
+		away.tween_property(panel, "position", ways[panel], clear_duration).as_relative()
 
 
 func _start() -> void:
@@ -169,11 +285,6 @@ func _go_back() -> void:
 	_is_leaving = true
 	MenuSounds.cancel(self)
 	ScreenTransition.go_to(self, TitleScreen.SCENE_PATH, ScreenTransition.Style.PANELS)
-
-
-func _play(clip: StringName) -> void:
-	if _animation_player != null and _animation_player.has_animation(clip):
-		_animation_player.play(clip)
 
 
 func _progress() -> PlayerProgress:

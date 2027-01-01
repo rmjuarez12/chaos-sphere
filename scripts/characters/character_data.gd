@@ -11,7 +11,7 @@ extends Resource
 @export var order: int = 0
 
 @export_group("Looks")
-## Square picture for the character select. Empty = the name's first letter.
+## Square picture for dialogues.
 @export var portrait: Texture2D
 ## The same with every expression, for dialogues: 4 next to each other, in the order of
 ## CharacterModel.Face, then all again with the mouth moved. Empty = always `portrait`.
@@ -24,6 +24,21 @@ extends Resource
 ## Glides above the ground instead of running (see BallCharacter > Float),
 ## with the model's float clip if it has one.
 @export var floats: bool = false
+
+## What the character select shows while this one is selected.
+@export_group("Character Select")
+## Cut out, for the frame it is chosen with. Empty = the name's first letter.
+@export var badge: Texture2D
+## The same while it is selected. Empty = `badge`.
+@export var badge_selected: Texture2D
+## Behind everybody.
+@export var select_color: Color = Color(0.35, 0.45, 0.7)
+## White on nothing; drifts across it.
+@export var select_sign: Texture2D
+## One of them is said on being selected.
+@export var select_lines: PackedStringArray = []
+## On being chosen.
+@export var chosen_line: String = ""
 
 ## Played by CharacterVoice. Lists can hold any number of sounds: one is picked
 ## at random, never the same twice in a row. Leave them empty for silence.
@@ -66,6 +81,10 @@ extends Resource
 ## Short name, for the HUD and the character select.
 @export var power_name: String = ""
 @export_multiline var power_description: String = ""
+## Next to its button in the control hints.
+@export var power_hint: String = "Use Ability"
+## White on nothing.
+@export var power_icon: Texture2D
 
 ## Slowest total of a Time Attack run for each rank. Anything slower is a C.
 @export_group("Time Attack")
