@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/cel.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/color = Color(0.3, 0.27, 0.36, 1)

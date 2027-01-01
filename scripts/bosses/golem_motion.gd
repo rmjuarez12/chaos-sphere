@@ -29,6 +29,13 @@ class Spring:
 		target = at
 		velocity = 0.0
 
+## It never leans back further than this, nor turns further to one side (degrees): there is
+## a wall behind it.
+const MOST_LEAN_BACK: float = 7.0
+const MOST_TURN: float = 27.0
+## Nor does its head go up further than this.
+const MOST_NOD_BACK: float = 11.0
+
 ## In degrees, except for the last three. Positive = forward.
 var lean := Spring.new(1.5, 0.5)
 ## Positive = to its left (local -X).
@@ -44,6 +51,9 @@ var lift := Spring.new(1.7, 0.45)
 var jaw := Spring.new(3.0, 0.6)
 ## 1 = as usual, less = narrow.
 var eyes := Spring.new(3.0, 0.6, 1.0)
+
+## Which way it faces without the twist (degrees).
+var turned: float = 0.0
 
 var _springs: Array[Spring] = [lean, sway, twist, nod, gaze, lift, jaw, eyes]
 
@@ -72,9 +82,28 @@ func strike_pose(to_lean: float, to_twist: float, to_jaw: float, to_eyes: float,
 ## Of its body, around its waist.
 ## `share`: how much of the posture is left, e.g. as it gives in.
 func get_body_basis(share: float = 1.0) -> Basis:
-	return Basis(Vector3.UP, deg_to_rad(twist.value) * share) * Basis(Vector3.RIGHT, deg_to_rad(lean.value) * share) \
+	return Basis(Vector3.UP, deg_to_rad(_get_twist()) * share) * Basis(Vector3.RIGHT, deg_to_rad(_get_lean()) * share) \
 			* Basis(Vector3.BACK, deg_to_rad(sway.value) * share)
 
 
-func get_head_basis() -> Basis:
-	return Basis(Vector3.UP, deg_to_rad(gaze.value)) * Basis(Vector3.RIGHT, deg_to_rad(nod.value))
+## Its waist comes forward as it leans back or turns, so its head and shoulders stay off
+## the wall (metres).
+func get_way_forward() -> float:
+	return minf(maxf(-_get_lean(), 0.0) * 0.1 + absf(turned + _get_twist()) * 0.02, 1.1)
+
+
+func _get_twist() -> float:
+	return clampf(twist.value, minf(-MOST_TURN - turned, 0.0), maxf(MOST_TURN - turned, 0.0))
+
+
+## Eases into the furthest it can lean back.
+func _get_lean() -> float:
+	var half: float = MOST_LEAN_BACK * 0.5
+	if lean.value >= -half:
+		return lean.value
+	return -half - half * (1.0 - exp((lean.value + half) / half))
+
+
+## `to_nod`: this far down instead of `nod`.
+func get_head_basis(to_nod: float) -> Basis:
+	return Basis(Vector3.UP, deg_to_rad(gaze.value)) * Basis(Vector3.RIGHT, deg_to_rad(maxf(to_nod, -MOST_NOD_BACK)))
