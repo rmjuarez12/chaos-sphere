@@ -200,9 +200,11 @@ way = SubResource("SerpentWay")
 reach = 9.0
 start_front = 69.2495
 plunge = 99.1849
-speed = 7.2
+speed = 8.4
 warning_distance = 14.0
-longest_lead = 14.0
+longest_lead = 12.0
+close_lead = 10.0
+close_pace = 0.5
 coiled_until = 61.6949
 
 [node name="BossDialogue" parent="." instance=ExtResource("16_dialogue")]

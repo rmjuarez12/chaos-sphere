@@ -69,11 +69,11 @@ func _play(is_time_attack: bool) -> void:
 	await _escape()
 	_check(_bot.falls == 0 and _level.damage_taken == 0, "bot isn't caught and doesn't fall")
 	_check(_serpent.has_escaped(), "it gets across to the hollow tree")
+	_check(_least_lead < 7.0 and _least_lead > 1.5, "the serpent keeps the pressure on (%.1f m behind at the least, at %s)" % [_least_lead, _least_at])
 	await _fight()
 	_check(_boss.state == TreeSerpent.State.DEFEATED, "beats the serpent in there with %d HP left, at %.1f s" % [_level.health, _level.level_timer.elapsed_time])
 	await _leave()
 	_check(_bot.completed == 1, "and out at the back to the goal, at %.1f s" % _level.level_timer.elapsed_time)
-	_check(_least_lead < 12.0, "the serpent keeps the pressure on (%.1f m behind at the least, at %s)" % [_least_lead, _least_at])
 	await _close()
 
 
@@ -176,6 +176,8 @@ func _test_chase() -> void:
 	_check(_serpent.is_moving and music.current_track == GameMusic.Track.CHASE, "it sets off with the chase music")
 	_check(await _wait_until(func() -> bool: return _serpent.get_lead() < 3.0, 600) and _head_top() < 3.3, "close to the ball it keeps its head below the camera")
 	_check(await _wait_until(func() -> bool: return _bot.falls == 1, 300) and _serpent.has_caught, "catches a ball that dawdles")
+	await process_frame
+	_check(_serpent._head.mood == SerpentHead.Mood.GLAD, "and is glad about it")
 	_check(_get_message() == "CAUGHT!", "the message says so")
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
 	await _wait(5)

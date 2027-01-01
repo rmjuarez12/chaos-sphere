@@ -779,6 +779,7 @@ func _place_look() -> void:
 	elif is_entering:
 		_place_body(_entry_point, _entry.get_baked_length())
 		_head.mouth = _get_entry_rear()
+		_head.mood = SerpentHead.Mood.ANGRY
 	else:
 		_recoil = _get_recoil()
 		_place_body(_strike_point, _strike_length())
@@ -843,6 +844,7 @@ func _get_recoil() -> Vector2:
 func _pose_head() -> void:
 	var share: float = clampf(_time / _get_duration(), 0.0, 1.0)
 	_head.jewel_size = 1.0
+	_head.mood = _get_mood(share)
 	match state:
 		State.WARNING:
 			# Its mouth opens as it pulls back.
@@ -866,6 +868,20 @@ func _pose_head() -> void:
 			_head.jewel_size = 0.6 * (1.0 - smoothstep(0.3, 0.5, share)) + 0.01
 		_:
 			_head.mouth = 0.2
+
+
+func _get_mood(share: float) -> SerpentHead.Mood:
+	match state:
+		State.STRIKING:
+			return SerpentHead.Mood.EAGER
+		State.STUCK:
+			# Seeing stars: now's the time to ram it.
+			return SerpentHead.Mood.DIZZY if is_open_to_attack() else SerpentHead.Mood.ANGRY
+		State.HURT:
+			return SerpentHead.Mood.HURT if share < 0.75 else SerpentHead.Mood.ANGRY
+		State.DYING:
+			return SerpentHead.Mood.HURT if share < 0.36 else SerpentHead.Mood.DIZZY
+	return SerpentHead.Mood.ANGRY
 
 
 ## Out of its hole and along the floor, not as far as the ball, with its end raised. It draws

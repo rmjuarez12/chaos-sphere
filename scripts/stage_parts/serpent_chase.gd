@@ -108,6 +108,8 @@ func _move_head(delta: float) -> void:
 		mouth = 0.12 + 0.88 * closeness
 		if has_caught:
 			mouth = 0.0
+	_head.mood = SerpentHead.Mood.GLAD if has_caught \
+		else SerpentHead.Mood.EAGER if closeness > 0.6 else SerpentHead.Mood.ANGRY
 	_mouth = lerpf(_mouth, mouth, 1.0 - exp((-22.0 if has_caught else -7.0) * delta))
 	# Once each time it gets close.
 	if is_moving and closeness > 0.45 and not _has_hissed and not has_caught:
