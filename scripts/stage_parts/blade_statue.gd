@@ -48,7 +48,7 @@ var _ball_near: Ball
 var _was_down: bool = false
 var _ready_pose := WardenPose.standing()
 var _tense := WardenPose.raised()
-var _swinging := WardenPose.swinging()
+var _hewing := WardenPose.hewing()
 var _down := WardenPose.chopped()
 var _heaving := WardenPose.heaving()
 var _solid_blade: CollisionShape3D
@@ -110,13 +110,13 @@ func _pose() -> void:
 		pose = _ready_pose
 	elif t < hold_duration + warning_duration:
 		is_warning = true
-		pose = WardenPose.curve(_ready_pose, _swinging, _tense, lerpf(smoothstep(0.0, 1.0, (t - hold_duration) / warning_duration), (t - hold_duration) / warning_duration, 0.6))
+		pose = WardenPose.curve(_ready_pose, _hewing, _tense, lerpf(smoothstep(0.0, 1.0, (t - hold_duration) / warning_duration), (t - hold_duration) / warning_duration, 0.6))
 	else:
 		t -= hold_duration + warning_duration
 		if t < chop_duration:
 			is_warning = true
 			is_cutting = true
-			pose = WardenPose.curve(_tense, _swinging, _down, pow(t / chop_duration, 2.0))
+			pose = WardenPose.curve(_tense, _hewing, _down, pow(t / chop_duration, 2.0))
 		else:
 			t -= chop_duration
 			is_down_now = t < rest_duration

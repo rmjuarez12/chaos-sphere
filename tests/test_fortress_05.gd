@@ -841,6 +841,8 @@ func _test_armor() -> void:
 	var clipping := Clipping.new(_boss.get_node("Body"), [_level.get_node("Stage/Throne")])
 	var worst: Dictionary[String, Dictionary] = {}
 	var plates: Dictionary[String, Dictionary] = {}
+	var arm: Array[Dictionary] = [{"depth": -INF, "in": "", "at": ""}]
+	var cape: Array[Dictionary] = [{"depth": -INF, "in": "", "at": ""}]
 	var slid: Array[float] = [0.0]
 	var last: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 	var was_down: Array[bool] = [false, false]
@@ -872,6 +874,14 @@ func _test_armor() -> void:
 			return
 		var found: Dictionary = clipping.measure()
 		var key: String = Warden.State.find_key(_boss.state)
+		var cloth: Dictionary = clipping.measure_cape()
+		if cloth["depth"] > cape[0]["depth"]:
+			cape[0] = cloth
+			cloth["at"] = "%s %.2f s" % [key, _boss._time]
+		var arms: Dictionary = clipping.measure_arms()
+		if arms["depth"] > arm[0]["depth"]:
+			arm[0] = arms
+			arms["at"] = "%s %.2f s" % [key, _boss._time]
 		for limbs: String in ["legs", "arms"]:
 			var body: WardenBody = _boss._body
 			var hung: Dictionary = clipping.measure_plates(body._thighs if limbs == "legs" else body._upper_arms + body._forearms)
@@ -890,6 +900,8 @@ func _test_armor() -> void:
 	_check(_boss.state == Warden.State.DEFEATED and worst.has("CASTING") and worst.has("SPENT") and worst.has("DUEL"), "through all three phases")
 	for key: String in worst:
 		_check(worst[key]["depth"] < 0.15, "%s: the sword is at most %.2f m inside it (%s, %s)" % [key.to_lower(), maxf(worst[key]["depth"], 0.0), worst[key]["in"], worst[key]["at"]])
+	_check(arm[0]["depth"] < 0.17, "its arms are at most %.2f m inside its head (%s, %s)" % [maxf(arm[0]["depth"], 0.0), arm[0]["in"], arm[0]["at"]])
+	_check(cape[0]["depth"] < 0.3, "its cape is at most %.2f m inside it (%s, %s)" % [maxf(cape[0]["depth"], 0.0), cape[0]["in"], cape[0]["at"]])
 	for name: String in plates:
 		# When it's hit, its arms fly up past them in an instant.
 		var is_flinching: bool = name.contains("arms") and (name.begins_with("hurt") or name.begins_with("falling"))

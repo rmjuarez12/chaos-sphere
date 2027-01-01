@@ -624,7 +624,7 @@ func _build() -> void:
 	_solid.add_child(_shape)
 	_solid.add_child(_shell)
 	_glass.shader = SHELL_SHADER
-	_glass.set_shader_parameter(&"center_alpha", 0.3)
+	_glass.set_shader_parameter(&"center_alpha", 0.14)
 	_glass.set_shader_parameter(&"edge_alpha", 0.85)
 	_glass.set_shader_parameter(&"shade_color", Color(0.1, 0.02, 0.2))
 	var ball := SphereMesh.new()

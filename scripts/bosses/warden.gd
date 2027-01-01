@@ -107,7 +107,7 @@ const SEAL_ROAR: float = 9.5
 const SEAL_TIME: float = 10.9
 const SEAL_HEIGHT: float = 4.6
 ## How big it still is in there.
-const SPHERE_SIZE: float = 0.34
+const SPHERE_SIZE: float = 0.315
 const NAMES: Array[String] = ["THE WARDEN", "THE WARDEN OF WORLDS", "THE CHAOS WARDEN"]
 ## Where it stands in front of its throne, seen from there.
 const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
@@ -589,7 +589,7 @@ func _enter(to: State) -> void:
 			if get_attack() == Attack.SWEEP:
 				_hold(WardenPose.sweeping(SWEEP_FROM * _sweep_way), aim_time + sweep_commit_time, Ease.WINDUP, WardenPose.heaving())
 			else:
-				_hold(WardenPose.raised(), aim_time + chop_commit_times[mini(hits, ROUNDS - 1)], Ease.WINDUP, WardenPose.swinging())
+				_hold(WardenPose.raised(), aim_time + chop_commit_times[mini(hits, ROUNDS - 1)], Ease.WINDUP, WardenPose.hewing())
 			_play(_impact, swing_sound, 0.45)
 		State.WARNING:
 			_body.set_danger(true)
@@ -601,7 +601,7 @@ func _enter(to: State) -> void:
 			if get_attack() == Attack.SWEEP:
 				_hold(WardenPose.sweeping((SWEEP_FROM - SWEEP_TURN) * _sweep_way), sweep_time)
 			else:
-				_hold(WardenPose.chopped(), chop_time, Ease.SWING, WardenPose.swinging())
+				_hold(WardenPose.chopped(), chop_time, Ease.SWING, WardenPose.hewing())
 		State.STUCK:
 			_body.set_danger(false)
 			_tickled_leg = -1
@@ -790,6 +790,8 @@ func _put_in_sphere(on: bool) -> void:
 	_body.scale = Vector3.ONE * (SPHERE_SIZE if on else 1.0)
 	_body.sword.visible = not on
 	_body.has_halo = not on
+	_body.is_beaten = on
+	_show_armor()
 	for shape: CollisionShape3D in _legs + [_gap] as Array[CollisionShape3D]:
 		shape.set_deferred(&"disabled", on)
 	if on:
@@ -938,8 +940,8 @@ func _reach_last_moment(which: int) -> void:
 			_body.set_awake(true)
 			_play(_voice, roar_sound, 0.5)
 		1:
-			# In front of its head: behind it, there's its crown and its halo.
-			_hold(WardenPose.swinging(), SEAL_SMASH - 0.2 - SEAL_RAISE, Ease.WINDUP, WardenPose.heaving())
+			# Not behind its head: there are its horns and its halo.
+			_hold(WardenPose.hewing(), SEAL_SMASH - 0.2 - SEAL_RAISE, Ease.WINDUP, WardenPose.heaving())
 			_play(_impact, swing_sound, 0.5)
 		2:
 			_hold(WardenPose.chopped(), 0.2, Ease.SWING)
@@ -1032,7 +1034,7 @@ func _on_sphere_fell(place: Vector3) -> void:
 ## Where its Sphere is, and running, or trying to stay on its feet.
 func _place_in_sphere(delta: float) -> WardenPose:
 	_yaw = _sphere.yaw
-	_body.position = _sphere.place + Vector3.DOWN * (WardenSphere.RADIUS - 0.16)
+	_body.position = _sphere.place + Vector3.DOWN * (WardenSphere.RADIUS - 0.24)
 	var effort: float = clampf(absf(_sphere.spin) / 12.0, 0.0, 1.0)
 	_run_angle = wrapf(_run_angle + lerpf(2.0, 19.0, effort) * delta, 0.0, TAU * 10.0)
 	var is_locked_up: bool = state == State.REBORN and _is_whole_rebirth and _time < SEAL_LAND
@@ -1136,7 +1138,7 @@ func _take_hit(leg: int, out: Vector3) -> void:
 		_fling(_body.copy_greave(leg), _body.get_greave_place(leg), out * -3.0 + Vector3.UP * 9.0)
 		_greaves[leg] = false
 		_show_armor()
-	_hold(WardenPose.reeling(leg), 0.3)
+	_hold(WardenPose.reeling(leg), 0.3, Ease.SMOOTH, WardenPose.hoisting())
 	_enter(State.HURT if hits < ROUNDS else State.FALLING)
 
 
@@ -1159,7 +1161,8 @@ func _fall(share: float) -> void:
 
 func _show_armor() -> void:
 	for leg: int in 2:
-		_body.set_greave(leg, _greaves[leg])
+		# The power that it has drawn in gives it back what it had lost.
+		_body.set_greave(leg, _greaves[leg] or _is_in_sphere)
 
 
 ## A piece of its armor flies off and is gone soon after.
@@ -1293,11 +1296,48 @@ func _place_body(delta: float) -> void:
 	# Not `rotation`: it can be small.
 	_body.basis = Basis(Vector3.UP, _yaw).scaled(_body.scale)
 	_look_at_ball(pose, delta)
+	_body.mood = _get_mood()
 	_body.take_pose(pose, _gaze, _soles, delta)
 	# Each hit has cost it one of them, and one may be lying on the floor.
 	for piece: int in ROUNDS:
 		var is_off: bool = piece == hits and _worlds.get_piece().phase != WardenArmorPiece.Phase.AWAY
 		_body.show_piece(piece, phase == 1 or (phase == 2 and piece >= hits and not is_off))
+
+
+func _get_mood() -> WardenBody.Mood:
+	const Mood := WardenBody.Mood
+	match state:
+		State.DORMANT, State.RISING, State.LEAPING:
+			return Mood.SMUG
+		State.LANDED, State.HURT:
+			if _has_turned:
+				return Mood.FURIOUS
+			return Mood.SMUG if state == State.LANDED else Mood.DIZZY
+		State.WAITING, State.STALKING:
+			return Mood.SMUG if phase == 1 and hits == 0 else Mood.ANGRY
+		State.STUCK:
+			return Mood.STRAINING if get_attack() == Attack.STUCK_CHOP else Mood.ANGRY
+		State.CASTING:
+			return Mood.SMUG if _is_tossing else Mood.FURIOUS
+		State.SPENT:
+			return Mood.TIRED
+		State.FALLING:
+			return Mood.PANICKING if _is_in_sphere else (Mood.TIRED if _has_turned else Mood.DIZZY)
+		State.REBORN:
+			if _is_whole_rebirth and phase == 3:
+				if _time < SEAL_RAISE:
+					return Mood.TIRED
+				return Mood.PANICKING if _time > SEAL_CURSE and _time < SEAL_LAND else Mood.FURIOUS
+			if _is_whole_rebirth:
+				return Mood.TIRED if _time < REBIRTH_RISE else (Mood.STRAINING if _time < REBIRTH_BURST else Mood.FURIOUS)
+			return Mood.FURIOUS
+		State.DUEL:
+			if _sphere.move in [WardenSphere.Move.WOBBLING, WardenSphere.Move.TIPPING, WardenSphere.Move.GONE]:
+				return Mood.PANICKING
+			return Mood.DIZZY if _sphere.move == WardenSphere.Move.BOUNCING else Mood.FURIOUS
+		State.DEFEATED:
+			return Mood.PANICKING
+	return Mood.ANGRY
 
 
 ## Its feet stay where they are while its body moves on, until one is too far behind:
@@ -1408,8 +1448,12 @@ func _look_at_ball(pose: WardenPose, delta: float) -> void:
 		wanted.y = 18.0 if _time < REBIRTH_EYES else (-14.0 if _time < REBIRTH_DROP else 0.0)
 	elif state not in [State.LANDED, State.HURT, State.REBORN] or not _has_turned:
 		var at: Vector3 = Basis(Vector3.UP, -_yaw - deg_to_rad(pose.twist)) * _get_way_to_ball()
-		wanted.x = clampf(rad_to_deg(atan2(at.x, at.z)), -65.0, 65.0)
-		wanted.y = clampf(rad_to_deg(atan2(6.0, maxf(at.length(), 1.0))) - pose.lean * 0.3, 0.0, 35.0)
+		# Not as far toward its sword, which would be in its way.
+		wanted.x = clampf(rad_to_deg(atan2(at.x, at.z)), -60.0, 60.0 if _is_in_sphere else 25.0)
+		wanted.y = clampf(rad_to_deg(atan2(6.0, maxf(at.length(), 1.0))) - pose.lean * 0.3, 0.0, 35.0 - 0.5 * maxf(wanted.x, 0.0))
+		if _is_in_sphere:
+			# Now they're as high up as each other.
+			wanted.y = -8.0
 	_gaze = _gaze.lerp(wanted, 1.0 - exp(-8.0 * delta))
 
 
