@@ -14,6 +14,7 @@ func _initialize() -> void:
 	var ball: Ball = (load("res://scenes/ball/ball.tscn") as PackedScene).instantiate()
 	var in_ball: BallCharacter = ball.get_node("Character")
 	var room: float = ball.ball_radius / in_ball.model_scale
+	var float_rise: float = (in_ball.float_height + in_ball.float_bob) / in_ball.model_scale
 	ball.free()
 
 	for id: String in ["bolt", "pip"]:
@@ -21,11 +22,16 @@ func _initialize() -> void:
 		var model: Node3D = data.model.instantiate()
 		root.add_child(model)
 		var animation: AnimationPlayer = CharacterData.find_animation_player(model)
-		for clip: StringName in CLIPS:
+		var clips: Array[StringName] = CLIPS.duplicate()
+		if data.floats:
+			clips.append(BallCharacter.ANIM_FLOAT)
+		for clip: StringName in clips:
 			if not animation.has_animation(clip):
 				_check(false, "%s has the clip '%s'" % [id, clip])
 				continue
 			animation.play(clip)
+			# Floating characters hover above the ball's middle.
+			model.position.y = float_rise if clip == BallCharacter.ANIM_FLOAT else 0.0
 			var furthest: float = 0.0
 			for step: int in STEPS:
 				animation.seek(animation.get_animation(clip).length * step / STEPS, true)

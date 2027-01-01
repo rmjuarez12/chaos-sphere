@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/cel_face.gdshader" id="1_shader"]
+[ext_resource type="Material" path="res://materials/characters/character_line.tres" id="2_line"]
+[ext_resource type="Texture2D" path="res://assets/characters/pip/pip_faces.png" id="3_faces"]
+
+[resource]
+next_pass = ExtResource("2_line")
+shader = ExtResource("1_shader")
+shader_parameter/lit_from = 0.0
+shader_parameter/mid_from = -0.75
+shader_parameter/faces = ExtResource("3_faces")

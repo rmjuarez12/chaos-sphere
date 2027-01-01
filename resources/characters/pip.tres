@@ -21,7 +21,7 @@
 script = ExtResource("1_data")
 id = "pip"
 display_name = "Pip"
-description = "A light, springy sprout, at home in the air. Easy to knock around, though."
+description = "A light, springy sprout fairy, at home in the air. Easy to knock around, though."
 order = 1
 portrait = ExtResource("3_portrait")
 model = ExtResource("2_model")

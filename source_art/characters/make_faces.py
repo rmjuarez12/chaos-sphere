@@ -1,5 +1,5 @@
 """Draws the characters' expressions into one picture, 4 x 3 faces.
-Run: python make_faces.py <browser, Edge or Chrome> <picture to write> bolt
+Run: python make_faces.py <browser, Edge or Chrome> <picture to write> <bolt or pip>
 The order is that of CharacterModel.Face."""
 import os
 import subprocess
@@ -26,7 +26,10 @@ EXPRESSIONS = [
     ("wide", "up", "o"),  # SURPRISED
     ("wink", "up", "cat"),  # WINK
 ]
-LOOKS = {"bolt": dict(c=("#155f8f", "#6ff0ff"), brow="#a8481a")}
+LOOKS = {
+    "bolt": dict(c=("#155f8f", "#6ff0ff"), brow="#a8481a"),
+    "pip": dict(c=("#a8385f", "#ffa3c4"), girl=True, brow="#1f8f92"),
+}
 
 
 def main() -> None:
