@@ -30,7 +30,7 @@ const PASSABLE: PackedStringArray = [
 	# It swallows the ball as soon as it touches it.
 	"serpent_chase.tscn:",
 	# The head while it moves: swallows, too, or strikes. Stuck in the floor it is solid (see test_jungle_05).
-	"serpent_head.tscn:",
+	"serpent_head.tscn:", "serpent_head.glb:",
 	# Arms, chest and head, more than 1.9 m up, and the sword, which strikes. The statue's plinth
 	# and legs, and the Warden's legs and its stuck blade, are solid (see test_fortress_05).
 	"blade_statue.tscn:Body", "warden.tscn:Body",

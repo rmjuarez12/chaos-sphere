@@ -37,6 +37,11 @@ const SEARCH_STEP: float = 0.5
 @export_range(1.0, 100.0, 0.5, "suffix:m") var longest_lead: float = 24.0
 ## ...by this much for every metre.
 @export_range(0.0, 5.0, 0.05, "suffix:m/s per m") var catch_up: float = 0.6
+## Closer to the ball than this it slows down, so that it stays at its heels for a while
+## instead of catching it after the first mistake. 0 = it doesn't.
+@export_range(0.0, 30.0, 0.5, "suffix:m") var close_lead: float = 0.0
+## Its share of `speed` right behind the ball.
+@export_range(0.1, 1.0, 0.01) var close_pace: float = 0.75
 ## A ball further from the way than this isn't on it.
 @export_range(1.0, 50.0, 0.5, "suffix:m") var reach: float = 14.0
 
@@ -121,13 +126,17 @@ func _physics_process(delta: float) -> void:
 		return
 	var lead: float = get_lead()
 	var extra: float = 0.0 if is_inf(lead) or not _is_player_in_control() else maxf(lead - longest_lead, 0.0) * catch_up
-	front += (speed + extra) * delta
+	front += (speed * _get_pace(lead) + extra) * delta
 	if front >= _way_length + length:
 		_finish()
 	if get_lead() <= 0.0 and not has_caught:
 		has_caught = true
 		_catch()
 		ball_fell.emit(ball)
+
+
+func _get_pace(lead: float) -> float:
+	return lerpf(close_pace, 1.0, clampf(lead / close_lead, 0.0, 1.0)) if close_lead > 0.0 else 1.0
 
 
 ## Looks near its last place only: another part of the way may pass close by.

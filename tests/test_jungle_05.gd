@@ -69,11 +69,11 @@ func _play(is_time_attack: bool) -> void:
 	await _escape()
 	_check(_bot.falls == 0 and _level.damage_taken == 0, "bot isn't caught and doesn't fall")
 	_check(_serpent.has_escaped(), "it gets across to the hollow tree")
+	_check(_least_lead < 7.0 and _least_lead > 1.5, "the serpent keeps the pressure on (%.1f m behind at the least, at %s)" % [_least_lead, _least_at])
 	await _fight()
 	_check(_boss.state == TreeSerpent.State.DEFEATED, "beats the serpent in there with %d HP left, at %.1f s" % [_level.health, _level.level_timer.elapsed_time])
 	await _leave()
 	_check(_bot.completed == 1, "and out at the back to the goal, at %.1f s" % _level.level_timer.elapsed_time)
-	_check(_least_lead < 12.0, "the serpent keeps the pressure on (%.1f m behind at the least, at %s)" % [_least_lead, _least_at])
 	await _close()
 
 
@@ -176,6 +176,8 @@ func _test_chase() -> void:
 	_check(_serpent.is_moving and music.current_track == GameMusic.Track.CHASE, "it sets off with the chase music")
 	_check(await _wait_until(func() -> bool: return _serpent.get_lead() < 3.0, 600) and _head_top() < 3.3, "close to the ball it keeps its head below the camera")
 	_check(await _wait_until(func() -> bool: return _bot.falls == 1, 300) and _serpent.has_caught, "catches a ball that dawdles")
+	await process_frame
+	_check(_serpent._head.mood == SerpentHead.Mood.GLAD, "and is glad about it")
 	_check(_get_message() == "CAUGHT!", "the message says so")
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
 	await _wait(5)
@@ -348,7 +350,7 @@ func _test_fight(is_time_attack: bool) -> void:
 
 
 func _fight() -> void:
-	for _i in 120:
+	for _i in 250:
 		if _boss.state == TreeSerpent.State.DEFEATED or _bot.completed > 0 or _level.state != Level.State.PLAYING:
 			break
 		var state: TreeSerpent.State = _boss.state
@@ -366,7 +368,7 @@ func _ram() -> void:
 	while not is_over.call():
 		var head: Vector3 = _boss.get_head_position()
 		var from: Vector3 = _run_up_place(head)
-		await _bot.follow(func() -> Vector3: return from, func() -> bool: return is_over.call() or _level.ball.global_position.distance_to(from) < 0.9)
+		await _bot.follow(func() -> Vector3: return from, func() -> bool: return is_over.call() or _level.ball.global_position.distance_to(from) < 0.7)
 		var time_left: Array[float] = [_boss.get_time_left()]
 		var frames: Array[int] = [0]
 		_bot.speed = 12.0
@@ -389,8 +391,8 @@ func _run_up_place(head: Vector3) -> Vector3:
 	var best := Vector3.ZERO
 	var best_distance: float = INF
 	for side: float in [-1.0, 1.0]:
-		for forward: float in [0.0, 2.0, 3.5]:
-			var place: Vector3 = head + (across * side * 4.6 + way * forward).limit_length(4.8)
+		for forward: float in [-3.0, -1.5, 0.0, 2.0, 3.5]:
+			var place: Vector3 = head + (across * side * 5.2 + way * forward).limit_length(5.4)
 			place.y = _level.ball.global_position.y
 			if _flat(_boss.to_local(place)) > _boss.arena_radius - 1.2:
 				continue
@@ -408,19 +410,32 @@ func _run_up_place(head: Vector3) -> Vector3:
 func _get_safe_place() -> Vector3:
 	var here: Vector3 = _boss.to_local(_level.ball.global_position) * Vector3(1, 0, 1)
 	_seen_for = _seen_for + 1 if _boss.is_committed() else 0
-	if _seen_for < REACTION:
-		return _boss.to_global(here.limit_length(6.0) if _boss.state != TreeSerpent.State.DORMANT else Vector3.ZERO)
+	var has_seen: bool = _seen_for >= REACTION
+	var wanted: Vector3 = here
+	if not has_seen:
+		wanted = here.limit_length(6.0) if _boss.state != TreeSerpent.State.DORMANT else Vector3.ZERO
+		if _is_clear(wanted, here):
+			return _boss.to_global(wanted)
 	var best := Vector3.ZERO
 	var best_distance: float = INF
 	for x in range(-24, 25):
 		for z in range(-24, 25):
 			var place := Vector3(x, 0.0, z) * 0.5
-			if place.length() > _boss.arena_radius - 1.5 or _boss.get_distance_to_strike(_boss.to_global(place)) < 1.2:
+			var distance: float = place.distance_to(wanted)
+			if distance >= best_distance or place.length() > _boss.arena_radius - 1.5 \
+					or (has_seen and _boss.get_distance_to_strike(_boss.to_global(place)) < 1.2) or not _is_clear(place, here):
 				continue
-			if place.distance_to(here) < best_distance:
-				best_distance = place.distance_to(here)
-				best = place
+			best_distance = distance
+			best = place
 	return _boss.to_global(best)
+
+
+## No venom there, and its body isn't in between.
+func _is_clear(place: Vector3, here: Vector3) -> bool:
+	if _boss.get_distance_to_venom(_boss.to_global(place)) < 0.5:
+		return false
+	var crossing: SerpentCrossing = _boss._crossing
+	return crossing.state != SerpentCrossing.State.LYING or (crossing.get_side(place) == crossing.get_side(here) and crossing.get_distance(place) > 2.0)
 
 
 ## Through the roots at the back.
@@ -896,11 +911,16 @@ func _test_rules() -> void:
 	# A ball that just stays there.
 	_check(await _until(TreeSerpent.State.WARNING), "it warns first")
 	_check(_boss.get_distance_to_strike(_level.ball.global_position) < 0.0 and not _boss.is_committed(), "and follows the ball")
-	await _until(TreeSerpent.State.STUCK)
-	await _wait(3)
+	_check(await _until(TreeSerpent.State.CROSSING) and await _until(TreeSerpent.State.HIDING), "it goes right across")
 	_check(_strikes == 1 and _level.damage_taken == _level.fire_damage, "a ball that stays loses %d HP" % _level.damage_taken)
-	await _wait(100)
-	_check(_flat(_boss.to_local(_level.ball.global_position)) < _boss.arena_radius and _strikes == 1, "once, and is still in the arena")
+	_check(_boss._crossing.state == SerpentCrossing.State.LEAVING, "its body slides out after its head")
+	_check(await _wait_until(func() -> bool: return not _boss._crossing.is_there(), 100) and _flat(_boss.to_local(_level.ball.global_position)) < _boss.arena_radius and _strikes == 1, "the ball is hit once, and is still in the arena")
+	var holes: Array[int] = [_boss._far_hole]
+	await _until(TreeSerpent.State.WATCHING)
+	holes.append(_boss._hole)
+	_check(_boss._attack_index == 1 and holes[0] != holes[1], "then it comes back, from another hole")
+	await _until(TreeSerpent.State.STUCK)
+	await _wait(60)
 	# Too gentle, then hard enough.
 	_level.tilt_controller.input_enabled = false
 	var head: Vector3 = _boss.get_head_position()
@@ -927,7 +947,7 @@ func _test_rules() -> void:
 	for stays: bool in [true, false]:
 		await _put_ball_quietly(_in_tree(0.0, 3.0))
 		_level.health = 100
-		_boss._attack_index = 0
+		_boss._attack_index = 1
 		_boss._enter(TreeSerpent.State.HIDING)
 		await _until(TreeSerpent.State.TAIL_AIMING)
 		_strikes = 0
@@ -951,7 +971,9 @@ func _test_rules() -> void:
 	# If nobody rams it, it starts the round over.
 	await _put_ball_quietly(_in_tree(0.0, 0.0))
 	_level.health = 100
-	_check(await _until(TreeSerpent.State.STUCK) and await _until(TreeSerpent.State.TAIL_RISING) and _boss.hits == 1, "without a hit, its round starts over")
+	_check(await _until(TreeSerpent.State.STUCK) and await _until(TreeSerpent.State.CROSSING) and _boss.hits == 1, "without a hit, its round starts over")
+	await _test_wall_of_body()
+	await _test_venom()
 
 	# After a fall it goes on.
 	_level.tilt_controller.input_enabled = true
@@ -963,8 +985,10 @@ func _test_rules() -> void:
 	_check(not _serpent.is_moving and not _is_blocked(_in_tree(0.0, 18.0), _in_tree(0.0, 13.5)), "no chase again, and the roots are open")
 	await _wait(120)
 	_check(_boss.state == TreeSerpent.State.HIDING, "it waits for the ball")
-	await _put_ball_quietly(_in_tree(0.0, 7.0))
-	_check(await _until(TreeSerpent.State.TAIL_RISING, 200) and music.current_track == GameMusic.Track.DANGER, "and goes on with its second round, and the music")
+	# Rolling in, as a player does.
+	await _bot.go(_in_tree(0.0, 8.0))
+	_bot.release()
+	_check(await _until(TreeSerpent.State.WARNING, 200) and _boss.get_attack() == TreeSerpent.Attack.WALL and music.current_track == GameMusic.Track.DANGER, "and goes on with its second round, and the music")
 
 	# Beaten.
 	await _beat()
@@ -979,6 +1003,63 @@ func _test_rules() -> void:
 	await _close()
 
 
+## In round 2 its body stays in the way, and its tail comes out on the ball's side.
+func _test_wall_of_body() -> void:
+	var crossing: SerpentCrossing = _boss._crossing
+	var wrong: PackedStringArray = []
+	for degrees: float in [20.0, 100.0, 200.0, 300.0]:
+		_boss._clear_arena()
+		_level.health = 100
+		_boss._attack_index = 0
+		_boss._enter(TreeSerpent.State.HIDING)
+		await _until(TreeSerpent.State.HIDING)
+		await _until(TreeSerpent.State.CROSSING)
+		var place := Vector2.from_angle(deg_to_rad(degrees)) * 7.5
+		await _put_ball_quietly(_in_tree(place.y, place.x))
+		_level.ball.linear_velocity = Vector3.ZERO
+		await _until(TreeSerpent.State.TAIL_RISING)
+		await _wait(3)
+		var at: Vector3 = _boss.to_local(_level.ball.global_position)
+		if crossing.state != SerpentCrossing.State.LYING or crossing.get_side(_boss._hole_place(_boss._hole)) != crossing.get_side(at):
+			wrong.append("%.0f: tail on the other side" % degrees)
+		# All along it, a ball can't get to the other side.
+		for share: float in [0.06, 0.2, 0.5, 0.8, 0.94]:
+			var middle: Vector3 = crossing.get_closest(crossing.get_place(crossing._length * share))
+			var across: Vector3 = (crossing.get_closest(crossing.get_place(crossing._length * share + 0.5)) - middle).normalized().cross(Vector3.UP) * 2.5
+			if not _is_blocked(_boss.to_global(middle - across + Vector3.UP * 0.8), _boss.to_global(middle + across + Vector3.UP * 0.8)):
+				wrong.append("%.0f: open at %.2f" % [degrees, share])
+		await _until(TreeSerpent.State.TAIL_DOWN)
+		if crossing.get_distance(_boss._hole_floor() + _boss._tail_way * _boss._tail_length) < 1.5:
+			wrong.append("%.0f: tail in its own body" % degrees)
+		await _until(TreeSerpent.State.WARNING)
+		if crossing.is_there():
+			wrong.append("%.0f: still there for the lunge" % degrees)
+	_check(wrong.is_empty(), "its body shuts the ball in with its tail, then goes %s" % [wrong])
+	_check(_flat(_boss.to_local(_level.ball.global_position)) < _boss.arena_radius, "the ball is still in the arena")
+
+
+func _test_venom() -> void:
+	_boss._clear_arena()
+	_boss.hits = 2
+	_boss._attack_index = 0
+	_level.health = 100
+	await _put_ball_quietly(_in_tree(0.0, 0.0))
+	_boss._enter(TreeSerpent.State.HIDING)
+	_strikes = 0
+	_check(await _until(TreeSerpent.State.SPITTING) and _strikes == 0, "round 3: it spits venom")
+	_check(await _wait_until(func() -> bool: return _strikes > 0, 120) and _level.health == 100 - _level.fire_damage, "which burns a ball that stays")
+	await _until(TreeSerpent.State.CROSSING)
+	_check(_boss._venom.get_count() == _boss.spit_count, "%d puddles stay while it goes on" % _boss.spit_count)
+	_level.health = 100
+	var mark: int = _boss._attack_index
+	_check(mark == 1 and await _until(TreeSerpent.State.STUCK), "twice across, and a lunge")
+	await _wait(45)
+	_check(_boss._venom.get_count() == 0, "the floor is clear again for the run-up")
+	_boss.hits = 1
+	_boss._attack_index = 0
+	_level.health = 100
+
+
 ## A ball that hides along the wall isn't safe there, from any attack.
 func _test_walls() -> void:
 	print("  -- along the walls")
@@ -989,34 +1070,41 @@ func _test_walls() -> void:
 	var missed: PackedStringArray = []
 	for degrees: float in [0.0, 25.0, 70.0, 110.0, 180.0, -45.0, -90.0, -150.0]:
 		var place := Vector2.from_angle(deg_to_rad(degrees)) * 12.2
-		# The first attack of each round.
+		# Up to the first attack of each round that is meant for it there.
 		for hits: int in 3:
 			_boss._set_solid(false)
 			await _put_ball_quietly(_in_tree(place.y, place.x))
 			_level.health = 100
 			_boss.hits = hits
+			_boss._clear_arena()
 			_boss._attack_index = 0
 			_boss._enter(TreeSerpent.State.HIDING)
 			_strikes = 0
-			await _wait_until(func() -> bool: return _strikes > 0 or _boss.state in [TreeSerpent.State.RETREATING, TreeSerpent.State.TAIL_LEAVING], 1200)
+			var last: int = 2 if hits == 1 else 1
+			await _wait_until(func() -> bool: return _strikes > 0 or _boss._attack_index >= last, 1500)
 			if _strikes == 0:
 				missed.append("%.0f degrees, round %d" % [degrees, hits + 1])
 	_check(missed.is_empty(), "nowhere to hide %s" % [missed])
-	# Stuck that close to the wall, its head can still be rammed in time.
+	# Stuck that close to the wall, its head can still be rammed in time: at the second
+	# try at the latest, if it came down in an awkward place.
 	var too_late: PackedStringArray = []
 	for degrees: float in [0.0, 70.0, 110.0, 180.0, -45.0, -90.0, -150.0]:
 		var place := Vector2.from_angle(deg_to_rad(degrees)) * 12.2
-		_boss._set_solid(false)
-		_level.tilt_controller.input_enabled = false
-		await _put_ball_quietly(_in_tree(place.y, place.x))
-		_level.health = 100
 		_boss.hits = 0
-		_boss._attack_index = 0
-		_boss._enter(TreeSerpent.State.HIDING)
-		await _until(TreeSerpent.State.STUCK)
-		_level.tilt_controller.input_enabled = true
-		await _ram()
-		_bot.release()
+		for _try: int in 2:
+			if _boss.hits > 0:
+				break
+			_boss._set_solid(false)
+			_level.tilt_controller.input_enabled = false
+			await _put_ball_quietly(_in_tree(place.y, place.x))
+			_level.health = 100
+			_boss._clear_arena()
+			_boss._attack_index = 2
+			_boss._enter(TreeSerpent.State.HIDING)
+			await _until(TreeSerpent.State.STUCK)
+			_level.tilt_controller.input_enabled = true
+			await _ram()
+			_bot.release()
 		if _boss.hits == 0:
 			too_late.append("%.0f degrees" % degrees)
 	_check(too_late.is_empty(), "and its head can be rammed there %s" % [too_late])
@@ -1115,7 +1203,7 @@ func _enter_arena() -> void:
 
 func _beat() -> void:
 	_boss.hits = 2
-	_boss._attack_index = 2
+	_boss._attack_index = 3
 	_boss._enter(TreeSerpent.State.STUCK)
 	_boss._take_hit(Vector3.BACK)
 	await _until(TreeSerpent.State.DEFEATED)

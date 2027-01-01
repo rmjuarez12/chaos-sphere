@@ -1,0 +1,114 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://454sj0lkckei"
+path="res://.godot/imported/serpent_head.glb-3923d25e485fb8d6bde0e953e4b315f4.scn"
+
+[deps]
+
+source_file="res://assets/bosses/serpent_head.glb"
+dest_files=["res://.godot/imported/serpent_head.glb-3923d25e485fb8d6bde0e953e4b315f4.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"belly": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_belly.tres",
+"use_external/path": "res://materials/bosses/serpent_belly.tres"
+},
+"blush": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_blush.tres",
+"use_external/path": "res://materials/bosses/serpent_blush.tres"
+},
+"coral": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_coral.tres",
+"use_external/path": "res://materials/bosses/serpent_coral.tres"
+},
+"dark": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_dark.tres",
+"use_external/path": "res://materials/bosses/serpent_dark.tres"
+},
+"gold": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_gold.tres",
+"use_external/path": "res://materials/bosses/serpent_gold.tres"
+},
+"ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_ink.tres",
+"use_external/path": "res://materials/bosses/serpent_ink.tres"
+},
+"jewel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_jewel.tres",
+"use_external/path": "res://materials/bosses/serpent_jewel.tres"
+},
+"mouth": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_mouth.tres",
+"use_external/path": "res://materials/bosses/serpent_mouth.tres"
+},
+"shine": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_shine.tres",
+"use_external/path": "res://materials/bosses/serpent_shine.tres"
+},
+"skin": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_skin.tres",
+"use_external/path": "res://materials/bosses/serpent_skin.tres"
+},
+"teal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_teal.tres",
+"use_external/path": "res://materials/bosses/serpent_teal.tres"
+},
+"teeth": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_teeth.tres",
+"use_external/path": "res://materials/bosses/serpent_teeth.tres"
+},
+"tongue": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://materials/bosses/serpent_tongue.tres",
+"use_external/path": "res://materials/bosses/serpent_tongue.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

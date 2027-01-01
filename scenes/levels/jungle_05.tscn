@@ -200,14 +200,16 @@ way = SubResource("SerpentWay")
 reach = 9.0
 start_front = 69.2495
 plunge = 99.1849
-speed = 7.2
+speed = 8.4
 warning_distance = 14.0
-longest_lead = 14.0
+longest_lead = 12.0
+close_lead = 10.0
+close_pace = 0.5
 coiled_until = 61.6949
 
 [node name="BossDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "The Serpent!"
-pages = PackedStringArray("It's inside the tree! And those roots just [color=#ff5a3d]closed the way back[/color]...", "The serpent hides behind the walls and strikes from the [color=#ffd94d]holes[/color]. Watch for its [color=#ffd94d]eyes[/color]. When it [color=#ff5a3d]pulls back[/color], get out of the way!", "When its fangs get [color=#ffd94d]stuck in the floor[/color], take a run-up and [color=#59fff2]ram its head[/color], as hard as you can! Just like in the [color=#ffd94d]paintings[/color]!")
+pages = PackedStringArray("It's inside the tree! And those roots just [color=#ff5a3d]closed the way back[/color]...", "The serpent hides behind the walls and strikes from the [color=#ffd94d]holes[/color]. Watch for its [color=#ffd94d]eyes[/color]. When it [color=#ff5a3d]pulls back[/color], get out of the way, and stay out of its [color=#c98aff]venom[/color]!", "When its fangs get [color=#ffd94d]stuck in the floor[/color], take a run-up and [color=#59fff2]ram its head[/color], as hard as you can! Just like in the [color=#ffd94d]paintings[/color]!")
 speakers = PackedStringArray("player", "", "")
 expressions = PackedStringArray("angry", "", "")
 close_text = "Let's do this!"

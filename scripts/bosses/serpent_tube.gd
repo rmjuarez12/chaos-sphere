@@ -3,7 +3,7 @@ extends MeshInstance3D
 ## The giant serpent's body: a round tube through a row of points, which are in this
 ## node's space. Set the points anew every frame that it moves.
 
-const CORNERS: int = 14
+const CORNERS: int = 20
 
 var _mesh := ArrayMesh.new()
 var _indices := PackedInt32Array()
