@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/character_select.gd" id="1_select"]
 [ext_resource type="Theme" path="res://themes/arcade_menu_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/ui/menu_frame.gd" id="3_frame"]
-[ext_resource type="Script" path="res://scripts/ui/stat_pips.gd" id="4_pips"]
+[ext_resource type="Script" path="res://scripts/ui/stat_bar.gd" id="4_bar"]
 [ext_resource type="Shader" path="res://shaders/text_gradient.gdshader" id="5_gradient"]
 [ext_resource type="FontFile" path="res://fonts/title_font.ttf" id="9_font"]
 [ext_resource type="Shader" path="res://shaders/cel.gdshader" id="cel"]
@@ -19,10 +19,10 @@ bg_color = Color(0, 0, 0, 0)
 
 [sub_resource type="ShaderMaterial" id="Title_gradient"]
 shader = ExtResource("5_gradient")
-shader_parameter/top_color = Color(1, 0.9, 0.3, 1)
-shader_parameter/bottom_color = Color(1, 0.55, 0.15, 1)
-shader_parameter/top_y = 10.0
-shader_parameter/bottom_y = 40.0
+shader_parameter/top_color = Color(1, 1, 1, 1)
+shader_parameter/bottom_color = Color(1, 0.87, 0.55, 1)
+shader_parameter/top_y = 14.0
+shader_parameter/bottom_y = 58.0
 
 [sub_resource type="FontVariation" id="Title_font"]
 base_font = ExtResource("9_font")
@@ -31,12 +31,40 @@ spacing_bottom = 8
 
 [sub_resource type="LabelSettings" id="Name_text"]
 font = SubResource("Title_font")
-font_size = 24
-outline_size = 10
+font_size = 46
+outline_size = 14
 outline_color = Color(0.05, 0.07, 0.16, 1)
-shadow_size = 6
+shadow_size = 9
 shadow_color = Color(0.05, 0.07, 0.16, 1)
-shadow_offset = Vector2(2, 3)
+shadow_offset = Vector2(3, 5)
+
+[sub_resource type="StyleBoxFlat" id="Power_box"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.086, 0.149, 0.31, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Icon_box"]
+resource_local_to_scene = true
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.96, 0.49, 0.13, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.051, 0.071, 0.161, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
@@ -150,9 +178,9 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = -394.0
-offset_top = -206.0
+offset_top = -190.0
 offset_right = -44.0
-offset_bottom = 124.0
+offset_bottom = 190.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
@@ -166,26 +194,19 @@ script = ExtResource("3_frame")
 [node name="Margin" type="MarginContainer" parent="Ui/Root/InfoPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 34
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 26
 
 [node name="Rows" type="VBoxContainer" parent="Ui/Root/InfoPanel/Margin"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="NameLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows"]
-unique_name_in_owner = true
-material = SubResource("Title_gradient")
-layout_mode = 2
-text = "Name"
-label_settings = SubResource("Name_text")
-
 [node name="DescriptionLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 94)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 theme_override_font_sizes/font_size = 22
@@ -206,14 +227,14 @@ theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Speed"
 
-[node name="SpeedPips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
+[node name="SpeedBar" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-script = ExtResource("4_pips")
+script = ExtResource("4_bar")
 
 [node name="BrakeName" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 custom_minimum_size = Vector2(74, 0)
@@ -222,14 +243,14 @@ theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Brake"
 
-[node name="BrakePips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
+[node name="BrakeBar" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-script = ExtResource("4_pips")
+script = ExtResource("4_bar")
 
 [node name="WeightName" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 custom_minimum_size = Vector2(74, 0)
@@ -238,14 +259,14 @@ theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Weight"
 
-[node name="WeightPips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
+[node name="WeightBar" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-script = ExtResource("4_pips")
+script = ExtResource("4_bar")
 
 [node name="AirName" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 custom_minimum_size = Vector2(74, 0)
@@ -254,22 +275,80 @@ theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
 theme_override_font_sizes/font_size = 26
 text = "Air"
 
-[node name="AirPips" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
+[node name="AirBar" type="Control" parent="Ui/Root/InfoPanel/Margin/Rows/Stats"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-script = ExtResource("4_pips")
+script = ExtResource("4_bar")
 
-[node name="PowerLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows"]
+[node name="PowerBox" type="PanelContainer" parent="Ui/Root/InfoPanel/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Power_box")
+
+[node name="Columns" type="HBoxContainer" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="PowerBadge" type="PanelContainer" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Icon_box")
+
+[node name="PowerIcon" type="TextureRect" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns/PowerBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Texts" type="VBoxContainer" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="PowerLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="PowerDescriptionLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns/Texts"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
+
+[node name="PowerControlsLabel" type="Label" parent="Ui/Root/InfoPanel/Margin/Rows/PowerBox/Columns/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.8, 0.96, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="NameSpot" type="Control" parent="Ui/Root/InfoPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NameLabel" parent="Ui/Root/InfoPanel/NameSpot" instance=ExtResource("sign")]
+unique_name_in_owner = true
+material = SubResource("Title_gradient")
+layout_mode = 0
+offset_left = 34.0
+offset_top = -26.0
+text = "Name"
+label_settings = SubResource("Name_text")
 
 [node name="BestRun" type="VBoxContainer" parent="Ui/Root"]
 unique_name_in_owner = true

@@ -11,6 +11,11 @@ const WIDE: float = 16.0 / 9.0
 ## The colours behind everybody change in this time.
 @export_range(0.05, 3.0, 0.05, "suffix:s") var sweep_duration: float = 0.45
 
+## A new name and ability pop in from this size.
+@export_range(0.1, 3.0, 0.05) var pop_scale: float = 0.6
+@export_range(0.05, 3.0, 0.05, "suffix:s") var pop_duration: float = 0.35
+## From one stat to the next.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var stat_delay: float = 0.06
 ## Room between what they say and the panel.
 @export_range(0.0, 200.0, 1.0, "suffix:px") var bubble_gap: float = 14.0
 
@@ -27,6 +32,7 @@ var _is_leaving: bool = false
 var _has_greeted: bool = true
 var _last_line: String = ""
 var _sweep: Tween
+var _pop: Tween
 
 @onready var _camera: Camera3D = %Camera
 @onready var _wide_fov: float = _camera.fov
@@ -37,7 +43,9 @@ var _sweep: Tween
 @onready var _info_panel: Control = %InfoPanel
 @onready var _roster: HBoxContainer = %Roster
 @onready var _name_label: Label = %NameLabel
-@onready var _power_label: Label = %PowerLabel
+@onready var _name_tag: TitleSign = $Ui/Root/InfoPanel/NameSpot/NameLabel/Board
+@onready var _power_box: Control = %PowerBox
+@onready var _power_badge: PanelContainer = %PowerBadge
 @onready var _description_label: Label = %DescriptionLabel
 
 
@@ -111,15 +119,36 @@ func _show_character(character: CharacterData) -> void:
 	_bubble.stop()
 	_lineup.bring_forward(character, is_first)
 	_show_colors(character, is_first)
-	_name_label.text = character.display_name
-	_description_label.text = character.description
-	(%SpeedPips as StatPips).value = character.speed
-	(%BrakePips as StatPips).value = character.brake
-	(%WeightPips as StatPips).value = character.weight
-	(%AirPips as StatPips).value = character.air
-	_power_label.visible = character.power != null
-	_power_label.text = "%s: %s" % [character.power_name, character.power_description]
+	_show_info(character)
 	_show_best_run(character)
+
+
+func _show_info(character: CharacterData) -> void:
+	_name_label.text = character.display_name
+	_name_label.reset_size()
+	_name_tag.tag_color = character.select_color.darkened(0.1)
+	_description_label.text = character.description
+	var bars: Array[StatBar] = [%SpeedBar, %BrakeBar, %WeightBar, %AirBar]
+	var values: Array[int] = [character.speed, character.brake, character.weight, character.air]
+	for i: int in bars.size():
+		bars[i].lit_color = character.select_color
+		bars[i].flow_to(values[i], stat_delay * i)
+	_power_box.visible = character.power != null
+	(%PowerLabel as Label).text = character.power_name
+	(%PowerDescriptionLabel as Label).text = character.power_description
+	(%PowerControlsLabel as Label).text = character.power_controls
+	(%PowerIcon as TextureRect).texture = character.power_icon
+	(_power_badge.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color = character.select_color
+	_pop_in([_name_label, _power_badge])
+
+
+func _pop_in(items: Array[Control]) -> void:
+	if _pop != null:
+		_pop.kill()
+	_pop = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for item: Control in items:
+		item.pivot_offset = item.size * 0.5
+		_pop.tween_property(item, "scale", Vector2.ONE, pop_duration).from(Vector2.ONE * pop_scale)
 
 
 ## The new ones sweep across the old ones.

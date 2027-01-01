@@ -168,6 +168,11 @@ func _test_lineup(select: CharacterSelect, characters: Array[CharacterData]) -> 
 		await create_timer(0.5).timeout
 		_check(backdrop.get_shader_parameter(&"color") == character.select_color
 			and backdrop.get_shader_parameter(&"sign_texture") == character.select_sign, "in front of their colors")
+		await create_timer(0.6).timeout
+		_check([["Speed", character.speed], ["Brake", character.brake], ["Weight", character.weight], ["Air", character.air]].all(func(stat: Array) -> bool:
+			return is_equal_approx((select.get_node("%%%sBar" % stat[0]) as StatBar).filled, stat[1])), "the bars are filled as far as their stats")
+		_check((select.get_node("%PowerLabel") as Label).text == character.power_name
+			and (select.get_node("%PowerIcon") as TextureRect).texture == character.power_icon and character.power_icon != null, "their ability with its icon")
 		for member: SelectLineup.Member in lineup._members:
 			var is_front: bool = member.character.data == character
 			_check(member.character.global_position.z > 0.0 if is_front else member.character.global_position.z < 0.0,
@@ -213,8 +218,8 @@ func _open() -> CharacterSelect:
 
 func _shows(select: CharacterSelect, character: CharacterData) -> bool:
 	return (select.get_node("%NameLabel") as Label).text == character.display_name \
-			and (select.get_node("%SpeedPips") as StatPips).value == character.speed \
-			and (select.get_node("%AirPips") as StatPips).value == character.air \
+			and (select.get_node("%SpeedBar") as StatBar).value == character.speed \
+			and (select.get_node("%AirBar") as StatBar).value == character.air \
 			and select._lineup.get_front().data == character
 
 

@@ -77,6 +77,10 @@ extends Resource
 ## Short name, for the HUD and the character select.
 @export var power_name: String = ""
 @export_multiline var power_description: String = ""
+## How to use it, e.g. "Hold Space / A".
+@export var power_controls: String = ""
+## White on nothing.
+@export var power_icon: Texture2D
 
 ## Slowest total of a Time Attack run for each rank. Anything slower is a C.
 @export_group("Time Attack")

@@ -23,6 +23,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_o.wav" id="talk_o"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_u.wav" id="talk_u"]
 [ext_resource type="Texture2D" path="res://assets/ui/select_bolt.svg" id="5_sign"]
+[ext_resource type="Texture2D" path="res://assets/ui/power_charge.svg" id="6_power"]
 
 [resource]
 script = ExtResource("1_data")
@@ -52,5 +53,6 @@ weight = 4
 air = 3
 power = ExtResource("power")
 power_name = "Charge"
-power_description = "A boost forward that also breaks a fall.
-Press Space / A"
+power_description = "A boost forward that also breaks a fall."
+power_controls = "Press Space / A"
+power_icon = ExtResource("6_power")
