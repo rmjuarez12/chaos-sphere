@@ -45,6 +45,9 @@ func _initialize() -> void:
 	last.intro_dialogue = null
 	last.goal_sequence.orbit_duration = 0.1
 	last.goal_sequence.float_duration = 0.1
+	(last.goal_sequence as RiftGoalSequence).tear_duration = 0.1
+	(last.goal_sequence as RiftGoalSequence).fly_duration = 0.1
+	(last.goal_sequence as RiftGoalSequence).dialogue = null
 	last.start_sequence.skip()
 	await _until(func() -> bool: return last.state == Level.State.PLAYING)
 	for node: Node in last.find_children("*", "Area3D", true, false):

@@ -141,8 +141,8 @@ size = Vector2(190, 122)
 rim = 5.0
 
 [node name="RiftDialogue" parent="." instance=ExtResource("16_dialogue")]
-pages = PackedStringArray("The sky just [color=#c98aff]cracked open[/color]! And look, there's a [color=#e0b0ff]castle[/color] on the other side!", "That's no volcano... Whoever [color=#e0b0ff]built all these worlds[/color] must live in there. If anybody knows the [color=#ffd94d]way out[/color] of this Sphere, it's them!")
-speakers = PackedStringArray("player", "player")
+pages = PackedStringArray("The sky just [color=#c98aff]cracked open[/color] again! And look, there's a [color=#e0b0ff]castle[/color] on the other side!", "[color=#ff9a9a]W-wait, not THAT one! You stay away from my castle![/color]", "YOUR castle? So that's who [color=#e0b0ff]built all these worlds[/color]! If anybody knows the [color=#ffd94d]way out[/color] of this Sphere, it's them!")
+speakers = PackedStringArray("player", "mystery", "player")
 close_text = "Let's pay them a visit!"
 
 [node name="LevelTimer" parent="." instance=ExtResource("9_timer")]

@@ -47,3 +47,4 @@ stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("sta
 music = ExtResource("3_music")
 music_gain_db = -2.0
 prologue_path = "res://scenes/story/capture_story.tscn"
+farewell = "Off into the cold!"

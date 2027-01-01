@@ -123,6 +123,9 @@ func _open(time_attack: bool, with_opening: bool = false, with_finale: bool = fa
 	_level.next_level_path = ""  # restart instead, so the test stays here
 	_level.goal_sequence.orbit_duration = 0.3
 	_level.goal_sequence.float_duration = 0.2
+	(_level.goal_sequence as RiftGoalSequence).tear_duration = 0.2
+	(_level.goal_sequence as RiftGoalSequence).fly_duration = 0.2
+	(_level.goal_sequence as RiftGoalSequence).dialogue = null
 	_level.results_screen = null
 	if not with_opening:
 		_level.start_sequence = null
