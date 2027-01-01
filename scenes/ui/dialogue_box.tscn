@@ -59,6 +59,11 @@ outline_color = Color(0.05, 0.07, 0.16, 1)
 layer = 10
 script = ExtResource("1_dialogue")
 
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+max_polyphony = 4
+bus = &"Voices"
+
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 15
@@ -159,6 +164,7 @@ theme_override_font_sizes/normal_font_size = 26
 theme_override_font_sizes/bold_font_size = 26
 bbcode_enabled = true
 text = "Message"
+visible_characters_behavior = 1
 fit_content = true
 scroll_active = false
 

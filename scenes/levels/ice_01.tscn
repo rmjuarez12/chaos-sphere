@@ -95,6 +95,7 @@ level_timer = NodePath("../LevelTimer")
 title = "Brrr! The Frozen Peaks!"
 pages = PackedStringArray("B-b-brrr! My ball is [color=#8fd0ff]frosting over[/color]! Can you see anything out there, {player}?", "Snow, snow... and a very, very [color=#8fd0ff]shiny[/color] floor. Uh-oh.", "See that shiny blue floor? That's [color=#7ab8ff]slick ice[/color]! Up here the ball hardly slows down, and turning takes forever. So brake early, tilt gently, and use the [color=#ffd94d]snowy stone[/color] to catch your breath. It still has grip! Try not to slide all the way home.")
 speakers = PackedStringArray("partner", "player", "")
+expressions = PackedStringArray("hurt", "panic", "")
 close_text = "Let's Slide!"
 
 [node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]

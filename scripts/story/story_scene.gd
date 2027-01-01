@@ -50,8 +50,27 @@ func _run(shot: Callable, until: float, from: float = 0.0) -> void:
 
 
 func _say(words: DialogueBox) -> void:
+	words.page_shown.connect(_on_page_shown)
+	words.mouth_moved.connect(_on_mouth_moved)
 	words.open()
 	await words.closed
+	words.page_shown.disconnect(_on_page_shown)
+	words.mouth_moved.disconnect(_on_mouth_moved)
+	for character: StoryCharacter in characters:
+		character.stop_speaking()
+
+
+## Whoever talks makes the same face as in the dialogue box. The others keep theirs.
+func _on_page_shown(speaker: SpeakerData, face: CharacterModel.Face) -> void:
+	for character: StoryCharacter in characters:
+		if speaker != null and speaker.character_id == character.data.id:
+			character.speak(face)
+
+
+func _on_mouth_moved(speaker: SpeakerData, is_moved: bool) -> void:
+	for character: StoryCharacter in characters:
+		if speaker.character_id == character.data.id:
+			character.move_mouth(is_moved)
 
 
 ## The one that was played, and next to it everybody else.

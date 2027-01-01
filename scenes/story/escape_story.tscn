@@ -202,10 +202,12 @@ text = "The End"
 unique_name_in_owner = true
 pages = PackedStringArray("Is that... [color=#8ee86a]real grass[/color]? And a [color=#8fd0ff]real sky[/color], without a single crack in it!", "The [color=#c98aff]Chaos Ball[/color] is broken. We did it... we're [color=#ffd94d]finally out[/color]!")
 speakers = PackedStringArray("player", "partner")
+expressions = PackedStringArray("surprised", "joy")
 close_text = "Hooray!"
 
 [node name="WardenWords" parent="." instance=ExtResource("dialogue")]
 unique_name_in_owner = true
 pages = PackedStringArray("[color=#e0b0ff]H-HEY! Down here! You can't just leave me in this thing![/color]", "Don't worry, Warden! The way out is easy: just clear [color=#ffd94d]all the stages[/color]. Good luck, you'll need it!")
 speakers = PackedStringArray("warden", "player")
+expressions = PackedStringArray("", "wink")
 close_text = "Bye!"

@@ -109,6 +109,7 @@ func _close_opening_message(level: Level) -> void:
 	for _i in 30:
 		await physics_frame
 	_check(level.state == Level.State.INTRO and level.level_timer.get_shown_time() == 0.0, "the clock waits for it")
+	box.finish_typing()
 	await _press(KEY_ENTER)
 	_check(not box.visible, "Enter closes it")
 

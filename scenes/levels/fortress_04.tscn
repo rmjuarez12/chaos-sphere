@@ -110,6 +110,7 @@ level_timer = NodePath("../LevelTimer")
 title = "Chandeliers!"
 pages = PackedStringArray("The Warden has to be up there... but half of the stairs aren't built yet! We'll have to ride the [color=#ffd94d]chandeliers[/color].", "Roll on when a [color=#ffd94d]chandelier[/color] comes to rest right in front of the ledge, and off again on the other side. Don't fight the swing: just [color=#ffd94d]stay in the middle[/color] and it carries you along. And don't look down!")
 speakers = PackedStringArray("player", "")
+expressions = PackedStringArray("focus", "")
 close_text = "Going up!"
 
 [node name="TimeAttackDialogue" parent="." instance=ExtResource("16_dialogue")]

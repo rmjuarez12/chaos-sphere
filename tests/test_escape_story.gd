@@ -97,6 +97,7 @@ func _get_places(story: EscapeStory) -> Array[Vector3]:
 func _read(words: DialogueBox) -> void:
 	for page in words.pages.size():
 		await _until(func() -> bool: return not words._button.disabled)
+		words.finish_typing()
 		await _press(KEY_ENTER)
 
 

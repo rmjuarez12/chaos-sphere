@@ -13,6 +13,9 @@ extends Resource
 @export_group("Looks")
 ## Square picture for the character select. Empty = the name's first letter.
 @export var portrait: Texture2D
+## The same with every expression, for dialogues: 4 next to each other, in the order of
+## CharacterModel.Face, then all again with the mouth moved. Empty = always `portrait`.
+@export var expressions: Texture2D
 ## Scene with the character's model: facing -Z, about 0.6 m tall, with its
 ## origin at the middle of the body, and an AnimationPlayer with the clips idle,
 ## run, air, roll, celebrate and panic (missing ones are skipped).
@@ -40,6 +43,8 @@ extends Resource
 ## Picking up the Star Shard.
 @export var shard_sound: AudioStream
 @export var game_over_sound: AudioStream
+## Syllables to talk with in dialogues: a, e, i, o and u.
+@export var talk_sounds: Array[AudioStream] = []
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var voice_volume_db: float = -4.0
 
 ## Shown in the character select, and change how the ball plays: 3 is average.

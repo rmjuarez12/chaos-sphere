@@ -153,10 +153,12 @@ label_settings = SubResource("Hint_text")
 unique_name_in_owner = true
 pages = PackedStringArray("Hey {player}, look what's lying here! What is it?", "It's a [color=#c98aff]glass ball[/color]... with a tiny [color=#ffd94d]castle[/color] inside!", "Um, {player}? I think somebody just turned the [color=#ff7a7a]lights[/color] on in there...")
 speakers = PackedStringArray("partner", "player", "partner")
+expressions = PackedStringArray("joy", "surprised", "sad")
 close_text = "Huh?"
 
 [node name="VoiceWords" parent="." instance=ExtResource("dialogue")]
 unique_name_in_owner = true
 pages = PackedStringArray("[color=#ff9a9a]VISITORS! It's been so long since anybody came to play...[/color]", "D-did that ball just TALK?!", "[color=#ff9a9a]Come in, come in! My Chaos Sphere is MUCH bigger on the inside. And once you're in... you'll NEVER get out![/color]")
 speakers = PackedStringArray("mystery", "player", "mystery")
+expressions = PackedStringArray("", "panic", "")
 close_text = "Uh-oh!"

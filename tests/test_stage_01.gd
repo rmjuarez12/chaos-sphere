@@ -60,9 +60,12 @@ func _initialize() -> void:
 	button.grab_focus()
 
 	# 3. Accept closes it and play starts.
+	dialogue.finish_typing()
 	for page in dialogue.pages.size() - 1:
 		await _press_accept()
-		_check(dialogue.visible and dialogue._page == page + 1, "accept turns the page")
+		_check(dialogue.visible and dialogue._page == page + 1 and dialogue.is_typing(), "accept turns the page")
+		await _press_accept()
+		_check(dialogue._page == page + 1 and not dialogue.is_typing(), "and shows the rest of it")
 	await _press_accept()
 	_check(not dialogue.visible and _level.state == Level.State.PLAYING, "accept closes it and starts play")
 	await _wait_physics(10)

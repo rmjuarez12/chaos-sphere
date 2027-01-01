@@ -8,7 +8,7 @@ render_mode shadows_disabled;
 
 uniform sampler2D faces : source_color, filter_linear_mipmap, repeat_disable;
 // Faces next to each other and above each other.
-uniform ivec2 faces_grid = ivec2(4, 3);
+uniform ivec2 faces_grid = ivec2(4, 6);
 
 instance uniform int expression : hint_range(0, 31) = 0;
 

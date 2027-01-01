@@ -1,4 +1,5 @@
-"""Draws the characters' expressions into one picture, 4 x 3 faces.
+"""Draws the characters' expressions into one picture, 4 x 6 faces: all of them, then the
+same with the mouth the other way, for talking.
 Run: python make_faces.py <browser, Edge or Chrome> <picture to write> <bolt or pip>
 The order is that of CharacterModel.Face."""
 import os
@@ -26,6 +27,8 @@ EXPRESSIONS = [
     ("wide", "up", "o"),  # SURPRISED
     ("wink", "up", "cat"),  # WINK
 ]
+# What a mouth changes to while talking.
+TALKING = {"smile": "open", "open": "smile", "smirk": "open", "frown": "o", "wavy": "o", "o": "small", "cat": "open"}
 LOOKS = {
     "bolt": dict(c=("#155f8f", "#6ff0ff"), brow="#a8481a"),
     "pip": dict(c=("#a8385f", "#ffa3c4"), girl=True, brow="#1f8f92"),
@@ -35,16 +38,16 @@ LOOKS = {
 def main() -> None:
     browser, target, who = sys.argv[1:4]
     size = CELL / SPAN
-    body = f'<rect width="{CELL * 4}" height="{CELL * 3}" fill="{draw.SKIN[0]}"/>'
-    for i, parts in enumerate(EXPRESSIONS):
+    body = f'<rect width="{CELL * 4}" height="{CELL * 6}" fill="{draw.SKIN[0]}"/>'
+    for i, parts in enumerate(EXPRESSIONS + [(eyes, brows, TALKING[mouth]) for eyes, brows, mouth in EXPRESSIONS]):
         x, y = (i % 4) * CELL, (i // 4) * CELL
         body += f'<g transform="translate({x - LEFT * size} {y - TOP * size}) scale({size})">{draw.face(parts, **LOOKS[who])}</g>'
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         page = os.path.join(folder, "faces.html")
         with open(page, "w", encoding="utf8") as file:
-            file.write(f'<body style="margin:0"><svg width="{CELL * 4}" height="{CELL * 3}" style="display:block">{body}</svg>')
+            file.write(f'<body style="margin:0"><svg width="{CELL * 4}" height="{CELL * 6}" style="display:block">{body}</svg>')
         subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={folder}/profile",
-                        f"--window-size={CELL * 4},{CELL * 3}", f"--screenshot={os.path.abspath(target)}", "file:///" + page.replace(os.sep, "/")],
+                        f"--window-size={CELL * 4},{CELL * 6}", f"--screenshot={os.path.abspath(target)}", "file:///" + page.replace(os.sep, "/")],
                        check=True, stderr=subprocess.DEVNULL)
 
 

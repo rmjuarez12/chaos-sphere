@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless check for who says what: the portrait and the name in the DialogueBox follow
 ## the page, the chosen character and the names in the text; and every speaker in every
-## stage and story scene exists.
+## stage and story scene exists, and looks the way they feel.
 ## Run: godot --headless --path . --script res://tests/test_dialogue.gd
 
 var _failures: int = 0
@@ -28,13 +28,34 @@ func _initialize() -> void:
 	box.title = "Title"
 	box.pages = PackedStringArray(["{player} and {partner}", "The Warden", "Nobody"])
 	box.speakers = PackedStringArray(["player", "warden"])
+	box.expressions = PackedStringArray(["joy"])
+	var shown: Array = []
+	box.page_shown.connect(func(speaker: SpeakerData, face: CharacterModel.Face) -> void: shown.append([speaker, face]))
 	root.add_child(box)
 	box.open()
 	await _until(func() -> bool: return not box._button.disabled)
-	_check(box._speaker_box.visible and box._name_label.text == "Pip" and box._portrait.texture == CharacterCatalog.find("pip").portrait, "the chosen character")
+	_check(box._speaker_box.visible and box._name_label.text == "Pip" and (box._portrait.texture as AtlasTexture).atlas == CharacterCatalog.find("pip").expressions, "the chosen character")
+	_check((shown[0][0] as SpeakerData).character_id == "pip" and shown[0][1] == CharacterModel.Face.JOY, "who is happy")
 	_check(not box._title_label.visible, "has no title")
 	_check(box._body_label.text == "Pip and Bolt", "names in the text")
+	_check(box.is_typing() and box._body_label.visible_characters < 3, "which begins with the first letter")
+	var looks: Dictionary[Rect2, bool] = {}
+	var lengths: Array[int] = []
+	var voices: Dictionary[AudioStream, bool] = {}
+	for _step: int in 60:
+		box._process(0.02)
+		lengths.append(box._body_label.visible_characters)
+		if box._voice.stream != null:
+			voices[box._voice.stream] = true
+		looks[(box._portrait.texture as AtlasTexture).region] = true
+	_check(looks.size() == 2, "whose mouth moves")
+	_check(not box.is_processing() and (box._portrait.texture as AtlasTexture).region == Rect2(768.0, 0.0, 256.0, 256.0), "and comes to rest in a smile")
+	_check(lengths[5] < lengths[10] and lengths[-1] == -1, "letter by letter, to the end")
+	_check(voices.size() >= 2 and voices.keys().all(func(sound: AudioStream) -> bool: return sound in CharacterCatalog.find("pip").talk_sounds), "with her own voice")
 	box._on_button_pressed()
+	_check(box.is_typing(), "the next page begins")
+	box._on_button_pressed()
+	_check(not box.is_typing() and box._body_label.visible_characters == -1 and box._name_label.text == "The Warden", "the button shows the rest of it first")
 	_check(box._name_label.text == "The Warden" and box._portrait.texture != null, "then the Warden")
 	box._on_button_pressed()
 	_check(not box._speaker_box.visible and box._title_label.visible, "then nobody in particular, with the title")
@@ -63,10 +84,15 @@ func _initialize() -> void:
 			if words.speakers.is_empty():
 				continue
 			spoken += 1
-			is_right = words.speakers.size() == words.pages.size()
+			is_right = words.speakers.size() == words.pages.size() and words.expressions.size() in [0, words.pages.size()]
 			for id: String in words.speakers:
 				var speaker: SpeakerData = SpeakerData.find(id, root)
-				is_right = is_right and (id.is_empty() or (speaker != null and speaker.portrait != null and not speaker.display_name.is_empty()))
+				is_right = is_right and (id.is_empty() or (speaker != null and speaker.portrait != null and speaker.talk_sounds.size() == 5 and not speaker.display_name.is_empty()))
+			for page: int in words.speakers.size():
+				var mood: String = words.expressions[page] if page < words.expressions.size() else ""
+				# Those with a face show what they feel; nobody else can.
+				var has_face: bool = words.speakers[page] in ["player", "partner", "bolt", "pip"]
+				is_right = is_right and has_face != mood.is_empty() and (mood.is_empty() or CharacterModel.Face.has(mood.to_upper()))
 			if not is_right:
 				_check(false, "%s: %s" % [path.get_file(), words.name])
 		scene.free()

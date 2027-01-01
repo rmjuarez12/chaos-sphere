@@ -15,6 +15,7 @@ var foot_height: float = 0.0
 var _body := Node3D.new()
 var _shell := MeshInstance3D.new()
 var _shards := ShardBurst.new()
+var _model: CharacterModel
 var _animations: AnimationPlayer
 var _voice := AudioStreamPlayer.new()
 
@@ -24,6 +25,7 @@ func setup(character: CharacterData) -> void:
 	add_child(_body)
 	var model: Node3D = character.model.instantiate()
 	_body.add_child(model)
+	_model = model as CharacterModel
 	_body.scale = Vector3.ONE * MODEL_SCALE
 	_animations = CharacterData.find_animation_player(model)
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
@@ -92,6 +94,22 @@ func play(clip: StringName, speed: float = 1.0) -> void:
 	_animations.speed_scale = speed
 	if _animations.current_animation != clip:
 		_animations.play(clip, 0.15)
+
+
+## See CharacterModel. Models don't need to have a face that changes.
+func speak(face: CharacterModel.Face) -> void:
+	if _model != null:
+		_model.speak(face)
+
+
+func move_mouth(is_moved: bool) -> void:
+	if _model != null:
+		_model.move_mouth(is_moved)
+
+
+func stop_speaking() -> void:
+	if _model != null:
+		_model.stop_speaking()
 
 
 func say(sound: AudioStream) -> void:

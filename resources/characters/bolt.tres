@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/characters/character_data.gd" id="1_data"]
 [ext_resource type="PackedScene" path="res://scenes/characters/bolt.tscn" id="2_model"]
 [ext_resource type="Texture2D" path="res://assets/characters/bolt_portrait.png" id="3_portrait"]
+[ext_resource type="Texture2D" path="res://assets/characters/bolt/bolt_portraits.png" id="4_expressions"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/hit_1.wav" id="hit_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/hit_2.wav" id="hit_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/hit_3.wav" id="hit_3"]
@@ -16,6 +17,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/shard.wav" id="shard"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/game_over.wav" id="game_over"]
 [ext_resource type="PackedScene" path="res://scenes/characters/powers/charge_power.tscn" id="power"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_a.wav" id="talk_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_e.wav" id="talk_e"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_i.wav" id="talk_i"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_o.wav" id="talk_o"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_u.wav" id="talk_u"]
 
 [resource]
 script = ExtResource("1_data")
@@ -24,6 +30,7 @@ display_name = "Bolt"
 description = "A sturdy robot boy. Fast and hard to push around, but slow to stop."
 order = 0
 portrait = ExtResource("3_portrait")
+expressions = ExtResource("4_expressions")
 model = ExtResource("2_model")
 hit_sounds = Array[AudioStream]([ExtResource("hit_1"), ExtResource("hit_2"), ExtResource("hit_3")])
 impact_sounds = Array[AudioStream]([ExtResource("impact_1"), ExtResource("impact_2")])
@@ -33,6 +40,7 @@ goal_sound = ExtResource("goal")
 checkpoint_sound = ExtResource("checkpoint")
 shard_sound = ExtResource("shard")
 game_over_sound = ExtResource("game_over")
+talk_sounds = Array[AudioStream]([ExtResource("talk_a"), ExtResource("talk_e"), ExtResource("talk_i"), ExtResource("talk_o"), ExtResource("talk_u")])
 speed = 5
 brake = 2
 weight = 4
