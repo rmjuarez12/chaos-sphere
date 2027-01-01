@@ -24,6 +24,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/voices/pip/talk_u.wav" id="talk_u"]
 [ext_resource type="Texture2D" path="res://assets/ui/select_leaf.svg" id="5_sign"]
 [ext_resource type="Texture2D" path="res://assets/ui/power_wind.svg" id="6_power"]
+[ext_resource type="Texture2D" path="res://assets/characters/pip/pip_badge.png" id="7_badge"]
+[ext_resource type="Texture2D" path="res://assets/characters/pip/pip_badge_happy.png" id="8_happy"]
 
 [resource]
 script = ExtResource("1_data")
@@ -35,6 +37,8 @@ portrait = ExtResource("3_portrait")
 expressions = ExtResource("4_expressions")
 model = ExtResource("2_model")
 floats = true
+badge = ExtResource("7_badge")
+badge_selected = ExtResource("8_happy")
 select_color = Color(0.16, 0.72, 0.52, 1)
 select_sign = ExtResource("5_sign")
 select_lines = PackedStringArray("Up, up and away!", "Shall we fly?", "Hi! I'm Pip!")
@@ -55,7 +59,7 @@ air = 5
 power = ExtResource("power")
 power_name = "Wind"
 power_description = "Lifts the ball up. After landing, it has to recharge fully."
-power_controls = "Hold Space / A"
+power_hint = "Ability (Hold)"
 power_icon = ExtResource("6_power")
 s_run_time = 90.0
 a_run_time = 130.0

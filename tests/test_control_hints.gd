@@ -76,6 +76,7 @@ func _test_stage() -> void:
 	level.intro_dialogue.close()
 	await _until(func() -> bool: return level.state == Level.State.PLAYING)
 	_check(hints.is_visible_in_tree() and (hints.get_node("%Ability") as Control).visible, "there once the ball can roll")
+	_check((hints.get_node("%AbilityLabel") as Label).text == CharacterCatalog.get_selected(level).power_hint, "and how to use the ability")
 	_check(not (hints.get_node("%ResetCamera") as Control).visible, "just the basics, without the camera reset")
 
 	var move: InputGlyph = hints.get_node("%MoveGlyph")

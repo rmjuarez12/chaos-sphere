@@ -24,7 +24,7 @@ const WIDE: float = 16.0 / 9.0
 @export_range(0.05, 3.0, 0.05, "suffix:s") var clear_duration: float = 0.4
 
 @export_group("Roster")
-@export var portrait_size: Vector2 = Vector2(92.0, 92.0)
+@export var badge_size: Vector2 = Vector2(144.0, 144.0)
 
 var _characters: Array[CharacterData] = []
 var _shown: CharacterData
@@ -41,7 +41,7 @@ var _pop: Tween
 @onready var _backdrop: ShaderMaterial = (%Backdrop as MeshInstance3D).material_override
 @onready var _ring: StandardMaterial3D = (%Ring as MeshInstance3D).material_override
 @onready var _info_panel: Control = %InfoPanel
-@onready var _roster: HBoxContainer = %Roster
+@onready var _roster: VBoxContainer = %Roster
 @onready var _name_label: Label = %NameLabel
 @onready var _name_tag: TitleSign = $Ui/Root/InfoPanel/NameSpot/NameLabel/Board
 @onready var _power_box: Control = %PowerBox
@@ -64,9 +64,10 @@ func _ready() -> void:
 	var progress: PlayerProgress = _progress()
 	var first: Button
 	for character: CharacterData in _characters:
-		var button: Button = _add_portrait(character)
+		var button: Button = _add_badge(character)
 		if first == null or (progress != null and progress.selected_character == character.id):
 			first = button
+	_link_badges()
 	first.grab_focus()
 
 
@@ -91,23 +92,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		_go_back()
 
 
-func _add_portrait(character: CharacterData) -> Button:
-	var button := Button.new()
-	button.theme_type_variation = &"PortraitButton"
-	button.custom_minimum_size = portrait_size
-	button.tooltip_text = character.display_name
-	if character.portrait != null:
-		button.icon = character.portrait
-		button.expand_icon = true
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	else:
-		button.text = character.display_name.left(1)
-	button.focus_entered.connect(_show_character.bind(character))
-	button.pressed.connect(_choose.bind(character))
-	MouseFocus.follow(button)
-	MenuSounds.watch(button)
-	_roster.add_child(button)
-	return button
+func _add_badge(character: CharacterData) -> Button:
+	var badge := CharacterBadge.new(character)
+	badge.custom_minimum_size = badge_size
+	badge.focus_entered.connect(_show_character.bind(character))
+	badge.pressed.connect(_choose.bind(character))
+	MouseFocus.follow(badge)
+	MenuSounds.watch(badge)
+	_roster.add_child(badge)
+	return badge
+
+
+## They are above each other, but left and right go through them as well.
+func _link_badges() -> void:
+	for i: int in range(1, _roster.get_child_count()):
+		var above := _roster.get_child(i - 1) as Control
+		var below := _roster.get_child(i) as Control
+		above.focus_neighbor_right = above.get_path_to(below)
+		below.focus_neighbor_left = below.get_path_to(above)
 
 
 func _show_character(character: CharacterData) -> void:
@@ -136,7 +138,6 @@ func _show_info(character: CharacterData) -> void:
 	_power_box.visible = character.power != null
 	(%PowerLabel as Label).text = character.power_name
 	(%PowerDescriptionLabel as Label).text = character.power_description
-	(%PowerControlsLabel as Label).text = character.power_controls
 	(%PowerIcon as TextureRect).texture = character.power_icon
 	(_power_badge.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color = character.select_color
 	_pop_in([_name_label, _power_badge])
@@ -239,10 +240,12 @@ func _choose(character: CharacterData) -> void:
 ## Everything but the characters, out over the nearest edge.
 func _clear_screen() -> void:
 	var away: Tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	for panel: Control in [_info_panel, %BestRun, %TitleLabel, _roster, %BackButton]:
-		var way := Vector2(400.0, 0.0) if panel == _info_panel else Vector2(-300.0, 0.0) if panel == %BestRun \
-				else Vector2(0.0, -150.0) if panel == %TitleLabel else Vector2(0.0, 150.0)
-		away.tween_property(panel, "position", way, clear_duration).as_relative()
+	var ways: Dictionary[Control, Vector2] = {
+		_info_panel: Vector2(420.0, 0.0), %BestRun: Vector2(420.0, 0.0), _roster: Vector2(-300.0, 0.0),
+		%TitleLabel: Vector2(0.0, -150.0), %BackButton: Vector2(0.0, 150.0),
+	}
+	for panel: Control in ways:
+		away.tween_property(panel, "position", ways[panel], clear_duration).as_relative()
 
 
 func _start() -> void:

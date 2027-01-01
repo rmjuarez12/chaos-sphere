@@ -24,6 +24,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/voices/bolt/talk_u.wav" id="talk_u"]
 [ext_resource type="Texture2D" path="res://assets/ui/select_bolt.svg" id="5_sign"]
 [ext_resource type="Texture2D" path="res://assets/ui/power_charge.svg" id="6_power"]
+[ext_resource type="Texture2D" path="res://assets/characters/bolt/bolt_badge.png" id="7_badge"]
+[ext_resource type="Texture2D" path="res://assets/characters/bolt/bolt_badge_happy.png" id="8_happy"]
 
 [resource]
 script = ExtResource("1_data")
@@ -34,6 +36,8 @@ order = 0
 portrait = ExtResource("3_portrait")
 expressions = ExtResource("4_expressions")
 model = ExtResource("2_model")
+badge = ExtResource("7_badge")
+badge_selected = ExtResource("8_happy")
 select_color = Color(0.96, 0.49, 0.13, 1)
 select_sign = ExtResource("5_sign")
 select_lines = PackedStringArray("Ready to roll!", "Full power!", "Pick me! I'm FAST!")
@@ -54,5 +58,4 @@ air = 3
 power = ExtResource("power")
 power_name = "Charge"
 power_description = "A boost forward that also breaks a fall."
-power_controls = "Press Space / A"
 power_icon = ExtResource("6_power")

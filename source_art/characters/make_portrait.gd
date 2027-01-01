@@ -1,6 +1,7 @@
 extends SceneTree
 ## Takes a character's portrait, 256 x 256, and one picture with all of its expressions for the
-## dialogues (see CharacterData.expressions).
+## dialogues (see CharacterData.expressions). Also two cut-outs, at rest and happy, for the
+## character select (see CharacterBadge).
 ## Run: godot --path . --script source_art/characters/make_portrait.gd -- bolt
 
 const SIZE := 256
@@ -69,4 +70,31 @@ func _initialize() -> void:
 		if cell == 0:
 			picture.save_png("res://assets/characters/%s_portrait.png" % id)
 	sheet.save_png("res://assets/characters/%s/%s_portraits.png" % [id, id])
+	for face: CharacterModel.Face in [CharacterModel.Face.NEUTRAL, CharacterModel.Face.JOY]:
+		model.head.set_instance_shader_parameter(&"expression", face)
+		var turned: Vector3 = HEAD.get(face, Vector3.ZERO)
+		model.head.quaternion = rest * Quaternion.from_euler(turned * (PI / 180.0))
+		var cut_out: Image = await _cut_out(view, world.environment)
+		cut_out.save_png("res://assets/characters/%s/%s_badge%s.png" % [id, id, "_happy" if face == CharacterModel.Face.JOY else ""])
 	quit()
+
+
+## What changes with the background is see-through.
+func _cut_out(view: SubViewport, environment: Environment) -> Image:
+	var shots: Array[Image] = []
+	for background: Color in [Color.BLACK, Color.WHITE]:
+		environment.background_color = background
+		for _frame: int in 4:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		shots.append(view.get_texture().get_image())
+	var result := Image.create(shots[0].get_width(), shots[0].get_height(), false, Image.FORMAT_RGBA8)
+	for y: int in result.get_height():
+		for x: int in result.get_width():
+			var on_black: Color = shots[0].get_pixel(x, y)
+			var alpha: float = clampf(1.0 - (shots[1].get_pixel(x, y).g - on_black.g), 0.0, 1.0)
+			if alpha > 0.01:
+				result.set_pixel(x, y, Color(on_black.r / alpha, on_black.g / alpha, on_black.b / alpha, alpha))
+	result.fix_alpha_edges()
+	result.resize(SIZE, SIZE, Image.INTERPOLATE_LANCZOS)
+	return result

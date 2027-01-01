@@ -16,6 +16,8 @@ extends Control
 func _ready() -> void:
 	var character: CharacterData = CharacterCatalog.get_selected(self)
 	_ability.visible = character != null and character.power != null
+	if _ability.visible:
+		(%AbilityLabel as Label).text = character.power_hint
 	_reset_camera.visible = is_always_shown
 	if is_always_shown:
 		return

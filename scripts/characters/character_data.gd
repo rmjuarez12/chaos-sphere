@@ -11,7 +11,7 @@ extends Resource
 @export var order: int = 0
 
 @export_group("Looks")
-## Square picture for the character select. Empty = the name's first letter.
+## Square picture for dialogues.
 @export var portrait: Texture2D
 ## The same with every expression, for dialogues: 4 next to each other, in the order of
 ## CharacterModel.Face, then all again with the mouth moved. Empty = always `portrait`.
@@ -27,6 +27,10 @@ extends Resource
 
 ## What the character select shows while this one is selected.
 @export_group("Character Select")
+## Cut out, for the frame it is chosen with. Empty = the name's first letter.
+@export var badge: Texture2D
+## The same while it is selected. Empty = `badge`.
+@export var badge_selected: Texture2D
 ## Behind everybody.
 @export var select_color: Color = Color(0.35, 0.45, 0.7)
 ## White on nothing; drifts across it.
@@ -77,8 +81,8 @@ extends Resource
 ## Short name, for the HUD and the character select.
 @export var power_name: String = ""
 @export_multiline var power_description: String = ""
-## How to use it, e.g. "Hold Space / A".
-@export var power_controls: String = ""
+## Next to its button in the control hints.
+@export var power_hint: String = "Use Ability"
 ## White on nothing.
 @export var power_icon: Texture2D
 

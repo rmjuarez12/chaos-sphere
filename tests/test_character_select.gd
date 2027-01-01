@@ -40,6 +40,11 @@ func _initialize() -> void:
 	_check((roster.get_child(0) as Button).has_focus() and _shows(select, characters[0]), "the first one is selected and shown")
 	await _press(KEY_RIGHT)
 	_check((roster.get_child(1) as Button).has_focus() and _shows(select, characters[1]), "right shows the next one")
+	await _press(KEY_UP)
+	_check((roster.get_child(0) as Button).has_focus(), "up goes back")
+	await _press(KEY_DOWN)
+	_check((roster.get_child(1) as Button).has_focus() and _shows(select, characters[1]), "down works like right")
+	_check(characters.all(func(c: CharacterData) -> bool: return c.badge != null and c.badge_selected != null), "a picture for each, and a happy one")
 	_check(_progress.selected_character.is_empty(), "nothing chosen yet")
 	await _test_lineup(select, characters)
 
