@@ -148,6 +148,8 @@ enum State { STARTING, INTRO, PLAYING, FALLEN, GOAL_REACHED, TIME_OVER, GAME_OVE
 ## Pause on "time over" before the ball respawns.
 @export_range(0.0, 10.0, 0.05, "suffix:s") var time_over_delay: float = 2.0
 
+## The last fall was being caught by a Chase, not falling off.
+var was_caught: bool = false
 var state: State = State.STARTING
 var coins_collected: int = 0
 var health: int = 0
@@ -199,7 +201,7 @@ func _ready() -> void:
 			(node as Goal).goal_reached.connect(_on_goal_reached)
 			_goals.append(node as Goal)
 		elif node is FallZone:
-			(node as FallZone).ball_fell.connect(_on_ball_fell)
+			(node as FallZone).ball_fell.connect(_on_ball_fell.bind(node is Chase))
 		elif node is ScytheBlades:
 			(node as ScytheBlades).cut.connect(_on_cut)
 		elif node is FireJet:
@@ -353,12 +355,16 @@ func _on_tilt_changed(tilt_basis: Basis) -> void:
 	ball.set_gravity_direction(tilt_basis * Vector3.DOWN)
 
 
-func _on_ball_fell(_fallen_ball: Ball) -> void:
+func _on_ball_fell(_fallen_ball: Ball, is_caught: bool = false) -> void:
+	if state != State.PLAYING:
+		return
+	was_caught = is_caught
 	_fall_out(fall_damage)
 
 
 ## The ball falls out where that costs everything (a boss fight): game over.
 func fall_out_for_good() -> void:
+	was_caught = false
 	_fall_out(health)
 
 

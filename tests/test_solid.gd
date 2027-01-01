@@ -56,17 +56,25 @@ func _initialize() -> void:
 			stages.append(file.get_basename())
 	for stage: String in stages:
 		await _test_stage(stage)
+		if stage == "ice_05":
+			await _test_stage(stage, true)
 	print("RESULT: %s (%d failure(s))" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	quit(0 if _failures == 0 else 1)
 
 
-func _test_stage(stage: String) -> void:
+## `is_wrecked`: after the chase, with what it leaves behind.
+func _test_stage(stage: String, is_wrecked: bool = false) -> void:
 	var level: Level = load(LEVELS + stage + ".tscn").instantiate()
 	level.start_sequence = null
 	level.intro_dialogue = null
 	root.add_child(level)
 	for _i in 20:
 		await physics_frame
+	if is_wrecked:
+		level.ball.reset_to(level.get_node("Stage/Haven").global_transform.translated_local(Vector3(0.0, 0.6, -6.0)))
+		await level.ball.teleported
+		for _i in 5:
+			await physics_frame
 	var parts: Array[MeshInstance3D] = []
 	var hollow: Dictionary[String, int] = {}
 	for part: MeshInstance3D in level.find_children("*", "MeshInstance3D", true, false):
@@ -82,13 +90,13 @@ func _test_stage(stage: String) -> void:
 	var checked: int = parts.size()
 	for _look in LOOKS:
 		parts = parts.filter(func(part: MeshInstance3D) -> bool:
-			return not _is_solid(part.global_transform * part.get_aabb(), level.get_world_3d().direct_space_state))
+			return not _is_swept(part, level) and not _is_solid(part.global_transform * part.get_aabb(), level.get_world_3d().direct_space_state))
 		for _i in FRAMES_BETWEEN if not parts.is_empty() else 0:
 			await physics_frame
 	for part: MeshInstance3D in parts:
 		var part_name: String = _name_of(part, level)
 		hollow[part_name] = hollow.get(part_name, 0) + 1
-	_check(checked > 0 and hollow.is_empty(), "%s: %d parts are solid" % [stage, checked])
+	_check(checked > 0 and hollow.is_empty(), "%s%s: %d parts are solid" % [stage, ", wrecked" if is_wrecked else "", checked])
 	for part_name: String in hollow:
 		print("       %dx %s" % [hollow[part_name], part_name])
 	level.free()
@@ -101,6 +109,19 @@ func _name_of(part: Node, level: Level) -> String:
 	while scene != level and scene.scene_file_path.is_empty():
 		scene = scene.get_parent()
 	return "%s:%s" % [scene.scene_file_path.get_file(), scene.get_path_to(part)]
+
+
+## Part of an avalanche, or being swept away by it: it catches the ball before that gets there.
+func _is_swept(part: Node, level: Level) -> bool:
+	var avalanche := level.get_node_or_null("Avalanche") as Avalanche
+	if avalanche == null:
+		return false
+	var camp: Node = level.get_node("LastCamp")
+	if avalanche.is_ancestor_of(part) or camp.is_ancestor_of(part) and avalanche.front > avalanche.start_front:
+		return true
+	return (level.get_node("Wreckage") as Wreckage)._wrecks.any(func(wreck: Wreckage.Wreck) -> bool:
+		var passed: float = avalanche.get_passed() - wreck.place
+		return passed > 0.0 and passed < Wreckage.FALL_WAY and wreck.thing.is_ancestor_of(part))
 
 
 func _is_passable(part_name: String) -> bool:

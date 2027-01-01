@@ -340,6 +340,7 @@ func _test_flood() -> void:
 	_check(_chase.get_lead() > 15.0, "%.0f m behind" % _chase.get_lead())
 	await _until(func() -> bool: return _bot.falls == 1)
 	_check(_chase.has_caught and _level.damage_taken == _level.fall_damage, "it catches a ball that dawdles")
+	_check(_get_message() == "CAUGHT!", "the message says so")
 	await _until(func() -> bool: return _level.state == Level.State.PLAYING)
 	_check(_level.ball.global_position.distance_to(start.global_position) < 2.0 and not _chase.has_caught, "back at the checkpoint")
 	_check(_golem.state == LavaGolem.State.DEFEATED, "without another fight")
@@ -972,3 +973,8 @@ func _check(condition: bool, label: String) -> void:
 	print(("  ok   " if condition else "  FAIL ") + label)
 	if not condition:
 		_failures += 1
+
+## The big message on the screen; empty while there is none.
+func _get_message() -> String:
+	var label: Label = _level.get_node("Hud").get_node("%MessageLabel")
+	return label.text if label.visible else ""

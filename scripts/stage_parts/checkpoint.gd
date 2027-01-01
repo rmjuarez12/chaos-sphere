@@ -13,7 +13,12 @@ signal reached(checkpoint: Checkpoint)
 @export_range(1.0, 50.0, 0.1, "suffix:m") var width: float = 4.0:
 	set(value):
 		width = value
-		_apply_width()
+		_apply_size()
+## How high above the line it still counts. Taller where the ball can come flying.
+@export_range(1.0, 60.0, 0.5, "suffix:m") var height: float = 4.0:
+	set(value):
+		height = value
+		_apply_size()
 ## Which way the camera faces after respawning here (positive = left).
 @export_range(-180.0, 180.0, 1.0, "suffix:°") var respawn_turn_degrees: float = 0.0
 ## A respawn here gives back the time that was left on arrival, but at least
@@ -56,7 +61,7 @@ func _ready() -> void:
 			part.material_override = _crystal_material
 	_line.mesh = _line.mesh.duplicate()
 	_shape.shape = _shape.shape.duplicate()
-	_apply_width()
+	_apply_size()
 	_apply_color()
 	if not Engine.is_editor_hint():
 		body_entered.connect(_on_body_entered)
@@ -107,10 +112,11 @@ func _spin_crystals() -> void:
 			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
-func _apply_width() -> void:
+func _apply_size() -> void:
 	if not is_node_ready():
 		return
-	(_shape.shape as BoxShape3D).size.x = width
+	(_shape.shape as BoxShape3D).size = Vector3(width, height, (_shape.shape as BoxShape3D).size.z)
+	_shape.position.y = height * 0.5
 	(_line.mesh as BoxMesh).size.x = width
 	_left_post.position.x = -width * 0.5
 	_right_post.position.x = width * 0.5

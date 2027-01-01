@@ -23,7 +23,7 @@ static func create(stage_scene: PackedScene) -> Node3D:
 	for node: Node in stage.find_children("*", "", true, false):
 		if node is CanvasLayer or node is Ball or node is CameraRig or node is TiltController \
 				or node is LevelTimer or node is StageSounds or node is HealthItem or node is StarShard \
-				or node is Chase or node is LavaGolem or node is GolemIntro \
+				or node is Chase or node is Wreckage or node is LavaGolem or node is GolemIntro \
 				or node is TreeSerpent or node is TreeSerpentIntro \
 				or node is Warden or node is WardenIntro or node is WardenRebirth or node is WardenRim \
 				or node.is_in_group(HIDDEN_GROUP):

@@ -17,6 +17,8 @@ extends CanvasLayer
 @export_group("Messages")
 @export var goal_text: String = "GOAL!"
 @export var fall_out_text: String = "FALL OUT"
+## Instead, when what chased the ball got it (see Chase).
+@export var caught_text: String = "CAUGHT!"
 @export var time_over_text: String = "TIME OVER"
 @export var game_over_text: String = "GAME OVER"
 @export var goal_color: Color = Color(1.0, 0.85, 0.2)
@@ -106,7 +108,8 @@ func _ready() -> void:
 		_timer_label.hide()
 	if level != null:
 		level.level_completed.connect(_show_message.bind(goal_text, goal_color))
-		level.ball_fell_out.connect(_show_message.bind(fall_out_text, fail_color))
+		level.ball_fell_out.connect(func() -> void:
+			_show_message(caught_text if level.was_caught else fall_out_text, fail_color))
 		level.time_over.connect(_show_message.bind(time_over_text, fail_color))
 		level.game_over.connect(_show_message.bind(game_over_text, fail_color))
 		level.health_changed.connect(_on_health_changed)
