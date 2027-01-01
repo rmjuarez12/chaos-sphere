@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/bosses/golem_arena.gd" id="golemarena"]
 [ext_resource type="Script" path="res://scripts/levels/level.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/ball/ball.tscn" id="2_ball"]
 [ext_resource type="PackedScene" path="res://scenes/systems/tilt_controller.tscn" id="3_tilt"]
@@ -184,9 +185,9 @@ size = Vector3(900, 4, 900)
 
 [node name="GolemDialogue" parent="." instance=ExtResource("16_dialogue")]
 title = "The Golem!"
-pages = PackedStringArray("It's alive! And it just [color=#ff5a3d]closed the way back[/color]. It's us or that golem!", "The [color=#ffd94d]glowing core[/color] in its chest is its weak spot. Watch its [color=#ff5a3d]fists[/color]: once it roars and holds still, it's about to strike right where you are, so roll aside!", "When its fist gets stuck, roll [color=#ffd94d]up its arm[/color] and ram that core!")
-speakers = PackedStringArray("player", "", "")
-expressions = PackedStringArray("angry", "", "")
+pages = PackedStringArray("It's alive! And it just [color=#ff5a3d]closed the way back[/color]. It's us or that golem!", "The [color=#ffd94d]glowing core[/color] in its chest is its weak spot. Watch its [color=#ff5a3d]fists[/color]: once it roars and holds still, it's about to strike right where you are, so roll aside! If a [color=#ff5a3d]wave of magma[/color] comes, slip through a gap in it.", "Its blows can also [color=#ff5a3d]break the floor[/color], and shake rocks loose: stay off the [color=#ffd94d]cracks[/color] and the [color=#ffd94d]circles[/color]!", "When its fist gets stuck, roll [color=#ffd94d]up its arm[/color] and ram that core!")
+speakers = PackedStringArray("player", "", "", "")
+expressions = PackedStringArray("angry", "", "", "")
 close_text = "Bring it on!"
 
 [node name="GolemIntro" type="Node" parent="." node_paths=PackedStringArray("golem", "camera_rig", "dialogue", "hud")]
@@ -463,13 +464,15 @@ thickness = 2.4
 
 [node name="Arena" parent="Stage" instance=ExtResource("round")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -53.3139)
+script = ExtResource("golemarena")
 radius = 9.2
 thickness = 3
 
-[node name="Golem" parent="Stage" node_paths=PackedStringArray("ball", "checkpoint") instance=ExtResource("golem")]
+[node name="Golem" parent="Stage" node_paths=PackedStringArray("ball", "checkpoint", "arena") instance=ExtResource("golem")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -65.7139)
 ball = NodePath("../../Ball")
 checkpoint = NodePath("../Checkpoint")
+arena = NodePath("../Arena")
 
 [node name="ArenaGate" parent="Stage" node_paths=PackedStringArray("guardian") groups=["hidden_in_menus"] instance=ExtResource("arenagate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -42.9639)
@@ -872,9 +875,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 6, 5)
 
 [node name="Throne" parent="City" instance=ExtResource("golem_throne")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 0, -71.59)
+seat_width = 21.4
 
 [node name="ForgeArms1" parent="City" instance=ExtResource("forge_arms")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 14, -69.97)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.1139, 18.2, -69.97)
 height = 9.0
 
 [node name="ForgeColumn4" parent="City" instance=ExtResource("forge_column")]

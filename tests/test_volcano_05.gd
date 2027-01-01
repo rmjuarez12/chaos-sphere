@@ -8,7 +8,7 @@ extends SceneTree
 ## after a respawn, and stays behind the gorge.
 ## Run: godot --headless --path . --script res://tests/test_volcano_05.gd
 ## Add "-- coins", "-- time", "-- rules", "-- scene", "-- gate", "-- leaks", "-- escape", "-- shard", "-- locked", "-- view", "-- hidden", "-- columns", "-- flood" or
-## "-- burst" or "-- rift" to run just one of them.
+## "-- burst", "-- rift", "-- walls", "-- mouth" or "-- hub" to run just one of them.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/volcano_05.tscn"
@@ -33,7 +33,7 @@ func _initialize() -> void:
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var tests: Dictionary[String, Callable] = {
 		"coins": _play.bind(false), "time": _play.bind(true), "rules": _test_rules, "locked": _test_locked, "view": _test_view, "gate": _test_gate, "leaks": _test_leaks, "scene": _test_scene,
-		"escape": _test_escape, "shard": _test_shard, "hidden": _test_hidden, "columns": _test_columns, "curse": _test_curse, "flood": _test_flood, "burst": _test_burst, "rift": _test_rift,
+		"escape": _test_escape, "shard": _test_shard, "hidden": _test_hidden, "columns": _test_columns, "curse": _test_curse, "flood": _test_flood, "burst": _test_burst, "rift": _test_rift, "walls": _test_walls, "mouth": _test_mouth, "hub": _test_hub,
 	}
 	var chosen: Array = tests.keys().filter(func(test: String) -> bool: return only.has(test))
 	for test: String in tests.keys() if chosen.is_empty() else chosen:
@@ -392,7 +392,7 @@ func _test_burst() -> void:
 
 func _fight() -> void:
 	var round_seen: int = -1
-	for _i in 60:
+	for _i in 120:
 		if _golem.state == LavaGolem.State.DEFEATED or _bot.completed > 0 or _level.state == Level.State.GAME_OVER:
 			return
 		if _golem.hits != round_seen:
@@ -429,23 +429,26 @@ func _climb() -> void:
 	_check(_golem.hits == hits + 1, "up the arm into the core (%.1f s to spare)" % left[0])
 
 
-## The nearest place out of the marked danger and away from the jets and the edge.
+## The nearest place out of the danger and away from the edge. With a shockwave coming: in
+## a gap of it.
 func _get_safe_place() -> Vector3:
 	var here: Vector3 = _golem.to_local(_level.ball.global_position)
-	var is_warned: bool = _golem.state in [LavaGolem.State.WARNING, LavaGolem.State.SLAMMING] or (_golem.state == LavaGolem.State.PLANTED)
-	var goal: Vector3 = here if is_warned else WAITING_PLACE
+	var middle := Vector3(0.0, 0.0, _golem.arena_distance)
+	var is_warned: bool = _golem.state in [LavaGolem.State.WARNING, LavaGolem.State.SLAMMING, LavaGolem.State.PLANTED]
+	var waves: Array[GolemWave] = _golem.get_waves().filter(func(wave: GolemWave) -> bool: return not wave.has_passed(wave.to_local(_level.ball.global_position)))
+	var goal: Vector3 = here if is_warned or not waves.is_empty() else WAITING_PLACE
 	var best := WAITING_PLACE
 	var best_distance: float = INF
-	for x in range(-8, 9):
-		for z in range(4, 22):
-			var place := Vector3(x, 0.0, z)
-			if _flat(place - Vector3(0.0, 0.0, _golem.arena_distance)) > _golem.arena_radius - 1.5:
+	for x in range(-16, 17):
+		for z in range(8, 43):
+			var place := Vector3(x, 0.0, z) * 0.5
+			if _golem.arena.get_margin(place - middle, _golem.get_attack() == LavaGolem.Attack.RAGE) < 1.3:
 				continue
-			if _golem.get_attack() == LavaGolem.Attack.WHEEL and _flat(place - Vector3(0.0, 0.0, _golem.arena_distance)) < 6.0:
+			if _golem.get_attack() == LavaGolem.Attack.WHEEL and _flat(place - middle) < 6.0:
 				continue
 			if is_warned and _golem.get_distance_to_blow(_golem.to_global(place)) < 0.9:
 				continue
-			if _golem.hits == 2 and _jets().any(func(jet: Node3D) -> bool: return _flat(jet.position - place) < 2.4):
+			if waves.any(func(wave: GolemWave) -> bool: return not wave.is_in_gap(wave.to_local(_golem.to_global(place)), 0.8)):
 				continue
 			var distance: float = _flat(place - goal)
 			if distance < best_distance:
@@ -454,20 +457,30 @@ func _get_safe_place() -> Vector3:
 	return _golem.to_global(best)
 
 
-## Around with the flames, halfway between them.
+## Around with the flames, halfway between them, and out of the way of the rocks.
 func _lead() -> Vector3:
 	var hub: Vector3 = (_golem.get_node("Wheel") as Node3D).global_position
 	var from_hub: Vector3 = _level.ball.global_position - hub
 	var place: float = atan2(from_hub.x, from_hub.z)
-	var flame: Vector3 = (_golem.get_node("Wheel") as Node3D).global_basis.x
-	var direction: float = _golem._wheel_direction
-	var behind: float = fposmod(rad_to_deg(atan2(flame.x, flame.z) - place) * direction, 180.0)
-	place += deg_to_rad(clampf(20.0 + (behind - 90.0) * 0.8, -40.0, 50.0)) * direction
-	return hub + Vector3(sin(place), 0.0, cos(place)) * 6.4
-
-
-func _jets() -> Array[Node]:
-	return _golem.get_node("FloorJets").get_children()
+	var between: Vector3 = (_golem.get_node("Wheel") as Node3D).global_basis.z
+	var off: float = wrapf(rad_to_deg(atan2(between.x, between.z) - place), -90.0, 90.0)
+	var pace: float = _golem._get_wheel_speed(maxf(_golem._time - 1.0, 0.0)) / deg_to_rad(_golem.wheel_speed)
+	place += deg_to_rad(clampf(20.0 * pace + off * 0.8, -50.0, 50.0))
+	var here: float = _flat(from_hub)
+	var best := Vector3.ZERO
+	var best_score: float = -INF
+	for out: float in [6.4, 5.5, 5.9, 7.0, 7.6, 8.2]:
+		var spot: Vector3 = hub + Vector3(sin(place), 0.0, cos(place)) * out
+		# Also on its way around to there.
+		var room: float = 1.0
+		for share: float in [0.0, 0.5, 1.0, 1.7]:
+			var at: float = atan2(from_hub.x, from_hub.z) + angle_difference(atan2(from_hub.x, from_hub.z), place) * share
+			room = minf(room, _golem.get_distance_to_rock(hub + Vector3(sin(at), 0.0, cos(at)) * out))
+		var score: float = room - absf(out - 6.4) * 0.1 - absf(out - here) * 0.05
+		if score > best_score:
+			best_score = score
+			best = spot + (spot - hub).normalized() * maxf(out - here, 0.0)
+	return best
 
 
 ## No fight before the checkpoint, however the ball got there.
@@ -505,6 +518,7 @@ func _test_view() -> void:
 		for place: Vector3 in [Vector3(0, 0.5, 6), Vector3(0, 0.5, 18.5), Vector3(-7, 0.5, 12), Vector3(7, 0.5, 12), Vector3(4, 0.5, 18), Vector3(0, 0.5, 13)] as Array[Vector3]:
 			_golem.hits = hits
 			_golem._attack_index = 0
+			_golem._clear_floor()
 			_golem._enter(LavaGolem.State.WAITING)
 			await _hold_ball(place, func() -> bool: return _golem._time > 0.4)
 			var is_warning := func() -> bool: return _golem.state == LavaGolem.State.WARNING
@@ -512,14 +526,10 @@ func _test_view() -> void:
 			await _hold_ball(place, func() -> bool: return _golem._time > (0.5 if hits == 0 else 1.2))
 			var arm: GolemArm = _golem._arms[_golem._striking]
 			# The fist, or next to the middle at least the arm that comes from above.
-			var parts: Array = range(2, 15) if hits == 1 and place.z < 10.0 else [11, 12, 13]
+			var parts: Array = range(2, 15) if place.z < 10.0 else [11, 12, 13]
 			var is_arm_seen: bool = parts.any(func(along: int) -> bool: return camera.is_position_in_frustum(arm.to_global(Vector3(0.0, -0.7, along))) \
 					or camera.is_position_in_frustum(arm.to_global(Vector3(0.0, -2.4, along))))
 			var aimed_at: float = _golem.get_distance_to_blow(_level.ball.global_position)
-			if hits == 1:
-				var hub: Vector3 = (_golem.get_node("Wheel") as Node3D).global_position
-				var from_ball: float = _flat(camera.global_position - _level.ball.global_position)
-				_check(_flat(camera.global_position - hub) > _flat(_level.ball.global_position - hub) and from_ball > 2.0, "with the ball between the camera and the fist")
 			if hits == 0 or place.z == 13.0:
 				_check(aimed_at < 0.0, "at %s: it means the ball" % place)
 			var is_face_seen: bool = camera.is_position_in_frustum(_golem._head.to_global(Vector3.UP * 1.5))
@@ -556,29 +566,31 @@ func _test_rules() -> void:
 	await _until(func() -> bool: return _golem.state == LavaGolem.State.PLANTED)
 	await _wait(3)
 	_check(_strikes == 1 and _level.damage_taken == _level.fire_damage, "a ball that stays loses %d HP" % _level.damage_taken)
+	await _hold_ball(Vector3(6.5, 0.8, 14.0), func() -> bool: return _golem.is_core_open())
+	await _hold_ball(Vector3(-6.5, 0.8, 12.0), func() -> bool: return _golem._time > 0.3)
+	_check((_golem._arms[_golem._striking] as GolemArm).is_solid(), "next to a solid arm")
 	await _wait(60)
 	_check(_level.state == Level.State.PLAYING and _is_in_arena(), "and is still in the arena")
-	_check((_golem._arms[_golem._striking] as GolemArm).is_solid(), "next to a solid arm")
-	await _until(func() -> bool: return not _golem.is_core_open())
+	await _test_waves()
 	await _until(func() -> bool: return _golem.state == LavaGolem.State.AIMING)
 	await _put_ball(_golem.to_global(Vector3(0.0, 4.9, 6.0)))
 	await _wait(20)
 	_check(_golem.hits == 0, "the core doesn't count while it's covered")
 
 	for round_index in 3:
-		await _put_ball(_golem.to_global(Vector3(5.0, 0.8, 15.0)))
-		await _until(func() -> bool:
-			_level.health = 100
-			return _golem.is_core_open())
+		if round_index == 2:
+			await _test_edge()
+		await _put_ball(_golem.to_global(Vector3(4.0, 0.8, 15.0)))
+		await _hold_ball(Vector3(4.0, 0.8, 15.0), func() -> bool: return _golem.is_core_open())
 		await _wait(5)
 		await _put_ball_quietly(_golem.get_ramp_end() + _golem._torso.global_basis.z * 2.2 + Vector3.UP * 0.6)
 		await _until(func() -> bool: return _golem.hits == round_index + 1)
 		_check(_golem.hits == round_index + 1, "hit %d" % (round_index + 1))
-		if round_index == 0:
-			await _test_wheel()
 		if round_index < 2:
 			await _wait(100)
 			_check(_level.state == Level.State.PLAYING and _is_in_arena(), "throws the ball back into the arena (%s)" % _golem.to_local(_level.ball.global_position).round())
+		if round_index == 0:
+			await _test_wheel()
 		if round_index == 0:
 			var falls: int = _bot.falls
 			await _put_ball(_golem.to_global(Vector3(11.0, 0.8, 12.0)))
@@ -593,6 +605,7 @@ func _test_rules() -> void:
 
 	_level.restart_stage(100)
 	await _until(func() -> bool: return _level.state == Level.State.PLAYING)
+	_check(not _golem.arena.is_broken, "the arena is whole again")
 	var door: BossDoor = _level.get_node("Stage/Door")
 	_check(_golem.state == LavaGolem.State.DORMANT and _golem.hits == 0 and not door.is_open, "starting over brings it all back")
 	await _close()
@@ -774,6 +787,216 @@ func _get_gap(leak: LavaLeak) -> float:
 
 
 ## Halfway between the flames all along: fine further out, but not next to the fist.
+## A shockwave hurts a ball in its way once, and not one in a gap.
+func _test_waves() -> void:
+	var wave: GolemWave = _golem._waves[0]
+	for is_in_gap: bool in [true, false]:
+		await _until(func() -> bool:
+			_level.health = 100
+			return _golem.state == LavaGolem.State.WAITING or _golem.state == LavaGolem.State.AIMING)
+		_golem.set_physics_process(false)
+		_golem._clear_floor()
+		await _put_ball(_golem.to_global(Vector3(-5.0, 0.6, 9.0)))
+		var target: Vector3 = Vector3(-5.0, 0.0, 9.0) - Vector3(0.0, 0.0, 15.6)
+		wave.position = Vector3(0.0, 0.0, 15.6)
+		wave.start(target, 1.0, Vector3(0.0, 0.0, -3.2), 9.2, 9.2)
+		if is_in_gap:
+			var turned: float = wave.get_gap(target, 1.0) - atan2(target.x, target.z)
+			wave.start(Basis(Vector3.UP, -turned) * target, 1.0, Vector3(0.0, 0.0, -3.2), 9.2, 9.2)
+		var before: int = _strikes
+		for _i in 240:
+			_golem._run_waves(1.0 / 60.0)
+			_level.ball.linear_velocity *= Vector3(0.0, 1.0, 0.0)
+			await physics_frame
+		_check(wave.is_over, "a shockwave runs out")
+		_check(_strikes == before + (0 if is_in_gap else 1), "%s: %d hits" % ["in its gap" if is_in_gap else "in its way", _strikes - before])
+		_golem.set_physics_process(true)
+
+
+## The edge breaks off in the last round, and comes back after a fall.
+func _test_edge() -> void:
+	var out := Vector3(8.0, 0.8, _golem.arena_distance)
+	_check(not _golem.arena.is_broken and _golem.get_attack() == LavaGolem.Attack.RAGE, "the last round starts with a rage")
+	await _put_ball(_golem.to_global(Vector3(0.0, 0.8, 19.0)))
+	await _hold_ball(Vector3(0.0, 0.8, 19.0), func() -> bool: return _golem.arena.is_broken)
+	_check(_golem.arena.is_broken and _level.state == Level.State.PLAYING, "the edge breaks off, and a ball in front stays")
+	_check(_get_wrong_floor() == 0, "what you see of the broken floor is what holds")
+	await _wait(3)
+	var falls: int = _bot.falls
+	await _put_ball(_golem.to_global(out))
+	await _until(func() -> bool: return _bot.falls > falls, 5.0)
+	_check(_bot.falls > falls, "there's no floor on the side any more")
+	_level.health = 100
+	await _until(func() -> bool: return _level.state == Level.State.PLAYING)
+	await _wait(5)
+	_check(not _golem.arena.is_broken and _golem.hits == 2 and _golem.get_attack() == LavaGolem.Attack.RAGE, "after a fall it's back, and so is the rage")
+
+
+## Places around the break where the floor looks solid but isn't, or the other way around.
+func _get_wrong_floor() -> int:
+	var arena: GolemArena = _golem.arena
+	var count: int = 0
+	var seen: int = 0
+	for x in range(-98, 99, 2):
+		for z in range(-98, 99, 2):
+			var place := Vector2(x, z) * 0.1
+			var is_near_edge: bool = false
+			for corner: int in arena._outline.size():
+				var next: Vector2 = arena._outline[(corner + 1) % arena._outline.size()]
+				if Geometry2D.get_closest_point_to_segment(place, arena._outline[corner], next).distance_to(place) < 0.06:
+					is_near_edge = true
+			if is_near_edge or absf(place.x) < 5.0:
+				continue
+			var from: Vector3 = arena.to_global(Vector3(place.x, 1.0, place.y))
+			var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.5, StagePiece.STAGE_LAYER)
+			var hit: Dictionary = arena.get_world_3d().direct_space_state.intersect_ray(query)
+			var holds: bool = not hit.is_empty() and hit.collider == arena
+			if not hit.is_empty() and not holds:
+				continue  # an arm is in the way
+			seen += 1
+			if holds != Geometry2D.is_point_in_polygon(place, arena._outline):
+				count += 1
+				print("       %s at %s" % ["nothing to see" if holds else "no floor", place])
+	return count if seen > 1000 else -1
+
+
+## All it does in each round, aiming at different places, until it's beaten.
+func _go_through_moves() -> void:
+	await _put_ball(_golem.to_global(Vector3(0.0, 0.8, 15.0)))
+	await _wait(5)
+	_golem.finish_rise()
+	await _wait(2)
+	_check(_golem.visible and is_zero_approx(_golem._height), "it stands there")
+	for round_index in 3:
+		for place: Vector3 in [Vector3(-7.0, 0.8, 9.0), Vector3(7.0, 0.8, 9.0), Vector3(0.0, 0.8, 20.0)] as Array[Vector3]:
+			if round_index == 2 and absf(place.x) > 1.0:
+				place = Vector3(signf(place.x) * 5.5, 0.8, 11.0)  # where there is still floor
+			_golem.hits = round_index
+			_golem._clear_floor()
+			_golem._go_on_to(0)
+			_golem._enter(LavaGolem.State.WAITING)
+			await _hold_ball(place, func() -> bool:
+				if _golem.state == LavaGolem.State.PLANTED and _golem.get_attack() == LavaGolem.Attack.WHEEL and _golem._time > 1.0:
+					_golem._time = 100.0
+				return _golem.is_core_open() and _golem._time > 1.6)
+			_golem.hits = round_index if round_index == 2 and place.x == 0.0 else 0
+			_golem._take_hit()
+			await _hold_ball(place, func() -> bool: return _golem.state in [LavaGolem.State.WAITING, LavaGolem.State.DEFEATED] and _golem._time > 0.4)
+
+
+## The flames turn around its arm, never through it, whichever arm it is.
+func _test_hub() -> void:
+	await _open(true)
+	await _put_ball(_golem.to_global(Vector3(0.0, 0.8, 15.0)))
+	await _wait(5)
+	_golem.finish_rise()
+	for side: float in [-1.0, 1.0]:
+		_golem.hits = 1
+		_golem._clear_floor()
+		_golem._go_on_to(0)
+		_golem._enter(LavaGolem.State.WAITING)
+		await _hold_ball(Vector3(6.5 * side, 0.8, 14.0), func() -> bool: return _golem.state == LavaGolem.State.PLANTED and _golem._time > 1.5)
+		var flame: FireJet = _golem._wheel_flames[0]
+		var start: float = flame.position.length()
+		var hub: Transform3D = _golem._wheel.global_transform
+		var bounds := Rect2()
+		var farthest: float = 0.0
+		for part: MeshInstance3D in _golem._arms[_golem._striking]._meshes:
+			var into: Transform3D = hub.affine_inverse() * part.global_transform
+			var corners: PackedVector3Array = part.mesh.get_faces()
+			for index: int in range(0, corners.size(), 3):
+				# All over each face, as some are large.
+				for a in 13:
+					for b in 13 - a:
+						var at: Vector3 = into * (corners[index] * (a / 12.0) + corners[index + 1] * (b / 12.0) + corners[index + 2] * (1.0 - (a + b) / 12.0))
+						if absf(at.y) > flame.radius * 1.3:  # so is the ring it comes out of
+							continue
+						var flat := Vector2(at.x, at.z)
+						bounds = Rect2(flat, Vector2.ZERO) if farthest == 0.0 else bounds.expand(flat)
+						farthest = maxf(farthest, flat.length())
+		print("       its arm reaches %.2f m from the middle, the flames start at %.2f m; off by %s" % [farthest, start, bounds.get_center().snapped(Vector2.ONE * 0.01)])
+		_check(farthest > 1.0 and farthest < start - 0.1, "the flames go around its arm")
+		_check(bounds.get_center().length() < 0.4, "which stands in the middle")
+	await _close()
+
+
+## Its mouth, open or not, stays out of its chest, wherever it looks.
+func _test_mouth() -> void:
+	await _open(true)
+	var jaw := _golem._jaw as MeshInstance3D
+	var points := PackedVector3Array()
+	for surface in jaw.mesh.get_surface_count():
+		points.append_array(jaw.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+	var deepest: Dictionary[String, float] = {}
+	var widest: Array[float] = [0.0]
+	var look := func() -> void:
+		if not _golem.visible or _golem.state in [LavaGolem.State.COLLAPSING, LavaGolem.State.DEFEATED]:
+			return  # then its head sinks into its body
+		widest[0] = maxf(widest[0], _golem._motion.jaw.value)
+		var into_torso: Transform3D = _golem._torso.global_transform.affine_inverse() * jaw.global_transform
+		for point: Vector3 in points:
+			var at: Vector3 = into_torso * point
+			# The front of its chest, and the top.
+			var depth: float = minf(LavaGolem.TORSO_TOP - at.y, 3.1 - at.z)
+			var what: String = "%s %s" % [LavaGolem.Attack.keys()[_golem.get_attack()], LavaGolem.State.keys()[_golem.state]]
+			if at.z > 0.5 and absf(at.x) < 4.0 and depth > (deepest[what] if deepest.has(what) else 0.0):
+				deepest[what] = depth
+	process_frame.connect(look)
+	await _go_through_moves()
+	process_frame.disconnect(look)
+	for what: String in deepest:
+		if deepest[what] > 0.25:
+			print("       %.2f m deep: %s" % [deepest[what], what])
+	_check(widest[0] > 0.9, "it roars with its mouth wide open")
+	_check(deepest.values().all(func(depth: float) -> bool: return depth <= 0.25), "its mouth stays out of its chest")
+	await _close()
+
+
+## Whatever it does, no part of the golem gets into the walls, its throne or the columns
+## around it, wherever it aims.
+func _test_walls() -> void:
+	await _open(true)
+	var query := PhysicsPointQueryParameters3D.new()
+	query.collision_mask = StagePiece.STAGE_LAYER
+	var ignored: Array[RID] = []
+	for body: Node in [_golem._torso, _golem.arena, _level.get_node("Stage/Ledge")] + _golem._arms + _golem._upper_arms:
+		ignored.append((body as CollisionObject3D).get_rid())
+	query.exclude = ignored
+	var parts: Dictionary[MeshInstance3D, PackedVector3Array] = {}
+	for part: MeshInstance3D in _golem._torso.find_children("*", "MeshInstance3D", true, false):
+		var points := PackedVector3Array()
+		for surface in part.mesh.get_surface_count():
+			var all: PackedVector3Array = part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for i in range(0, all.size(), maxi(all.size() / 30, 1)):
+				points.append(all[i])
+		parts[part] = points
+	var found: Dictionary[String, String] = {}
+	var looks: Array[int] = [0]
+	var look := func() -> void:
+		looks[0] += 1
+		if looks[0] % 5 != 0 or not _golem.visible:
+			return
+		for part: MeshInstance3D in parts:
+			if not part.is_visible_in_tree():
+				continue
+			for point: Vector3 in parts[part]:
+				query.position = part.global_transform * point
+				if query.position.y < _golem.global_position.y - 0.9:
+					continue  # in the lava
+				for hit: Dictionary in _golem.get_world_3d().direct_space_state.intersect_point(query, 1):
+					var what: String = "%s in %s, round %d %s %s" % [part.name, (hit.collider as Node).name, _golem.hits + 1,
+							LavaGolem.Attack.keys()[_golem.get_attack()], LavaGolem.State.keys()[_golem.state]]
+					found[what] = str(_golem.to_local(query.position).snapped(Vector3.ONE * 0.1))
+	physics_frame.connect(look)
+	await _go_through_moves()
+	physics_frame.disconnect(look)
+	for what: String in found:
+		print("       %s at %s" % [what, found[what]])
+	_check(_golem.state == LavaGolem.State.DEFEATED, "through all its moves")
+	_check(found.is_empty(), "the golem stays out of the walls")
+	await _close()
+
+
 func _test_wheel() -> void:
 	for distance: float in [6.4, 4.0]:
 		await _put_ball(_golem.to_global(Vector3(0.0, 0.8, _golem.arena_distance + 7.0)))
@@ -782,6 +1005,7 @@ func _test_wheel() -> void:
 		var hub: Vector3 = (_golem.get_node("Wheel") as Node3D).global_position
 		while _golem.state == LavaGolem.State.PLANTED:
 			_level.health = 100
+			_golem._rocks.clear()
 			_level.ball.global_position = hub + (_golem.get_node("Wheel") as Node3D).global_basis.z * distance
 			_level.ball.linear_velocity = Vector3.ZERO
 			await physics_frame
@@ -907,7 +1131,8 @@ func _open(time_attack: bool, with_scene: bool = false, with_finale: bool = fals
 	_strikes = 0
 	_golem.struck.connect(func(ball: Ball) -> void:
 		_strikes += 1
-		print("       struck at %s" % _golem.to_local(ball.global_position)))
+		print("       struck at %s, round %d, %s %s %.1f s, %d waves" % [_golem.to_local(ball.global_position).snapped(Vector3.ONE * 0.1),
+				_golem.hits + 1, LavaGolem.Attack.keys()[_golem.get_attack()], LavaGolem.State.keys()[_golem.state], _golem._time, _golem.get_waves().size()]))
 	for jet: Node in _golem.find_children("*", "Area3D", true, false):
 		if jet is FireJet:
 			(jet as FireJet).burned.connect(func(ball: Ball) -> void: print("       burned by %s at %s" % [jet.name, _golem.to_local(ball.global_position)]))

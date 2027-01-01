@@ -41,8 +41,8 @@ func _ready() -> void:
 ## Both as seen from its body, whose middle is the Y axis.
 func reach(shoulder: Vector3, elbow: Vector3) -> void:
 	var bend: Vector3 = (shoulder + elbow) * 0.5
-	var out := Vector3(bend.x, 0.0, bend.z)
-	bend += out.normalized() * maxf(BODY_RADIUS - out.length(), 0.0) * BEND
+	var out := Vector3(bend.x, 0.0, maxf(bend.z, 0.0))  # never toward the wall behind it
+	bend += out.normalized() * maxf(BODY_RADIUS - Vector2(bend.x, bend.z).length(), 0.0) * BEND
 	for index: int in _stones.size():
 		var at: float = PLACES[index]
 		var place: Vector3 = shoulder.lerp(bend, at).lerp(bend.lerp(elbow, at), at)
@@ -60,6 +60,10 @@ func set_solid(on: bool) -> void:
 func set_heat(heat: float) -> void:
 	for stone: MeshInstance3D in _stones:
 		stone.set_instance_shader_parameter(&"heat", heat)
+
+
+func get_stones() -> Array[MeshInstance3D]:
+	return _stones
 
 
 func is_touching(place: Vector3, radius: float) -> bool:

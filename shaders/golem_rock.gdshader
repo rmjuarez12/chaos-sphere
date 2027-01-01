@@ -2,6 +2,7 @@ shader_type spatial;
 
 #include "res://shaders/cel.gdshaderinc"
 #include "res://shaders/golem_rock.gdshaderinc"
+#include "res://shaders/golem_window.gdshaderinc"
 
 varying vec3 at;
 
@@ -10,6 +11,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (is_in_window(VERTEX, VIEW_MATRIX)) {
+		discard;
+	}
 	vec3 color;
 	vec3 glow;
 	paint_rock(at, color, glow);

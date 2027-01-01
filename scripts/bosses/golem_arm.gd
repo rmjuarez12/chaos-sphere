@@ -94,6 +94,12 @@ func set_heat(heat: float) -> void:
 		upper_arm.set_heat(heat)
 
 
+## Lets the camera see this place through it, this far around. 0 = no hole.
+func set_window(place: Vector3, size: float) -> void:
+	for mesh: MeshInstance3D in _meshes + upper_arm.get_stones():
+		mesh.set_instance_shader_parameter(&"window", Vector4(place.x, place.y, place.z, size))
+
+
 ## How far it shakes, just before it comes loose.
 func set_tremble(distance: float) -> void:
 	_tremble = distance

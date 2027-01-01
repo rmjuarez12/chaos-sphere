@@ -56,6 +56,10 @@ extends Node3D
 @export_range(0.0, 20.0, 0.1, "suffix:m") var focus_height: float = 4.6
 @export_range(-5.0, 20.0, 0.05, "suffix:m") var focus_look_height: float = 3.7
 ## How fast it turns to face it.
+## The same from high above, for when what matters is on the floor.
+@export_range(1.0, 30.0, 0.1, "suffix:m") var high_focus_distance: float = 8.0
+@export_range(0.0, 30.0, 0.1, "suffix:m") var high_focus_height: float = 14.0
+@export_range(-5.0, 20.0, 0.05, "suffix:m") var high_focus_look_height: float = 1.0
 @export_range(0.0, 20.0, 0.1) var focus_yaw_rate: float = 4.0
 ## To move back, and to come close again.
 @export_range(0.01, 5.0, 0.05, "suffix:s") var focus_duration: float = 1.0
@@ -97,6 +101,9 @@ var _visual_tilt: Quaternion = Quaternion.IDENTITY
 var _focus: Node3D
 ## 0 = the usual view, 1 = all the way back for the focus.
 var _focus_share: float = 0.0
+var _is_focus_high: bool = false
+## 0 = level with it, 1 = from above.
+var _high_share: float = 0.0
 var _is_orbiting: bool = false
 var _orbit_yaw_speed: float = 0.0
 var _is_scripted: bool = false
@@ -134,6 +141,7 @@ func snap_to_target(face_yaw: float = NAN) -> void:
 	hold_position = false
 	lowest_height = -INF
 	_focus_share = 1.0 if is_instance_valid(_focus) else 0.0
+	_high_share = 1.0 if is_instance_valid(_focus) and _is_focus_high else 0.0
 	global_position = target.get_global_transform_interpolated().origin
 	_visual_tilt = _target_visual_tilt()
 	_apply_pose(1.0)
@@ -155,8 +163,10 @@ func recenter() -> void:
 
 ## Faces this from now on, instead of the way the ball rolls, and steps back to show
 ## it whole. The player can still turn the view. Null = back to normal.
-func focus_on(what: Node3D) -> void:
+## `from_above`: looks down steeply.
+func focus_on(what: Node3D, from_above: bool = false) -> void:
 	_focus = what
+	_is_focus_high = from_above
 
 
 ## Scripted shot: circle the target at a constant yaw speed (radians/second),
@@ -203,6 +213,7 @@ func _process(delta: float) -> void:
 	else:
 		_update_yaw(delta)
 	_focus_share = move_toward(_focus_share, 1.0 if is_instance_valid(_focus) else 0.0, delta / focus_duration)
+	_high_share = move_toward(_high_share, 1.0 if is_instance_valid(_focus) and _is_focus_high else 0.0, delta / focus_duration)
 	_visual_tilt = _visual_tilt.slerp(_target_visual_tilt(), _smooth(tilt_smoothing_rate, delta))
 	_apply_pose(_smooth(wall_release_rate, delta))
 
@@ -272,15 +283,17 @@ func _apply_pose(release_weight: float) -> void:
 	# The tilt is defined in world space; express it in the yawed rig's local frame.
 	_tilt_pivot.basis = yaw_basis.inverse() * Basis(_visual_tilt) * yaw_basis
 	var focused: float = smoothstep(0.0, 1.0, _focus_share)
+	var high: float = smoothstep(0.0, 1.0, _high_share)
 	var look_offset := Vector3(0.0, look_height, 0.0)
-	var full_offset := Vector3(0.0, lerpf(follow_height, focus_height, focused), lerpf(follow_distance, focus_distance, focused))
+	var full_offset := Vector3(0.0, lerpf(follow_height, lerpf(focus_height, high_focus_height, high), focused),
+			lerpf(follow_distance, lerpf(focus_distance, high_focus_distance, high), focused))
 	var free_fraction: float = _unblocked_fraction(look_offset, full_offset)
 	if free_fraction < _wall_fraction:
 		_wall_fraction = free_fraction  # snap in: never show the wall from behind
 	else:
 		_wall_fraction = lerpf(_wall_fraction, free_fraction, release_weight)
 	# The sweep starts at the ball; where it aims is something else.
-	var aim := Vector3(0.0, lerpf(look_height, focus_look_height, focused * _wall_fraction), 0.0)
+	var aim := Vector3(0.0, lerpf(look_height, lerpf(focus_look_height, high_focus_look_height, high), focused * _wall_fraction), 0.0)
 	_place_camera(aim, look_offset.lerp(full_offset, _wall_fraction))
 
 
@@ -322,6 +335,10 @@ func _unblocked_fraction(from_local: Vector3, to_local: Vector3) -> float:
 
 func _ignored_bodies() -> Array[RID]:
 	var rids: Array[RID] = []
+	# From above it looks past what it watches, which may lean over the ball.
+	if _focus != null and _high_share > 0.5:
+		for body: Node in _focus.find_children("*", "CollisionObject3D", true, false):
+			rids.append((body as CollisionObject3D).get_rid())
 	if wall_ignore_group.is_empty():
 		return rids
 	for node: Node in get_tree().get_nodes_in_group(wall_ignore_group):

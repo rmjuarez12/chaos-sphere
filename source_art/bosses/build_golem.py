@@ -114,6 +114,11 @@ def body(target):
     hull(torso, [(x * 0.5, 1.15 + y * 0.5, z) for x, y in ((-1, 0), (0, 1), (1, 0), (0, -1)) for z in (3.1, 3.4)], "hot", 0.05)
     torso.build()
 
+    # Seen when its head goes up. Around the same origin as the head.
+    neck = Part("Neck", (0, 0, 0))
+    hull(neck, outlines([(2.3, 1.75, -0.1, -0.6), (1.75, 1.4, -0.1, 0.5), (1.6, 1.3, -0.2, 2.0)], True), "rock", 0.3)
+    neck.build()
+
     shoulder = Part("Shoulder", (0, 0, 0))
     boulder(shoulder, (0.1, 0, 0), (2.2, 2.05, 2.1), "rock", 4)
     # The left one: out is +x. The other one is turned around.
