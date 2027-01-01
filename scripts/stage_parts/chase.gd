@@ -99,6 +99,12 @@ func get_lead() -> float:
 	return _ball_at - front if _is_ball_on_way and not has_escaped() else INF
 
 
+## How far along the way it has been: all of it once the ball is past the end, also after a
+## respawn there. For what it leaves behind.
+func get_passed() -> float:
+	return front if is_moving or not has_escaped() else _way_length + length
+
+
 ## The ball has left the way at its far end.
 func has_escaped() -> bool:
 	return _ball_at >= _safe_at - 0.05

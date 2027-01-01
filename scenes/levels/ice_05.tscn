@@ -60,6 +60,11 @@
 [ext_resource type="Material" path="res://materials/stages/camp_logs_red.tres" id="logs_red"]
 [ext_resource type="Material" path="res://materials/stages/camp_logs_blue.tres" id="logs_blue"]
 [ext_resource type="Material" path="res://materials/stages/ice_rock.tres" id="ice_rock"]
+[ext_resource type="Script" path="res://scripts/stage_parts/wreckage.gd" id="wreckage"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snow_pine.tscn" id="wreck_pine"]
+[ext_resource type="Material" path="res://materials/stages/camp_wood.tres" id="wreck_wood"]
+[ext_resource type="Material" path="res://materials/stages/camp_snow.tres" id="wreck_snow"]
+[ext_resource type="Material" path="res://materials/stages/avalanche_ice.tres" id="wreck_ice"]
 
 [sub_resource type="Curve3D" id="Way1"]
 bake_interval = 0.5
@@ -410,9 +415,12 @@ ball = NodePath("../Ball")
 way = SubResource("Way1")
 start_front = 10.0
 plunge = 33.6747
-speed = 8.2
-longest_lead = 24.0
-width = 17.0
+speed = 9.2
+longest_lead = 15.0
+length = 30.0
+warning_distance = 20.0
+width = 18.0
+height = 7.5
 
 [node name="CheckpointDialogue" parent="." instance=ExtResource("16_dialogue")]
 pages = PackedStringArray("Whoa, that was close! The [color=#7ab8ff]avalanche[/color] can't follow you across this gap.", "Listen... here it comes!")
@@ -428,6 +436,7 @@ camera_rig = NodePath("../CameraRig")
 ball = NodePath("../Ball")
 dialogue = NodePath("../CheckpointDialogue")
 hud = NodePath("../Hud")
+duration = 7.4
 
 [node name="Coins" type="Node3D" parent="."]
 
@@ -555,7 +564,7 @@ radius = 0.5
 transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, -2, 103.7257, -38.0882)
 radius = 0.5
 
-[node name="JumpOne" parent="Stage" instance=ExtResource("14_bridge")]
+[node name="JumpOne" parent="Stage" groups=["collapses"] instance=ExtResource("14_bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 101.9892, -47.9363)
 length = 6
 width = 9
@@ -688,7 +697,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 83.8663, 86.1598, -91.5363)
 size = Vector2(5.6, 5)
 hold_time = 0.9
 
-[node name="RunFour" parent="Stage" instance=ExtResource("11_slope")]
+[node name="RunFour" parent="Stage" groups=["collapses"] instance=ExtResource("11_slope")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 86.3663, 86.1598, -90.9363)
 length = 12
 width = 8
@@ -820,7 +829,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.4858, 60.1159, -141.7039)
 [node name="Icicle7" parent="Stage" instance=ExtResource("falling")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 169.0858, 58.7378, -146.5102)
 
-[node name="Kicker" parent="Stage" instance=ExtResource("11_slope")]
+[node name="Kicker" parent="Stage" groups=["collapses"] instance=ExtResource("11_slope")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 55.7057, -157.0841)
 length = 5
 width = 8
@@ -870,6 +879,7 @@ shape = 4
 [node name="Checkpoint1" parent="Stage" instance=ExtResource("checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.2858, 50.7453, -183.4748)
 width = 12
+height = 30.0
 min_time = 120
 
 [node name="CornerOne" parent="Stage" instance=ExtResource("14_bridge")]
@@ -2295,6 +2305,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 177, 54.6, -156.4)
 radius = 4.8
 depth = 8.0
 
+[node name="Wreckage" type="Node3D" parent="." node_paths=PackedStringArray("chase", "watched")]
+script = ExtResource("wreckage")
+chase = NodePath("../Avalanche")
+watched = [NodePath("../Stage"), NodePath("../Camp")]
+tree_scene = ExtResource("wreck_pine")
+ice_material = ExtResource("wreck_ice")
+wood_material = ExtResource("wreck_wood")
+snow_material = ExtResource("wreck_snow")
+
 [node name="LastCamp" type="Node3D" parent="." node_paths=PackedStringArray("chase")]
 script = ExtResource("swept")
 chase = NodePath("../Avalanche")
@@ -2367,29 +2386,29 @@ height = 3.6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 120.39119, 27.6)
 height = 3.8
 
-[node name="CampTent20" parent="LastCamp" instance=ExtResource("camp_tent")]
+[node name="CampTent20" parent="Camp" instance=ExtResource("camp_tent")]
 transform = Transform3D(-0.95783, 0, 0.28735, 0, 1, 0, -0.28735, 0, -0.95783, 158.6, 54.3, -155)
 
-[node name="SnowPine82" parent="LastCamp" instance=ExtResource("snow_pine")]
+[node name="SnowPine82" parent="Camp" instance=ExtResource("snow_pine")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.4, 54.3, -157.6)
 height = 5
 
-[node name="SnowPine83" parent="LastCamp" instance=ExtResource("snow_pine")]
+[node name="SnowPine83" parent="Camp" instance=ExtResource("snow_pine")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156, 54.3, -152.6)
 height = 4.4
 
-[node name="CampSled9" parent="LastCamp" instance=ExtResource("camp_sled")]
+[node name="CampSled9" parent="Camp" instance=ExtResource("camp_sled")]
 transform = Transform3D(0.98058, 0, -0.19612, 0, 1, 0, 0.19612, 0, 0.98058, 174.4, 54.3, -157.4)
 
-[node name="Snowman17" parent="LastCamp" instance=ExtResource("snowman")]
+[node name="Snowman17" parent="Camp" instance=ExtResource("snowman")]
 transform = Transform3D(-0.95783, 0, -0.28735, 0, 1, 0, 0.28735, 0, -0.95783, 175.6, 54.3, -159)
 height = 2.2
 
-[node name="SnowPine84" parent="LastCamp" instance=ExtResource("snow_pine")]
+[node name="SnowPine84" parent="Camp" instance=ExtResource("snow_pine")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 178.8, 54.3, -158.6)
 height = 5
 
-[node name="SnowPine85" parent="LastCamp" instance=ExtResource("snow_pine")]
+[node name="SnowPine85" parent="Camp" instance=ExtResource("snow_pine")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 179, 54.3, -154.4)
 height = 4.4
 

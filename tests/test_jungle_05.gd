@@ -176,6 +176,7 @@ func _test_chase() -> void:
 	_check(_serpent.is_moving and music.current_track == GameMusic.Track.CHASE, "it sets off with the chase music")
 	_check(await _wait_until(func() -> bool: return _serpent.get_lead() < 3.0, 600) and _head_top() < 3.3, "close to the ball it keeps its head below the camera")
 	_check(await _wait_until(func() -> bool: return _bot.falls == 1, 300) and _serpent.has_caught, "catches a ball that dawdles")
+	_check(_get_message() == "CAUGHT!", "the message says so")
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
 	await _wait(5)
 	_check(_level.ball.global_position.distance_to(_level.spawn_point.global_position) < 2.0 and not _level.has_reached_checkpoint(), "it's back to the very start")
@@ -544,6 +545,7 @@ func _test_collapse() -> void:
 	_check(await _wait_until(func() -> bool: return _collapse.is_moving, 60) and music.current_track == GameMusic.Track.CHASE, "a little further it all comes down, with the chase music")
 	_check(_collapse.get_lead() > 9.0, "%.0f m behind the ball" % _collapse.get_lead())
 	_check(await _wait_until(func() -> bool: return _bot.falls == 1, 900), "a ball that dawdles goes down with it")
+	_check(_get_message() == "CAUGHT!", "the message says so")
 	_level.level_timer.stop()
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
 	await _wait(5)
@@ -1199,3 +1201,8 @@ func _check(condition: bool, label: String) -> void:
 	print(("  ok   " if condition else "  FAIL ") + label)
 	if not condition:
 		_failures += 1
+
+## The big message on the screen; empty while there is none.
+func _get_message() -> String:
+	var label: Label = _level.get_node("Hud").get_node("%MessageLabel")
+	return label.text if label.visible else ""

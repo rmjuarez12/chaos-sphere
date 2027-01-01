@@ -8,11 +8,13 @@ extends SceneTree
 ## Also that the shard can't be seen from the way, and that Pip can't fly across
 ## the bends.
 ## Add "-- main", "-- shard" or "-- time" to play just one of them, or "-- chase",
-## "-- hidden", "-- fly_escape", "-- fly_slide" or "-- fly_calm" for the rest.
+## "-- wreck", "-- hidden", "-- fly_escape", "-- fly_slide" or "-- fly_calm" for the rest.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const STAGE_PATH := "res://scenes/levels/ice_05.tscn"
 const MOST_FALLS: int = 2
+## New starts for a bot that got stuck or fell, before the run counts as failed.
+const MOST_TRIES: int = 25
 
 ## Where Pip takes off, and the floors past the bend that he must not reach.
 const FLY_FROM: Dictionary[String, Array] = {
@@ -74,6 +76,9 @@ func _initialize() -> void:
 		await _test_opening()
 		await _test_chase()
 		await _test_camp()
+	if only.is_empty() or only.has("wreck"):
+		await _test_wreckage()
+		await _test_flying_past()
 	if only.is_empty() or only.has("hidden"):
 		await _test_hidden()
 	for part: String in FLY_FROM:
@@ -91,7 +96,9 @@ func _play(way: Way) -> bool:
 	else:
 		_check(_level.get_coins_total() == 12 and _level.has_shard(), "12 coins and a shard")
 	var avalanche: Avalanche = _level.get_node("Avalanche")
-	while _completed == 0 and _falls <= 8:
+	var tries: int = 0
+	while _completed == 0 and _falls <= 8 and tries < MOST_TRIES:
+		tries += 1
 		if _level.state != Level.State.PLAYING:
 			await _wait_until(func() -> bool: return _level.state in [Level.State.PLAYING, Level.State.GAME_OVER], 900)
 			if _level.state != Level.State.PLAYING:
@@ -189,6 +196,10 @@ func _climb_down(way: Way) -> void:
 			await _bot.dash(point, stop[3])
 		else:
 			await _walk(point)
+		if _bot._stuck:
+			# Once more from the place before, instead of leaving out all that follows.
+			_next_stop = maxi(i - 1, 0)
+			return
 	await _bot.go((_level.get_node("Goal") as Node3D).global_position)
 	_bot.release()
 
@@ -325,6 +336,7 @@ func _test_chase() -> void:
 	var thin: ThinIce = _level.get_node("Stage/ThinAA")
 	thin.call("_break")
 	_check(await _wait_until(func() -> bool: return _falls == 1, 1800) and avalanche.has_caught, "catches a ball that dawdles")
+	_check(_get_message() == "CAUGHT!", "the message says so")
 	await _wait_until(func() -> bool: return _level.state in [Level.State.STARTING, Level.State.PLAYING] and not avalanche.is_moving, 600)
 	_check(avalanche.front == avalanche.start_front and not avalanche.has_caught, "back at the top for the respawn")
 	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 600)
@@ -341,6 +353,85 @@ func _test_chase() -> void:
 	await _wait(300)
 	_check(_falls == 1 and _level.has_reached_checkpoint(), "the far side is safe")
 	_check(not avalanche.has_caught and music.current_track == GameMusic.Track.STAGE, "with the stage's own music again")
+	await _close()
+
+
+## How many wrecks are (not) as they should be, for those between two places along the way.
+func _count_wrecks(wreckage: Wreckage, from: float, to: float, should_be_wrecked: bool) -> Vector2i:
+	var right: int = 0
+	var wrong: int = 0
+	for wreck: Wreckage.Wreck in wreckage._wrecks:
+		if wreck.place < from or wreck.place >= to:
+			continue
+		var is_wrecked: bool
+		if wreck.is_debris:
+			is_wrecked = wreck.thing.visible
+		elif wreck.is_gone:
+			is_wrecked = not wreck.thing.visible
+		else:
+			is_wrecked = not wreck.thing.transform.is_equal_approx(wreck.home)
+		if wreck.thing is CollisionObject3D and wreck.layer > 0:
+			# What is there is solid, what isn't there isn't.
+			is_wrecked = is_wrecked and ((wreck.thing as CollisionObject3D).collision_layer > 0) != wreck.is_gone
+		if is_wrecked == should_be_wrecked:
+			right += 1
+		else:
+			wrong += 1
+	return Vector2i(right, wrong)
+
+
+func _test_wreckage() -> void:
+	print("  -- what it leaves behind")
+	await _open(false)
+	var avalanche: Avalanche = _level.get_node("Avalanche")
+	var wreckage: Wreckage = _level.get_node("Wreckage")
+	await _wait(5)
+	var counts: Vector2i = _count_wrecks(wreckage, avalanche.front, INF, false)
+	_check(counts.x > 150 and counts.y == 0, "all whole at first (%d, not %d)" % [counts.x, counts.y])
+	# The ball waits far ahead, where it's not caught for a while.
+	_check(await _wait_until(func() -> bool: return avalanche.front > 56.0, 900), "the avalanche comes down")
+	await _wait(2)
+	var ahead: Vector2i = _count_wrecks(wreckage, avalanche.front + 0.5, INF, false)
+	var behind: Vector2i = _count_wrecks(wreckage, 0.0, avalanche.front - Wreckage.FALL_WAY - 0.5, true)
+	_check(ahead.x > 100 and ahead.y == 0, "nothing ahead of it changes (%d, not %d)" % [ahead.x, ahead.y])
+	_check(behind.x > 10 and behind.y == 0, "all behind it is wrecked (%d, not %d)" % [behind.x, behind.y])
+	_check(await _wait_until(func() -> bool: return _falls == 1, 1800), "(caught)")
+	await _wait_until(func() -> bool: return not avalanche.is_moving, 600)
+	await _wait(3)
+	counts = _count_wrecks(wreckage, avalanche.front, INF, false)
+	_check(counts.y == 0, "whole again for the respawn (not %d)" % counts.y)
+	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 600)
+	_level.ball.reset_to(Transform3D(Basis.IDENTITY, _at("Haven", 0.0, 13.0) + Vector3.UP * 0.6))
+	await _level.ball.teleported
+	await _wait(30)
+	_level.ball.linear_velocity = Vector3(0.0, 0.0, -4.0)
+	await _wait_until(_level.has_reached_checkpoint, 120)
+	_check(await _wait_until(func() -> bool: return avalanche.has_escaped() and not avalanche.is_moving, 1800), "escaped")
+	await _wait(3)
+	counts = _count_wrecks(wreckage, 0.0, INF, true)
+	_check(counts.x > 150 and counts.y == 0, "everything is wrecked (%d, not %d)" % [counts.x, counts.y])
+	_level.ball.reset_to(Transform3D(Basis.IDENTITY, _at("Haven", 0.0, 13.0) + Vector3(20.0, -25.0, 0.0)))
+	_check(await _wait_until(func() -> bool: return _falls == 2, 900), "(a fall after the checkpoint)")
+	_check(_get_message() == "FALL OUT", "the message says so")
+	await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 600)
+	await _wait(5)
+	counts = _count_wrecks(wreckage, 0.0, INF, true)
+	_check(counts.y == 0, "and it stays that way (not %d)" % counts.y)
+	await _close()
+
+
+## A ball that is fast enough flies high over the checkpoint's line.
+func _test_flying_past() -> void:
+	print("  -- flying past the checkpoint")
+	await _open(false, false, true)
+	_level.ball.reset_to(Transform3D(Basis.IDENTITY, _at("Haven", 0.0, 4.0) + Vector3.UP * 14.0))
+	await _level.ball.teleported
+	_level.ball.linear_velocity = Vector3(0.0, 0.0, -30.0)
+	var finale: ChaseFinale = _level.get_node("ChaseFinale")
+	_check(await _wait_until(func() -> bool: return finale.dialogue.is_open, 90), "it still counts, and the look back begins")
+	finale.dialogue.close()
+	_check(await _wait_until(func() -> bool: return finale.is_playing, 10), "with the avalanche")
+	_check(await _wait_until(func() -> bool: return not finale.is_playing, 600) and not paused, "and play goes on")
 	await _close()
 
 
@@ -461,3 +552,8 @@ func _is_above_any(place: Vector3, pieces: Array) -> bool:
 		var local: Vector3 = target.to_local(place)
 		var length: float = target.get("length")
 		return local.y > -length * 0.35 and local.y < 3.0 and absf(local.x) < float(target.get("width")) * 0.5 + 0.6 and local.z < 0.6 and local.z > -length - 0.6)
+
+## The big message on the screen; empty while there is none.
+func _get_message() -> String:
+	var label: Label = _level.get_node("Hud").get_node("%MessageLabel")
+	return label.text if label.visible else ""

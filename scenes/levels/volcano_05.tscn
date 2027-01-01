@@ -636,6 +636,7 @@ length = 2
 [node name="HavenCheckpoint" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4345, -21.9, -247.4117)
 width = 12
+height = 30.0
 min_time = 100
 
 [node name="RampC" parent="Stage" groups=["hidden_in_menus"] instance=ExtResource("11_slope")]

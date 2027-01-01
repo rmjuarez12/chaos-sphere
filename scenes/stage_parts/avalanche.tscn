@@ -3,7 +3,11 @@
 [ext_resource type="Script" path="res://scripts/stage_parts/avalanche.gd" id="1_avalanche"]
 [ext_resource type="Shader" path="res://materials/avalanche.gdshader" id="2_snow"]
 [ext_resource type="Shader" path="res://shaders/snow_edges.gdshader" id="3_edges"]
-[ext_resource type="AudioStream" path="res://assets/audio/avalanche.wav" id="4_rumble"]
+[ext_resource type="AudioStream" path="res://assets/audio/avalanche_roar.wav" id="4_rumble"]
+[ext_resource type="Script" path="res://scripts/stage_parts/snow_wake.gd" id="5_wake"]
+[ext_resource type="Shader" path="res://shaders/avalanche_body.gdshader" id="6_body"]
+[ext_resource type="PackedScene" path="res://scenes/stage_parts/snow_pine.tscn" id="7_pine"]
+[ext_resource type="Material" path="res://materials/stages/avalanche_ice.tres" id="8_ice"]
 
 [sub_resource type="ShaderMaterial" id="M_snow"]
 render_priority = 0
@@ -13,12 +17,48 @@ shader = ExtResource("2_snow")
 material = SubResource("M_snow")
 radius = 1.0
 height = 2.0
-radial_segments = 14
-rings = 7
+radial_segments = 20
+rings = 10
 
 [sub_resource type="MultiMesh" id="Puffs"]
 transform_format = 1
 mesh = SubResource("Mesh_puff")
+
+[sub_resource type="ShaderMaterial" id="M_cloud"]
+render_priority = 0
+shader = ExtResource("2_snow")
+shader_parameter/color = Color(0.9, 0.95, 1, 1)
+shader_parameter/shade_color = Color(0.7, 0.82, 0.96, 1)
+shader_parameter/fade_near = 5.0
+shader_parameter/fade_far = 12.0
+shader_parameter/lumps = 0.5
+
+[sub_resource type="SphereMesh" id="Mesh_cloud"]
+material = SubResource("M_cloud")
+radius = 1.0
+height = 1.7
+radial_segments = 20
+rings = 10
+
+[sub_resource type="MultiMesh" id="Clouds"]
+transform_format = 1
+mesh = SubResource("Mesh_cloud")
+
+[sub_resource type="SphereMesh" id="Mesh_block"]
+material = ExtResource("8_ice")
+radius = 0.62
+height = 1.05
+radial_segments = 5
+rings = 2
+
+[sub_resource type="MultiMesh" id="Blocks"]
+transform_format = 1
+mesh = SubResource("Mesh_block")
+
+[sub_resource type="ShaderMaterial" id="M_body"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_body")
 
 [sub_resource type="Gradient" id="Gradient_dot"]
 interpolation_mode = 0
@@ -48,15 +88,15 @@ material = SubResource("M_powder")
 size = Vector2(0.3, 0.3)
 
 [sub_resource type="ParticleProcessMaterial" id="Process_powder"]
-emission_shape = 1
-emission_sphere_radius = 5.0
+emission_shape = 3
+emission_box_extents = Vector3(8, 1.5, 2)
 direction = Vector3(0, 1, 0)
 spread = 80.0
 initial_velocity_min = 3.0
-initial_velocity_max = 9.0
+initial_velocity_max = 12.0
 gravity = Vector3(0, -6, 0)
 scale_min = 0.4
-scale_max = 1.2
+scale_max = 2.0
 
 [sub_resource type="ShaderMaterial" id="M_edges"]
 shader = ExtResource("3_edges")
@@ -67,6 +107,28 @@ collision_mask = 0
 monitoring = false
 monitorable = false
 script = ExtResource("1_avalanche")
+torn_scene = ExtResource("7_pine")
+far_volume_db = -17.0
+near_volume_db = -9.0
+
+[node name="Wake" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("M_body")
+cast_shadow = 0
+extra_cull_margin = 20.0
+script = ExtResource("5_wake")
+
+[node name="Clouds" type="MultiMeshInstance3D" parent="."]
+visible = false
+extra_cull_margin = 200.0
+cast_shadow = 0
+multimesh = SubResource("Clouds")
+
+[node name="Blocks" type="MultiMeshInstance3D" parent="."]
+visible = false
+extra_cull_margin = 200.0
+cast_shadow = 0
+multimesh = SubResource("Blocks")
 
 [node name="Snow" type="MultiMeshInstance3D" parent="."]
 visible = false
@@ -77,7 +139,7 @@ multimesh = SubResource("Puffs")
 [node name="Powder" type="GPUParticles3D" parent="."]
 cast_shadow = 0
 emitting = false
-amount = 70
+amount = 180
 lifetime = 1.1
 visibility_aabb = AABB(-20, -20, -20, 40, 40, 40)
 process_material = SubResource("Process_powder")

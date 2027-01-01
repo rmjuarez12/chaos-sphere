@@ -42,7 +42,7 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(chase):
 		return
 	for i: int in _things.size():
-		var carried: float = chase.front - _places[i] if chase.is_moving or chase.has_escaped() else 0.0
+		var carried: float = chase.get_passed() - _places[i] if chase.is_moving or chase.has_escaped() else 0.0
 		var thing: Node3D = _things[i]
 		thing.visible = carried < distance
 		if thing is CollisionObject3D:
