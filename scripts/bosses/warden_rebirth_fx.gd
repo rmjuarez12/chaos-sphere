@@ -5,7 +5,7 @@ extends Node3D
 ## over the floor. Nothing here touches the ball.
 
 const BEADS: int = 70
-const STREAMS: int = 3
+const STREAMS: int = 4
 const FLIGHT_TIME: float = 0.75
 const STREAM_TIME: float = 1.6
 const RING_TIME: float = 0.75

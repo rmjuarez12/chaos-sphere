@@ -1,13 +1,13 @@
 class_name WardenShots
 extends Node3D
 ## The many small things that fly low over the floor of the Warden's hall: shards of ice,
-## embers and little cogwheels. They only go straight on, so there's always a gap to find.
+## embers, little cogwheels and seeds. They only go straight on, so there's always a gap to find.
 ## They aren't bodies: whether one hits the ball is a matter of its distance.
 ## Origin: the middle of the hall, on its floor.
 
 signal hit(ball: Ball)
 
-enum Kind { SHARD, EMBER, COG }
+enum Kind { SHARD, EMBER, COG, SEED }
 
 const MOST: int = 160
 const RADIUS: float = 0.42
@@ -16,6 +16,7 @@ const GROW_TIME: float = 0.2
 const SHRINK_TIME: float = 0.25
 const ICE: Material = preload("res://materials/stages/icicle.tres")
 const EMBER: Material = preload("res://materials/stages/world_ember.tres")
+const SEED: Material = preload("res://materials/stages/world_seed.tres")
 const BRASS: Material = preload("res://materials/stages/clock_brass.tres")
 
 ## They're gone where the hall ends.
@@ -121,7 +122,7 @@ func _push(ball: Ball, way: Vector3) -> void:
 
 
 func _process(_delta: float) -> void:
-	var counts: Array[int] = [0, 0, 0]
+	var counts: Array[int] = [0, 0, 0, 0]
 	var tick: float = 1.0 / Engine.physics_ticks_per_second
 	var behind: float = (1.0 - Engine.get_physics_interpolation_fraction()) * tick
 	for shot: Shot in _shots:
@@ -145,6 +146,25 @@ func _create_mesh(kind: Kind) -> Mesh:
 	match kind:
 		Kind.COG:
 			return GearMesh.create(RADIUS * 1.35, 0.3, 8, 0, BRASS)
+		Kind.SEED:
+			var drop := SurfaceTool.new()
+			drop.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var head := SphereMesh.new()
+			head.radius = RADIUS * 0.95
+			head.height = RADIUS * 1.9
+			head.radial_segments = 12
+			head.rings = 6
+			var tip := CylinderMesh.new()
+			tip.top_radius = 0.0
+			tip.bottom_radius = RADIUS * 0.8
+			tip.height = RADIUS * 1.9
+			tip.radial_segments = 12
+			tip.rings = 1
+			MeshBuilder.append(drop, head, Transform3D(Basis.IDENTITY, Vector3.ZERO))
+			MeshBuilder.append(drop, tip, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3.LEFT * RADIUS * 1.35))
+			var seed_mesh: ArrayMesh = drop.commit()
+			seed_mesh.surface_set_material(0, SEED)
+			return seed_mesh
 		Kind.EMBER:
 			var ball := SphereMesh.new()
 			ball.radius = RADIUS * 1.05

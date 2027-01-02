@@ -13,7 +13,7 @@ extends Node3D
 ##   Round 3: three, faster still, without a step in between. Without greaves both legs shine.
 ## Then it sinks to its knee, its breastplate bursts, and there's light inside.
 ## In its second phase it stands in the middle of the hall and calls the worlds it has made
-## (see WardenWorlds): ice, then fire, then cogwheels and ice. Each time that leaves it
+## (see WardenWorlds): ice and cogwheels, fire and the jungle, then all of them. Each time that leaves it
 ## worn out on its knee, and a piece of its armor falls off: bounce on it, into the light.
 ## In its third phase it has shattered its sword and the railing, and the curse of the Chaos
 ## Ball has locked it up in a Sphere (see WardenSphere): ram it off the edge as it wobbles there.
@@ -100,7 +100,7 @@ const REBIRTH_DROP: float = 5.3
 const REBIRTH_LAND: float = 5.6
 const REBIRTH_ROAR: float = 6.1
 const REBIRTH_TIME: float = 7.7
-const STREAM_COLORS: Array[Color] = [Color(0.4, 0.8, 1.0), Color(1.0, 0.4, 0.1), Color(1.0, 0.75, 0.2)]
+const STREAM_COLORS: Array[Color] = [Color(0.4, 0.8, 1.0), Color(1.0, 0.4, 0.1), Color(1.0, 0.75, 0.2), Color(0.45, 1.0, 0.35)]
 const REBIRTH_HEIGHT: float = 3.8
 ## And those of its last form: it lifts its sword, smashes it, reaches for the power of the
 ## Chaos Ball, is cursed by it, its Sphere closes around it, comes down, is down, and spins.
@@ -193,7 +193,7 @@ const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
 @export var ram_kick := Vector2(7.0, 5.5)
 
 @export_group("Second Phase")
-## Of the frozen world, the volcano and the clockwork world: rays go there.
+## Of the frozen world, the volcano, the clockwork world and the jungle: rays go there.
 @export var trophies: Array[Node3D] = []
 ## Until it's back on its feet after its breastplate has burst, and its roar.
 @export_range(0.1, 10.0, 0.1, "suffix:s") var burst_time: float = 1.4
@@ -250,7 +250,7 @@ var _waves: Array[GolemWave] = []
 var _mercy_left: float = 0.0
 var _attack_index: int = 0
 var _is_tossing: bool = false
-var _calls: Array[WardenWorlds.Attack] = [WardenWorlds.Attack.ICE_AND_GEARS, WardenWorlds.Attack.FIRE_AND_ICE, WardenWorlds.Attack.EVERYTHING]
+var _calls: Array[WardenWorlds.Attack] = [WardenWorlds.Attack.ICE_AND_GEARS, WardenWorlds.Attack.FIRE_AND_JUNGLE, WardenWorlds.Attack.EVERYTHING]
 ## Its rebirth as a scene, and how many of its moments have been.
 var _is_whole_rebirth: bool = false
 var _rebirth_step: int = 0
@@ -1108,8 +1108,10 @@ func _reach_moment(which: int) -> void:
 			_growl()
 		1, 2, 3:
 			var trophy: int = which - 1
-			if trophy < trophies.size() and trophies[trophy] != null:
-				_fx.draw_from(trophies[trophy].global_position + Vector3.UP * 2.0, STREAM_COLORS[trophy])
+			# The last two at once.
+			for i: int in [trophy, 3] if trophy == 2 else [trophy]:
+				if i < trophies.size() and trophies[i] != null:
+					_fx.draw_from(trophies[i].global_position + Vector3.UP * 2.0, STREAM_COLORS[i])
 			_play(_impact, charge_sound, 0.8 + 0.15 * trophy)
 		4:
 			_hold(WardenPose.ascending(), 1.5, Ease.SMOOTH)

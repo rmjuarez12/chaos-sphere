@@ -587,6 +587,8 @@ func _test_first_fight() -> void:
 
 func _test_second_fight() -> void:
 	print("  -- the second phase")
+	# What comes is different each time, and so is the bot's luck: the average counts.
+	var lost: int = 0
 	for from: Vector2 in [Vector2(0, 11), Vector2(-7, 7), Vector2(9, 2), Vector2(5, -9)]:
 		await _open(true)
 		await _put_ball(_hall(from.x, from.y))
@@ -603,8 +605,10 @@ func _test_second_fight() -> void:
 			WardenWorlds.Attack.find_key(_boss.get_worlds().attack), _boss.get_worlds()._time, _flat(_boss.to_local(_level.ball.global_position)), _name_danger()]))
 		await _fight(2)
 		_check(_boss.phase == 3, "bot wins from %s in %.0f s" % [from, _level.level_timer.elapsed_time - before])
-		_check(_level.damage_taken - damage_before <= 60, "with HP to spare: %d lost %s" % [_level.damage_taken - damage_before, damage])
+		lost += _level.damage_taken - damage_before
+		_check(_level.damage_taken - damage_before <= 80, "with HP to spare: %d lost %s" % [_level.damage_taken - damage_before, damage])
 		await _close()
+	_check(lost / 4.0 <= 60.0, "%.0f HP on average" % (lost / 4.0))
 
 
 ## Whatever is nearest.
@@ -617,6 +621,9 @@ func _name_danger() -> String:
 	for gear: WorldGear in worlds._gears:
 		if gear.is_rolling and gear.get_distance(here) < 0.2 and absf((here - gear._middle).dot(gear._way) - gear._get_along()) < 3.2:
 			return "gear"
+	for plant: WorldPlant in worlds._plants:
+		if plant.is_up and here.distance_to(plant.position * Vector3(1, 0, 1)) < 2.0 and absf(plant._time - plant.open_time - plant.warning_time) < 0.1:
+			return "plant"
 	return "fire" if worlds.has_fire() and worlds._jets.any(func(jet: FireJet) -> bool: return jet._cooldown_left > 0.65) else "shot"
 
 
@@ -668,8 +675,54 @@ func _test_worlds() -> void:
 			if _level.damage_taken == before:
 				missed.append("%s, round %d" % [at, hits + 1])
 	_check(missed.is_empty(), "a ball that stays is hit everywhere %s" % [missed])
+	var is_repeated: bool = false
+	for which: int in 3:
+		for _i in 8:
+			var plan: Array = worlds._plan
+			worlds.start(which as WardenWorlds.Attack, _level.ball, Vector3.ZERO, _boss._body.sword, Vector3.ZERO)
+			is_repeated = is_repeated or worlds._plan == plan
+	worlds.stop()
+	_check(not is_repeated, "the worlds never come the same way twice in a row")
 	_level.max_health = 100
 	_level.health = 100
+
+	# Plants come out of the floor bit by bit, spit and go back.
+	_boss._enter(Warden.State.SPENT)
+	worlds.stop()
+	await _put_ball_quietly(_hall(0.0, 11.0))
+	worlds.is_running = true
+	worlds._plan = []
+	var plant: WorldPlant = worlds._plants[0]
+	plant.has_seed = true
+	plant.sprout(Vector3(8.0, 0.0, 0.0))
+	var steepest: float = 0.0
+	var grown: float = 0.0
+	var seeds: int = 0
+	while plant.is_up:
+		await physics_frame
+		worlds.is_running = true
+		steepest = maxf(steepest, absf(plant._plant.growth - grown) if plant.is_up else 0.0)
+		grown = plant._plant.growth
+		seeds = maxi(seeds, worlds._shots._shots.filter(func(shot: WardenShots.Shot) -> bool: return shot.kind == WardenShots.Kind.SEED).size())
+	_check(steepest < 0.05 and grown < 0.05, "a plant grows and shrinks without a jump (%.3f)" % steepest)
+	_check(seeds == 1, "and spits one seed")
+	worlds.stop()
+
+	# Two cogwheels whose tracks cross at the ball, but never at the same time.
+	var nearest: float = INF
+	for i: int in 10:
+		var at: Vector2 = [Vector2(0, 11), Vector2(6, 3), Vector2(-9, 9), Vector2(3, 1), Vector2(0, -13.5)][i % 5]
+		await _put_ball_quietly(_hall(at.x, at.y))
+		_level.health = 100
+		worlds._send(WardenWorlds.Stream.GEAR_CROSS, i / 5)
+		for _i in 200:
+			await physics_frame
+			var wheels: Array = worlds._gears.filter(func(gear: WorldGear) -> bool: return gear.is_rolling and gear._get_along() > -gear._half_length)
+			if wheels.size() == 2:
+				nearest = minf(nearest, (wheels[0]._wheel.global_position as Vector3).distance_to(wheels[1]._wheel.global_position))
+		worlds.stop()
+	_level.health = 100
+	_check(nearest > WorldGear.RADIUS * 2.0, "two cogwheels that cross never roll through each other (%.1f m)" % nearest)
 
 	# At the rail, one icicle is one hit.
 	await _put_ball_quietly(_hall(13.8, 0.0))
@@ -711,11 +764,12 @@ func _test_worlds() -> void:
 
 	# Without a hit its round starts over.
 	_boss.hits = 1
-	await _put_ball_quietly(_hall(0.0, 9.0))
+	# Behind it: its sword is only solid once the ball is out of the way.
+	await _put_ball_quietly(_boss.to_global(_boss._get_front() * -9.0 + Vector3.UP * 0.8))
 	_boss._enter(Warden.State.SPENT)
 	await _wait(60)
 	_check(not _boss._blade.disabled, "the sword it leans on is solid")
-	_check(await _until(Warden.State.CASTING, 900) and _boss.hits == 1 and worlds.attack == WardenWorlds.Attack.FIRE_AND_ICE and worlds.get_piece().phase == WardenArmorPiece.Phase.AWAY, "without a hit, it calls the same world again")
+	_check(await _until(Warden.State.CASTING, 900) and _boss.hits == 1 and worlds.attack == WardenWorlds.Attack.FIRE_AND_JUNGLE and worlds.get_piece().phase == WardenArmorPiece.Phase.AWAY, "without a hit, it calls the same world again")
 
 	# When the time has run out.
 	await _wait(30)

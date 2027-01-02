@@ -67,11 +67,12 @@ func _init() -> void:
 
 
 ## `middle`, `way`: along the floor of the hall, whose middle is this node's parent's.
-func roll(middle: Vector3, way: Vector3, hall_radius: float) -> void:
+## `delay`: it comes this much later.
+func roll(middle: Vector3, way: Vector3, hall_radius: float, delay: float = 0.0) -> void:
 	_middle = middle
 	_way = way.normalized()
 	_half_length = sqrt(maxf(hall_radius * hall_radius - middle.length_squared(), 1.0))
-	_wait = maxf(arrival_time - _half_length / roll_speed, 0.4)
+	_wait = maxf(arrival_time - _half_length / roll_speed, 0.4) + delay
 	_time = 0.0
 	_has_landed = false
 	_has_struck = false
@@ -122,7 +123,7 @@ func advance(delta: float, ball: Ball, can_hit: bool, can_hurt: bool = true) -> 
 		var after: float = along - _half_length
 		height += after * 0.8 - after * after * 0.22
 	var was_hidden: bool = not _wheel.visible
-	_wheel.visible = _time > _wait * 0.5
+	_wheel.visible = _time > _wait - 0.45
 	_wheel.position = Vector3(along, height, 0.0)
 	_wheel.rotation.z = -along / RADIUS
 	if was_hidden:

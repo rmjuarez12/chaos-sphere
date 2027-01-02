@@ -723,7 +723,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7323, -150.0822)
 ball = NodePath("../../Ball")
 arena_radius = 15.0
 throne = Vector3(0, 0, -29.8)
-trophies = [NodePath("../TrophyIce"), NodePath("../TrophyGolem"), NodePath("../TrophyGear")]
+trophies = [NodePath("../TrophyIce"), NodePath("../TrophyGolem"), NodePath("../TrophyGear"), NodePath("../TrophyTotem")]
 
 [node name="SidePad" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3, 5.8215, -71.3881)
