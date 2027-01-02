@@ -78,6 +78,16 @@ func break_curse() -> void:
 		curse_broken.emit()
 
 
+## Nothing that's thrown or shot at the ball can hurt it right now.
+func is_shielded() -> bool:
+	return false
+
+
+## Something that would have hit the ball at `place` didn't, because of that.
+func shrug_off(_place: Vector3) -> void:
+	pass
+
+
 ## Full again and not in use (the ball respawned).
 func reset() -> void:
 	energy = 1.0

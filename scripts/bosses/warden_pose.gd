@@ -15,11 +15,11 @@ var sway: float = 0.0
 ## Where its right hand holds the sword, and which way the blade points. They turn with
 ## `twist`. Here it lies on its shoulder, between the crown and the spike (test_fortress_05
 ## checks that it doesn't cut into the armor).
-var hilt := Vector3(2.23, 7.28, 2.94)
-var blade := Vector3(-0.143, 0.724, -0.675)
+var hilt := Vector3(2.56, 7.71, 3.5)
+var blade := Vector3(-0.09, 0.81, -0.58)
 ## Which way the flat of the blade faces, about: to the side = it cuts up and down, up = it
 ## lies on its side and cuts around. Turns with `twist` as well.
-var flat := Vector3(0.974, -0.019, -0.227)
+var flat := Vector3(0.773, -0.31, -0.554)
 ## 1 = its left hand holds the sword as well, 0 = it's here.
 var grip: float = 0.0
 var left_hand := Vector3(-2.9, 3.3, 0.9)
@@ -82,6 +82,11 @@ static func seated() -> WardenPose:
 		left_hand = Vector3(-2.9, 4.2, 1.2), stride = Vector2(2.25, 2.0)})
 
 
+## Keeping watch, with both hands on the sword, whose tip is between its feet.
+static func guarding() -> WardenPose:
+	return create({lean = 4.0, hilt = Vector3(0.0, 5.9, 3.0), blade = Vector3.DOWN, flat = Vector3.BACK, grip = 1.0, stride = Vector2(0.1, 0.1)})
+
+
 static func standing() -> WardenPose:
 	return WardenPose.new()
 
@@ -98,7 +103,7 @@ static func gathering() -> WardenPose:
 
 ## Down on the floor after a leap.
 static func crouching() -> WardenPose:
-	return create({height = 3.0, lean = 28.0, hilt = Vector3(4.1, 3.1, -0.4), blade = Vector3(0.704, 0.1, -0.703), flat = Vector3(0.708, 0.0, 0.705),
+	return create({height = 3.0, lean = 28.0, hilt = Vector3(4.71, 2.73, -0.1), blade = Vector3(0.672, -0.075, -0.737), flat = Vector3(0.739, 0.0, 0.674),
 		left_hand = Vector3(-2.4, 2.6, 2.2)})
 
 
@@ -107,17 +112,17 @@ static func roaring() -> WardenPose:
 		stride = Vector2(0.6, -0.6)})
 
 
-## Bent back as far as it goes, just before the blow: both hands above its brow, and the
-## blade straight back over its crown.
+## Bent back as far as it goes, just before the blow: the sword up beside its crown, and
+## its other hand pointing at whoever it's for.
 static func raised() -> WardenPose:
-	return create({lean = -13.0, hilt = Vector3(0.0, 10.32, 0.7), blade = Vector3(0.0, 0.74, -0.67), flat = Vector3.RIGHT,
-		grip = 1.0, stride = Vector2(-0.1, -1.0)})
+	return create({lean = -13.0, hilt = Vector3(2.9, 10.13, 0.56), blade = Vector3(-0.099, 0.743, -0.662), flat = Vector3(0.976, -0.058, -0.211),
+		left_hand = Vector3(-2.5, 5.7, 3.3), stride = Vector2(-0.1, -1.0)})
 
 
-## On the way up or down: over its head, with the blade up.
-static func swinging() -> WardenPose:
-	return create({height = 4.4, forward = 0.2, lean = 8.0, hilt = Vector3(0.0, 9.6, 5.0), blade = Vector3(0.0, 1.0, 0.45), flat = Vector3.RIGHT,
-		grip = 1.0, stride = Vector2(0.9, -0.6)})
+## On the way up beside its head, and down from there.
+static func hewing() -> WardenPose:
+	return create({height = 4.4, forward = 0.2, lean = 4.0, hilt = Vector3(3.12, 9.29, 4.12), blade = Vector3(0.021, 0.972, 0.235), flat = Vector3.RIGHT,
+		grip = 0.2, left_hand = Vector3(-2.2, 5.7, 3.6), stride = Vector2(0.9, -0.6)})
 
 
 ## Pulling the sword out, or up from low over the floor, on its way to the shoulder.
@@ -132,7 +137,7 @@ static func hoisting() -> WardenPose:
 
 ## In the air, with its legs pulled up.
 static func leaping() -> WardenPose:
-	return create({lean = -13.0, hilt = Vector3(0.0, 10.32, 0.7), blade = Vector3(0.0, 0.74, -0.67), flat = Vector3.RIGHT, grip = 1.0,
+	return create({lean = -13.0, hilt = Vector3(3.21, 10.27, 0.77), blade = Vector3(-0.103, 0.739, -0.666), flat = Vector3(0.971, 0.221, 0.094), left_hand = Vector3(-3.9, 7.4, 1.2),
 		stride = Vector2(1.3, -0.9), step = Vector2(1.7, 0.7)})
 
 
@@ -142,10 +147,16 @@ static func chopped() -> WardenPose:
 		grip = 1.0, stride = Vector2(0.9, -1.6)})
 
 
-## The sword held out low, `turn` degrees around its waist, on its side: the edge goes first.
-static func sweeping(turn: float) -> WardenPose:
-	return create({height = 3.6, lean = 16.0, twist = turn, hilt = Vector3(0.0, 2.5, 3.2), blade = Vector3(0.0, -0.23, 1.0), flat = Vector3.UP,
-		grip = 1.0, stride = Vector2(0.5, -0.5)})
+## Crouched behind its sword, which points at whoever it's for, drawn back beside its hip.
+static func coiled() -> WardenPose:
+	return create({height = 3.4, lean = 16.0, hilt = Vector3(4.09, 4.1, 0.36), blade = Vector3(-0.163, -0.27, 0.926), flat = Vector3.RIGHT,
+		left_hand = Vector3(-2.85, 5.0, 3.2), stride = Vector2(1.15, -1.4)})
+
+
+## Stretched out behind the tip of its sword, low over the floor.
+static func thrusting() -> WardenPose:
+	return create({height = 3.2, forward = 0.7, lean = 36.0, hilt = Vector3(0.9, 2.8, 4.4), blade = Vector3(-0.08, -0.17, 0.98), flat = Vector3.RIGHT,
+		left_hand = Vector3(-3.6, 4.6, -1.6), stride = Vector2(2.2, -2.3)})
 
 
 ## Hopping on one leg. `leg`: 0 = the left one hurts, 1 = the right one.
@@ -215,5 +226,5 @@ static func spent() -> WardenPose:
 
 ## On one knee, with nothing left.
 static func kneeling() -> WardenPose:
-	return create({height = 2.95, forward = -0.2, lean = 30.0, hilt = Vector3(2.8, 1.3, 2.2), blade = Vector3(0.35, -0.13, 1.0),
-		left_hand = Vector3(-1.4, 2.9, 2.2), stride = Vector2(1.5, -2.2)})
+	return create({height = 2.95, forward = -0.2, lean = 30.0, hilt = Vector3(3.39, 1.57, 2.71), blade = Vector3(0.155, -0.201, 0.967),
+		left_hand = Vector3(-1.83, 2.63, 1.8), stride = Vector2(1.5, -2.2)})

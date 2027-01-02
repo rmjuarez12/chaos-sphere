@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
-// A wall of magma that runs outward over a round floor, with gaps in it.
+// A wall of magma, or of anything else, that runs outward over a round floor, with gaps in it.
 // The mesh only carries UVs: x = around, y = from its front (0) to its tail (1).
 
 uniform float radius = 1.0;
@@ -16,6 +16,11 @@ uniform float floor_radius = 9.0;
 uniform float side_radius = 9.0;
 // 1 = as high as it gets.
 uniform float strength = 1.0;
+// From its foot to its crest.
+uniform vec3 color_foot = vec3(0.62, 0.07, 0.03);
+uniform vec3 color_low = vec3(0.96, 0.3, 0.05);
+uniform vec3 color_high = vec3(1.0, 0.62, 0.12);
+uniform vec3 color_crest = vec3(1.0, 0.93, 0.5);
 
 varying float v_rise;
 varying float v_profile;
@@ -47,8 +52,8 @@ void fragment() {
 		discard;
 	}
 	float hot = v_rise;
-	vec3 color = mix(vec3(0.62, 0.07, 0.03), vec3(0.96, 0.3, 0.05), step(0.25, hot));
-	color = mix(color, vec3(1.0, 0.62, 0.12), step(0.55, hot));
-	color = mix(color, vec3(1.0, 0.93, 0.5), step(0.86, hot));
+	vec3 color = mix(color_foot, color_low, step(0.25, hot));
+	color = mix(color, color_high, step(0.55, hot));
+	color = mix(color, color_crest, step(0.86, hot));
 	ALBEDO = color;
 }

@@ -1,14 +1,18 @@
 class_name WardenWorlds
 extends Node3D
 ## What the Warden calls into its hall from the worlds it has made, in the second phase of
-## its fight. Each attack combines them (PLANS), and starts with a ray from its sword to
-## the trophy of its first world:
+## its fight. Each attack combines them in one of a few ways (PLANS), never the same twice in
+## a row, and never quite on the same beat. It starts with a ray from its sword to the trophy
+## of its first world. After each hit everything comes faster.
 ##   Ice (World 2): icicles fall where the ball is, or where it's going. A moment later
 ##     they burst into shards.
 ##   Fire (World 4): two jets of flame around the Warden that turn like a wheel, first
 ##     one way and then the other, and rings of embers.
 ##   Gears (World 1): giant cogwheels roll across the hall, right through where the ball
-##     is, and the Warden tosses fans and spirals of little ones.
+##     is, some of them two at a time on tracks that cross there, and the Warden tosses
+##     fans and spirals of little ones.
+##   Jungle (World 3): snapping plants grow out of the floor, one under the ball and one to
+##     either side of it, and spit seeds at it once they've snapped shut (see WorldPlant).
 ## After each of them a piece of the Warden's own armor falls off (WardenArmorPiece). It throws
 ## the ball at the light in the Warden's chest.
 ## Origin: the middle of the hall, on its floor.
@@ -22,15 +26,32 @@ signal sent
 ## A ring, a fan or a part of a spiral of small things starts.
 signal tossed
 
-enum Attack { ICE_AND_GEARS, FIRE_AND_ICE, EVERYTHING }
-enum Stream { ICICLE, GEAR, FIRE, EMBER_RING, COG_SPIRAL, COG_FAN }
+enum Attack { ICE_AND_GEARS, FIRE_AND_JUNGLE, EVERYTHING }
+enum Stream { ICICLE, GEAR, FIRE, EMBER_RING, COG_SPIRAL, COG_FAN, PLANTS, GEAR_CROSS }
 
-## What comes in each attack: [what, when the first one, time between them, how many].
+## In the last one the clockwork world never comes together with fire and jungle: that would
+## leave no way out. What can come in each attack: [what, when the first one, time between them, how many].
 const PLANS: Dictionary[Attack, Array] = {
-	Attack.ICE_AND_GEARS: [[Stream.ICICLE, 0.35, 1.0, 10], [Stream.COG_FAN, 1.6, 2.3, 4], [Stream.GEAR, 2.4, 2.3, 4]],
-	Attack.FIRE_AND_ICE: [[Stream.FIRE, 0.0, 0.0, 1], [Stream.ICICLE, 2.2, 1.7, 5], [Stream.EMBER_RING, 3.0, 2.6, 3]],
-	Attack.EVERYTHING: [[Stream.COG_SPIRAL, 0.4, 0.26, 22], [Stream.GEAR, 1.6, 2.0, 3], [Stream.FIRE, 5.8, 0.0, 1],
-			[Stream.ICICLE, 8.0, 1.8, 3], [Stream.EMBER_RING, 8.6, 2.7, 2]],
+	Attack.ICE_AND_GEARS: [
+		[[Stream.ICICLE, 0.35, 1.25, 8], [Stream.COG_FAN, 2.0, 3.0, 3], [Stream.GEAR, 3.3, 3.0, 2], [Stream.GEAR_CROSS, 9.3, 0.0, 1]],
+		[[Stream.GEAR, 0.4, 2.8, 2], [Stream.GEAR_CROSS, 6.0, 3.0, 2], [Stream.ICICLE, 1.4, 1.35, 7], [Stream.COG_FAN, 4.4, 3.2, 2]],
+		[[Stream.COG_FAN, 0.4, 2.8, 4], [Stream.ICICLE, 1.2, 1.3, 7], [Stream.GEAR_CROSS, 3.0, 5.0, 2]],
+	],
+	Attack.FIRE_AND_JUNGLE: [
+		[[Stream.FIRE, 0.0, 0.0, 1], [Stream.PLANTS, 1.6, 1.8, 5], [Stream.EMBER_RING, 3.0, 2.0, 4]],
+		[[Stream.PLANTS, 0.3, 1.7, 6], [Stream.FIRE, 1.8, 0.0, 1], [Stream.EMBER_RING, 4.4, 1.9, 4]],
+		[[Stream.EMBER_RING, 0.4, 2.1, 5], [Stream.PLANTS, 1.3, 1.9, 5], [Stream.FIRE, 3.2, 0.0, 1]],
+	],
+	Attack.EVERYTHING: [
+		[[Stream.COG_SPIRAL, 0.4, 0.3, 19], [Stream.GEAR_CROSS, 1.6, 2.4, 2], [Stream.FIRE, 7.0, 0.0, 1],
+				[Stream.PLANTS, 8.6, 2.4, 4], [Stream.ICICLE, 9.8, 2.4, 3], [Stream.EMBER_RING, 9.6, 2.7, 3]],
+		[[Stream.PLANTS, 0.3, 2.3, 4], [Stream.FIRE, 0.6, 0.0, 1], [Stream.ICICLE, 2.6, 2.3, 3], [Stream.EMBER_RING, 3.2, 2.8, 2],
+				[Stream.COG_SPIRAL, 12.0, 0.3, 20], [Stream.GEAR_CROSS, 13.0, 2.4, 2]],
+	],
+}
+## Whose trophy the ray goes to.
+const TROPHIES: Dictionary[Stream, int] = {
+	Stream.ICICLE: 0, Stream.FIRE: 1, Stream.EMBER_RING: 1, Stream.GEAR: 2, Stream.COG_SPIRAL: 2, Stream.COG_FAN: 2, Stream.PLANTS: 3, Stream.GEAR_CROSS: 2,
 }
 
 const ICICLE: PackedScene = preload("res://scenes/stage_parts/falling_icicle.tscn")
@@ -38,37 +59,56 @@ const JET: PackedScene = preload("res://scenes/stage_parts/fire_jet.tscn")
 const PIECE: PackedScene = preload("res://scenes/bosses/warden_armor_piece.tscn")
 const SHADOW: Material = preload("res://materials/stages/world_shadow.tres")
 const ICICLES: int = 5
-const GEARS: int = 4
+const GEARS: int = 6
+## Between two whose tracks cross: the second one comes this much later, so they never meet.
+const CROSS_DELAY: float = 0.45
+const CROSS_DEGREES: float = 55.0
+## Two groups of them.
+const PLANTS: int = 6
+const PLANTS_AT_ONCE: int = 3
 ## With two, there's always half the hall between them.
 const JETS: int = 2
 ## Nothing lands closer to the Warden than this.
 const AROUND_WARDEN: float = 3.2
 const GEAR_AROUND_WARDEN: float = 3.7
+const PLANT_AROUND_WARDEN: float = 4.9
 const FLAME_RADIUS: float = 0.7
 ## Well away from the Warden, so its legs never hide where a flame starts.
 const FLAME_START: float = 4.5
 const SHOT_START: float = 2.4
 ## From the swing of its hand until something flies.
 const TOSS_TIME: float = 0.35
-## Of the ray to each world's trophy: ice, volcano, clockwork.
-const RAY_COLORS: Array[Color] = [Color(0.6, 0.92, 1.0), Color(1.0, 0.5, 0.15), Color(1.0, 0.82, 0.35)]
+## Of the ray to each world's trophy: ice, volcano, clockwork, jungle.
+const RAY_COLORS: Array[Color] = [Color(0.6, 0.92, 1.0), Color(1.0, 0.5, 0.15), Color(1.0, 0.82, 0.35), Color(0.5, 1.0, 0.35)]
 const RAY_TIME: float = 0.8
 
 @export_range(5.0, 50.0, 0.1, "suffix:m") var hall_radius: float = 15.0
-## Of ice, volcano and clockwork. Optional.
+## Of ice, volcano, clockwork and jungle. Optional.
 @export var trophies: Array[Node3D] = []
 
 ## After any hit, nothing else hurts the ball for this long: it may have been
 ## pushed right into the next one.
 @export_range(0.0, 5.0, 0.05, "suffix:s") var mercy_time: float = 1.0
 
+@export_group("Rhythm")
+## How fast everything comes and flies in each attack: 2 = twice as fast.
+@export var paces: Array[float] = [1.15, 1.25, 1.3]
+## Each time a bit faster or slower than that (share of it).
+@export_range(0.0, 0.5, 0.01) var pace_spread: float = 0.08
+## Everything but the first one may come this much later than planned, unless it all comes at once.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var most_delay: float = 1.4
+## How much sooner or later than planned the next one comes, in each attack (share of the
+## time between two).
+@export var jitters: Array[float] = [0.35, 0.35, 0.35]
+
 @export_group("Ice")
-@export_range(0.1, 5.0, 0.05, "suffix:s") var icicle_warning: float = 1.05
+@export_range(0.1, 5.0, 0.05, "suffix:s") var icicle_warning: float = 0.95
 ## How far ahead of the ball they fall, in turn: some where it is, some where it will be.
 @export var icicle_leads: Array[float] = [0.2, 0.7]
 ## How long one stays stuck in the floor before it bursts; it trembles at the end.
 @export_range(0.1, 10.0, 0.1, "suffix:s") var icicle_stay: float = 0.9
-@export_range(0, 24, 1) var shard_count: int = 6
+## In each attack.
+@export var shard_counts: Array[int] = [4, 5, 5]
 @export_range(0.5, 20.0, 0.1, "suffix:m/s") var shard_speed: float = 5.0
 @export_range(1.0, 40.0, 0.5, "suffix:m") var shard_reach: float = 8.0
 
@@ -76,9 +116,20 @@ const RAY_TIME: float = 0.8
 @export_range(0.1, 5.0, 0.05, "suffix:s") var fire_warning: float = 1.4
 @export_range(0.5, 20.0, 0.1, "suffix:s") var fire_time: float = 8.0
 ## As it starts and as it ends.
-@export var fire_turn_speeds := Vector2(20.0, 28.0)
-@export_range(1, 40, 1) var ring_size: int = 8
+@export var fire_turn_speeds := Vector2(23.0, 32.0)
+@export_range(1, 40, 1) var ring_size: int = 10
 @export_range(0.5, 20.0, 0.1, "suffix:m/s") var ring_speed: float = 4.0
+
+@export_group("Jungle")
+## How far ahead of the ball the one in the middle shoots up.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var plant_lead: float = 0.35
+## From there to those beside it.
+@export_range(2.0, 12.0, 0.1, "suffix:m") var plant_spacing: float = 4.6
+@export_range(0.5, 20.0, 0.1, "suffix:m/s") var seed_speed: float = 5.5
+## Of the plants that come together, in each attack. The one in the middle never spits.
+@export var seed_counts: Array[int] = [1, 2, 2]
+## A ball closer to the plant than this is spared: nobody could get out of the way.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var seed_least_distance: float = 3.8
 
 @export_group("Gears")
 @export_range(1, 12, 1) var spiral_arms: int = 3
@@ -95,8 +146,13 @@ var _ball: Ball
 ## Where the Warden stands.
 var _center: Vector3
 var _time: float = 0.0
-## How many of each stream of the plan.
+## What comes in this attack, how many of each have, and when the next one does.
+var _plan: Array = []
 var _sent: Array[int] = []
+var _next_times: Array[float] = []
+var _pace: float = 1.0
+## When the fire slows down and turns around (share of its time).
+var _turning_point: float = 0.5
 ## Since the fire's warning began, -1 = there's none.
 var _fire_time: float = -1.0
 ## Until what its hand swings for flies, -1 = nothing.
@@ -110,10 +166,13 @@ var _icicles: Array[FallingIcicle] = []
 ## Seconds since each came loose, -1 = it's not there.
 var _icicle_ages: Array[float] = []
 var _gears: Array[WorldGear] = []
+var _plants: Array[WorldPlant] = []
 var _jets: Array[FireJet] = []
 var _wheel := Node3D.new()
 var _spokes: Array[MeshInstance3D] = []
 var _turn_way: float = 1.0
+## Where the first cogwheel comes from; the next one comes from the other side.
+var _gear_side: float = 1.0
 var _piece: WardenArmorPiece
 var _ray := MeshInstance3D.new()
 var _ray_time: float = 0.0
@@ -150,6 +209,12 @@ func _ready() -> void:
 			struck.emit(ball))
 		add_child(gear)
 		_gears.append(gear)
+	for i: int in PLANTS:
+		var plant := WorldPlant.new()
+		plant.bitten.connect(func() -> void: _mercy_left = mercy_time)
+		plant.spat.connect(_spit_seed)
+		add_child(plant)
+		_plants.append(plant)
 	add_child(_wheel)
 	for i: int in JETS:
 		var out: Vector3 = Vector3.BACK.rotated(Vector3.UP, TAU * i / JETS)
@@ -199,18 +264,21 @@ func start(which: Attack, ball: Ball, center: Vector3, sword: Node3D, tip: Vecto
 	_ball = ball
 	_center = center * Vector3(1.0, 0.0, 1.0)
 	_time = 0.0
-	_sent.assign(PLANS[attack].map(func(_stream: Array) -> int: return 0))
+	_pace = paces[mini(attack, paces.size() - 1)] * randf_range(1.0 - pace_spread, 1.0 + pace_spread)
+	var choices: Array = PLANS[attack].filter(func(plan: Array) -> bool: return plan != _plan)
+	_plan = choices.pick_random()
+	_sent.assign(_plan.map(func(_stream: Array) -> int: return 0))
+	_next_times.assign(_plan.map(func(stream: Array) -> float: return (stream[1] as float) / _pace))
+	if attack != Attack.EVERYTHING:
+		for i: int in range(1, _next_times.size()):
+			_next_times[i] += randf_range(0.0, most_delay)
+	_turn_way = [-1.0, 1.0].pick_random()
+	_gear_side = [-1.0, 1.0].pick_random()
 	# The first ring leaves the ball in a gap.
 	var at: Vector3 = _get_ball_place() - _center
 	_ring_turn = atan2(at.x, at.z) + PI / ring_size
 	is_running = true
-	var trophy: int = 0
-	match attack:
-		Attack.FIRE_AND_ICE:
-			trophy = 1
-		Attack.EVERYTHING:
-			trophy = 2
-	_show_ray(trophy, sword, tip)
+	_show_ray(TROPHIES[_plan[0][0]], sword, tip)
 
 
 ## Everything is gone at once.
@@ -220,6 +288,8 @@ func stop() -> void:
 		_remove_icicle(i)
 	for gear: WorldGear in _gears:
 		gear.stop()
+	for plant: WorldPlant in _plants:
+		plant.stop()
 	_stop_fire()
 	_shots.clear()
 	_toss_time = -1.0
@@ -245,6 +315,8 @@ func get_distance_to_danger(place: Vector3, ahead: float = 0.0) -> float:
 			nearest = minf(nearest, place.distance_to(_icicles[i].position) - _icicles[i].radius - 0.85)
 	for gear: WorldGear in _gears:
 		nearest = minf(nearest, gear.get_distance(place, ahead))
+	for plant: WorldPlant in _plants:
+		nearest = minf(nearest, plant.get_distance(place, ahead))
 	if _fire_time >= 0.0 and _fire_time + ahead > fire_warning - 0.1 and _fire_time + ahead < fire_warning + fire_time:
 		var turned: Transform3D = _wheel.transform * Transform3D(Basis(Vector3.UP, get_turn_speed() * ahead))
 		var at: Vector3 = turned.affine_inverse() * place
@@ -258,12 +330,12 @@ func has_fire() -> bool:
 	return _fire_time >= 0.0
 
 
-## Of the fire, in radians per second. Halfway through it slows down and turns around.
+## Of the fire, in radians per second. Somewhere in the middle it slows down and turns around.
 func get_turn_speed() -> float:
 	if _fire_time < fire_warning:
 		return 0.0
 	var share: float = clampf((_fire_time - fire_warning) / fire_time, 0.0, 1.0)
-	return deg_to_rad(lerpf(fire_turn_speeds.x, fire_turn_speeds.y, share)) * _turn_way * lerpf(1.0, -1.0, smoothstep(0.4, 0.62, share))
+	return deg_to_rad(lerpf(fire_turn_speeds.x, fire_turn_speeds.y, share)) * _turn_way * lerpf(1.0, -1.0, smoothstep(_turning_point - 0.11, _turning_point + 0.11, share))
 
 
 # ---- The piece of armor
@@ -296,18 +368,24 @@ func advance(delta: float, can_hit: bool) -> void:
 			_advance_icicle(i, delta)
 	for gear: WorldGear in _gears:
 		gear.advance(delta, _ball, can_hit, _mercy_left <= 0.0)
+	for plant: WorldPlant in _plants:
+		plant.advance(delta, can_hit and _mercy_left <= 0.0)
 	_shots.advance(delta, _ball, can_hit and _mercy_left <= 0.0)
 	_advance_fire(delta)
 	if not is_running:
 		return
 	_time += delta
 	var is_over: bool = true
-	var streams: Array = PLANS[attack]
-	for i: int in streams.size():
-		var stream: Array = streams[i]
+	for i: int in _plan.size():
+		var stream: Array = _plan[i]
 		if _sent[i] < (stream[3] as int):
 			is_over = false
-			if _time >= (stream[1] as float) + _sent[i] * (stream[2] as float):
+			if _time >= _next_times[i]:
+				var jitter: float = jitters[mini(attack, jitters.size() - 1)]
+				# A spiral has to stay one.
+				if stream[0] == Stream.COG_SPIRAL:
+					jitter = 0.0
+				_next_times[i] += (stream[2] as float) / _pace * randf_range(1.0 - jitter, 1.0 + jitter)
 				_sent[i] += 1
 				_send(stream[0] as Stream, _sent[i] - 1)
 	if _toss_time >= 0.0:
@@ -322,6 +400,7 @@ func advance(delta: float, can_hit: bool) -> void:
 func _is_calm() -> bool:
 	return _fire_time < 0.0 and _shots.get_count() < 6 \
 			and not _icicle_ages.any(func(age: float) -> bool: return age >= 0.0) \
+			and not _plants.any(func(plant: WorldPlant) -> bool: return plant.is_up) \
 			and not _gears.any(func(gear: WorldGear) -> bool: return gear.is_rolling and gear._get_along() < hall_radius)
 
 
@@ -331,10 +410,18 @@ func _send(what: Stream, number: int) -> void:
 			_send_icicle(number)
 		Stream.GEAR:
 			_send_gear(number)
+		Stream.GEAR_CROSS:
+			_send_gear(number)
+			# From the same side: next to the Warden both tracks are almost one.
+			_send_gear(number, CROSS_DELAY, CROSS_DEGREES)
 		Stream.FIRE:
 			_start_fire()
+		Stream.PLANTS:
+			if number == 0 and _time > RAY_TIME:
+				_show_ray(3, _ray_from, _ray_offset)
+			_send_plants(number)
 		Stream.COG_SPIRAL:
-			_shots.shoot_ring(WardenShots.Kind.COG, _center, SHOT_START, spiral_arms, _ring_turn + deg_to_rad(spiral_step) * number * _turn_way, spiral_speed)
+			_shots.shoot_ring(WardenShots.Kind.COG, _center, SHOT_START, spiral_arms, _ring_turn + deg_to_rad(spiral_step) * number * _turn_way, spiral_speed * _pace)
 			if number % 6 == 0:
 				tossed.emit()
 		Stream.EMBER_RING, Stream.COG_FAN:
@@ -349,12 +436,12 @@ func _release(what: Stream, number: int) -> void:
 	match what:
 		Stream.EMBER_RING:
 			# Every other ring goes through the gaps of the one before.
-			_shots.shoot_ring(WardenShots.Kind.EMBER, _center, SHOT_START, ring_size, PI / ring_size * (number % 2) + _ring_turn, ring_speed)
+			_shots.shoot_ring(WardenShots.Kind.EMBER, _center, SHOT_START, ring_size, PI / ring_size * (number % 2) + _ring_turn, ring_speed * _pace)
 		Stream.COG_FAN:
 			var at: Vector3 = _get_ball_place(0.3) - _center
 			for i: int in fan_size:
 				var way: Vector3 = at.normalized().rotated(Vector3.UP, deg_to_rad(fan_step) * (i - (fan_size - 1) * 0.5))
-				_shots.shoot(WardenShots.Kind.COG, _center + way * SHOT_START, way * fan_speed)
+				_shots.shoot(WardenShots.Kind.COG, _center + way * SHOT_START, way * fan_speed * _pace)
 
 
 func _process(delta: float) -> void:
@@ -392,7 +479,8 @@ func _advance_icicle(i: int, delta: float) -> void:
 	if left <= 0.0:
 		if is_running:
 			var way: Vector3 = _get_ball_place() - icicle.position
-			_shots.shoot_ring(WardenShots.Kind.SHARD, icicle.position, icicle.radius, shard_count, atan2(way.x, way.z) + PI / shard_count, shard_speed, shard_reach)
+			var shards: int = shard_counts[mini(attack, shard_counts.size() - 1)]
+			_shots.shoot_ring(WardenShots.Kind.SHARD, icicle.position, icicle.radius, shards, atan2(way.x, way.z) + PI / shards, shard_speed * _pace, shard_reach)
 		_remove_icicle(i)
 	elif _mercy_left > 0.0 and icicle.has_landed and _get_ball_place().distance_to(icicle.position) < icicle.radius + 1.3:
 		_remove_icicle(i)
@@ -425,7 +513,8 @@ func _remove_icicle(slot: int) -> void:
 
 
 ## Right through where the ball is, past the Warden.
-func _send_gear(number: int) -> void:
+## `turn`: of its track, as long as that stays clear of the Warden's feet.
+func _send_gear(number: int, delay: float = 0.0, turn: float = 0.0) -> void:
 	for gear: WorldGear in _gears:
 		if gear.is_rolling:
 			continue
@@ -434,16 +523,66 @@ func _send_gear(number: int) -> void:
 			out = Vector3.BACK
 		var middle: Vector3 = _center + out.normalized() * maxf(out.length(), GEAR_AROUND_WARDEN)
 		middle = middle.limit_length(hall_radius - 1.8)
-		var way: Vector3 = out.normalized().cross(Vector3.UP) * (1.0 if number % 2 == 0 else -1.0)
+		var way: Vector3 = out.normalized().cross(Vector3.UP) * (_gear_side if number % 2 == 0 else -_gear_side)
+		var room: float = acos(clampf(GEAR_AROUND_WARDEN / (middle - _center).length(), 0.0, 1.0))
+		way = way.rotated(Vector3.UP, minf(deg_to_rad(turn), room))
 		# The middle of its track is where it's closest to the middle of the hall.
-		gear.roll(way * -middle.dot(way) + middle, way, hall_radius)
+		# `delay` counts where the ball was, which is where two tracks cross.
+		if turn != 0.0:
+			delay -= middle.dot(way) / gear.roll_speed
+		gear.roll(way * -middle.dot(way) + middle, way, hall_radius, delay)
 		sent.emit()
 		return
 
 
+## One where the ball is about to be, and one on either side: across its way, and along it
+## the next time.
+func _send_plants(number: int) -> void:
+	var middle: Vector3 = _get_plant_place(_get_ball_place(plant_lead))
+	var out: Vector3 = (middle - _center).normalized()
+	var side: Vector3 = out.cross(Vector3.UP) if number % 2 == 0 else out.cross(Vector3.UP).rotated(Vector3.UP, PI * 0.3)
+	for i: int in PLANTS_AT_ONCE:
+		var place: Vector3 = _get_plant_place(middle + side * plant_spacing * ([0.0, 1.0, -1.0][i] as float))
+		var is_taken: bool = _plants.any(func(plant: WorldPlant) -> bool:
+			return plant.is_up and _flatten(plant.position).distance_to(place) < WorldPlant.RADIUS * 2.0)
+		if not is_taken:
+			for plant: WorldPlant in _plants:
+				if not plant.is_up:
+					# The one on the left and the one on the right take turns.
+					plant.has_seed = i > 0 and ((i + number) % 2 == 0 or seed_counts[mini(attack, seed_counts.size() - 1)] > 1)
+					plant.sprout(place)
+					break
+	sent.emit()
+
+
+## Straight at the ball, from the plant.
+func _spit_seed(plant: WorldPlant) -> void:
+	if not is_running:
+		return
+	var from: Vector3 = _flatten(plant.position)
+	var way: Vector3 = _get_ball_place() - from
+	if way.length() < seed_least_distance:
+		return
+	way = way.normalized()
+	_shots.shoot(WardenShots.Kind.SEED, from + way * WorldPlant.RADIUS * 0.6, way * seed_speed * _pace)
+
+
+## Not under the Warden's feet, and not in the rail.
+func _get_plant_place(place: Vector3) -> Vector3:
+	place = place.limit_length(hall_radius - WorldPlant.RADIUS - 0.3)
+	var out: Vector3 = place - _center
+	if out.length() < PLANT_AROUND_WARDEN:
+		place = _center + (out.normalized() if out.length() > 0.1 else Vector3.BACK) * PLANT_AROUND_WARDEN
+	return place
+
+
+func _flatten(place: Vector3) -> Vector3:
+	return place * Vector3(1.0, 0.0, 1.0)
+
+
 func _start_fire() -> void:
 	_fire_time = 0.0
-	_turn_way = -_turn_way
+	_turning_point = randf_range(0.36, 0.64)
 	_wheel.position = _center
 	# The ball is in the middle between two flames.
 	var at: Vector3 = _get_ball_place() - _center

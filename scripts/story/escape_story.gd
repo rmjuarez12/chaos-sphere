@@ -83,7 +83,7 @@ func _create_marble() -> void:
 	glass.shader = StoryCharacter.SHELL_SHADER
 	glass.set_shader_parameter(&"tint", Color(0.5, 0.16, 0.85))
 	glass.set_shader_parameter(&"second_color", Color(0.78, 0.6, 1.0))
-	glass.set_shader_parameter(&"center_alpha", 0.3)
+	glass.set_shader_parameter(&"center_alpha", 0.18)
 	# Not in front of its face.
 	glass.set_shader_parameter(&"glint_size", 0.1)
 	glass.set_shader_parameter(&"glint_direction", Vector3(-0.62, 0.62, 0.45))
@@ -98,9 +98,15 @@ func _create_marble() -> void:
 	_marble.add_child(shell)
 	_marble.add_child(_warden)
 	_warden.has_halo = false
+	_warden.is_beaten = true
+	_warden.mood = WardenBody.Mood.PANICKING
 	_warden.set_reborn(1.0)
 	_warden.sword.hide()
 	_warden.trail.hide()
+	# It has lost all of that in the fight.
+	_warden.set_breastplate(false)
+	for piece: int in 3:
+		_warden.show_piece(piece, false)
 	_warden.scale = Vector3.ONE * MARBLE_RADIUS * 0.145
 	_warden.position.y = -MARBLE_RADIUS * 0.8
 	_marble.hide()

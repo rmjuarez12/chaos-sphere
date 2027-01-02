@@ -48,6 +48,8 @@ const SLICES: int = 10
 @export_range(0.0, 20.0, 0.05, "suffix:s") var start_time: float = 0.0
 
 @export_group("Bite")
+## Off = a ball can lie in its open jaws without touching them. Shut, it's always solid.
+@export var has_solid_jaws: bool = true
 ## Speed the ball pops out at: ahead, and upward (times Ball.knockback).
 @export_range(0.0, 40.0, 0.5, "suffix:m/s") var spit_speed: float = 4.5
 @export_range(0.0, 40.0, 0.5, "suffix:m/s") var spit_up_speed: float = 10.0
@@ -65,6 +67,14 @@ const SLICES: int = 10
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var snap_volume_db: float = -9.0
 
 var phase: Phase = Phase.OPEN
+## Off = it snaps shut without hurting anybody.
+var can_bite: bool = true
+## For one that comes and goes: 0 = nothing to be seen yet, then a bud, then its leaves
+## spread and it opens; 1 = grown. Only what you see grows; its shut pod is solid once it's
+## grown.
+var growth: float = 1.0
+## Shut, it swells: 1 = the most (share, for whatever it's about to spit).
+var swelling: float = 0.0
 
 var _time: float = 0.0
 var _jaw_degrees: float = OPEN_DEGREES
@@ -80,10 +90,20 @@ var _rebuild_queued: bool = false
 
 
 func _ready() -> void:
+	_is_jaw_solid = has_solid_jaws
 	_rebuild()
 	_time = start_time
 	_shut_shape.disabled = true
 	set_physics_process(not Engine.is_editor_hint())
+
+
+## Wide open, at the beginning of its rhythm.
+func start_over() -> void:
+	_time = 0.0
+	phase = Phase.OPEN
+	_jaw_degrees = OPEN_DEGREES
+	_shut_shape.set_deferred(&"disabled", true)
+	_pose_jaws()
 
 
 ## Time until it snaps shut; 0 while it's shut.
@@ -105,13 +125,13 @@ func _physics_process(delta: float) -> void:
 	_move_jaws(delta)
 	# Shut, it's one solid pod, and otherwise its jaws are solid. Each only once
 	# the ball is out of the way, so that it's never stuck inside.
-	if phase != Phase.SHUT:
+	if phase != Phase.SHUT or growth < 0.95:
 		_shut_shape.disabled = true
 	elif _shut_shape.disabled and not _is_ball_in([_shut_shape]):
 		_shut_shape.disabled = false
 	if phase == Phase.SHUT:
 		_set_jaws_solid(false)
-	elif not _is_jaw_solid and _jaw_degrees < WARNING_DEGREES and not _is_ball_in(_get_jaw_shapes()):
+	elif has_solid_jaws and not _is_jaw_solid and _jaw_degrees < WARNING_DEGREES and not _is_ball_in(_get_jaw_shapes()):
 		_set_jaws_solid(true)
 
 
@@ -152,7 +172,7 @@ func _snap() -> void:
 	snapped.emit()
 	for body: Node3D in get_overlapping_bodies():
 		# A held ball (game over, time over) can't be thrown.
-		if body is Ball and not (body as Ball).freeze:
+		if can_bite and body is Ball and not (body as Ball).freeze:
 			_bite(body as Ball)
 
 
@@ -183,12 +203,23 @@ func _pose_jaws() -> void:
 	var is_warning: bool = phase == Phase.WARNING
 	var tremble: float = 4.0 * sin(_time * 55.0) if is_warning else 0.0
 	var flatness: float = lerpf(OPEN_FLATNESS, 1.0, inverse_lerp(OPEN_DEGREES, SHUT_DEGREES, _jaw_degrees))
+	var size: float = maxf(_overshoot(ease(clampf((growth - 0.08) / 0.67, 0.0, 1.0), -1.6)), 0.01)
+	var bloom: float = smoothstep(0.45, 1.0, growth)
+	var bulge := Vector3(1.0 + 0.16 * swelling, 1.0 - 0.1 * swelling, 1.0 + 0.1 * swelling) * size
+	_leaves.scale = Vector3.ONE * maxf(_overshoot(ease(clampf((growth - 0.2) / 0.8, 0.0, 1.0), -1.4)), 0.01)
 	for i: int in 2:
-		_jaws[i].transform = _get_jaw_pose(i, _jaw_degrees + tremble)
-		_jaws[i].scale.y = flatness
+		_jaws[i].transform = _get_jaw_pose(i, lerpf(SHUT_DEGREES, _jaw_degrees, bloom) + tremble)
+		_jaws[i].scale.y = lerpf(1.0, flatness, bloom)
 		_jaws[i].position.y += 0.04  # clear of the leaves
+		if bulge != Vector3.ONE:
+			_jaws[i].transform = Transform3D(Basis.from_scale(bulge), Vector3.ZERO) * _jaws[i].transform
 		_jaws[i].set_instance_shader_parameter(&"alarm", 0.5 + 0.5 * sin(_time * 27.5) if is_warning else 0.0)
 		_jaw_bodies[i].transform = _get_jaw_pose(i, _jaw_degrees)
+
+
+## 0 to 1, a bit too far in between.
+func _overshoot(share: float) -> float:
+	return 1.0 + 2.4 * pow(share - 1.0, 3.0) + 1.4 * pow(share - 1.0, 2.0)
 
 
 ## The right jaw is 0, the left one 1.

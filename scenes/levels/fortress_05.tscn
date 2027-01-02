@@ -76,6 +76,8 @@ level_timer = NodePath("LevelTimer")
 intro_dialogue = NodePath("IntroDialogue")
 time_attack_dialogue = NodePath("TimeAttackDialogue")
 s_rank_time = 240.0
+bumper_damage = 4
+fire_damage = 8
 stage_id = "fortress_throne"
 next_level_path = "res://scenes/ui/ending_screen.tscn"
 
@@ -189,6 +191,7 @@ warden = NodePath("../Stage/Warden")
 camera_rig = NodePath("../CameraRig")
 dialogue = NodePath("../SphereDialogue")
 power_page = "The [color=#c98aff]Warden's curse[/color] on you is broken: your [color=#ffd94d]ability[/color] is back!"
+dash_page = "Your [color=#ffd94d]Lightning Dash[/color] is as strong as the Warden's: dash [color=#ffd94d]right into him[/color] as he dashes at you, and the clash [color=#ffd94d]stuns[/color] him. Then ram him toward the edge!"
 hud = NodePath("../Hud")
 
 [node name="Coins" type="Node3D" parent="."]
@@ -723,7 +726,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7323, -150.0822)
 ball = NodePath("../../Ball")
 arena_radius = 15.0
 throne = Vector3(0, 0, -29.8)
-trophies = [NodePath("../TrophyIce"), NodePath("../TrophyGolem"), NodePath("../TrophyGear")]
+trophies = [NodePath("../TrophyIce"), NodePath("../TrophyGolem"), NodePath("../TrophyGear"), NodePath("../TrophyTotem")]
 
 [node name="SidePad" parent="Stage" instance=ExtResource("14_bridge")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3, 5.8215, -71.3881)

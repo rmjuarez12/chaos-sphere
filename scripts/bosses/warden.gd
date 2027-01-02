@@ -2,15 +2,19 @@ class_name Warden
 extends Node3D
 ## Final boss: the giant suit of armor that built the Chaos Sphere. It gets up from its
 ## throne, leaps into its hall and walks after the ball with a huge sword.
-## In its first phase the ball knocks the armor off its legs. Each round ends with a
-## blow that leaves the sword stuck in the floor: ram a shin that shines then.
-##   Round 1: the blow that gets stuck. Either leg will do, and loses its greave.
-##   Round 2: first the sword goes once all the way around, low over the floor. Close to
-##     the Warden it passes overhead. Only the other leg, with its greave, shines now.
-##   Round 3: first a quick blow, then around. Without greaves both legs shine.
+## In its first phase the ball knocks the armor off its legs. It has two blows: it chops, or
+## it hops back across the hall and darts at the ball as soon as it's down, its sword in front
+## of it. A chop sends a shockwave over the floor, with gaps to roll through; a thrust wraps
+## all of it in a cone of power, and whatever that touches is hit. Each round ends with a chop that
+## leaves the sword stuck in the floor: ram a shin that shines then.
+##   Round 1: one or two blows first. Either leg will do, and loses its greave.
+##   Round 2: up to three, and faster. Only the other leg shines now.
+##   Round 3: two or three, faster still. Without greaves both legs shine.
+## Which blows come, and when, is left to chance: a chop may be a feint that turns into a
+## thrust, or the next blow follows without a step in between, more and more often.
 ## Then it sinks to its knee, its breastplate bursts, and there's light inside.
 ## In its second phase it stands in the middle of the hall and calls the worlds it has made
-## (see WardenWorlds): ice, then fire, then cogwheels and ice. Each time that leaves it
+## (see WardenWorlds): ice and cogwheels, fire and the jungle, then all of them. Each time that leaves it
 ## worn out on its knee, and a piece of its armor falls off: bounce on it, into the light.
 ## In its third phase it has shattered its sword and the railing, and the curse of the Chaos
 ## Ball has locked it up in a Sphere (see WardenSphere): ram it off the edge as it wobbles there.
@@ -50,7 +54,7 @@ signal ball_let_out
 signal hall_opened(is_open: bool)
 
 enum State { DORMANT, RISING, LEAPING, LANDED, WAITING, STALKING, AIMING, WARNING, STRIKING, STUCK, RECOVERING, HURT, FALLING, DEFEATED, REBORN, CASTING, SPENT, DUEL }
-enum Attack { CHOP, SWEEP, STUCK_CHOP }
+enum Attack { CHOP, THRUST, STUCK_CHOP }
 ## How it gets from pose to pose: SWING comes down harder and harder, WINDUP never
 ## comes to rest: it goes straight over into the blow.
 enum Ease { SMOOTH, SWING, WINDUP }
@@ -67,9 +71,28 @@ const LANDING := Vector3(0.0, 0.0, -4.0)
 ## Of a leg, for the ball.
 const LEG_RADIUS: float = 0.95
 const BLADE_HALF_WIDTH: float = 0.3
-## Where the blade is around it as it aims a sweep, in degrees, and how far it goes.
-const SWEEP_FROM: float = 110.0
-const SWEEP_TURN: float = 470.0
+## A ball this close to its middle is in the way of its legs as it darts past.
+const BODY_HALF_WIDTH: float = 3.2
+const THRUST_STRETCH: float = 0.1
+## How far the aura of a thrust goes past the tip of its sword, and how long it takes to
+## flare up and to go out.
+const AURA_NOSE: float = 1.7
+const AURA_TIMES := Vector2(0.22, 0.16)
+const AURA_TAIL: float = -0.4
+## Of the one around all of it: how high its middle is, how much taller than wide it is, how
+## far back it frays, and how long it is before its arm is stretched out (share of it).
+const GREAT_AURA_HEIGHT: float = 3.0
+const GREAT_AURA_TALLNESS: float = 1.65
+## Behind its back it only hits this far.
+const AURA_BACK: float = 1.5
+const GREAT_AURA_TAIL: float = -9.0
+const GREAT_AURA_SHORT: float = 0.45
+## The part of its hop in which it turns to where it will dart.
+const HOP_TURN_SHARE: float = 0.45
+## Of blows before the one that gets stuck, in each round: at least, at most.
+const BLOW_COUNTS: Array[Vector2i] = [Vector2i(1, 2), Vector2i(1, 3), Vector2i(2, 3)]
+## At most this many shockwaves at once.
+const WAVES: int = 4
 ## The ball has to be this far inside before the way back closes behind it.
 const ENTRANCE_DEPTH: float = 2.4
 ## A foot that is this far from where it should be takes a step: walking, standing.
@@ -91,7 +114,7 @@ const REBIRTH_DROP: float = 5.3
 const REBIRTH_LAND: float = 5.6
 const REBIRTH_ROAR: float = 6.1
 const REBIRTH_TIME: float = 7.7
-const STREAM_COLORS: Array[Color] = [Color(0.4, 0.8, 1.0), Color(1.0, 0.4, 0.1), Color(1.0, 0.75, 0.2)]
+const STREAM_COLORS: Array[Color] = [Color(0.4, 0.8, 1.0), Color(1.0, 0.4, 0.1), Color(1.0, 0.75, 0.2), Color(0.45, 1.0, 0.35)]
 const REBIRTH_HEIGHT: float = 3.8
 ## And those of its last form: it lifts its sword, smashes it, reaches for the power of the
 ## Chaos Ball, is cursed by it, its Sphere closes around it, comes down, is down, and spins.
@@ -107,7 +130,7 @@ const SEAL_ROAR: float = 9.5
 const SEAL_TIME: float = 10.9
 const SEAL_HEIGHT: float = 4.6
 ## How big it still is in there.
-const SPHERE_SIZE: float = 0.34
+const SPHERE_SIZE: float = 0.315
 const NAMES: Array[String] = ["THE WARDEN", "THE WARDEN OF WORLDS", "THE CHAOS WARDEN"]
 ## Where it stands in front of its throne, seen from there.
 const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
@@ -121,48 +144,96 @@ const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
 ## Where it sits.
 @export var throne := Vector3(0.0, 0.0, -25.6)
 
+@export_group("Camera")
+## How far up the view goes while many small things fly around: 0 = not at all, 1 = as steep
+## as CameraRig's view from above.
+@export_range(0.0, 1.0, 0.05) var high_view: float = 0.45
+## It stays up there this long after the last of them.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var high_view_linger: float = 0.8
+
 @export_group("Rhythm")
 @export_range(0.1, 10.0, 0.1, "suffix:s") var rise_time: float = 3.0
 @export_range(0.1, 10.0, 0.1, "suffix:s") var leap_time: float = 1.3
 @export_range(0.1, 10.0, 0.1, "suffix:s") var land_time: float = 1.7
-@export_range(0.1, 20.0, 0.1, "suffix:m/s") var walk_speed: float = 4.2
-@export_range(10.0, 720.0, 5.0, "suffix:°/s") var turn_speed: float = 130.0
-## At least this long between two attacks, in each round.
-@export var stalk_times: Array[float] = [1.3, 1.1, 0.7]
+@export_range(0.1, 20.0, 0.1, "suffix:m/s") var walk_speed: float = 5.6
+@export_range(10.0, 720.0, 5.0, "suffix:°/s") var turn_speed: float = 190.0
+## Between two attacks, in each round: anything from a third of it to a bit more.
+@export var stalk_times: Array[float] = [0.75, 0.55, 0.35]
+## How fast everything else goes in each round: 2 = twice as fast.
+@export var tempos: Array[float] = [1.15, 1.28, 1.4]
+## Each blow is a bit faster or slower than that (share of it).
+@export_range(0.0, 0.5, 0.01) var tempo_spread: float = 0.12
+## How far ahead of the ball it aims at most, in each round.
+@export var aim_leads: Array[float] = [0.08, 0.16, 0.24]
+## How likely a chop is a feint, in each round.
+@export var feint_chances: Array[float] = [0.3, 0.4, 0.45]
+## How likely it hops once more instead of a thrust, in each round.
+@export var second_hop_chances: Array[float] = [0.2, 0.3, 0.35]
+## How likely the next blow comes without a step in between, in each round.
+@export var combo_chances: Array[float] = [0.45, 0.6, 0.75]
 ## The first part of the wind-up, in which it still turns with the ball.
 @export_range(0.1, 5.0, 0.05, "suffix:s") var aim_time: float = 0.5
-## The rest of it, in each round: the time to get out of the way.
-@export var chop_commit_times: Array[float] = [0.6, 0.58, 0.55]
-@export_range(0.1, 5.0, 0.05, "suffix:s") var sweep_commit_time: float = 0.65
+## The rest of it: the time to get out of the way.
+@export_range(0.1, 5.0, 0.05, "suffix:s") var chop_commit_time: float = 0.58
+## How long its hop back takes before a thrust. It darts as soon as it's down.
+@export_range(0.1, 5.0, 0.05, "suffix:s") var hop_time: float = 1.05
+## It hops back this far to either side at most, so its thrust can come from anywhere.
+@export_range(0.0, 90.0, 1.0, "suffix:°") var hop_spread: float = 35.0
+## The part of it in which it aims. Its body goes on turning that way for a while.
+@export_range(0.05, 0.9, 0.05) var hop_aim_share: float = 0.1
 @export_range(0.05, 2.0, 0.01, "suffix:s") var chop_time: float = 0.2
-@export_range(0.05, 5.0, 0.05, "suffix:s") var sweep_time: float = 0.95
+@export_range(0.05, 2.0, 0.01, "suffix:s") var thrust_time: float = 0.2
+## Between blows in one go. It turns this fast instead.
+@export_range(0.05, 2.0, 0.05, "suffix:s") var combo_pause: float = 0.3
+@export_range(10.0, 1080.0, 5.0, "suffix:°/s") var combo_turn_speed: float = 480.0
 ## How long the sword stays stuck, in each round.
-@export var stuck_times: Array[float] = [7.0, 7.5, 6.0]
+@export var stuck_times: Array[float] = [7.0, 7.0, 6.0]
 @export_range(0.1, 10.0, 0.1, "suffix:s") var hurt_time: float = 2.2
 @export_range(0.1, 10.0, 0.1, "suffix:s") var fall_time: float = 3.2
 
 @export_group("Blows")
 ## The ball's middle this close to the middle of the blade is a hit.
 @export_range(0.5, 5.0, 0.05, "suffix:m") var chop_half_width: float = 1.45
-## Closer to it than this, the sweep passes above the ball.
-@export_range(0.0, 20.0, 0.1, "suffix:m") var sweep_inner: float = 5.0
+## Of the cone around the blade in a thrust, at the hilt. Only to be seen.
+@export_range(0.3, 5.0, 0.05, "suffix:m") var aura_radius: float = 2.0
+## Of the one around all of it, where it stands: a ball that touches it is hit.
+@export_range(1.0, 8.0, 0.05, "suffix:m") var great_aura_radius: float = 4.0
+## Its push, next to the others.
+@export_range(0.5, 3.0, 0.05) var thrust_push: float = 1.3
+## How far from the middle of the hall it starts to dart, and where it stops on the other side.
+@export var thrust_radii := Vector2(7.5, 6.0)
+@export_range(0.0, 10.0, 0.1, "suffix:m") var hop_height: float = 2.2
 ## Away from the blade (times Ball.knockback).
 @export_range(0.0, 40.0, 0.5, "suffix:m/s") var push_speed: float = 7.5
+
+@export_group("Shockwaves")
+## In each round.
+@export var wave_speeds: Array[float] = [7.5, 8.3, 9.0]
+@export var wave_gaps: Array[float] = [4.4, 4.1, 3.8]
+@export_range(0.0, 3.0, 0.05, "suffix:s") var wave_swell_time: float = 0.3
+## How fast a ball has to go to make it to the nearest gap.
+@export_range(0.0, 10.0, 0.1, "suffix:m/s") var wave_demanded_speed: float = 2.4
+## Only a little, or the ball would hop over the rail.
+@export_range(0.0, 20.0, 0.1, "suffix:m/s") var wave_hop: float = 2.2
+## After a blow or a wave has hit, no wave does for this long.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var mercy_time: float = 0.9
 
 @export_group("Ram")
 ## The ball has to be at least this fast.
 @export_range(0.0, 20.0, 0.1, "suffix:m/s") var ram_speed: float = 4.0
 ## The ball bounces off: back and up.
 @export var ram_kick := Vector2(7.0, 5.5)
+## The same when its dash and Bolt's run into each other.
+@export var clash_kick := Vector2(3.5, 4.5)
 
 @export_group("Second Phase")
-## Of the frozen world, the volcano and the clockwork world: rays go there.
+## Of the frozen world, the volcano, the clockwork world and the jungle: rays go there.
 @export var trophies: Array[Node3D] = []
 ## Until it's back on its feet after its breastplate has burst, and its roar.
 @export_range(0.1, 10.0, 0.1, "suffix:s") var burst_time: float = 1.4
 @export_range(0.1, 10.0, 0.1, "suffix:s") var reborn_time: float = 1.5
 ## How long it stays on its knee, in each round.
-@export var spent_times: Array[float] = [7.0, 6.5, 6.0]
+@export var spent_times: Array[float] = [6.0, 5.5, 5.5]
 ## How far in front of it the piece of its armor comes down, and how far to the side.
 @export_range(3.0, 20.0, 0.1, "suffix:m") var piece_distance: float = 7.0
 @export_range(0.0, 90.0, 1.0, "suffix:°") var piece_angle: float = 40.0
@@ -175,12 +246,25 @@ const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
 ## Louder or quieter than that, to even out how loud it was recorded.
 @export_range(-24.0, 24.0, 0.5, "suffix:dB") var music_gain_db: float = 0.0
 ## Swap for any AudioStream, or clear it for none.
-@export var roar_sound: AudioStream = preload("res://assets/audio/golem_roar.wav")
+## The full roar is only for the start of a phase and for its end, or it gets old fast.
+@export var roar_sound: AudioStream = preload("res://assets/audio/warden_roar.wav")
+## Under his breath: when he wakes up, gets angry or pulls at something. They take turns.
+@export var growl_sounds: Array[AudioStream] = [
+	preload("res://assets/audio/warden_growl_1.wav"),
+	preload("res://assets/audio/warden_growl_2.wav"),
+]
+## When something hits him. They take turns.
+@export var grunt_sounds: Array[AudioStream] = [
+	preload("res://assets/audio/warden_grunt_1.wav"),
+	preload("res://assets/audio/warden_grunt_2.wav"),
+	preload("res://assets/audio/warden_grunt_3.wav"),
+]
 @export var warn_sound: AudioStream = preload("res://assets/audio/impact_clank.wav")
 @export var swing_sound: AudioStream = preload("res://assets/audio/scythe_cut.wav")
 @export var charge_sound: AudioStream = preload("res://assets/audio/power_charge.wav")
 @export var chop_sound: AudioStream = preload("res://assets/audio/golem_slam.wav")
 @export var step_sound: AudioStream = preload("res://assets/audio/chess_slam.wav")
+@export var clash_sound: AudioStream = preload("res://assets/audio/lightning_clash.wav")
 @export var hurt_sound: AudioStream = preload("res://assets/audio/golem_hurt.wav")
 @export var clank_sound: AudioStream = preload("res://assets/audio/impact_clank.wav")
 
@@ -189,19 +273,30 @@ var phase: int = 1
 ## In this phase.
 var hits: int = 0
 
-## Each round's attacks. If its leg isn't rammed, they start over.
-var _rounds: Array[Array] = [
-	[Attack.STUCK_CHOP],
-	[Attack.SWEEP, Attack.STUCK_CHOP],
-	[Attack.CHOP, Attack.SWEEP, Attack.STUCK_CHOP],
-]
+## What's coming in this round. Once it's over without a hit, there's a new one.
+var _order: Array[Attack] = [Attack.STUCK_CHOP]
+## This blow follows right after the one before.
+var _is_chained: bool = false
+var _is_feint: bool = false
+## Its next blow follows at once.
+var _is_combo: bool = false
+var _blow_tempo: float = 1.0
+## Before its thrust it hops this many times more.
+var _hops_left: int = 0
+var _is_second_hop: bool = false
+var _aim_lead: float = 0.0
+var _stalk_time: float = 1.0
+var _pause: float = 0.4
+var _waves: Array[GolemWave] = []
+var _mercy_left: float = 0.0
 var _attack_index: int = 0
 var _is_tossing: bool = false
-var _calls: Array[WardenWorlds.Attack] = [WardenWorlds.Attack.ICE_AND_GEARS, WardenWorlds.Attack.FIRE_AND_ICE, WardenWorlds.Attack.EVERYTHING]
+var _calls: Array[WardenWorlds.Attack] = [WardenWorlds.Attack.ICE_AND_GEARS, WardenWorlds.Attack.FIRE_AND_JUNGLE, WardenWorlds.Attack.EVERYTHING]
 ## Its rebirth as a scene, and how many of its moments have been.
 var _is_whole_rebirth: bool = false
 var _rebirth_step: int = 0
 var _yaw_before: float = 0.0
+var _hop_yaw: float = 0.0
 var _yaw_after: float = 0.0
 var _fx := WardenRebirthFx.new()
 var _time: float = 0.0
@@ -226,9 +321,11 @@ var _drift_scale: float = 0.0
 var _tremble: float = 0.0
 ## It thrusts its sword up as it calls something: 1 = all the way.
 var _thrust: float = 0.0
-## 1 = the sweep goes one way around, -1 = the other.
-var _sweep_way: float = 1.0
-var _last_twist: float = 0.0
+## Where it hops or darts from, and to.
+var _dash_from := Vector3.ZERO
+var _dash_to := Vector3.ZERO
+## Its legs don't push the ball around while it's in the air or darts.
+var _are_legs_solid: bool = true
 var _has_crouched: bool = false
 var _walk_velocity := Vector3.ZERO
 ## In radians per second.
@@ -246,6 +343,8 @@ var _step_shares: Array[float] = [-1.0, -1.0]
 var _weight: float = 0.0
 ## Its knees give way when something heavy comes down: how far, and how fast.
 var _dip: float = 0.0
+var _growls: int = 0
+var _grunts: int = 0
 var _dip_velocity: float = 0.0
 var _life: float = 0.0
 var _gaze := Vector2.ZERO
@@ -259,6 +358,8 @@ var _is_ball_shut_in: bool = false
 ## The ball has been shut in with it since it was last put somewhere.
 var _is_fight_on: bool = false
 var _is_focused: bool = false
+var _is_view_high: bool = false
+var _high_view_left: float = 0.0
 var _ball_velocity := Vector3.ZERO
 var _level: Level
 var _legs: Array[CollisionShape3D] = []
@@ -286,6 +387,15 @@ func _ready() -> void:
 	_level = Level.find_around(self)
 	add_child(_fx)
 	add_child(_curse_fx)
+	for i: int in WAVES:
+		var wave := GolemWave.new()
+		wave.set_colors(Color(0.26, 0.05, 0.5), Color(0.6, 0.16, 0.92), Color(0.93, 0.42, 1.0), Color(1.0, 0.88, 1.0))
+		add_child(wave)
+		_waves.append(wave)
+	_body.aura.set_shape(aura_radius, AURA_TAIL, WardenBody.BLADE_LENGTH + AURA_NOSE)
+	var nose: float = WardenBody.REACH + AURA_NOSE
+	_body.great_aura.set_shape(great_aura_radius * (nose - GREAT_AURA_TAIL) / nose, GREAT_AURA_TAIL, nose)
+	_body.great_aura.position.y = GREAT_AURA_HEIGHT
 	_build_solid()
 	_worlds.trophies = trophies
 	_worlds.hall_radius = arena_radius
@@ -296,9 +406,11 @@ func _ready() -> void:
 	_worlds.sent.connect(func() -> void:
 		_thrust = 1.0
 		_dip_velocity -= 1.5)
-	_sphere.hit.connect(_hit_ball)
+	_sphere.hit.connect(func(away: Vector3) -> void: _hit_ball(away, 1.0, _sphere.is_hit_heavy()))
 	_sphere.storm.grazed.connect(grazed.emit)
 	_sphere.tipped.connect(_on_sphere_tipped)
+	_sphere.clashed.connect(_on_sphere_clashed)
+	_sphere.shoved.connect(_on_sphere_shoved)
 	_sphere.fell.connect(_on_sphere_fell)
 	_sphere.thudded.connect(_strike_floor)
 	_sphere.made_sound.connect(func(sound: AudioStream, pitch: float) -> void: _play(_impact, sound, pitch))
@@ -311,7 +423,7 @@ func _ready() -> void:
 
 ## What it's going to do, or doing, in this part of the round. In its first phase.
 func get_attack() -> Attack:
-	return _rounds[mini(hits, ROUNDS - 1)][_attack_index] as Attack
+	return _order[mini(_attack_index, _order.size() - 1)]
 
 
 ## The last hit of its last phase has landed.
@@ -367,7 +479,8 @@ func get_body_position() -> Vector3:
 
 ## Along the floor, where the blade comes down.
 func get_strike_line() -> PackedVector3Array:
-	return [to_global(_body.position + _get_front() * 1.5), to_global(_body.position + _get_front() * WardenBody.REACH)]
+	var from: Vector3 = _get_strike_start()
+	return [to_global(from + _get_strike_front() * 1.5), to_global(from + _get_strike_front() * WardenBody.REACH)]
 
 
 ## Seconds until the next change.
@@ -383,12 +496,21 @@ func is_committed() -> bool:
 ## How far a place is from where the attack goes; less than 0 = it would be hit there.
 func get_distance_to_strike(place: Vector3) -> float:
 	var at: Vector3 = to_local(place) * Vector3(1.0, 0.0, 1.0)
-	if get_attack() == Attack.SWEEP:
-		var distance: float = at.distance_to(_body.position)
-		return maxf(sweep_inner - distance, distance - WardenBody.REACH - ball.ball_radius)
-	var from: Vector3 = _body.position + _get_front() * 1.5
+	if get_attack() == Attack.THRUST:
+		var start: Vector3 = _get_flat(_get_strike_start())
+		var front: Vector3 = _get_strike_front()
+		var along: float = (at - start).dot(front)
+		var beyond: float = along - (_get_dash_end() - start).dot(front)
+		var aside: float = absf((at - start).dot(front.cross(Vector3.UP))) - _get_thrust_half_width(maxf(beyond, 0.0))
+		return maxf(aside, maxf(-AURA_BACK - along, beyond - WardenBody.REACH - AURA_NOSE))
+	var from: Vector3 = _get_flat(_body.position) + _get_front() * 1.5
 	var to: Vector3 = _body.position + _get_front() * WardenBody.REACH
 	return Geometry3D.get_closest_point_to_segment(at, from, to).distance_to(at) - chop_half_width
+
+
+## The shockwaves that are still on their way.
+func get_waves() -> Array[GolemWave]:
+	return _waves.filter(func(wave: GolemWave) -> bool: return not wave.is_over)
 
 
 ## An opening scene can skip the rest of its entrance.
@@ -414,8 +536,10 @@ func _physics_process(delta: float) -> void:
 		_sphere.advance(delta, ball, _is_ball_ready() and state == State.DUEL)
 	_place_body(delta)
 	_place_solid()
+	_run_waves(delta)
+	_run_aura(delta)
 	_worlds.advance(delta, not ball.freeze and _is_player_in_control())
-	_focus_camera()
+	_focus_camera(delta)
 	_fly_scraps(delta)
 	_ball_velocity = ball.linear_velocity
 
@@ -432,7 +556,7 @@ func _advance_state() -> void:
 				_has_turned = true
 				_body.set_awake(true)
 				_hold(WardenPose.standing(), rise_time * 0.5, Ease.SMOOTH, WardenPose.heaving())
-				_play(_voice, roar_sound, 0.75)
+				_growl()
 			_body.position = throne + OFF_THRONE * smoothstep(0.25, 0.65, share)
 			if share >= 0.82 and not _has_crouched:
 				_has_crouched = true
@@ -448,7 +572,7 @@ func _advance_state() -> void:
 			if share >= 0.3 and not _has_turned:
 				_has_turned = true
 				_hold(WardenPose.roaring(), 0.4, Ease.SMOOTH, WardenPose.hoisting())
-				_play(_voice, roar_sound, 0.9)
+				_roar()
 				_bar.show()
 			if share >= 1.0:
 				_bar.show()
@@ -466,16 +590,33 @@ func _advance_state() -> void:
 			elif (share >= 1.0 and _is_facing_ball()) or _time > 4.0:
 				_enter(State.AIMING)
 		State.AIMING:
-			if share >= 1.0:
+			var is_thrust: bool = get_attack() == Attack.THRUST
+			if is_thrust:
+				_hop(share * hop_aim_share)
+			if _is_feint and share >= 0.7:
+				_is_feint = false
+				_order[_attack_index] = Attack.THRUST
+				_enter(State.AIMING)
+			# In one go with the blow before, it may have to turn all the way around.
+			elif share >= 1.0 and (is_thrust or not _is_chained or _is_facing_ball() or _time > _get_duration() * 1.7):
 				_enter(State.WARNING)
 		State.WARNING:
-			if share >= 1.0:
+			if get_attack() == Attack.THRUST:
+				_hop(lerpf(hop_aim_share, 1.0, share))
+			if share >= 1.0 and get_attack() == Attack.THRUST and _hops_left > 0:
+				_hops_left -= 1
+				_is_second_hop = true
+				_body.set_danger(false)
+				_strike_floor(_body.position, 0.12)
+				_enter(State.AIMING)
+			elif share >= 1.0:
 				_enter(State.STRIKING)
 		State.STRIKING:
-			if get_attack() == Attack.SWEEP:
-				_check_sweep()
+			if get_attack() == Attack.THRUST:
+				_body.position = _dash_from.lerp(_dash_to, sin(share * PI * 0.5))
+				_check_thrust()
 			if share >= 1.0:
-				if get_attack() != Attack.SWEEP:
+				if get_attack() != Attack.THRUST:
 					_chop()
 				_enter(State.STUCK)
 		State.STUCK:
@@ -484,13 +625,13 @@ func _advance_state() -> void:
 			if share >= 1.0 and phase > 1:
 				_enter(State.WAITING)
 			elif share >= 1.0:
-				_attack_index = (_attack_index + 1) % _rounds[mini(hits, ROUNDS - 1)].size()
+				_go_on()
 				_enter(State.STALKING)
 		State.HURT:
 			if share >= 0.6 and not _has_turned:
 				_has_turned = true
 				_hold(WardenPose.roaring(), 0.4, Ease.SMOOTH, WardenPose.hoisting())
-				_play(_voice, roar_sound, 1.0 + 0.1 * hits)
+				_growl()
 			if share >= 1.0:
 				_enter(State.WAITING)
 		State.FALLING:
@@ -540,17 +681,19 @@ func _get_duration() -> float:
 		State.WAITING:
 			return 0.4
 		State.STALKING:
-			return stalk_times[round_index]
+			return _stalk_time
 		State.AIMING:
-			return aim_time
+			return _get_hop_time() * hop_aim_share if get_attack() == Attack.THRUST else aim_time / _get_tempo()
 		State.WARNING:
-			return sweep_commit_time if get_attack() == Attack.SWEEP else chop_commit_times[round_index]
+			return _get_hop_time() * (1.0 - hop_aim_share) if get_attack() == Attack.THRUST else chop_commit_time / _get_tempo()
 		State.STRIKING:
-			return sweep_time if get_attack() == Attack.SWEEP else chop_time
+			return (thrust_time if get_attack() == Attack.THRUST else chop_time) / _get_tempo()
 		State.STUCK:
-			return stuck_times[round_index] if get_attack() == Attack.STUCK_CHOP else 0.45
+			if get_attack() == Attack.STUCK_CHOP:
+				return stuck_times[round_index]
+			return _pause
 		State.RECOVERING:
-			return 0.7
+			return 0.7 / _get_tempo()
 		State.HURT:
 			return hurt_time
 		State.FALLING:
@@ -585,24 +728,39 @@ func _enter(to: State) -> void:
 				_hold(_get_stance(), 0.7, Ease.SMOOTH, WardenPose.heaving() if phase == 1 else null)
 		State.AIMING:
 			# All the way up to the blow in one go.
-			_choose_sweep_way()
-			if get_attack() == Attack.SWEEP:
-				_hold(WardenPose.sweeping(SWEEP_FROM * _sweep_way), aim_time + sweep_commit_time, Ease.WINDUP, WardenPose.heaving())
+			_choose_aim()
+			if get_attack() == Attack.THRUST:
+				_dash_from = _get_flat(_body.position)
+				_yaw_before = _yaw
+				var back: Vector3 = -_get_way_to_ball().normalized().rotated(Vector3.UP, deg_to_rad(randf_range(-hop_spread, hop_spread)))
+				_dash_to = _dash_from + back * _get_way_to_edge(_dash_from, back, thrust_radii.x)
+				if _is_second_hop:
+					# It is at the edge already: along it, to either side.
+					_dash_to = _dash_from.rotated(Vector3.UP, deg_to_rad(randf_range(45.0, 75.0)) * ([-1.0, 1.0].pick_random() as float))
+				_hold(WardenPose.coiled(), _get_hop_time() * 0.95, Ease.WINDUP, WardenPose.heaving())
 			else:
-				_hold(WardenPose.raised(), aim_time + chop_commit_times[mini(hits, ROUNDS - 1)], Ease.WINDUP, WardenPose.swinging())
+				_hold(WardenPose.raised(), (aim_time + chop_commit_time) / _get_tempo(), Ease.WINDUP, WardenPose.hewing())
 			_play(_impact, swing_sound, 0.45)
 		State.WARNING:
 			_body.set_danger(true)
-			_play(_voice, warn_sound, 1.3 if get_attack() == Attack.SWEEP else 1.7)
+			_play(_voice, warn_sound, 1.3 if get_attack() == Attack.THRUST else 1.7)
 		State.STRIKING:
 			_has_struck = false
-			_last_twist = _pose_now().twist
 			_play(_impact, swing_sound, 0.6)
-			if get_attack() == Attack.SWEEP:
-				_hold(WardenPose.sweeping((SWEEP_FROM - SWEEP_TURN) * _sweep_way), sweep_time)
+			if get_attack() == Attack.THRUST:
+				# It's down, and off it goes.
+				_dash_from = _get_flat(_body.position)
+				_dash_to = _get_dash_end()
+				_dip_velocity = -3.0
+				_play(_steps, step_sound, 0.7)
+				_shake(0.2, 0.3)
+				_dust.position = _dash_from + Vector3.UP * 0.2
+				_dust.restart()
+				_hold(WardenPose.thrusting(), THRUST_STRETCH, Ease.SWING)
 			else:
-				_hold(WardenPose.chopped(), chop_time, Ease.SWING, WardenPose.swinging())
+				_hold(WardenPose.chopped(), _get_duration(), Ease.SWING, WardenPose.hewing())
 		State.STUCK:
+			_is_chained = false
 			_body.set_danger(false)
 			_tickled_leg = -1
 		State.RECOVERING:
@@ -613,14 +771,15 @@ func _enter(to: State) -> void:
 			_let_go_of_floor()
 		State.FALLING:
 			_let_go_of_floor()
-			_play(_voice, roar_sound, 0.65)
+			if _is_in_sphere:
+				_roar()
 		State.REBORN:
 			_is_whole_rebirth = false
 			rebirth_began.emit()
 			if not _is_whole_rebirth:
 				_burst_out()
 				_hold(WardenPose.roaring(), 0.45, Ease.SMOOTH, WardenPose.hoisting())
-				_play(_voice, roar_sound, 1.15)
+				_roar()
 				_strike_floor(_body.position, 0.5)
 		State.DEFEATED:
 			if _is_in_sphere:
@@ -645,19 +804,160 @@ func _get_stance() -> WardenPose:
 
 # ---- Its blows
 
-## Now and then the other way around.
-func _choose_sweep_way() -> void:
-	_sweep_way = -_sweep_way
+func _get_tempo() -> float:
+	return tempos[mini(hits, ROUNDS - 1)] * _blow_tempo if phase == 1 else 1.0
+
+
+## It only gets half as much faster as the rest, or nobody could get out of the way.
+func _get_hop_time() -> float:
+	return hop_time / lerpf(1.0, _get_tempo(), 0.5)
+
+
+## Nobody knows which blows are coming, nor how many, only that the last one gets stuck. It's
+## never the same one three times in a row.
+func _plan_round() -> void:
+	var counts: Vector2i = BLOW_COUNTS[mini(hits, ROUNDS - 1)]
+	_order.clear()
+	for i: int in randi_range(counts.x, counts.y):
+		var blow: Attack = [Attack.CHOP, Attack.THRUST].pick_random()
+		if i > 1 and _order[i - 1] == blow and _order[i - 2] == blow:
+			blow = Attack.THRUST if blow == Attack.CHOP else Attack.CHOP
+		_order.append(blow)
+	_order.append(Attack.STUCK_CHOP)
+	_attack_index = 0
+	_choose_times()
+
+
+## On to its next blow.
+func _go_on() -> void:
+	_attack_index += 1
+	if _attack_index >= _order.size():
+		_plan_round()
+	else:
+		_choose_times()
+
+
+func _choose_times() -> void:
+	var round_index: int = mini(hits, ROUNDS - 1)
+	_stalk_time = stalk_times[round_index] * randf_range(0.35, 1.15)
+	_is_combo = randf() < combo_chances[round_index]
+	_blow_tempo = randf_range(1.0 - tempo_spread, 1.0 + tempo_spread)
+	_hops_left = int(get_attack() == Attack.THRUST and randf() < second_hop_chances[round_index])
+	_is_second_hop = false
+	_pause = combo_pause * randf_range(0.7, 1.6) / _get_tempo()
+
+
+func _choose_aim() -> void:
+	var round_index: int = mini(hits, ROUNDS - 1)
+	_is_feint = get_attack() == Attack.CHOP and randf() < feint_chances[round_index]
+	# A dart goes so far that even a little of it is a lot.
+	_aim_lead = randf_range(0.0, aim_leads[round_index]) * (0.3 if get_attack() == Attack.THRUST else 1.0)
+
+
+## Without a step in between.
+func _can_go_on_at_once() -> bool:
+	return phase == 1 and get_attack() != Attack.STUCK_CHOP and _is_ball_ready() and _is_combo
+
+
+## Back across the hall, turning in the air to where the ball is. `share`: 0.5 = as high as it gets.
+func _hop(share: float) -> void:
+	_body.position = _dash_from.lerp(_dash_to, smoothstep(0.0, 1.0, share)) + Vector3.UP * hop_height * 4.0 * share * (1.0 - share)
+	if state == State.AIMING:
+		# From where it will land.
+		var to_ball: Vector3 = _get_flat(_body.position) + _get_way_to_target() - _dash_to
+		_hop_yaw = atan2(to_ball.x, to_ball.z)
+	_yaw = lerp_angle(_yaw_before, _hop_yaw, smoothstep(0.0, HOP_TURN_SHARE, share))
+
+
+## Out from a blow. Its nearest gap is on the side the ball is rolling toward, as long as
+## there's room, away from the Warden and its sword.
+func _send_wave(from: Vector3) -> void:
+	var wave: GolemWave = _waves[0]
+	for other: GolemWave in _waves:
+		if other.is_over:
+			wave = other
+			break
+	var round_index: int = mini(hits, ROUNDS - 1)
+	wave.position = _get_flat(from)
+	wave.speed = wave_speeds[round_index]
+	wave.gap_width = wave_gaps[round_index]
+	wave.swell_time = wave_swell_time
+	wave.demanded_speed = wave_demanded_speed
+	wave.height = 1.1
+	var target: Vector3 = _get_flat(to_local(ball.global_position)) - wave.position
+	var velocity: Vector3 = _get_flat(global_basis.inverse() * ball.linear_velocity).limit_length(6.0)
+	var best_room: float = -INF
+	var best_side: float = 1.0
+	for side: float in [-1.0, 1.0]:
+		var place: Vector3 = wave.position + Basis(Vector3.UP, wave.get_gap(target, side)) * Vector3.BACK * target.length()
+		var room: float = minf(arena_radius - place.length() - 1.0, 2.0) + minf(place.distance_to(_get_flat(_body.position)) - 3.0, 2.0) \
+				+ minf(get_distance_to_strike(to_global(place)), 1.5) \
+				+ velocity.dot((place - wave.position - target).normalized()) * 0.5
+		if room > best_room:
+			best_room = room
+			best_side = side
+	wave.start(target, best_side, -wave.position, arena_radius - 0.4, arena_radius - 0.4)
+
+
+## They hit a ball on the floor, each one once.
+func _run_waves(delta: float) -> void:
+	_mercy_left = maxf(_mercy_left - delta, 0.0)
+	for wave: GolemWave in _waves:
+		wave.advance(delta)
+		var at: Vector3 = wave.to_local(ball.global_position)
+		if wave.has_hit or _mercy_left > 0.0 or not _can_hit_ball(ball.ball_radius + 0.6) or not wave.is_over_place(at, ball.ball_radius * 0.5):
+			continue
+		wave.has_hit = true
+		_mercy_left = mercy_time
+		_push_ball(global_basis.inverse() * Vector3.UP, wave_hop)
+		ball.take_hit()
+		grazed.emit(ball)
+
+
+func _stop_waves() -> void:
+	for wave: GolemWave in _waves:
+		wave.stop()
+
+
+## How far it is from a place to this far from the middle of the hall. Along the floor.
+func _get_way_to_edge(from: Vector3, way: Vector3, radius: float) -> float:
+	var along: float = from.dot(way)
+	return maxf(sqrt(maxf(along * along - from.length_squared() + radius * radius, 0.0)) - along, 0.0)
+
+
+## Where it stands when it strikes: in a hop that's where it will land.
+func _get_strike_start() -> Vector3:
+	return _dash_to if _is_hopping() else _body.position
+
+
+func _get_strike_front() -> Vector3:
+	return Basis(Vector3.UP, _hop_yaw) * Vector3.BACK if _is_hopping() else _get_front()
+
+
+func _is_hopping() -> bool:
+	return get_attack() == Attack.THRUST and state in [State.AIMING, State.WARNING]
+
+
+## Where a thrust would take it, or takes it.
+func _get_dash_end() -> Vector3:
+	if state == State.STRIKING and _time > 0.0:
+		return _dash_to
+	var at: Vector3 = _get_flat(_get_strike_start())
+	# Never only a small step, if it cuts a corner.
+	var front: Vector3 = _get_strike_front()
+	var far: float = minf(_get_way_to_edge(at, front, thrust_radii.x), 9.5)
+	return at + front * maxf(_get_way_to_edge(at, front, thrust_radii.y), far)
 
 
 func _is_facing_ball() -> bool:
-	var to_ball: Vector3 = _get_way_to_ball()
+	var to_ball: Vector3 = _get_way_to_target() if state == State.AIMING else _get_way_to_ball()
 	return to_ball.length() < WardenBody.REACH - 1.0 and absf(angle_difference(_yaw, atan2(to_ball.x, to_ball.z))) < deg_to_rad(15.0)
 
 
 ## It comes down here and now.
 func _chop() -> void:
 	_strike_floor(_body.position + _get_front() * (WardenBody.REACH - 2.0), 0.28)
+	_send_wave((_body.position + _get_front() * (WardenBody.REACH - 4.0)).limit_length(arena_radius - 3.0))
 	_dip_velocity = -4.0
 	if not _can_hit_ball(3.0) or get_distance_to_strike(ball.global_position) >= 0.0:
 		return
@@ -670,20 +970,41 @@ func _chop() -> void:
 	_hit_ball(across * (1.0 if side >= 0.0 else -1.0))
 
 
-func _check_sweep() -> void:
-	var twist: float = _pose_now().twist
-	var from: float = _last_twist
-	_last_twist = twist
-	if _has_struck or not _can_hit_ball(2.6) or get_distance_to_strike(ball.global_position) >= 0.0:
+## The ball's middle this close to the line of a thrust is a hit, this far in front of its
+## body: it's a cone. The ball has to be a bit inside it, so that nobody is hit by what only
+## looks close. `reach`: where its tip is.
+func _get_thrust_half_width(along: float, reach: float = WardenBody.REACH + AURA_NOSE) -> float:
+	return great_aura_radius * clampf(1.0 - along / reach, 0.0, 1.0) + ball.ball_radius - 0.2
+
+
+## It flares up once it's committed, and is all there before it darts.
+func _run_aura(delta: float) -> void:
+	var is_on: bool = phase == 1 and state in [State.WARNING, State.STRIKING] and get_attack() == Attack.THRUST
+	_body.great_aura.strength = _body.aura.strength
+	var stretch: float = GREAT_AURA_SHORT
+	if state == State.STRIKING:
+		stretch = lerpf(GREAT_AURA_SHORT, 1.0, clampf(_time / THRUST_STRETCH, 0.0, 1.0))
+	elif state != State.WARNING:
+		stretch = _body.great_aura.scale.z
+	_body.great_aura.scale = Vector3(1.0, GREAT_AURA_TALLNESS, stretch)
+	_body.aura.strength = move_toward(_body.aura.strength, 1.0 if is_on else 0.0, delta / (AURA_TIMES.x if is_on else AURA_TIMES.y))
+
+
+## The sword goes ahead of it. Whoever is only in the way of its legs is pushed aside.
+func _check_thrust() -> void:
+	if not _can_hit_ball(3.0):
 		return
 	var at: Vector3 = _get_way_to_ball()
-	var angle: float = rad_to_deg(atan2(at.x, at.z) - _yaw)
-	# Wherever the blade has just come past.
-	var passed: float = fposmod((from - angle) * _sweep_way, 360.0)
-	if passed > absf(twist - from) + 4.0:
-		return
-	var out: Vector3 = at.normalized()
-	_hit_ball((out + out.cross(Vector3.UP) * _sweep_way * 0.7).normalized())
+	var side: Vector3 = _get_front().cross(Vector3.UP)
+	var along: float = at.dot(_get_front())
+	var across: float = at.dot(side)
+	var out: Vector3 = side * (1.0 if across >= 0.0 else -1.0)
+	# Until its arm is stretched out.
+	var reach: float = lerpf(GREAT_AURA_SHORT, 1.0, clampf(_time / THRUST_STRETCH, 0.0, 1.0)) * (WardenBody.REACH + AURA_NOSE)
+	if not _has_struck and along > -AURA_BACK and along < reach and absf(across) < _get_thrust_half_width(maxf(along, 0.0), reach):
+		_hit_ball(out, thrust_push)
+	elif absf(along) < 2.0 and absf(across) < BODY_HALF_WIDTH:
+		_push_ball(out, push_speed)
 
 
 func _can_hit_ball(most_height: float) -> bool:
@@ -691,14 +1012,24 @@ func _can_hit_ball(most_height: float) -> bool:
 
 
 ## `away`: seen from the hall.
-func _hit_ball(away: Vector3) -> void:
+func _hit_ball(away: Vector3, strength: float = 1.0, is_heavy: bool = true) -> void:
 	_has_struck = true
+	_mercy_left = mercy_time
+	_push_ball(away, push_speed * strength * ball.knockback)
 	away = global_basis * away
-	var missing_speed: float = push_speed * ball.knockback - ball.linear_velocity.dot(away)
+	ball.take_cut(ball.global_position - away * ball.ball_radius, away, push_speed)
+	if is_heavy:
+		struck.emit(ball)
+	else:
+		grazed.emit(ball)
+
+
+## At least this fast. `away`: seen from the hall.
+func _push_ball(away: Vector3, speed: float) -> void:
+	away = global_basis * away
+	var missing_speed: float = speed - ball.linear_velocity.dot(away)
 	if missing_speed > 0.0:
 		ball.apply_central_impulse(away * missing_speed * ball.mass)
-	ball.take_cut(ball.global_position - away * ball.ball_radius, away, push_speed)
-	struck.emit(ball)
 
 
 func _strike_floor(place: Vector3, strength: float) -> void:
@@ -716,7 +1047,12 @@ func _while_stuck(share: float) -> void:
 			_body.set_weak(leg, is_leg_weak(leg), beat)
 		if _check_ram():
 			return
-	if share >= 1.0:
+	if share >= 1.0 and _can_go_on_at_once():
+		_go_on()
+		_is_chained = true
+		_let_go_of_floor()
+		_enter(State.AIMING)
+	elif share >= 1.0:
 		_enter(State.RECOVERING)
 
 
@@ -773,6 +1109,10 @@ func _start_phase(which: int) -> void:
 	phase = which
 	hits = 0
 	_attack_index = 0
+	# The last one stays: all of it at once.
+	var first: WardenWorlds.Attack = _calls[randi_range(0, 1)]
+	_calls.erase(first)
+	_calls.push_front(first)
 	_greaves = [false, false]
 	_show_armor()
 	_body.set_breastplate(false)
@@ -790,8 +1130,11 @@ func _put_in_sphere(on: bool) -> void:
 	_body.scale = Vector3.ONE * (SPHERE_SIZE if on else 1.0)
 	_body.sword.visible = not on
 	_body.has_halo = not on
+	_body.is_beaten = on
+	_show_armor()
 	for shape: CollisionShape3D in _legs + [_gap] as Array[CollisionShape3D]:
 		shape.set_deferred(&"disabled", on)
+	_are_legs_solid = not on
 	if on:
 		_body.trail.clear()
 		_body.set_heart(false)
@@ -868,11 +1211,13 @@ func _reach_moment(which: int) -> void:
 	match which:
 		0:
 			_body.set_awake(true)
-			_play(_voice, roar_sound, 0.55)
+			_growl()
 		1, 2, 3:
 			var trophy: int = which - 1
-			if trophy < trophies.size() and trophies[trophy] != null:
-				_fx.draw_from(trophies[trophy].global_position + Vector3.UP * 2.0, STREAM_COLORS[trophy])
+			# The last two at once.
+			for i: int in [trophy, 3] if trophy == 2 else [trophy]:
+				if i < trophies.size() and trophies[i] != null:
+					_fx.draw_from(trophies[i].global_position + Vector3.UP * 2.0, STREAM_COLORS[i])
 			_play(_impact, charge_sound, 0.8 + 0.15 * trophy)
 		4:
 			_hold(WardenPose.ascending(), 1.5, Ease.SMOOTH)
@@ -880,7 +1225,7 @@ func _reach_moment(which: int) -> void:
 			_burst_out()
 			_fx.burst()
 			_play(_impact, hurt_sound, 0.6)
-			_play(_voice, roar_sound, 1.3)
+			_grunt()
 		6:
 			_hold(WardenPose.leaping(), REBIRTH_LAND - REBIRTH_DROP, Ease.SMOOTH, WardenPose.hoisting())
 		7:
@@ -891,7 +1236,7 @@ func _reach_moment(which: int) -> void:
 			_fx.send_ring(to_global(_body.position))
 		8:
 			_hold(WardenPose.roaring(), 0.4, Ease.SMOOTH, WardenPose.hoisting())
-			_play(_voice, roar_sound, 0.85)
+			_roar()
 			_pips.value = 0
 			_bar.show()
 
@@ -936,10 +1281,10 @@ func _reach_last_moment(which: int) -> void:
 	match which:
 		0:
 			_body.set_awake(true)
-			_play(_voice, roar_sound, 0.5)
+			_growl()
 		1:
-			# In front of its head: behind it, there's its crown and its halo.
-			_hold(WardenPose.swinging(), SEAL_SMASH - 0.2 - SEAL_RAISE, Ease.WINDUP, WardenPose.heaving())
+			# Not behind its head: there are its horns and its halo.
+			_hold(WardenPose.hewing(), SEAL_SMASH - 0.2 - SEAL_RAISE, Ease.WINDUP, WardenPose.heaving())
 			_play(_impact, swing_sound, 0.5)
 		2:
 			_hold(WardenPose.chopped(), 0.2, Ease.SWING)
@@ -947,7 +1292,7 @@ func _reach_last_moment(which: int) -> void:
 			_shatter_sword()
 		4:
 			_hold(WardenPose.reaching(), 0.6, Ease.SMOOTH, WardenPose.heaving())
-			_play(_voice, roar_sound, 0.9)
+			_growl()
 			_play(_impact, charge_sound, 0.7)
 			# Out of the cracks in the sky.
 			for i: int in 3:
@@ -956,12 +1301,11 @@ func _reach_last_moment(which: int) -> void:
 		5:
 			# It isn't worthy.
 			_play(_impact, hurt_sound, 0.7)
-			_play(_voice, roar_sound, 1.35)
+			_grunt()
 			_shake(0.4, 0.5)
 		6:
 			_fx.burst()
 			_put_in_sphere(true)
-			_play(_voice, roar_sound, 1.2)
 			_play(_impact, hurt_sound, 0.5)
 		7:
 			_play(_impact, swing_sound, 0.5)
@@ -969,7 +1313,7 @@ func _reach_last_moment(which: int) -> void:
 			_strike_floor(_seal_place, 0.8)
 			_fx.send_ring(to_global(_seal_place))
 		9:
-			_play(_voice, roar_sound, 1.0)
+			_roar()
 			_pips.value = 0
 			_pips.lit_color = PIP_COLORS[phase - 1]
 			_name.text = NAMES[phase - 1]
@@ -994,7 +1338,7 @@ func _shatter_sword() -> void:
 	_strike_floor(_body.position + line * 8.0, 0.8)
 	_fx.send_ring(to_global(_body.position))
 	_dip_velocity = -5.0
-	_play(_voice, hurt_sound, 0.8)
+	_grunt()
 	hall_opened.emit(true)
 
 
@@ -1003,11 +1347,34 @@ func _on_sphere_tipped(toward: Vector3) -> void:
 	hits += 1
 	_chips.position = _sphere.place
 	_chips.restart()
-	_suffer(-toward, ram_kick)
+	# It may have rolled there on its own, away from the ball.
+	var is_near: bool = _sphere.place.distance_to(to_local(ball.global_position)) < WardenSphere.RADIUS + 2.0
+	_suffer(-toward, ram_kick if is_near else Vector2.ZERO)
 	if hits >= ROUNDS:
 		_enter(State.FALLING)
-	else:
-		_play(_voice, roar_sound, 0.9 + 0.1 * hits)
+
+
+## By a dash like its own. Costs neither of them anything.
+func _on_sphere_clashed(place: Vector3, away: Vector3) -> void:
+	var dash := CharacterHandling.find_power(ball) as ChargePower
+	if dash != null:
+		dash.clash(to_global(place))
+	ball.linear_velocity = global_basis * away * clash_kick.x + Vector3.UP * clash_kick.y
+	# Or its spin would carry it much further once it's down again.
+	ball.angular_velocity = Vector3.ZERO
+	_fx.send_ring(to_global(_get_flat(place)))
+	_chips.position = place
+	_chips.restart()
+	_play(_impact, clash_sound)
+	_grunt()
+	_shake(0.7, 0.7)
+
+
+func _on_sphere_shoved(toward: Vector3) -> void:
+	_dust.position = _get_flat(_sphere.place) - toward * WardenSphere.RADIUS + Vector3.UP * 0.6
+	_dust.restart()
+	_play(_impact, hurt_sound, 1.2)
+	_shake(0.3, 0.4)
 
 
 func _on_sphere_fell(place: Vector3) -> void:
@@ -1032,11 +1399,11 @@ func _on_sphere_fell(place: Vector3) -> void:
 ## Where its Sphere is, and running, or trying to stay on its feet.
 func _place_in_sphere(delta: float) -> WardenPose:
 	_yaw = _sphere.yaw
-	_body.position = _sphere.place + Vector3.DOWN * (WardenSphere.RADIUS - 0.16)
+	_body.position = _sphere.place + Vector3.DOWN * (WardenSphere.RADIUS - 0.24)
 	var effort: float = clampf(absf(_sphere.spin) / 12.0, 0.0, 1.0)
 	_run_angle = wrapf(_run_angle + lerpf(2.0, 19.0, effort) * delta, 0.0, TAU * 10.0)
 	var is_locked_up: bool = state == State.REBORN and _is_whole_rebirth and _time < SEAL_LAND
-	var is_off_balance: bool = _sphere.move in [WardenSphere.Move.WOBBLING, WardenSphere.Move.TIPPING, WardenSphere.Move.GONE]
+	var is_off_balance: bool = _sphere.move in [WardenSphere.Move.WOBBLING, WardenSphere.Move.TIPPING, WardenSphere.Move.GONE, WardenSphere.Move.STUNNED]
 	var wanted: WardenPose = WardenPose.balancing(_run_angle * 3.0) if is_off_balance else WardenPose.running(_run_angle, effort)
 	if is_locked_up:
 		wanted = WardenPose.pounding(_time * 11.0)
@@ -1115,12 +1482,15 @@ func _take_heart_hit() -> void:
 # ---- Getting hurt
 
 ## Any hit: the ball bounces off, `out` as seen from the hall.
+## `kick`: for the ball; zero = it isn't there.
 func _suffer(out: Vector3, kick: Vector2) -> void:
 	_show_pips()
 	var away: Vector3 = global_basis * out
-	ball.linear_velocity = away * kick.x + Vector3.UP * kick.y
-	ball.impacted.emit(ball.global_position - away * ball.ball_radius, away, 14.0)
+	if not kick.is_zero_approx():
+		ball.linear_velocity = away * kick.x + Vector3.UP * kick.y
+		ball.impacted.emit(ball.global_position - away * ball.ball_radius, away, 14.0)
 	_play(_impact, hurt_sound)
+	_grunt()
 	_shake(0.35, 0.6)
 	hurt.emit(hits)
 	_dip_velocity = -4.5
@@ -1128,7 +1498,8 @@ func _suffer(out: Vector3, kick: Vector2) -> void:
 
 func _take_hit(leg: int, out: Vector3) -> void:
 	hits += 1
-	_attack_index = 0
+	_plan_round()
+	_stop_waves()
 	_suffer(out, ram_kick)
 	_chips.position = _body.get_foot(leg) + Vector3.UP * 1.6
 	_chips.restart()
@@ -1136,7 +1507,7 @@ func _take_hit(leg: int, out: Vector3) -> void:
 		_fling(_body.copy_greave(leg), _body.get_greave_place(leg), out * -3.0 + Vector3.UP * 9.0)
 		_greaves[leg] = false
 		_show_armor()
-	_hold(WardenPose.reeling(leg), 0.3)
+	_hold(WardenPose.reeling(leg), 0.3, Ease.SMOOTH, WardenPose.hoisting())
 	_enter(State.HURT if hits < ROUNDS else State.FALLING)
 
 
@@ -1159,7 +1530,8 @@ func _fall(share: float) -> void:
 
 func _show_armor() -> void:
 	for leg: int in 2:
-		_body.set_greave(leg, _greaves[leg])
+		# The power that it has drawn in gives it back what it had lost.
+		_body.set_greave(leg, _greaves[leg] or _is_in_sphere)
 
 
 ## A piece of its armor flies off and is gone soon after.
@@ -1192,6 +1564,12 @@ func _get_front() -> Vector3:
 	return Basis(Vector3.UP, _yaw) * Vector3.BACK
 
 
+## The same to where the ball will be.
+func _get_way_to_target() -> Vector3:
+	var lead: Vector3 = (global_basis.inverse() * ball.linear_velocity * _aim_lead).limit_length(3.0)
+	return _get_flat((to_local(ball.global_position) + lead).limit_length(arena_radius) - _body.position)
+
+
 ## Along the floor, seen from the hall.
 func _get_way_to_ball() -> Vector3:
 	return (to_local(ball.global_position) - _body.position) * Vector3(1.0, 0.0, 1.0)
@@ -1201,11 +1579,16 @@ func _move(delta: float) -> void:
 	var wanted_turn: float = 0.0
 	var wanted_velocity := Vector3.ZERO
 	if state in [State.STALKING, State.AIMING, State.WAITING, State.CASTING] and _is_ball_ready():
-		var to_ball: Vector3 = _get_way_to_ball()
+		var to_ball: Vector3 = _get_way_to_target() if state == State.AIMING else _get_way_to_ball()
 		if to_ball.length() > 0.5:
 			# Less and less, the further it is into its wind-up.
 			var most: float = deg_to_rad(turn_speed)
-			if state == State.AIMING:
+			if state == State.AIMING and get_attack() == Attack.THRUST:
+				# In the air (see _hop()).
+				most = 0.0
+			elif state == State.AIMING and _is_chained:
+				most = deg_to_rad(combo_turn_speed) * (1.0 - 0.85 * clampf(_time / _get_duration(), 0.0, 1.0))
+			elif state == State.AIMING:
 				most *= 1.0 - 0.8 * clampf(_time / _get_duration(), 0.0, 1.0)
 			elif state == State.CASTING:
 				most *= 0.6
@@ -1293,6 +1676,7 @@ func _place_body(delta: float) -> void:
 	# Not `rotation`: it can be small.
 	_body.basis = Basis(Vector3.UP, _yaw).scaled(_body.scale)
 	_look_at_ball(pose, delta)
+	_body.mood = _get_mood()
 	_body.take_pose(pose, _gaze, _soles, delta)
 	# Each hit has cost it one of them, and one may be lying on the floor.
 	for piece: int in ROUNDS:
@@ -1300,11 +1684,57 @@ func _place_body(delta: float) -> void:
 		_body.show_piece(piece, phase == 1 or (phase == 2 and piece >= hits and not is_off))
 
 
+func _get_mood() -> WardenBody.Mood:
+	const Mood := WardenBody.Mood
+	match state:
+		State.DORMANT, State.RISING, State.LEAPING:
+			return Mood.SMUG
+		State.LANDED, State.HURT:
+			if _has_turned:
+				return Mood.FURIOUS
+			return Mood.SMUG if state == State.LANDED else Mood.DIZZY
+		State.WAITING, State.STALKING:
+			return Mood.SMUG if phase == 1 and hits == 0 else Mood.ANGRY
+		State.STUCK:
+			return Mood.STRAINING if get_attack() == Attack.STUCK_CHOP else Mood.ANGRY
+		State.CASTING:
+			return Mood.SMUG if _is_tossing else Mood.FURIOUS
+		State.SPENT:
+			return Mood.TIRED
+		State.FALLING:
+			return Mood.PANICKING if _is_in_sphere else (Mood.TIRED if _has_turned else Mood.DIZZY)
+		State.REBORN:
+			if _is_whole_rebirth and phase == 3:
+				if _time < SEAL_RAISE:
+					return Mood.TIRED
+				return Mood.PANICKING if _time > SEAL_CURSE and _time < SEAL_LAND else Mood.FURIOUS
+			if _is_whole_rebirth:
+				return Mood.TIRED if _time < REBIRTH_RISE else (Mood.STRAINING if _time < REBIRTH_BURST else Mood.FURIOUS)
+			return Mood.FURIOUS
+		State.DUEL:
+			if _sphere.move in [WardenSphere.Move.WOBBLING, WardenSphere.Move.TIPPING, WardenSphere.Move.GONE]:
+				return Mood.PANICKING
+			return Mood.DIZZY if _sphere.move in [WardenSphere.Move.BOUNCING, WardenSphere.Move.STUNNED] else Mood.FURIOUS
+		State.DEFEATED:
+			return Mood.PANICKING
+	return Mood.ANGRY
+
+
+## From its hop on.
+func _is_dashing() -> bool:
+	return phase == 1 and state in [State.AIMING, State.WARNING, State.STRIKING] and get_attack() == Attack.THRUST
+
+
+## They go along with its body instead of taking steps.
+func are_feet_loose() -> bool:
+	return LOOSE_FEET.has(state) or _is_dashing()
+
+
 ## Its feet stay where they are while its body moves on, until one is too far behind:
 ## then it takes a step to where the body will be.
 func _place_feet(pose: WardenPose, delta: float) -> void:
 	var body := Transform3D(Basis(Vector3.UP, _yaw), _body.position)
-	var is_loose: bool = LOOSE_FEET.has(state)
+	var is_loose: bool = are_feet_loose()
 	var furthest: int = -1
 	var most: float = 1.0
 	for side: int in 2:
@@ -1335,7 +1765,7 @@ func _place_feet(pose: WardenPose, delta: float) -> void:
 
 
 func _take_step(side: int, home: Transform3D, delta: float) -> void:
-	var duration: float = STEP_TIMES.z if state == State.STRIKING else lerpf(STEP_TIMES.y, STEP_TIMES.x, _gait)
+	var duration: float = STEP_TIMES.z if state == State.STRIKING or (state == State.AIMING and _is_chained) else lerpf(STEP_TIMES.y, STEP_TIMES.x, _gait)
 	_step_shares[side] = minf(_step_shares[side] + delta / duration, 1.0)
 	var share: float = _step_shares[side]
 	var from: Transform3D = _step_from[side]
@@ -1371,7 +1801,7 @@ func _liven_up(pose: WardenPose, delta: float) -> void:
 	_weight = lerpf(_weight, weight, 1.0 - exp(-7.0 * delta))
 	# How much further its right foot is in front than the pose says.
 	var stagger: float = 0.0
-	if not LOOSE_FEET.has(state):
+	if not are_feet_loose():
 		stagger = clampf((_soles[1].origin.z - _soles[0].origin.z - pose.stride[1] + pose.stride[0]) * 0.5, -1.5, 1.5)
 	pose.aside += 0.32 * _weight * lerpf(0.5, 1.0, _gait)
 	pose.sway -= 3.5 * _weight * lerpf(0.4, 1.0, _gait)
@@ -1408,8 +1838,12 @@ func _look_at_ball(pose: WardenPose, delta: float) -> void:
 		wanted.y = 18.0 if _time < REBIRTH_EYES else (-14.0 if _time < REBIRTH_DROP else 0.0)
 	elif state not in [State.LANDED, State.HURT, State.REBORN] or not _has_turned:
 		var at: Vector3 = Basis(Vector3.UP, -_yaw - deg_to_rad(pose.twist)) * _get_way_to_ball()
-		wanted.x = clampf(rad_to_deg(atan2(at.x, at.z)), -65.0, 65.0)
-		wanted.y = clampf(rad_to_deg(atan2(6.0, maxf(at.length(), 1.0))) - pose.lean * 0.3, 0.0, 35.0)
+		# Not as far toward its sword, which would be in its way.
+		wanted.x = clampf(rad_to_deg(atan2(at.x, at.z)), -60.0, 60.0 if _is_in_sphere else 25.0)
+		wanted.y = clampf(rad_to_deg(atan2(6.0, maxf(at.length(), 1.0))) - pose.lean * 0.3, 0.0, 35.0 - 0.5 * maxf(wanted.x, 0.0))
+		if _is_in_sphere:
+			# Now they're as high up as each other.
+			wanted.y = -8.0
 	_gaze = _gaze.lerp(wanted, 1.0 - exp(-8.0 * delta))
 
 
@@ -1440,16 +1874,33 @@ func _add_shape(shape: Shape3D) -> CollisionShape3D:
 
 
 func _place_solid() -> void:
+	if _is_in_sphere:
+		return
 	for leg: int in 2:
-		if _is_in_sphere:
-			return
 		_legs[leg].position = _body.get_foot(leg) + Vector3.UP * (_body.position.y + 2.0)
 	_gap.position = (_legs[0].position + _legs[1].position) * 0.5
+	_firm_up_legs()
 	# Once the ball is out of the way.
 	if state == State.SPENT and _time > 0.6:
 		_place_blade(_get_way_to_ball().distance_to(_get_flat(_body.basis * (_body.sword.transform * Vector3(0.0, 0.0, 5.5)))) > 1.6)
-	elif state == State.STUCK and get_attack() != Attack.SWEEP:
+	elif state == State.STUCK and get_attack() != Attack.THRUST:
 		_place_blade(get_distance_to_strike(ball.global_position) > BLADE_HALF_WIDTH + ball.ball_radius + 0.05 - chop_half_width)
+
+
+## Solid again after a hop or a dash as soon as the ball is clear of them.
+func _firm_up_legs() -> void:
+	var is_dashing: bool = _is_dashing()
+	if is_dashing == not _are_legs_solid:
+		return
+	if not is_dashing:
+		for shape: CollisionShape3D in _legs + [_gap] as Array[CollisionShape3D]:
+			var out: Vector3 = _get_flat(to_local(ball.global_position) - shape.position)
+			if out.length() < LEG_RADIUS + ball.ball_radius + 0.08 and _can_hit_ball(4.5):
+				_push_ball(_get_way_to_ball().normalized(), 5.0)
+				return
+	_are_legs_solid = not is_dashing
+	for shape: CollisionShape3D in _legs + [_gap] as Array[CollisionShape3D]:
+		shape.disabled = is_dashing
 
 
 func _place_blade(is_clear: bool) -> void:
@@ -1469,7 +1920,8 @@ func _go_dormant() -> void:
 	phase = 1
 	hits = 0
 	_worlds.stop()
-	_attack_index = 0
+	_stop_waves()
+	_plan_round()
 	_greaves = [true, true]
 	_show_armor()
 	_body.set_breastplate(true)
@@ -1494,6 +1946,7 @@ func _go_dormant() -> void:
 func _on_ball_teleported() -> void:
 	_shut_in(false)
 	_worlds.stop()
+	_stop_waves()
 	_is_fight_on = false
 	if state == State.DORMANT:
 		return
@@ -1512,7 +1965,7 @@ func _on_ball_teleported() -> void:
 			_start_phase(phase)
 			_fx.clear()
 			_curse_fx.hide()
-		_attack_index = 0
+		_plan_round()
 		_let_go_of_floor()
 		_forget_turns()
 		_body.set_awake(true)
@@ -1573,18 +2026,51 @@ func _is_player_in_control() -> bool:
 	return _level == null or _level.state == Level.State.PLAYING
 
 
-## On the Warden, also while it falls.
-func _focus_camera() -> void:
+## On the Warden, also while it falls. From higher up for as long as many small things fly
+## around, so that the gaps between them can be seen.
+func _focus_camera(delta: float) -> void:
+	if _level == null or _level.camera_rig == null:
+		return
 	var wants_focus: bool = _is_ball_shut_in or state == State.FALLING
-	if _level == null or _level.camera_rig == null or wants_focus == _is_focused:
+	_high_view_left = high_view_linger if _is_hall_full() else maxf(_high_view_left - delta, 0.0)
+	var is_high: bool = wants_focus and _high_view_left > 0.0
+	if wants_focus == _is_focused and is_high == _is_view_high:
 		return
 	_is_focused = wants_focus
-	_level.camera_rig.focus_on(_body if wants_focus else null)
+	_is_view_high = is_high
+	_level.camera_rig.focus_on(_body if wants_focus else null, is_high, high_view)
+
+
+## Of things to dodge: while it calls the worlds, and while its Sphere throws them around.
+func _is_hall_full() -> bool:
+	if state == State.CASTING:
+		return true
+	return state == State.DUEL and (_sphere.move == WardenSphere.Move.STORMING or _sphere.storm.get_count() > 0)
 
 
 func _shake(distance: float, duration: float) -> void:
 	if _level != null and _level.camera_rig != null:
 		_level.camera_rig.shake(distance, duration)
+
+
+func _roar() -> void:
+	_play(_voice, roar_sound)
+
+
+func _growl() -> void:
+	_growls += 1
+	_say(growl_sounds, _growls)
+
+
+func _grunt() -> void:
+	_grunts += 1
+	_say(grunt_sounds, _grunts)
+
+
+## One of `sounds` after the other, so that he never makes the same one twice in a row.
+func _say(sounds: Array[AudioStream], turn: int) -> void:
+	if not sounds.is_empty():
+		_play(_voice, sounds[turn % sounds.size()], randf_range(0.95, 1.05))
 
 
 func _play(player: AudioStreamPlayer3D, sound: AudioStream, pitch: float = 1.0) -> void:

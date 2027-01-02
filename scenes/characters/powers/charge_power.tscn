@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/powers/charge_power.gd" id="1_power"]
+[ext_resource type="Script" path="res://scripts/characters/powers/lightning_trail.gd" id="2_trail"]
 [ext_resource type="Shader" path="res://materials/cartoon_streak.gdshader" id="streak"]
 [ext_resource type="Shader" path="res://materials/cartoon_puff.gdshader" id="puff"]
 
@@ -26,13 +27,13 @@ gravity = Vector3(0, 0, 0)
 scale_min = 0.7
 scale_max = 1.4
 scale_curve = SubResource("CurveTexture_streak")
-color = Color(1, 0.2, 0.14, 1)
+color = Color(1, 0.72, 0.08, 1)
 
 [sub_resource type="ShaderMaterial" id="M_streak"]
 render_priority = 1
 shader = ExtResource("streak")
 shader_parameter/ink_width = 0.4
-shader_parameter/core_color = Color(1, 0.9, 0.35, 1)
+shader_parameter/core_color = Color(1, 1, 0.9, 1)
 
 [sub_resource type="QuadMesh" id="Mesh_streak"]
 material = SubResource("M_streak")
@@ -92,6 +93,15 @@ fixed_fps = 0
 local_coords = false
 process_material = SubResource("Process_puff")
 draw_pass_1 = SubResource("Mesh_puff")
+
+[node name="Trail" type="MeshInstance3D" parent="."]
+script = ExtResource("2_trail")
+
+[node name="Light" type="OmniLight3D" parent="."]
+visible = false
+light_color = Color(1, 0.85, 0.4, 1)
+light_energy = 0.0
+omni_range = 7.0
 
 [node name="Sound" type="AudioStreamPlayer" parent="."]
 bus = &"Sounds"
