@@ -223,6 +223,8 @@ const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
 @export_range(0.0, 20.0, 0.1, "suffix:m/s") var ram_speed: float = 4.0
 ## The ball bounces off: back and up.
 @export var ram_kick := Vector2(7.0, 5.5)
+## The same when its dash and Bolt's run into each other.
+@export var clash_kick := Vector2(3.5, 4.5)
 
 @export_group("Second Phase")
 ## Of the frozen world, the volcano, the clockwork world and the jungle: rays go there.
@@ -262,6 +264,7 @@ const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
 @export var charge_sound: AudioStream = preload("res://assets/audio/power_charge.wav")
 @export var chop_sound: AudioStream = preload("res://assets/audio/golem_slam.wav")
 @export var step_sound: AudioStream = preload("res://assets/audio/chess_slam.wav")
+@export var clash_sound: AudioStream = preload("res://assets/audio/lightning_clash.wav")
 @export var hurt_sound: AudioStream = preload("res://assets/audio/golem_hurt.wav")
 @export var clank_sound: AudioStream = preload("res://assets/audio/impact_clank.wav")
 
@@ -406,6 +409,8 @@ func _ready() -> void:
 	_sphere.hit.connect(func(away: Vector3) -> void: _hit_ball(away, 1.0, _sphere.is_hit_heavy()))
 	_sphere.storm.grazed.connect(grazed.emit)
 	_sphere.tipped.connect(_on_sphere_tipped)
+	_sphere.clashed.connect(_on_sphere_clashed)
+	_sphere.shoved.connect(_on_sphere_shoved)
 	_sphere.fell.connect(_on_sphere_fell)
 	_sphere.thudded.connect(_strike_floor)
 	_sphere.made_sound.connect(func(sound: AudioStream, pitch: float) -> void: _play(_impact, sound, pitch))
@@ -1342,9 +1347,34 @@ func _on_sphere_tipped(toward: Vector3) -> void:
 	hits += 1
 	_chips.position = _sphere.place
 	_chips.restart()
-	_suffer(-toward, ram_kick)
+	# It may have rolled there on its own, away from the ball.
+	var is_near: bool = _sphere.place.distance_to(to_local(ball.global_position)) < WardenSphere.RADIUS + 2.0
+	_suffer(-toward, ram_kick if is_near else Vector2.ZERO)
 	if hits >= ROUNDS:
 		_enter(State.FALLING)
+
+
+## By a dash like its own. Costs neither of them anything.
+func _on_sphere_clashed(place: Vector3, away: Vector3) -> void:
+	var dash := CharacterHandling.find_power(ball) as ChargePower
+	if dash != null:
+		dash.clash(to_global(place))
+	ball.linear_velocity = global_basis * away * clash_kick.x + Vector3.UP * clash_kick.y
+	# Or its spin would carry it much further once it's down again.
+	ball.angular_velocity = Vector3.ZERO
+	_fx.send_ring(to_global(_get_flat(place)))
+	_chips.position = place
+	_chips.restart()
+	_play(_impact, clash_sound)
+	_grunt()
+	_shake(0.7, 0.7)
+
+
+func _on_sphere_shoved(toward: Vector3) -> void:
+	_dust.position = _get_flat(_sphere.place) - toward * WardenSphere.RADIUS + Vector3.UP * 0.6
+	_dust.restart()
+	_play(_impact, hurt_sound, 1.2)
+	_shake(0.3, 0.4)
 
 
 func _on_sphere_fell(place: Vector3) -> void:
@@ -1373,7 +1403,7 @@ func _place_in_sphere(delta: float) -> WardenPose:
 	var effort: float = clampf(absf(_sphere.spin) / 12.0, 0.0, 1.0)
 	_run_angle = wrapf(_run_angle + lerpf(2.0, 19.0, effort) * delta, 0.0, TAU * 10.0)
 	var is_locked_up: bool = state == State.REBORN and _is_whole_rebirth and _time < SEAL_LAND
-	var is_off_balance: bool = _sphere.move in [WardenSphere.Move.WOBBLING, WardenSphere.Move.TIPPING, WardenSphere.Move.GONE]
+	var is_off_balance: bool = _sphere.move in [WardenSphere.Move.WOBBLING, WardenSphere.Move.TIPPING, WardenSphere.Move.GONE, WardenSphere.Move.STUNNED]
 	var wanted: WardenPose = WardenPose.balancing(_run_angle * 3.0) if is_off_balance else WardenPose.running(_run_angle, effort)
 	if is_locked_up:
 		wanted = WardenPose.pounding(_time * 11.0)
@@ -1452,11 +1482,13 @@ func _take_heart_hit() -> void:
 # ---- Getting hurt
 
 ## Any hit: the ball bounces off, `out` as seen from the hall.
+## `kick`: for the ball; zero = it isn't there.
 func _suffer(out: Vector3, kick: Vector2) -> void:
 	_show_pips()
 	var away: Vector3 = global_basis * out
-	ball.linear_velocity = away * kick.x + Vector3.UP * kick.y
-	ball.impacted.emit(ball.global_position - away * ball.ball_radius, away, 14.0)
+	if not kick.is_zero_approx():
+		ball.linear_velocity = away * kick.x + Vector3.UP * kick.y
+		ball.impacted.emit(ball.global_position - away * ball.ball_radius, away, 14.0)
 	_play(_impact, hurt_sound)
 	_grunt()
 	_shake(0.35, 0.6)
@@ -1682,7 +1714,7 @@ func _get_mood() -> WardenBody.Mood:
 		State.DUEL:
 			if _sphere.move in [WardenSphere.Move.WOBBLING, WardenSphere.Move.TIPPING, WardenSphere.Move.GONE]:
 				return Mood.PANICKING
-			return Mood.DIZZY if _sphere.move == WardenSphere.Move.BOUNCING else Mood.FURIOUS
+			return Mood.DIZZY if _sphere.move in [WardenSphere.Move.BOUNCING, WardenSphere.Move.STUNNED] else Mood.FURIOUS
 		State.DEFEATED:
 			return Mood.PANICKING
 	return Mood.ANGRY

@@ -26,7 +26,7 @@ Collect every coin to unlock the portal, then roll into it before the time runs 
 
 | | Speed | Brake | Weight | Air | Ability |
 |---|---|---|---|---|---|
-| **Bolt** | 5 | 2 | 4 | 3 | **Charge:** a boost forward that also breaks a fall |
+| **Bolt** | 5 | 2 | 4 | 3 | **Lightning Dash:** shoots forward and breaks a fall; shots can't hurt the ball meanwhile, and it can clash with the last boss's own dash |
 | **Pip** | 3 | 4 | 1 | 5 | **Wind:** lifts the ball up while held, then has to recharge fully, starting 2 seconds after landing |
 
 ### Controls

@@ -38,6 +38,7 @@ func _initialize() -> void:
 		await _play(names.find(way) as Way)
 	if plays_all or only.has("hits"):
 		await _test_hits()
+		await _test_shield()
 	if plays_all or only.has("hidden"):
 		await _test_hidden()
 	if plays_all or only.has("fly"):
@@ -256,6 +257,26 @@ func _test_hits() -> void:
 	await _wait(180)
 	_check(big.state == BallCannon.State.READY and not _level.ball.freeze and _flat_distance(_level.ball.global_position, _at("WalkA", 0.0, 3.0)) < 2.0, "a respawn in between takes the ball out again")
 	await _close()
+
+
+## Bolt's dash keeps the shots off.
+func _test_shield() -> void:
+	print("  -- hit in a dash")
+	var progress: PlayerProgress = root.get_node(^"GameProgress")
+	var chosen: String = progress.selected_character
+	progress.selected_character = "bolt"
+	await _open(false)
+	var cannon: FortressCannon = _cannons()[0]
+	for is_shielded: bool in [true, false]:
+		var before: int = _level.damage_taken
+		cannon._time = cannon.flight_time - 0.1 + cannon.get_cycle()
+		await _put_ball((cannon.get_parent() as Node3D).to_global(cannon.targets[0]) + Vector3.UP * 0.85)
+		# As if it had just ended there.
+		(CharacterHandling.find_power(_level.ball) as ChargePower)._shield_left = 0.5 if is_shielded else 0.0
+		await _wait(30)
+		_check((_level.damage_taken == before) == is_shielded, "a shot %s" % ("can't hurt him" if is_shielded else "hurts him without it"))
+	await _close()
+	progress.selected_character = chosen
 
 
 func _wait(frames: int) -> void:

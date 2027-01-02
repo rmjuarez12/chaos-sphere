@@ -155,7 +155,7 @@ func _land(index: int) -> void:
 	_play(_land_player, land_sound, land_volume_db)
 	if _prey == null and owner != null:
 		_prey = owner.find_child("Ball", false) as Ball
-	if _prey != null and not _prey.freeze and _reaches(index, _prey.global_position):
+	if _prey != null and not _prey.freeze and _reaches(index, _prey.global_position) and not CharacterHandling.shrugs_off(_prey, _prey.global_position):
 		_hit(_prey, _to_global(place.origin))
 
 

@@ -30,6 +30,7 @@ func _test_wind() -> void:
 	print("  -- wind")
 	await _start("pip")
 	_check(_power is WindPower, "Pip has the wind")
+	_check(not _power.is_shielded(), "which is no shield")
 	await _steps(5)
 	_check(_level.get_node("Hud/%Power").visible, "shown in the HUD")
 
@@ -161,6 +162,7 @@ func _test_charge() -> void:
 	await _steps(3)
 	_check(_ball.linear_velocity.dot(facing) > charge.launch_speed * 0.9, "launches where he faces (%.1f m/s)" % _ball.linear_velocity.length())
 	_check(not character.is_rolling(), "in control of it")
+	_check(CharacterHandling.shrugs_off(_ball, _ball.global_position), "nothing thrown can hurt him")
 	_press(false)
 	await _until_over()
 	_check(_ball.linear_velocity.length() < 0.5, "stops dead afterwards (%.1f m/s)" % _ball.linear_velocity.length())
@@ -168,6 +170,13 @@ func _test_charge() -> void:
 	await _steps(2)
 	_press(false)
 	_check(_ball.linear_velocity.length() < 1.0, "not again right away")
+	await _steps(10)
+	_check(not CharacterHandling.shrugs_off(_ball, _ball.global_position), "and he can be hurt again")
+	var waited: int = 0
+	while not _power.can_use() and waited < 600:
+		await physics_frame
+		waited += 1
+	_check(waited / 60.0 > 2.5 and waited / 60.0 < charge.recharge_duration, "it takes a while to recharge (%.1f s more)" % (waited / 60.0))
 
 	await _drop(20.0, -15.0)
 	_press(true)

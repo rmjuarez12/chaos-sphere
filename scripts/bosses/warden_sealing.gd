@@ -7,6 +7,8 @@ extends WardenRebirth
 
 ## Added before the last page for a character that gets its power back. Optional.
 @export_multiline var power_page: String = ""
+## After that one, for a character that can dash into it. Optional.
+@export_multiline var dash_page: String = ""
 
 
 func _get_phase() -> int:
@@ -21,6 +23,8 @@ func _prepare_words() -> void:
 	var power: CharacterPower = CharacterHandling.find_power(warden.ball)
 	if power != null and not power_page.is_empty():
 		dialogue.pages.insert(dialogue.pages.size() - 1, power_page)
+	if power is ChargePower and not dash_page.is_empty():
+		dialogue.pages.insert(dialogue.pages.size() - 1, dash_page)
 
 
 ## Close to it on its knee; from above as the hall breaks; up at it as it reaches for the sky;

@@ -191,6 +191,7 @@ warden = NodePath("../Stage/Warden")
 camera_rig = NodePath("../CameraRig")
 dialogue = NodePath("../SphereDialogue")
 power_page = "The [color=#c98aff]Warden's curse[/color] on you is broken: your [color=#ffd94d]ability[/color] is back!"
+dash_page = "Your [color=#ffd94d]Lightning Dash[/color] is as strong as the Warden's: dash [color=#ffd94d]right into him[/color] as he dashes at you, and the clash [color=#ffd94d]stuns[/color] him. Then ram him toward the edge!"
 hud = NodePath("../Hud")
 
 [node name="Coins" type="Node3D" parent="."]

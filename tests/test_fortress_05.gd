@@ -6,7 +6,7 @@ extends SceneTree
 ## opening scene, the music, and that the sword never cuts into the Warden itself.
 ## Run: godot --headless --path . --script res://tests/test_fortress_05.gd
 ## Add "-- coins", "-- time", "-- fight", "-- rules", "-- walls", "-- lost", "-- curse", "-- scene", "-- shard",
-## "-- statues", "-- armor", "-- second", "-- worlds", "-- skip", "-- slow", "-- duel", "-- slowduel", "-- sphere", "-- sealing" or "-- view" to run just some of them, and "log" for more to read.
+## "-- statues", "-- armor", "-- second", "-- worlds", "-- skip", "-- slow", "-- duel", "-- slowduel", "-- sphere", "-- clash", "-- sealing" or "-- view" to run just some of them, and "log" for more to read.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const Clipping := preload("res://tests/warden_clipping.gd")
@@ -44,7 +44,7 @@ func _initialize() -> void:
 		"coins": _play.bind(false), "time": _play.bind(true), "fight": _test_fight.bind([Vector2(0, 11), Vector2(-7, 7)]), "fight2": _test_fight.bind([Vector2(9, 2), Vector2(5, -9)]), "first": _test_first_fight, "rules": _test_rules, "walls": _test_walls,
 		"lost": _test_lost_fight, "curse": _test_curse, "scene": _test_scene, "shard": _test_shard, "statues": _test_statues,
 		"armor": _test_armor, "second": _test_second_fight, "worlds": _test_worlds, "skip": _test_skip, "slow": _test_slow_player,
-		"duel": _test_duel, "slowduel": _test_slow_duel, "sphere": _test_sphere, "sealing": _test_sealing, "view": _test_view,
+		"duel": _test_duel, "slowduel": _test_slow_duel, "sphere": _test_sphere, "clash": _test_clash, "sealing": _test_sealing, "view": _test_view,
 	}
 	var chosen: Array = tests.keys().filter(func(test: String) -> bool: return only.has(test))
 	for test: String in tests.keys() if chosen.is_empty() else chosen:
@@ -556,7 +556,7 @@ func _test_sealing() -> void:
 			_check(await _wait_until(func() -> bool: return scene.dialogue.is_open, 900), "with a few words")
 		_check(scene.dialogue.is_open and _boss._is_in_sphere and _boss.get_sphere().visible and not _boss._body.sword.visible and _boss._bar.visible
 				and _boss._pips.value == Warden.ROUNDS and not _boss._fx.is_processing() and _boss.get_sphere()._shell.scale.x == 1.0, "after %d frames it's complete" % frames)
-		_check(scene.dialogue.pages.size() == (3 if power == null else 4), "and it tells about the power, if there is one")
+		_check(scene.dialogue.pages.size() == (3 if power == null else (5 if power is ChargePower else 4)), "and it tells about the power, if there is one")
 		while scene.dialogue.is_open:
 			scene.dialogue._on_button_pressed()
 			await create_timer(0.05).timeout
@@ -1310,6 +1310,112 @@ func _test_dash(power: CharacterPower) -> void:
 					await _wait_until(func() -> bool: return _level.state == Level.State.PLAYING, 900)
 					_level.tilt_controller.input_enabled = false
 	_check(wrong.is_empty(), "a dash sends its Sphere over, but not the ball %s" % [wrong])
+
+
+## Bolt's dash against the Warden's. Everything else works without it.
+func _test_clash() -> void:
+	print("  -- a dash against its dash")
+	(root.get_node(^"GameProgress") as PlayerProgress).selected_character = "bolt"
+	await _open(false)
+	await _start_duel(Vector2(0.0, 11.0))
+	_level.tilt_controller.input_enabled = false
+	var sphere: WardenSphere = _boss.get_sphere()
+	var dash := CharacterHandling.find_power(_level.ball) as ChargePower
+	sphere.feint_chances = [0.0, 0.0, 0.0]
+
+	# From when to when it has to start, seen from the moment the Warden does.
+	var works: PackedStringArray = []
+	for frames: int in range(-36, 25, 4):
+		if await _meet(sphere, dash, 90.0, 12.0, 0.0, frames):
+			works.append("%+.2f" % (frames / 60.0))
+	_check(works.size() >= 5 and works.size() <= 10, "it has to be timed, but not to the instant (works at %s s)" % [works])
+
+	var wrong: PackedStringArray = []
+	for degrees: float in [90.0, 45.0, 135.0, 270.0, 0.0, 180.0]:
+		for off: float in [0.0, 30.0, -45.0]:
+			for apart: float in [9.0, 15.0]:
+				var health: int = _level.max_health
+				var is_stunned: bool = await _meet(sphere, dash, degrees, apart, off, 0 if apart < 12.0 else 2)
+				if is_stunned and not (sphere.storm.get_count() == 0 and _level.health == health and not dash.is_active):
+					wrong.append("%.0f degrees, %.0f m, %.0f off: %d shots, harm %d, dashing %s" % [degrees, apart, off, sphere.storm.get_count(), health - _level.health, dash.is_active])
+				if not is_stunned and off == 0.0:
+					wrong.append("%.0f degrees, %.0f m, %.0f off: no clash" % [degrees, apart, off])
+				# Nobody steers.
+				await _wait(180)
+				if _bot.falls > 0 or _boss.to_local(_level.ball.global_position).y < 0.0 or sphere.move == WardenSphere.Move.TIPPING:
+					wrong.append("%.0f degrees, %.0f m, %.0f off: somebody fell" % [degrees, apart, off])
+	_check(wrong.is_empty(), "then both are thrown back, and neither over the edge %s" % [wrong])
+
+	_check(not await _meet(sphere, dash, 90.0, 12.0, 100.0, 2), "not by dashing across its way")
+	_check(not await _meet(sphere, dash, 90.0, 12.0, 0.0, 999), "nor without a dash")
+
+	# Rammed while it's stunned.
+	_boss.hits = 0
+	for ram: Array in [[5.5, false], [10.0, true]]:
+		_check(await _meet(sphere, dash, 90.0, 12.0, 0.0, 2), "stunned")
+		await _wait(40)
+		sphere.place = Vector3(2.0, WardenSphere.RADIUS, 0.0)
+		sphere.velocity = Vector3.ZERO
+		await _put_ball_quietly(_hall(-1.5, 0.0))
+		_level.ball.linear_velocity = Vector3.RIGHT * float(ram[0])
+		_level.ball.angular_velocity = Vector3.FORWARD * float(ram[0]) / _level.ball.ball_radius
+		await _wait(20)
+		_check(sphere.velocity.x > 5.0, "a ram at %.0f m/s rolls it away (at %.0f m/s)" % [ram[0], sphere.velocity.x])
+		await _wait(170)
+		_check((_boss.hits == 1) == ram[1], "over the edge" if ram[1] else "but not far enough")
+		_check(_bot.falls == 0, "the ball stays")
+	_boss.hits = 0
+	await _wait(200)
+
+	# It's not over for good.
+	_check(await _meet(sphere, dash, 90.0, 12.0, 0.0, 2), "stunned")
+	_check(await _wait_until(func() -> bool: return sphere.move in [WardenSphere.Move.PROWLING, WardenSphere.Move.AIMING], 260), "it goes on after that")
+
+	# Shots.
+	sphere.put_away()
+	var shots: WardenShots = sphere.storm._shots
+	for is_dashing: bool in [true, false]:
+		await _put_ball_quietly(_hall(-5.0, 0.0))
+		dash.reset()
+		sphere.storm._mercy_left = 0.0
+		var health: int = _level.health
+		if is_dashing:
+			dash._use()
+			_level.ball.linear_velocity = Vector3.RIGHT * 32.0
+		else:
+			_level.ball.linear_velocity = Vector3.RIGHT * 10.0
+		for i: int in 4:
+			shots.shoot(WardenShots.Kind.COG, Vector3(-3.0 + i * 1.6, 0.0, 0.0), Vector3.LEFT * 6.0)
+		for _i in 16:
+			shots.advance(1.0 / 60.0, _level.ball, true)
+			await physics_frame
+		_check((_level.health == health) == is_dashing, "shots %s" % ("can't hurt him as he dashes" if is_dashing else "hurt him otherwise"))
+		shots.clear()
+	await _close()
+
+
+## Puts the Warden in front of the ball and lets it dash. The ball dashes at it `frames` after
+## it has started, `off` degrees past it. Returns whether they have clashed.
+func _meet(sphere: WardenSphere, dash: ChargePower, degrees: float, apart: float, off: float, frames: int) -> bool:
+	var way: Vector3 = Vector3.BACK.rotated(Vector3.UP, deg_to_rad(degrees))
+	sphere.put(-way * minf(apart * 0.5, 7.0), 0)
+	sphere._plan = [WardenSphere.Attack.CHARGE, WardenSphere.Attack.CHARGE]
+	_level.health = _level.max_health
+	_bot.falls = 0
+	var at: Vector3 = -way * minf(apart * 0.5, 7.0) + way * apart
+	await _put_ball_quietly(_hall(at.x, at.z))
+	dash.reset()
+	sphere._take_aim(at)
+	var starts_in: int = roundi(sphere._get_duration() * 60.0) + 1
+	for i: int in starts_in + 60:
+		if i == starts_in + frames:
+			dash._use()
+			dash.way = (-way).rotated(Vector3.UP, deg_to_rad(off))
+			_level.ball.linear_velocity = _boss.global_basis * dash.way * dash.launch_speed
+		await physics_frame
+		if sphere.is_stunned():
+			return true
+	return false
 
 
 func _test_curse() -> void:

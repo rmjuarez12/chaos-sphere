@@ -32,6 +32,16 @@ static func find_power(of_ball: Ball) -> CharacterPower:
 	return handling.power if handling != null else null
 
 
+## Asks on behalf of something thrown that's about to hit that ball at `place`: the
+## character's power may keep it off.
+static func shrugs_off(of_ball: Ball, place: Vector3) -> bool:
+	var its_power: CharacterPower = find_power(of_ball)
+	if its_power == null or not its_power.is_shielded():
+		return false
+	its_power.shrug_off(place)
+	return true
+
+
 func _ready() -> void:
 	if ball == null:
 		ball = get_parent() as Ball

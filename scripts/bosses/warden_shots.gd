@@ -105,6 +105,8 @@ func advance(delta: float, ball: Ball, can_hit: bool) -> void:
 			_shots.remove_at(i)
 		elif can_hit and at.y < HEIGHT + reach and Vector2(at.x - shot.place.x, at.z - shot.place.z).length() < reach:
 			_shots.remove_at(i)
+			if CharacterHandling.shrugs_off(ball, to_global(shot.place + Vector3.UP * HEIGHT)):
+				continue
 			can_hit = false
 			_push(ball, shot.velocity.normalized())
 
