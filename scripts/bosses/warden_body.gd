@@ -84,6 +84,8 @@ var sword := Node3D.new()
 var trail := BladeTrail.new()
 ## Around its blade. Gone unless it gets some strength.
 var aura := BladeAura.new()
+## The same around all of it.
+var great_aura := BladeAura.new()
 
 var _thighs: Array[Node3D] = []
 var _shins: Array[Node3D] = []
@@ -140,6 +142,7 @@ func _init() -> void:
 	trail.inner = BLADE_LENGTH * 0.45
 	add_child(trail)
 	sword.add_child(aura)
+	add_child(great_aura)
 	add_child(_cape)
 	for side: int in 2:
 		for parts: Array[Node3D] in [_thighs, _shins, _feet, _upper_arms, _forearms] as Array[Array]:

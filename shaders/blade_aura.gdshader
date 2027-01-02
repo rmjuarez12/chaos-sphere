@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled, depth_draw_never;
-// Power that flows along a blade like the air around a comet: a bright rim, and streaks
-// that run from its tip back to the hilt, where it frays.
+// Power that flows along a blade like a drill: a bright rim, and streaks that wind from
+// its tip back to the hilt, where it frays.
 // UV: x = around, y = from its nose (0) to its tail (1).
 
 uniform vec3 color_rim : source_color = vec3(1.0, 0.85, 1.0);
@@ -9,6 +9,8 @@ uniform vec3 color_high : source_color = vec3(0.95, 0.4, 1.0);
 uniform vec3 color_low : source_color = vec3(0.5, 0.12, 0.92);
 // How fast the streaks run.
 uniform float flow = 7.0;
+// How far the streaks wind around it, in radians.
+uniform float twist = 2.6;
 // 0 = gone, 1 = all there.
 instance uniform float strength : hint_range(0.0, 1.0) = 1.0;
 
@@ -28,7 +30,7 @@ float noise(vec3 p) {
 
 // Round its axis without a seam, long along it.
 float streaks(vec2 uv) {
-	float around = uv.x * TAU;
+	float around = uv.x * TAU + uv.y * twist;
 	vec3 at = vec3(cos(around) * 2.2 + 9.0, sin(around) * 2.2 + 9.0, uv.y * 5.0 - TIME * flow + 200.0);
 	return noise(at) * 0.65 + noise(at * 2.1) * 0.35;
 }

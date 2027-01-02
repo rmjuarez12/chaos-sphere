@@ -76,6 +76,8 @@ level_timer = NodePath("LevelTimer")
 intro_dialogue = NodePath("IntroDialogue")
 time_attack_dialogue = NodePath("TimeAttackDialogue")
 s_rank_time = 240.0
+bumper_damage = 4
+fire_damage = 8
 stage_id = "fortress_throne"
 next_level_path = "res://scenes/ui/ending_screen.tscn"
 

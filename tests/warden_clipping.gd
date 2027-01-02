@@ -101,6 +101,9 @@ func _init(body: WardenBody, others: Array[Node] = []) -> void:
 						_points.append(at)
 	for parent: Node in ([body] as Array[Node]) + others:
 		for mesh: MeshInstance3D in parent.find_children("*", "MeshInstance3D", true, false):
+			# Only light.
+			if mesh is BladeAura:
+				continue
 			if body.sword.is_ancestor_of(mesh) or mesh == body.trail or mesh is WardenCape or mesh.mesh == WardenBody._get_model(&"Fist"):
 				continue
 			_solids.append(mesh)

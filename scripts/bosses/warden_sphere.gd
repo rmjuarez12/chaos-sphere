@@ -1,14 +1,17 @@
 class_name WardenSphere
 extends Node3D
 ## The Chaos Sphere the Warden is locked up in for its third phase. Each round it first
-## throws many small things around (see WardenStorm). Then it takes aim, spins on the spot,
-## charges, and can't stop in time: it's as heavy as it looks. After the last charge of
-## a round it wobbles at the edge of the hall: ram it then, and it goes over.
-## What comes in a round, and in which order, is never the same twice in a row (ROUNDS):
-##   Round 1: a charge or two.
-##   Round 2: after a charge it may rush: straight back from the edge, with hardly a pause.
-##     From now on its charges throw embers out to both sides.
-##   Round 3: leaps on top of the ball too (its shadow follows it), up to two in a row.
+## throws many small things around (see WardenStorm). Then it dashes right through the hall
+## with hardly a warning, and can't stop in time: whoever keeps rolling gets away. All
+## along its way it throws things out to both sides, and more where it ends. After the
+## last dash of a round it wobbles at the edge of the hall: ram it then, and it goes over.
+## What comes in a round, and in which order, is never the same twice in a row. Now and then
+## it only pretends to charge, and takes aim once more:
+##   Round 1: a storm, and a charge or two. After one it may rush: straight back from the
+##     edge, with hardly a pause.
+##   Round 2: up to two rushes after each.
+##     It may leap on top of the ball too (its shadow follows it).
+##   Round 3: always a rush and a leap, or two.
 ## In front of the gates it bounces off, and charges again.
 ## The Warden itself is drawn by its owner, who also runs this with advance().
 ## All places are seen from its parent. Origin: the middle of the hall, on its floor.
@@ -30,6 +33,11 @@ enum Attack { STORM, CHARGE, SLAM, RUSH }
 const RADIUS: float = 2.1
 ## It hits the ball from this close.
 const MARGIN: float = 0.12
+## The cone around it in a dash: from its middle to the tip, how wide it is there, and how
+## far back it frays.
+const NOSE: float = 6.5
+const NOSE_RADIUS: float = 2.9
+const TAIL: float = 5.5
 ## Its middle gets this far out.
 const EDGE: float = 14.7
 ## The gates stop it: this far to each side of them, and this far from the middle of the hall.
@@ -37,7 +45,7 @@ const ENTRANCE_ANGLE: float = 24.0
 const THRONE_ANGLE: float = 31.0
 const ENTRANCE_REACH: float = 12.75
 const THRONE_REACH: float = 13.2
-const ROAM: float = 8.0
+const ROAM: float = 9.0
 const LEAP_HEIGHT: float = 15.0
 const GRAVITY: float = 24.0
 const DEPTH: float = -13.0
@@ -50,45 +58,40 @@ const TEETER_SOUND: AudioStream = preload("res://assets/audio/sphere_teeter.wav"
 const SHELL_SHADER: Shader = preload("res://materials/ball_shell.gdshader")
 const SHADOW: Material = preload("res://materials/stages/world_shadow.tres")
 
-## What each round can be like. The last attack is repeated until it's rammed at the edge.
-const ROUNDS: Array[Array] = [
-	[
-		[Attack.STORM, Attack.CHARGE],
-		[Attack.CHARGE, Attack.STORM, Attack.CHARGE],
-	],
-	[
-		[Attack.STORM, Attack.CHARGE, Attack.RUSH],
-		[Attack.CHARGE, Attack.RUSH, Attack.STORM, Attack.CHARGE],
-		[Attack.CHARGE, Attack.STORM, Attack.CHARGE, Attack.RUSH],
-	],
-	[
-		[Attack.STORM, Attack.CHARGE, Attack.SLAM, Attack.CHARGE, Attack.RUSH],
-		[Attack.SLAM, Attack.SLAM, Attack.STORM, Attack.CHARGE, Attack.RUSH],
-		[Attack.CHARGE, Attack.RUSH, Attack.STORM, Attack.SLAM, Attack.CHARGE],
-	],
-]
+## What a round is made of, in any order: one storm, this many leaps (at least, at most), and
+## this many charges. It always ends with a charge, or the rush after it: that one is repeated
+## until it's rammed at the edge.
+const LEAPS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 2)]
+const CHARGES: Array[Vector2i] = [Vector2i(1, 2), Vector2i(1, 2), Vector2i(1, 2)]
+## After each charge.
+const RUSHES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 2)]
 ## A ball closer than this gets the whole run-up instead of a rush.
-const RUSH_DISTANCE: float = 7.0
+const RUSH_DISTANCE: float = 5.0
 
-@export var charge_speeds: Array[float] = [10.5, 11.5, 12.4]
-## It still turns with the ball.
-@export_range(0.1, 5.0, 0.05, "suffix:s") var aim_time: float = 0.35
+@export var charge_speeds: Array[float] = [27.0, 30.0, 33.0]
+## It still goes after the ball. Only for an instant: whoever keeps rolling is gone by then.
+@export_range(0.01, 5.0, 0.01, "suffix:s") var aim_time: float = 0.05
 ## The rest: the time to get out of its way.
-@export var commit_times: Array[float] = [0.9, 0.85, 0.8]
+@export var commit_times: Array[float] = [0.62, 0.58, 0.54]
 ## The same when it rushes, and how long it takes to catch itself before.
-@export_range(0.1, 5.0, 0.05, "suffix:s") var rush_commit_time: float = 0.75
-@export_range(0.05, 2.0, 0.05, "suffix:s") var rush_pause: float = 0.35
-## From one ember to the next that a charge throws out, to one side and the other in turn,
-## in each round. 0 = none.
-@export var ember_spacings: Array[float] = [0.0, 3.4, 2.9]
-@export var prowl_times: Array[float] = [1.0, 0.8, 0.6]
+@export_range(0.1, 5.0, 0.05, "suffix:s") var rush_commit_time: float = 0.55
+@export_range(0.05, 2.0, 0.05, "suffix:s") var rush_pause: float = 0.25
+## It throws something to both sides every few metres of a dash, in each round, and this
+## much more where it ends.
+@export var clutter_spacings: Array[float] = [2.4, 1.8, 1.4]
+@export var burst_counts: Array[int] = [5, 7, 9]
+## How likely it only pretends to charge, in each round, and how long it does.
+@export var feint_chances: Array[float] = [0.15, 0.2, 0.25]
+@export_range(0.05, 2.0, 0.05, "suffix:s") var feint_time: float = 0.2
+@export var prowl_times: Array[float] = [0.6, 0.45, 0.3]
+@export_range(0.5, 20.0, 0.1, "suffix:m/s") var prowl_speed: float = 9.0
 ## How long it wobbles at the edge.
-@export var wobble_times: Array[float] = [6.0, 5.5, 5.0]
-@export_range(0.1, 5.0, 0.05, "suffix:s") var leap_time: float = 0.5
+@export var wobble_times: Array[float] = [5.5, 5.0, 4.5]
+@export_range(0.1, 5.0, 0.05, "suffix:s") var leap_time: float = 0.4
 ## In the air above the ball, before it's committed.
-@export_range(0.1, 5.0, 0.05, "suffix:s") var hover_time: float = 0.8
-@export_range(0.1, 20.0, 0.1, "suffix:m/s") var shadow_speed: float = 6.5
-@export_range(0.1, 5.0, 0.05, "suffix:s") var drop_time: float = 0.75
+@export_range(0.1, 5.0, 0.05, "suffix:s") var hover_time: float = 0.6
+@export_range(0.1, 20.0, 0.1, "suffix:m/s") var shadow_speed: float = 7.5
+@export_range(0.1, 5.0, 0.05, "suffix:s") var drop_time: float = 0.65
 ## The ball has to be at least this fast.
 @export_range(0.0, 20.0, 0.1, "suffix:m/s") var ram_speed: float = 4.0
 
@@ -109,9 +112,9 @@ var spin: float = 0.0
 ## What comes in this round. There's none before the first one.
 var _plan: Array = []
 var _attack_index: int = 0
-## Since the last ember, and how many there have been.
-var _ember_way: float = 0.0
-var _embers: int = 0
+## Since it has thrown something.
+var _clutter_way: float = 0.0
+var _ball_at := Vector3.ZERO
 var _time: float = 0.0
 var _way := Vector3.BACK
 var _end := Vector3.ZERO
@@ -120,6 +123,11 @@ var _from := Vector3.ZERO
 var _to := Vector3.ZERO
 var _is_last: bool = false
 var _is_rushing: bool = false
+## It has hit the ball with its last dash, which gets a moment to recover then.
+var _has_just_hit: bool = false
+var _is_feint: bool = false
+## It has just pretended to charge, so it's quick to turn.
+var _is_turning_back: bool = false
 var _is_committed: bool = false
 var _is_tickled: bool = false
 var _ball_velocity := Vector3.ZERO
@@ -130,11 +138,15 @@ var _bands: Array[MeshInstance3D] = []
 var _glass := ShaderMaterial.new()
 var _shadow: MeshInstance3D
 var _sound := AudioStreamPlayer3D.new()
+## Around it as it dashes: a cone, its sharp end first.
+var _streak := BladeAura.new()
 
 
 func _ready() -> void:
 	_build()
 	add_child(storm)
+	_streak.set_shape(NOSE_RADIUS * (NOSE + TAIL) / NOSE, -TAIL, NOSE)
+	add_child(_streak)
 	_sound.unit_size = 20.0
 	_sound.max_distance = 120.0
 	_sound.bus = &"Sounds"
@@ -149,6 +161,11 @@ func get_attack() -> Attack:
 
 func is_wobbling() -> bool:
 	return move == Move.WOBBLING
+
+
+## What hits the ball is a leap, and not just a dash.
+func is_hit_heavy() -> bool:
+	return move in [Move.DROPPING, Move.RETURNING]
 
 
 ## It can't change where it goes anymore.
@@ -186,6 +203,8 @@ func put_away() -> void:
 	_shadow.hide()
 	move = Move.RESTING
 	_sound.stop()
+	_streak.strength = 0.0
+	_has_just_hit = false
 	velocity = Vector3.ZERO
 	spin = 0.0
 	_is_committed = false
@@ -216,9 +235,30 @@ func set_spin(speed: float) -> void:
 
 
 func start_round(which: int) -> void:
-	round_index = clampi(which, 0, ROUNDS.size() - 1)
-	_plan = ROUNDS[round_index].filter(func(plan: Array) -> bool: return plan != _plan).pick_random()
+	round_index = clampi(which, 0, charge_speeds.size() - 1)
+	var before: Array = _plan
+	while _plan == before:
+		_plan = _make_plan()
 	_attack_index = 0
+
+
+func _make_plan() -> Array:
+	var leaps: Vector2i = LEAPS[round_index]
+	var charges: Vector2i = CHARGES[round_index]
+	var parts: Array = [Attack.STORM]
+	for _i: int in randi_range(leaps.x, leaps.y):
+		parts.append(Attack.SLAM)
+	for _i: int in randi_range(charges.x, charges.y) - 1:
+		parts.append(Attack.CHARGE)
+	parts.shuffle()
+	parts.append(Attack.CHARGE)
+	var plan: Array = []
+	for part: Attack in parts:
+		plan.append(part)
+		if part == Attack.CHARGE:
+			for _i: int in randi_range(RUSHES[round_index].x, RUSHES[round_index].y):
+				plan.append(Attack.RUSH)
+	return plan
 
 
 ## `is_ready`: the ball is in the hall, and its player in control.
@@ -228,6 +268,7 @@ func advance(delta: float, ball: Ball, is_ready: bool) -> void:
 	_time += delta
 	var ball_at: Vector3 = get_parent_node_3d().to_local(ball.global_position)
 	var can_touch: bool = not ball.freeze and is_ready
+	_ball_at = ball_at
 	match move:
 		Move.RESTING:
 			velocity = velocity.move_toward(Vector3.ZERO, 12.0 * delta)
@@ -242,7 +283,8 @@ func advance(delta: float, ball: Ball, is_ready: bool) -> void:
 			_aim(delta, ball_at)
 		Move.CHARGING:
 			_charge(delta)
-			if can_touch and _touches(ball_at, ball.ball_radius, MARGIN):
+			# It's so fast that it would push the ball itself before it's close enough.
+			if can_touch and (_touches(ball_at - velocity * delta, ball.ball_radius, MARGIN) or _is_on_nose(ball_at, ball.ball_radius)):
 				_ram(ball_at)
 		Move.WOBBLING:
 			_wobble()
@@ -254,7 +296,7 @@ func advance(delta: float, ball: Ball, is_ready: bool) -> void:
 			velocity = velocity.move_toward(Vector3.ZERO, 6.0 * delta)
 			_roll(delta)
 			if _time >= _get_duration():
-				if is_ready and get_attack() == Attack.RUSH and _flat(ball_at - place).length() > RUSH_DISTANCE:
+				if is_ready and not _has_just_hit and get_attack() == Attack.RUSH and _flat(ball_at - place).length() > RUSH_DISTANCE:
 					_take_aim(_flat(ball_at))
 				else:
 					_enter(Move.PROWLING)
@@ -293,11 +335,11 @@ func _get_duration() -> float:
 		Move.PROWLING:
 			return prowl_times[round_index]
 		Move.AIMING:
-			return aim_time + (rush_commit_time if _is_rushing else commit_times[round_index])
+			return aim_time + (rush_commit_time if _is_rushing or _is_turning_back else commit_times[round_index])
 		Move.WOBBLING:
 			return wobble_times[round_index]
 		Move.BOUNCING:
-			return rush_pause if get_attack() == Attack.RUSH else 0.7
+			return rush_pause if get_attack() == Attack.RUSH else 0.45
 		Move.LEAPING:
 			return leap_time + hover_time
 		Move.DROPPING:
@@ -328,7 +370,7 @@ func _prowl(delta: float, ball_at: Vector3, is_ready: bool) -> void:
 	var away: Vector3 = here - flat
 	var is_storm: bool = get_attack() == Attack.STORM
 	var wanted: Vector3 = (here.normalized() * storm_radii[round_index]) if is_storm else _find_run_up(here, flat)
-	velocity = velocity.move_toward(((wanted - here) * 2.0).limit_length(5.5), 14.0 * delta)
+	velocity = velocity.move_toward(((wanted - here) * 3.0).limit_length(prowl_speed), 30.0 * delta)
 	_turn_to(flat - here, 6.0 * delta)
 	_roll(delta)
 	if not is_ready:
@@ -338,7 +380,7 @@ func _prowl(delta: float, ball_at: Vector3, is_ready: bool) -> void:
 			_enter(Move.STORMING)
 			storm.start(round_index, flat - here)
 			made_sound.emit(preload("res://assets/audio/wind_gust.wav"), 0.8)
-	elif _time >= _get_duration() and (here.length() < ROAM + 1.0 and away.length() > 8.0 or _time > 2.2):
+	elif _time >= _get_duration() and (here.length() < ROAM + 1.0 and away.length() > 6.0 or _time > 1.5):
 		if get_attack() != Attack.SLAM:
 			_take_aim(flat)
 			_is_rushing = false
@@ -352,10 +394,12 @@ func _prowl(delta: float, ball_at: Vector3, is_ready: bool) -> void:
 func _take_aim(at: Vector3) -> void:
 	_enter(Move.AIMING)
 	_is_rushing = get_attack() == Attack.RUSH
+	_is_turning_back = false
+	_is_feint = not _is_rushing and randf() < feint_chances[round_index]
 	_from = _flat(place)
 	_way = (at - _from).normalized() if at.distance_to(_from) > 0.1 else Vector3.BACK
-	_ember_way = 0.0
-	_embers = 0
+	_has_just_hit = false
+	_clutter_way = 0.0
 	made_sound.emit(preload("res://assets/audio/power_charge.wav"), 1.5 if _is_rushing else 1.2)
 
 
@@ -384,9 +428,9 @@ func _find_run_up(here: Vector3, ball_at: Vector3) -> Vector3:
 	var best: Vector3 = here
 	var least: float = INF
 	for i: int in 16:
-		var from: Vector3 = (ball_at + away.rotated(Vector3.UP, TAU * i / 16.0) * 11.0).limit_length(ROAM)
+		var from: Vector3 = (ball_at + away.rotated(Vector3.UP, TAU * i / 16.0) * 12.5).limit_length(ROAM)
 		var way: Vector3 = (ball_at - from).normalized()
-		var cost: float = from.distance_to(here) + maxf(9.0 - from.distance_to(ball_at), 0.0) * 2.0 + (12.0 if _is_at_gate(_get_exit(from, way)) else 0.0)
+		var cost: float = from.distance_to(here) + maxf(10.5 - from.distance_to(ball_at), 0.0) * 2.0 + (12.0 if _is_at_gate(_get_exit(from, way)) else 0.0)
 		if cost < least:
 			least = cost
 			best = from
@@ -404,19 +448,23 @@ func _is_at_gate(at: Vector3) -> bool:
 	return angle < ENTRANCE_ANGLE or angle > 180.0 - THRONE_ANGLE
 
 
-## It spins on the spot, faster and faster, and leans back a bit.
+## It spins on the spot and leans back a bit, only for a moment.
 func _aim(delta: float, ball_at: Vector3) -> void:
 	var here: Vector3 = _flat(place)
 	if not _is_committed:
 		var to_ball: Vector3 = _flat(ball_at) - here
 		if to_ball.length() > 0.5:
-			var turn: float = _way.signed_angle_to(to_ball.normalized(), Vector3.UP)
-			var most: float = deg_to_rad(220.0) * (1.0 - 0.7 * _time / aim_time) * delta
-			_way = _way.rotated(Vector3.UP, clampf(turn, -most, most))
+			_way = to_ball.normalized()
 		_find_end()
 		if _time >= aim_time:
 			_is_committed = true
 			made_sound.emit(preload("res://assets/audio/impact_clank.wav"), 1.5)
+	elif _is_feint and _time >= aim_time + feint_time:
+		# Not that way after all.
+		_enter(Move.AIMING)
+		_is_feint = false
+		_is_turning_back = true
+		made_sound.emit(preload("res://assets/audio/power_charge.wav"), 1.5)
 	var share: float = _time / _get_duration()
 	velocity = velocity.move_toward(Vector3.ZERO, 14.0 * delta)
 	place += velocity * delta
@@ -441,16 +489,17 @@ func _find_end() -> void:
 
 func _charge(delta: float) -> void:
 	var left: float = (_end - _flat(place)).dot(_way)
-	var speed: float = move_toward(velocity.dot(_way), charge_speeds[round_index], 60.0 * delta)
+	var speed: float = move_toward(velocity.dot(_way), charge_speeds[round_index], 400.0 * delta)
 	if not _is_end_blocked:
 		# It brakes, much too late.
-		speed = minf(speed, sqrt(maxf(left, 0.0) * 70.0) + 0.8)
+		speed = minf(speed, sqrt(maxf(left, 0.0) * 400.0) + 0.8)
 	velocity = _way * speed
 	if left > speed * delta:
 		_roll(delta)
-		_throw_embers(speed * delta)
+		_throw_clutter(speed * delta)
 		return
 	place = _end + Vector3.UP * RADIUS
+	storm.burst(_end, -_way, burst_counts[round_index], _ball_at)
 	if _is_end_blocked:
 		thudded.emit(_end + _way * RADIUS, 0.35)
 		_bounce(-_way * 5.0)
@@ -464,14 +513,13 @@ func _charge(delta: float) -> void:
 
 
 ## Out to both sides of its track, and there's room between them.
-func _throw_embers(rolled: float) -> void:
-	var spacing: float = ember_spacings[round_index]
-	_ember_way += rolled
-	if spacing <= 0.0 or _ember_way < spacing:
+func _throw_clutter(rolled: float) -> void:
+	_clutter_way += rolled
+	if _clutter_way < clutter_spacings[round_index]:
 		return
-	_ember_way -= spacing
-	_embers += 1
-	storm.shed(_flat(place), _way.cross(Vector3.UP) * (1.0 if _embers % 2 == 0 else -1.0))
+	_clutter_way -= clutter_spacings[round_index]
+	for side: float in [-1.0, 1.0]:
+		storm.shed(_flat(place), _way.cross(Vector3.UP) * side, _ball_at)
 
 
 ## Into the ball.
@@ -483,6 +531,7 @@ func _ram(ball_at: Vector3) -> void:
 		side = -flat.dot(across)
 	hit.emit(_keep_inside(flat, (_way * 0.4 + across * (1.0 if side >= 0.0 else -1.0)).normalized()))
 	thudded.emit(flat, 0.3)
+	_has_just_hit = true
 	_bounce(-_way * 5.0)
 	_attack_index = mini(_attack_index + 1, _plan.size() - 1)
 
@@ -522,7 +571,7 @@ func _check_ram(ball: Ball, ball_at: Vector3) -> void:
 		if seen.dot(way) > seen.length() * 0.25:
 			speed = maxf(speed, seen.length())
 	if speed >= ram_speed and way.dot(_flat(place).normalized()) > 0.0:
-		_is_last = round_index == ROUNDS.size() - 1
+		_is_last = round_index == charge_speeds.size() - 1
 		_enter(Move.TIPPING)
 		velocity = (_flat(place).normalized() * 0.8 + way * 0.2).normalized() * 5.0 + Vector3.UP * 1.5
 		tipped.emit(way)
@@ -619,6 +668,15 @@ func _turn_to(way: Vector3, share: float) -> void:
 		yaw = lerp_angle(yaw, atan2(way.x, way.z), minf(share, 1.0))
 
 
+## In the cone in front of it. As wide as it is itself, so it only hits sooner.
+func _is_on_nose(ball_at: Vector3, ball_radius: float) -> bool:
+	if move != Move.CHARGING or ball_at.y > RADIUS * 1.5:
+		return false
+	var to: Vector3 = _flat(ball_at - place)
+	var ahead: float = to.dot(_way)
+	return ahead > 0.0 and ahead < NOSE and (to - _way * ahead).length() < _get_reach(ball_radius) * (1.0 - ahead / NOSE)
+
+
 func _touches(ball_at: Vector3, ball_radius: float, margin: float) -> bool:
 	return ball_at.distance_to(place) < RADIUS + ball_radius + margin
 
@@ -633,6 +691,10 @@ func _flat(at: Vector3) -> Vector3:
 
 
 func _place_all(delta: float) -> void:
+	_streak.strength = move_toward(_streak.strength, 1.0 if move == Move.CHARGING else 0.0, delta * (20.0 if move == Move.CHARGING else 5.0))
+	if move == Move.CHARGING:
+		_streak.basis = Basis(Vector3.UP, atan2(_way.x, _way.z))
+	_streak.position = place
 	_solid.position = place
 	_sound.position = place
 	# Which way it rolls: where it moves, or where it's about to.

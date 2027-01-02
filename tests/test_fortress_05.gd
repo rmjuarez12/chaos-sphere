@@ -13,6 +13,12 @@ const Clipping := preload("res://tests/warden_clipping.gd")
 const STAGE_PATH := "res://scenes/levels/fortress_05.tscn"
 ## How long the bot takes to notice that the Warden winds up for a blow.
 const REACTION: int = 18
+## Instead of the rounds the Sphere makes up.
+const SPHERE_PLANS: Array[Array] = [
+	[WardenSphere.Attack.STORM, WardenSphere.Attack.CHARGE],
+	[WardenSphere.Attack.STORM, WardenSphere.Attack.CHARGE, WardenSphere.Attack.RUSH],
+	[WardenSphere.Attack.STORM, WardenSphere.Attack.CHARGE, WardenSphere.Attack.SLAM, WardenSphere.Attack.CHARGE, WardenSphere.Attack.RUSH],
+]
 
 var _failures: int = 0
 var _level: Level
@@ -123,7 +129,7 @@ func _test_fight(places: Array) -> void:
 		_level.health = 1000
 		await _fight()
 		_check(_boss.state == Warden.State.DEFEATED, "bot wins from %s in %.0f s" % [from, _level.level_timer.elapsed_time])
-		_check(_level.damage_taken <= 125, "for %d HP" % _level.damage_taken)
+		_check(_level.damage_taken <= 180, "for %d HP" % _level.damage_taken)
 		await _close()
 
 
@@ -188,9 +194,12 @@ func _get_safe_place_from_sphere() -> Vector3:
 	var here: Vector3 = _boss.to_local(ball) * Vector3(1, 0, 1)
 	_seen_for = _seen_for + 1 if sphere.is_committed() or sphere.move == WardenSphere.Move.LEAPING else 0
 	if _seen_for < _react_after:
-		# Not near the edge, and not next to it.
-		var from: Vector3 = here - sphere.place * Vector3(1, 0, 1)
-		return _boss.to_global(((here + from.normalized() * maxf(7.0 - from.length(), 0.0)).limit_length(7.5)) + Vector3.UP * 0.8)
+		# Around the hall, not near the edge. It keeps rolling: a dash leaves no time to start.
+		var speed: Vector3 = _boss.global_basis.inverse() * _level.ball.linear_velocity
+		var turn: float = 1.0 if here.cross(speed).y >= 0.0 else -1.0
+		return _boss.to_global((here.normalized() if here.length() > 0.5 else Vector3.BACK).rotated(Vector3.UP, turn * 1.0) * 8.0 + Vector3.UP * 0.8)
+	# On in the way it rolls, if it can.
+	var ahead: Vector3 = here + _boss.global_basis.inverse() * _level.ball.linear_velocity * Vector3(1, 0, 1) * 0.5
 	var best := here
 	var least: float = INF
 	for x in range(-22, 23):
@@ -198,7 +207,7 @@ func _get_safe_place_from_sphere() -> Vector3:
 			var place := Vector3(x, 0.0, z) * 0.5
 			if place.length() > 11.0:
 				continue
-			var cost: float = place.distance_to(here) + maxf(1.2 - sphere.get_distance_to_strike(place, _level.ball.ball_radius), 0.0) * 12.0 + maxf(place.length() - 8.0, 0.0)
+			var cost: float = place.distance_to(ahead) + maxf(1.2 - sphere.get_distance_to_strike(place, _level.ball.ball_radius), 0.0) * 12.0 + maxf(place.length() - 8.0, 0.0)
 			if cost < least:
 				least = cost
 				best = place
@@ -208,7 +217,7 @@ func _get_safe_place_from_sphere() -> Vector3:
 # ---- The duel
 
 ## `most_lost`: HP on average. Its rounds are different each time, and so is the bot's luck.
-func _test_duel(most_lost: int = 40) -> void:
+func _test_duel(most_lost: int = 75) -> void:
 	print("  -- the duel")
 	var lost: int = 0
 	for from: Vector2 in [Vector2(0, 11), Vector2(-7, 7), Vector2(9, 2), Vector2(5, -9)]:
@@ -231,7 +240,7 @@ func _test_duel(most_lost: int = 40) -> void:
 func _test_slow_duel() -> void:
 	_react_after = 34
 	_look_every = 20
-	await _test_duel(60)
+	await _test_duel(85)
 	_react_after = REACTION
 	_look_every = 6
 
@@ -266,7 +275,7 @@ func _test_sphere() -> void:
 	for at: Vector2 in [Vector2(0, 0.5), Vector2(7, 3), Vector2(-7.5, 1), Vector2(3, -6), Vector2(10, 5), Vector2(13.8, 0), Vector2(-9.8, -9.8), Vector2(0, 13.6), Vector2(4.2, -14.2), Vector2(-4.2, -14.2), Vector2(0, -14.4), Vector2(-9.5, 9.5)]:
 		for slam: bool in [false, true]:
 			sphere.put(sphere.get_far_place(Vector3(at.x, 0.0, at.y)), 2)
-			sphere._plan = WardenSphere.ROUNDS[2][0]
+			sphere._plan = SPHERE_PLANS[2]
 			sphere._attack_index = 2 if slam else 1
 			await _put_ball_quietly(_hall(at.x, at.y))
 			_level.max_health = 1000
@@ -319,7 +328,7 @@ func _test_sphere() -> void:
 		var way: Vector3 = Vector3.BACK.rotated(Vector3.UP, deg_to_rad(degrees))
 		await _put_ball_quietly(_hall(way.x * 3.0, way.z * 3.0) + Vector3.UP * 5.0)
 		sphere.put(way * -3.0, 0)
-		sphere._plan = WardenSphere.ROUNDS[0][0]
+		sphere._plan = SPHERE_PLANS[0]
 		sphere._way = way
 		sphere._attack_index = 1
 		sphere._enter(WardenSphere.Move.CHARGING)
@@ -335,13 +344,13 @@ func _test_sphere() -> void:
 	await _put_ball_quietly(_hall(-9.0, 0.0))
 	_level.health = 100
 	sphere.put(Vector3.RIGHT * 6.0, 1)
-	sphere._plan = WardenSphere.ROUNDS[1][0]
+	sphere._plan = SPHERE_PLANS[1]
 	sphere._way = Vector3.RIGHT
 	sphere._attack_index = 1
 	sphere._enter(WardenSphere.Move.CHARGING)
 	sphere._find_end()
 	await _wait_until(func() -> bool: return sphere.move == WardenSphere.Move.BOUNCING, 300)
-	_check(sphere.storm.get_count() > 0, "a charge throws embers to its sides")
+	_check(sphere.storm.get_count() > 10, "a dash throws things around (%d)" % sphere.storm.get_count())
 	var moves: Array[WardenSphere.Move] = []
 	var ticks: int = 0
 	while sphere.move != WardenSphere.Move.CHARGING and ticks < 300:
@@ -349,7 +358,7 @@ func _test_sphere() -> void:
 			moves.append(sphere.move)
 		ticks += 1
 		await physics_frame
-	_check(not moves.has(WardenSphere.Move.PROWLING) and ticks > 60 and ticks < 110, "it rushes straight back from the edge (%.1f s)" % (ticks / 60.0))
+	_check(not moves.has(WardenSphere.Move.PROWLING) and ticks > 30 and ticks < 70, "it rushes straight back from the edge (%.1f s)" % (ticks / 60.0))
 	var is_repeated: bool = false
 	for which: int in 3:
 		for _i in 8:
@@ -361,6 +370,29 @@ func _test_sphere() -> void:
 			is_repeated = is_repeated or sphere.storm._plan == plan
 	sphere.put_away()
 	_check(not is_repeated, "no round is the same twice in a row")
+	var is_wrong: bool = false
+	for which: int in 3:
+		for _i in 30:
+			sphere.start_round(which)
+			is_wrong = is_wrong or sphere._plan.count(WardenSphere.Attack.STORM) != 1 or not sphere._plan.back() in [WardenSphere.Attack.CHARGE, WardenSphere.Attack.RUSH]
+			for i: int in sphere._plan.size():
+				is_wrong = is_wrong or sphere._plan[i] == WardenSphere.Attack.RUSH and not sphere._plan[i - 1] in [WardenSphere.Attack.CHARGE, WardenSphere.Attack.RUSH]
+	_check(not is_wrong, "each has a storm, and ends with a charge or a rush")
+
+	# It pretends to go one way, then goes the other.
+	await _put_ball_quietly(_hall(7.0, 0.0))
+	sphere.put(Vector3.ZERO, 0)
+	sphere._plan = [WardenSphere.Attack.CHARGE, WardenSphere.Attack.CHARGE]
+	sphere._take_aim(Vector3.RIGHT * 7.0)
+	sphere._is_feint = true
+	await _wait_until(func() -> bool: return sphere.is_committed(), 100)
+	await _put_ball_quietly(_hall(0.0, 7.0))
+	ticks = 0
+	while sphere.move != WardenSphere.Move.CHARGING and ticks < 300:
+		ticks += 1
+		await physics_frame
+	_check(sphere._way.dot(Vector3.BACK) > 0.97 and ticks > 25 and ticks < 70, "a feint: it takes aim once more, at where the ball is now (%.1f s)" % (ticks / 60.0))
+	sphere.put_away()
 	_level.health = 100
 
 	# Too gentle, then hard enough.
@@ -420,12 +452,14 @@ func _wobble_at(way: Vector3, which: int) -> void:
 	await _put_ball_quietly(_hall(way.z * 8.0 - way.x * 4.0, 8.0))
 	sphere.put(way * 6.0, which)
 	sphere._way = way
-	sphere._plan = WardenSphere.ROUNDS[which][0]
+	sphere._plan = SPHERE_PLANS[which]
 	sphere._attack_index = sphere._plan.size() - 1
 	sphere._enter(WardenSphere.Move.CHARGING)
 	sphere._find_end()
 	_was_rolling_heard = _is_heard(sphere, WardenSphere.ROLL_SOUND)
 	await _wait_until(func() -> bool: return sphere.is_wobbling(), 300)
+	# Or what it throws around would be in the way of what comes next.
+	sphere.storm.stop()
 
 
 func _is_heard(sphere: WardenSphere, sound: AudioStream) -> bool:
@@ -484,9 +518,11 @@ func _test_view() -> void:
 	_check(absf(eye.position.y - high) < 0.3, "and up during a storm (%.1f m)" % eye.position.y)
 	sphere.storm.stop()
 	sphere.put(Vector3(-6, 0, 0), 0)
-	sphere._plan = [WardenSphere.Attack.CHARGE, WardenSphere.Attack.CHARGE]
+	# Nothing flies around for as long as it does nothing.
+	sphere.move = WardenSphere.Move.GONE
+	sphere._is_last = true
 	await _wait(130)
-	_check(absf(eye.position.y - low) < 0.3, "down again for a charge (%.1f m)" % eye.position.y)
+	_check(absf(eye.position.y - low) < 0.3, "down again once it's over (%.1f m)" % eye.position.y)
 	await _close()
 
 
@@ -669,10 +705,11 @@ func _test_first_fight() -> void:
 	for from: Vector2 in [Vector2(0, 11), Vector2(-7, 7), Vector2(9, 2), Vector2(5, -9)]:
 		await _open(true)
 		await _put_ball(_hall(from.x, from.y))
+		_level.max_health = 1000
 		_level.health = 1000
 		await _fight(1)
 		_check(_boss.phase == 2, "bot wins from %s in %.0f s" % [from, _level.level_timer.elapsed_time])
-		_check(_level.damage_taken <= 60, "with HP to spare: %d lost, %d blow(s)" % [_level.damage_taken, _strikes])
+		_check(_level.damage_taken <= 110, "with HP to spare: %d lost, %d blow(s)" % [_level.damage_taken, _strikes])
 		await _close()
 
 
@@ -860,7 +897,7 @@ func _test_worlds() -> void:
 	_boss._enter(Warden.State.SPENT)
 	await _wait(60)
 	_check(not _boss._blade.disabled, "the sword it leans on is solid")
-	_check(await _until(Warden.State.CASTING, 900) and _boss.hits == 1 and worlds.attack == WardenWorlds.Attack.FIRE_AND_JUNGLE and worlds.get_piece().phase == WardenArmorPiece.Phase.AWAY, "without a hit, it calls the same world again")
+	_check(await _until(Warden.State.CASTING, 900) and _boss.hits == 1 and worlds.attack == _boss._calls[1] and worlds.get_piece().phase == WardenArmorPiece.Phase.AWAY, "without a hit, it calls the same world again")
 
 	# When the time has run out.
 	await _wait(30)
@@ -926,8 +963,8 @@ func _test_rules() -> void:
 	_check(_flat(_boss.to_local(_level.ball.global_position)) < _boss.arena_radius and _level.state == Level.State.PLAYING, "the ball bounces off, into the hall")
 
 	# The thrust: back first, then across the hall, through the ball or past it.
-	for aside: float in [0.0, 1.5, 2.4]:
-		var is_aside: bool = aside > 2.0
+	for aside: float in [0.0, 3.0, 5.0]:
+		var is_aside: bool = aside > 4.5
 		_boss._stop_waves()
 		await _put_ball_quietly(_boss.get_body_position() + Vector3(0.0, 0.8, 7.0))
 		_level.health = 100
@@ -936,9 +973,9 @@ func _test_rules() -> void:
 		await _until(Warden.State.AIMING)
 		var start: Vector3 = _boss.get_body_position()
 		await _until(Warden.State.WARNING)
-		_check(_boss._body.position.y > 1.0, "it's in the air when it commits")
+		_check(_boss._body.position.y > 0.5, "it's in the air when it commits")
 		_strikes = 0
-		var from: Vector3 = _boss.get_body_position()
+		var from: Vector3 = _boss.to_global(_boss._get_strike_start())
 		var front: Vector3 = (_boss.get_strike_line()[1] - _boss.get_strike_line()[0]).normalized()
 		await _put_ball_quietly(from + front * 9.0 + front.cross(Vector3.UP) * aside + Vector3.UP * 0.8)
 		await _until(Warden.State.STRIKING)
@@ -948,8 +985,8 @@ func _test_rules() -> void:
 		from = _boss.get_body_position()
 		await _until(Warden.State.STUCK)
 		_check(_boss.get_waves().is_empty(), "without a shockwave")
-		_check(_flat(_boss.get_body_position() - from) > 9.0, "then it darts across the hall (%.1f m)" % _flat(_boss.get_body_position() - from))
-		_check(_strikes == int(not is_aside), "and %s" % ("only pushes a ball aside that isn't in front of its sword" if is_aside else "hits a ball %.1f m from its blade, once" % aside))
+		_check(_flat(_boss.get_body_position() - from) > 7.0, "then it darts across the hall (%.1f m)" % _flat(_boss.get_body_position() - from))
+		_check(_strikes == int(not is_aside), "(%.1f m aside) and %s" % [(_level.ball.global_position - from).dot(front.cross(Vector3.UP)), ("leaves a ball alone that isn't in its aura" if is_aside else "hits a ball %.1f m from its line, once" % aside)])
 		await _wait(40)
 		_check(not _boss._body.aura.visible, "its aura goes out")
 		_check(_flat(_boss.to_local(_level.ball.global_position)) < _boss.arena_radius and _level.state == Level.State.PLAYING and _boss._are_legs_solid, "which stays in the hall, and its legs are solid again")
@@ -987,7 +1024,7 @@ func _test_rules() -> void:
 
 	# If nobody rams it, its round starts over.
 	_level.health = 1000
-	_check(_boss._order.size() == 4 and _boss._order[3] == Warden.Attack.STUCK_CHOP and not _boss._order.slice(0, 3).has(Warden.Attack.STUCK_CHOP), "last round: three blows before the one that gets stuck")
+	_check(_boss._order.size() in [3, 4] and _boss._order.find(Warden.Attack.STUCK_CHOP) == _boss._order.size() - 1, "last round: two or three blows before the one that gets stuck")
 	await _wait_until(func() -> bool: return _boss.is_open_to_attack(), 1500)
 	_check(_boss.is_leg_weak(0) and _boss.is_leg_weak(1), "without greaves, both legs shine")
 	_check(await _wait_until(func() -> bool: return _boss._attack_index == 0, 900) and _boss.hits == 2, "without a hit, its round starts over")
@@ -1019,6 +1056,7 @@ func _test_rules() -> void:
 ## Instead of the blows it has thought of.
 func _plan(blows: Array) -> void:
 	_boss._order.assign(blows)
+	_boss._hops_left = 0
 	_boss._attack_index = 0
 
 

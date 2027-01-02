@@ -34,17 +34,22 @@ const PLANS: Array[Array] = [
 ## From the middle of the Sphere.
 const START: float = 1.9
 
+## How fast everything comes, each time a bit different: 2 = twice as fast.
+@export var paces := Vector2(1.1, 1.35)
 @export var spiral_arms: Array[int] = [3, 3, 2]
 ## Between two shots of an arm.
 @export_range(0.0, 90.0, 0.5, "suffix:°") var spiral_step: float = 13.0
-@export_range(0.5, 20.0, 0.1, "suffix:m/s") var spiral_speed: float = 4.6
+@export_range(0.5, 20.0, 0.1, "suffix:m/s") var spiral_speed: float = 5.3
 @export_range(3, 40, 1) var ring_size: int = 10
-@export_range(0.5, 20.0, 0.1, "suffix:m/s") var ring_speed: float = 4.0
+@export_range(0.5, 20.0, 0.1, "suffix:m/s") var ring_speed: float = 4.7
 @export_range(1, 15, 1) var fan_size: int = 3
 @export_range(0.0, 90.0, 1.0, "suffix:°") var fan_step: float = 20.0
-@export_range(0.5, 20.0, 0.1, "suffix:m/s") var fan_speed: float = 5.0
-@export_range(0.5, 20.0, 0.1, "suffix:m/s") var shed_speed: float = 3.2
-@export_range(0.5, 20.0, 0.1, "suffix:m") var shed_reach: float = 6.5
+@export_range(0.5, 20.0, 0.1, "suffix:m/s") var fan_speed: float = 6.0
+## What a dash throws around: the least and the most.
+@export var shed_speeds := Vector2(2.6, 5.5)
+@export var shed_reaches := Vector2(6.0, 14.0)
+@export_range(0.0, 90.0, 1.0, "suffix:°") var shed_spread: float = 50.0
+@export_range(0.0, 20.0, 0.1, "suffix:m") var least_distance: float = 3.6
 ## No other hit for this long after one.
 @export_range(0.0, 5.0, 0.05, "suffix:s") var mercy_time: float = 1.1
 ## Further out than this a hit doesn't push the ball toward the edge.
@@ -55,6 +60,7 @@ var is_running: bool = false
 var _plan: Array = []
 var _which: int = 0
 var _time: float = 0.0
+var _pace: float = 1.0
 var _sent: Array[int] = []
 var _turn: float = 0.0
 var _spiral_turn: float = 0.0
@@ -82,6 +88,7 @@ func start(which: int, ball_at: Vector3) -> void:
 	_sent.assign(_plan.map(func(_entry: Array) -> int: return 0))
 	_turn = atan2(ball_at.x, ball_at.z)
 	_spiral_turn = 0.0
+	_pace = randf_range(paces.x, paces.y)
 	is_running = true
 
 
@@ -101,9 +108,27 @@ func splash(place: Vector3) -> void:
 	_shots.shoot_ring(WardenShots.Kind.EMBER, place, START, ring_size, randf() * TAU, ring_speed)
 
 
-## A single ember to the side of a charge. It doesn't get far.
-func shed(place: Vector3, way: Vector3) -> void:
-	_shots.shoot(WardenShots.Kind.EMBER, place + way * START, way * shed_speed, shed_reach)
+## Something off the track of a dash, whatever it is. Not right next to the ball: nobody could
+## get out of its way.
+func shed(place: Vector3, way: Vector3, ball_at: Vector3) -> void:
+	var from: Vector3 = place + way * START
+	if from.distance_to(ball_at * Vector3(1.0, 0.0, 1.0)) < least_distance:
+		return
+	way = way.rotated(Vector3.UP, deg_to_rad(randf_range(-shed_spread, shed_spread)))
+	_shots.shoot(_pick_kind(), from, way * randf_range(shed_speeds.x, shed_speeds.y), randf_range(shed_reaches.x, shed_reaches.y))
+
+
+## Back into the hall, from where a dash has ended.
+func burst(place: Vector3, way: Vector3, count: int, ball_at: Vector3) -> void:
+	for i: int in count:
+		var out: Vector3 = way.rotated(Vector3.UP, PI * ((i + randf_range(0.2, 0.8)) / count - 0.5))
+		var from: Vector3 = place + out * START
+		if from.distance_to(ball_at * Vector3(1.0, 0.0, 1.0)) >= least_distance:
+			_shots.shoot(_pick_kind(), from, out * randf_range(shed_speeds.x, shed_speeds.y) * 1.2, 16.0)
+
+
+func _pick_kind() -> WardenShots.Kind:
+	return [WardenShots.Kind.EMBER, WardenShots.Kind.COG, WardenShots.Kind.SHARD].pick_random()
 
 
 ## Less than 0 = a ball there would be hit `ahead` seconds from now.
@@ -121,7 +146,7 @@ func advance(delta: float, ball: Ball, ball_at: Vector3, middle: Vector3, can_hi
 	_shots.advance(delta, ball, can_hit and _mercy_left <= 0.0)
 	if not is_running:
 		return
-	_time += delta
+	_time += delta * _pace
 	var is_done: bool = true
 	for i: int in _plan.size():
 		var entry: Array = _plan[i]

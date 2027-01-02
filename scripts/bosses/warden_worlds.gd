@@ -35,10 +35,12 @@ const PLANS: Dictionary[Attack, Array] = {
 	Attack.ICE_AND_GEARS: [
 		[[Stream.ICICLE, 0.35, 1.25, 8], [Stream.COG_FAN, 2.0, 3.0, 3], [Stream.GEAR, 3.3, 3.0, 2], [Stream.GEAR_CROSS, 9.3, 0.0, 1]],
 		[[Stream.GEAR, 0.4, 2.8, 2], [Stream.GEAR_CROSS, 6.0, 3.0, 2], [Stream.ICICLE, 1.4, 1.35, 7], [Stream.COG_FAN, 4.4, 3.2, 2]],
+		[[Stream.COG_FAN, 0.4, 2.8, 4], [Stream.ICICLE, 1.2, 1.3, 7], [Stream.GEAR_CROSS, 3.0, 5.0, 2]],
 	],
 	Attack.FIRE_AND_JUNGLE: [
 		[[Stream.FIRE, 0.0, 0.0, 1], [Stream.PLANTS, 1.6, 1.8, 5], [Stream.EMBER_RING, 3.0, 2.0, 4]],
 		[[Stream.PLANTS, 0.3, 1.7, 6], [Stream.FIRE, 1.8, 0.0, 1], [Stream.EMBER_RING, 4.4, 1.9, 4]],
+		[[Stream.EMBER_RING, 0.4, 2.1, 5], [Stream.PLANTS, 1.3, 1.9, 5], [Stream.FIRE, 3.2, 0.0, 1]],
 	],
 	Attack.EVERYTHING: [
 		[[Stream.COG_SPIRAL, 0.4, 0.3, 19], [Stream.GEAR_CROSS, 1.6, 2.4, 2], [Stream.FIRE, 7.0, 0.0, 1],
@@ -90,13 +92,17 @@ const RAY_TIME: float = 0.8
 
 @export_group("Rhythm")
 ## How fast everything comes and flies in each attack: 2 = twice as fast.
-@export var paces: Array[float] = [1.0, 1.1, 1.2]
+@export var paces: Array[float] = [1.15, 1.25, 1.3]
+## Each time a bit faster or slower than that (share of it).
+@export_range(0.0, 0.5, 0.01) var pace_spread: float = 0.08
+## Everything but the first one may come this much later than planned, unless it all comes at once.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var most_delay: float = 1.4
 ## How much sooner or later than planned the next one comes, in each attack (share of the
 ## time between two).
-@export var jitters: Array[float] = [0.1, 0.25, 0.35]
+@export var jitters: Array[float] = [0.35, 0.35, 0.35]
 
 @export_group("Ice")
-@export_range(0.1, 5.0, 0.05, "suffix:s") var icicle_warning: float = 1.05
+@export_range(0.1, 5.0, 0.05, "suffix:s") var icicle_warning: float = 0.95
 ## How far ahead of the ball they fall, in turn: some where it is, some where it will be.
 @export var icicle_leads: Array[float] = [0.2, 0.7]
 ## How long one stays stuck in the floor before it bursts; it trembles at the end.
@@ -110,7 +116,7 @@ const RAY_TIME: float = 0.8
 @export_range(0.1, 5.0, 0.05, "suffix:s") var fire_warning: float = 1.4
 @export_range(0.5, 20.0, 0.1, "suffix:s") var fire_time: float = 8.0
 ## As it starts and as it ends.
-@export var fire_turn_speeds := Vector2(20.0, 28.0)
+@export var fire_turn_speeds := Vector2(23.0, 32.0)
 @export_range(1, 40, 1) var ring_size: int = 10
 @export_range(0.5, 20.0, 0.1, "suffix:m/s") var ring_speed: float = 4.0
 
@@ -258,11 +264,14 @@ func start(which: Attack, ball: Ball, center: Vector3, sword: Node3D, tip: Vecto
 	_ball = ball
 	_center = center * Vector3(1.0, 0.0, 1.0)
 	_time = 0.0
-	_pace = paces[mini(attack, paces.size() - 1)]
+	_pace = paces[mini(attack, paces.size() - 1)] * randf_range(1.0 - pace_spread, 1.0 + pace_spread)
 	var choices: Array = PLANS[attack].filter(func(plan: Array) -> bool: return plan != _plan)
 	_plan = choices.pick_random()
 	_sent.assign(_plan.map(func(_stream: Array) -> int: return 0))
 	_next_times.assign(_plan.map(func(stream: Array) -> float: return (stream[1] as float) / _pace))
+	if attack != Attack.EVERYTHING:
+		for i: int in range(1, _next_times.size()):
+			_next_times[i] += randf_range(0.0, most_delay)
 	_turn_way = [-1.0, 1.0].pick_random()
 	_gear_side = [-1.0, 1.0].pick_random()
 	# The first ring leaves the ball in a gap.
