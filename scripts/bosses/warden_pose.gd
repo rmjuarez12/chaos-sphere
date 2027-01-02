@@ -147,10 +147,16 @@ static func chopped() -> WardenPose:
 		grip = 1.0, stride = Vector2(0.9, -1.6)})
 
 
-## The sword held out low, `turn` degrees around its waist, on its side: the edge goes first.
-static func sweeping(turn: float) -> WardenPose:
-	return create({height = 3.6, lean = 16.0, twist = turn, hilt = Vector3(0.0, 2.5, 3.2), blade = Vector3(0.0, -0.23, 1.0), flat = Vector3.UP,
-		grip = 1.0, stride = Vector2(0.5, -0.5)})
+## Crouched behind its sword, which points at whoever it's for, drawn back beside its hip.
+static func coiled() -> WardenPose:
+	return create({height = 3.4, lean = 16.0, hilt = Vector3(4.09, 4.1, 0.36), blade = Vector3(-0.163, -0.27, 0.926), flat = Vector3.RIGHT,
+		left_hand = Vector3(-2.85, 5.0, 3.2), stride = Vector2(1.15, -1.4)})
+
+
+## Stretched out behind the tip of its sword, low over the floor.
+static func thrusting() -> WardenPose:
+	return create({height = 3.2, forward = 0.7, lean = 36.0, hilt = Vector3(0.9, 2.8, 4.4), blade = Vector3(-0.08, -0.17, 0.98), flat = Vector3.RIGHT,
+		left_hand = Vector3(-3.6, 4.6, -1.6), stride = Vector2(2.2, -2.3)})
 
 
 ## Hopping on one leg. `leg`: 0 = the left one hurts, 1 = the right one.

@@ -1,7 +1,8 @@
 class_name GolemWave
 extends MeshInstance3D
-## Shockwave of the LavaGolem: a ring of magma that runs outward from where its fist
-## came down, with three gaps to roll through. Whom it hits is up to the golem.
+## Shockwave of a boss: a ring that runs outward from where the fist of the LavaGolem or
+## the sword of the Warden came down, with three gaps to roll through. Whom it hits is up
+## to the boss. It's made of magma unless it gets other colors.
 ## Origin: where it starts, on the floor.
 
 const SHADER: Shader = preload("res://shaders/golem_wave.gdshader")
@@ -42,6 +43,13 @@ func _init() -> void:
 	material_override = _paint
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hide()
+
+
+## From its foot to its crest.
+func set_colors(foot: Color, low: Color, high: Color, crest: Color) -> void:
+	var colors: Dictionary[StringName, Color] = {&"color_foot": foot, &"color_low": low, &"color_high": high, &"color_crest": crest}
+	for key: StringName in colors:
+		_paint.set_shader_parameter(key, Vector3(colors[key].r, colors[key].g, colors[key].b))
 
 
 ## `target`: the ball; `side`: which way around the nearest gap is, 1 or -1.
@@ -111,6 +119,21 @@ func is_in_gap(place: Vector3, margin: float) -> bool:
 		if absf(angle_difference(at, gap)) < _gap_half - margin / _distance(place):
 			return true
 	return false
+
+
+## How far a place is from being hit `ahead` seconds from now: INF = not by this one. In
+## the way of the wave it counts how far it is into the gap.
+func get_distance_ahead(place: Vector3, ahead: float, margin: float) -> float:
+	var time: float = _time + ahead
+	if is_over or time < swell_time:
+		return INF
+	var off: float = absf(_distance(place) - start_radius - (time - swell_time) * speed) - width * 0.3 - margin
+	if off > 0.5:
+		return off
+	var at: float = atan2(place.x, place.z)
+	for gap: float in [_gaps.x, _gaps.y, _gaps.z]:
+		off = maxf(off, (_gap_half - absf(angle_difference(at, gap))) * _distance(place))
+	return off
 
 
 ## It has run past this place.
