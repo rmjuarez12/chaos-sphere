@@ -66,6 +66,13 @@ func _initialize() -> void:
 	var chosen: float = rig.global_rotation.y
 	await _wait_physics(20)
 	_check(absf(angle_difference(chosen, rig.global_rotation.y)) > 0.5 or absf(rig.global_basis.z.signed_angle_to(_flat(rig.global_position - giant.global_position), Vector3.UP)) > 0.5, "the player can still turn it")
+	var level_height: float = camera.position.y
+	rig.focus_on(giant, true, 0.5)
+	await _wait_physics(90)
+	var half_height: float = camera.position.y
+	rig.focus_on(giant, true)
+	await _wait_physics(90)
+	_check(level_height + 2.0 < half_height and half_height + 2.0 < camera.position.y, "from above, or only part of the way (%.1f, %.1f, %.1f m)" % [level_height, half_height, camera.position.y])
 	giant.free()
 	await _wait_physics(90)
 	_check(absf(camera.position.z - rig.follow_distance) < 0.1, "close again once it's gone")

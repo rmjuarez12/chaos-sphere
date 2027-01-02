@@ -55,11 +55,11 @@ extends Node3D
 @export_range(1.0, 30.0, 0.1, "suffix:m") var focus_distance: float = 10.0
 @export_range(0.0, 20.0, 0.1, "suffix:m") var focus_height: float = 4.6
 @export_range(-5.0, 20.0, 0.05, "suffix:m") var focus_look_height: float = 3.7
-## How fast it turns to face it.
 ## The same from high above, for when what matters is on the floor.
 @export_range(1.0, 30.0, 0.1, "suffix:m") var high_focus_distance: float = 8.0
 @export_range(0.0, 30.0, 0.1, "suffix:m") var high_focus_height: float = 14.0
 @export_range(-5.0, 20.0, 0.05, "suffix:m") var high_focus_look_height: float = 1.0
+## How fast it turns to face it.
 @export_range(0.0, 20.0, 0.1) var focus_yaw_rate: float = 4.0
 ## To move back, and to come close again.
 @export_range(0.01, 5.0, 0.05, "suffix:s") var focus_duration: float = 1.0
@@ -102,8 +102,10 @@ var _focus: Node3D
 ## 0 = the usual view, 1 = all the way back for the focus.
 var _focus_share: float = 0.0
 var _is_focus_high: bool = false
-## 0 = level with it, 1 = from above.
+## 0 = level with it, 1 = as far up as it should go.
 var _high_share: float = 0.0
+## How far up that is: 1 = all the way to the view from above.
+var _high_amount: float = 1.0
 var _is_orbiting: bool = false
 var _orbit_yaw_speed: float = 0.0
 var _is_scripted: bool = false
@@ -163,10 +165,12 @@ func recenter() -> void:
 
 ## Faces this from now on, instead of the way the ball rolls, and steps back to show
 ## it whole. The player can still turn the view. Null = back to normal.
-## `from_above`: looks down steeply.
-func focus_on(what: Node3D, from_above: bool = false) -> void:
+## `from_above`: looks down steeply, or only `how_far` of the way (0..1).
+func focus_on(what: Node3D, from_above: bool = false, how_far: float = 1.0) -> void:
 	_focus = what
 	_is_focus_high = from_above
+	if from_above:
+		_high_amount = how_far
 
 
 ## Scripted shot: circle the target at a constant yaw speed (radians/second),
@@ -283,7 +287,7 @@ func _apply_pose(release_weight: float) -> void:
 	# The tilt is defined in world space; express it in the yawed rig's local frame.
 	_tilt_pivot.basis = yaw_basis.inverse() * Basis(_visual_tilt) * yaw_basis
 	var focused: float = smoothstep(0.0, 1.0, _focus_share)
-	var high: float = smoothstep(0.0, 1.0, _high_share)
+	var high: float = smoothstep(0.0, 1.0, _high_share) * _high_amount
 	var look_offset := Vector3(0.0, look_height, 0.0)
 	var full_offset := Vector3(0.0, lerpf(follow_height, lerpf(focus_height, high_focus_height, high), focused),
 			lerpf(follow_distance, lerpf(focus_distance, high_focus_distance, high), focused))

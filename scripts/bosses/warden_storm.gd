@@ -1,10 +1,13 @@
 class_name WardenStorm
 extends Node3D
 ## What the Warden's Sphere throws around as it spins, before it charges: many small shots
-## in patterns with gaps to slip through, another one in each round.
-##   Round 1: a spiral of cogwheels that turns the other way halfway through.
-##   Round 2: rings of embers, and fans of ice toward the ball, while the Sphere rolls around.
-##   Round 3: two spirals against each other, and rings of embers.
+## in patterns with gaps to slip through. Each round has its own, never the same one twice in
+## a row (PLANS):
+##   Round 1: a spiral of cogwheels that turns the other way somewhere in the middle, or
+##     rings of embers.
+##   Round 2: rings of embers or such a spiral, and fans of ice toward the ball, while the
+##     Sphere rolls around.
+##   Round 3: two spirals against each other, or one and fans of ice, and rings of embers.
 ## Shots fly low: a character that can fly gets over them.
 ## Origin: the middle of the hall, on its floor.
 
@@ -12,11 +15,21 @@ signal grazed(ball: Ball)
 
 enum Stream { SPIRAL, COUNTER_SPIRAL, RING, FAN }
 
-## [what, when the first one, time between them, how many], in seconds.
+## What each round can be like: [what, when the first one, time between them, how many], in
+## seconds.
 const PLANS: Array[Array] = [
-	[[Stream.SPIRAL, 0.5, 0.27, 24]],
-	[[Stream.RING, 0.5, 1.5, 5], [Stream.FAN, 1.25, 1.5, 4]],
-	[[Stream.SPIRAL, 0.5, 0.36, 20], [Stream.COUNTER_SPIRAL, 0.68, 0.36, 20], [Stream.RING, 2.6, 2.6, 2]],
+	[
+		[[Stream.SPIRAL, 0.5, 0.27, 24]],
+		[[Stream.RING, 0.5, 1.15, 6]],
+	],
+	[
+		[[Stream.RING, 0.5, 1.4, 5], [Stream.FAN, 1.2, 1.4, 4]],
+		[[Stream.SPIRAL, 0.5, 0.32, 20], [Stream.FAN, 1.6, 1.9, 3]],
+	],
+	[
+		[[Stream.SPIRAL, 0.5, 0.34, 21], [Stream.COUNTER_SPIRAL, 0.67, 0.34, 21], [Stream.RING, 2.4, 2.4, 2]],
+		[[Stream.RING, 0.5, 1.9, 4], [Stream.SPIRAL, 1.0, 0.34, 20], [Stream.FAN, 1.5, 1.9, 3]],
+	],
 ]
 ## From the middle of the Sphere.
 const START: float = 1.9
@@ -30,6 +43,8 @@ const START: float = 1.9
 @export_range(1, 15, 1) var fan_size: int = 3
 @export_range(0.0, 90.0, 1.0, "suffix:°") var fan_step: float = 20.0
 @export_range(0.5, 20.0, 0.1, "suffix:m/s") var fan_speed: float = 5.0
+@export_range(0.5, 20.0, 0.1, "suffix:m/s") var shed_speed: float = 3.2
+@export_range(0.5, 20.0, 0.1, "suffix:m") var shed_reach: float = 6.5
 ## No other hit for this long after one.
 @export_range(0.0, 5.0, 0.05, "suffix:s") var mercy_time: float = 1.1
 ## Further out than this a hit doesn't push the ball toward the edge.
@@ -43,6 +58,9 @@ var _time: float = 0.0
 var _sent: Array[int] = []
 var _turn: float = 0.0
 var _spiral_turn: float = 0.0
+var _spiral_way: float = 1.0
+## When a spiral turns the other way (share of it).
+var _spiral_turns_at: float = 0.5
 var _mercy_left: float = 0.0
 var _shots := WardenShots.new()
 
@@ -57,7 +75,9 @@ func _ready() -> void:
 
 func start(which: int, ball_at: Vector3) -> void:
 	_which = which
-	_plan = PLANS[which]
+	_plan = PLANS[which].filter(func(plan: Array) -> bool: return plan != _plan).pick_random()
+	_spiral_way = [-1.0, 1.0].pick_random()
+	_spiral_turns_at = randf_range(0.35, 0.65)
 	_time = 0.0
 	_sent.assign(_plan.map(func(_entry: Array) -> int: return 0))
 	_turn = atan2(ball_at.x, ball_at.z)
@@ -79,6 +99,11 @@ func spare() -> void:
 ## Around where something heavy has come down.
 func splash(place: Vector3) -> void:
 	_shots.shoot_ring(WardenShots.Kind.EMBER, place, START, ring_size, randf() * TAU, ring_speed)
+
+
+## A single ember to the side of a charge. It doesn't get far.
+func shed(place: Vector3, way: Vector3) -> void:
+	_shots.shoot(WardenShots.Kind.EMBER, place + way * START, way * shed_speed, shed_reach)
 
 
 ## Less than 0 = a ball there would be hit `ahead` seconds from now.
@@ -112,11 +137,12 @@ func _send(what: Stream, number: int, count: int, ball_at: Vector3, middle: Vect
 	match what:
 		Stream.SPIRAL:
 			# It only turns back by itself; against another one it goes on.
-			var way: float = -1.0 if _which == 0 and number >= count / 2.0 else 1.0
-			_spiral_turn += deg_to_rad(spiral_step) * way
+			var is_alone: bool = not _plan.any(func(entry: Array) -> bool: return entry[0] == Stream.COUNTER_SPIRAL)
+			var way: float = -1.0 if is_alone and number >= count * _spiral_turns_at else 1.0
+			_spiral_turn += deg_to_rad(spiral_step) * way * _spiral_way
 			_shots.shoot_ring(WardenShots.Kind.COG, middle, START, spiral_arms[_which], _turn + _spiral_turn, spiral_speed)
 		Stream.COUNTER_SPIRAL:
-			_shots.shoot_ring(WardenShots.Kind.SHARD, middle, START, spiral_arms[_which], _turn - deg_to_rad(spiral_step) * number, spiral_speed)
+			_shots.shoot_ring(WardenShots.Kind.SHARD, middle, START, spiral_arms[_which], _turn - deg_to_rad(spiral_step) * number * _spiral_way, spiral_speed)
 		Stream.RING:
 			# Every other one goes through the gaps of the one before.
 			_shots.shoot_ring(WardenShots.Kind.EMBER, middle, START, ring_size, _turn + PI / ring_size * (number % 2), ring_speed)

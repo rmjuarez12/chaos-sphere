@@ -6,7 +6,7 @@ extends SceneTree
 ## opening scene, the music, and that the sword never cuts into the Warden itself.
 ## Run: godot --headless --path . --script res://tests/test_fortress_05.gd
 ## Add "-- coins", "-- time", "-- fight", "-- rules", "-- walls", "-- lost", "-- curse", "-- scene", "-- shard",
-## "-- statues", "-- armor", "-- second", "-- worlds", "-- skip", "-- slow", "-- duel", "-- slowduel", "-- sphere" or "-- sealing" to run just some of them, and "log" for more to read.
+## "-- statues", "-- armor", "-- second", "-- worlds", "-- skip", "-- slow", "-- duel", "-- slowduel", "-- sphere", "-- sealing" or "-- view" to run just some of them, and "log" for more to read.
 
 const StageBot := preload("res://tests/stage_bot.gd")
 const Clipping := preload("res://tests/warden_clipping.gd")
@@ -35,10 +35,10 @@ func _initialize() -> void:
 	await process_frame
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var tests: Dictionary[String, Callable] = {
-		"coins": _play.bind(false), "time": _play.bind(true), "fight": _test_fight, "first": _test_first_fight, "rules": _test_rules, "walls": _test_walls,
+		"coins": _play.bind(false), "time": _play.bind(true), "fight": _test_fight.bind([Vector2(0, 11), Vector2(-7, 7)]), "fight2": _test_fight.bind([Vector2(9, 2), Vector2(5, -9)]), "first": _test_first_fight, "rules": _test_rules, "walls": _test_walls,
 		"lost": _test_lost_fight, "curse": _test_curse, "scene": _test_scene, "shard": _test_shard, "statues": _test_statues,
 		"armor": _test_armor, "second": _test_second_fight, "worlds": _test_worlds, "skip": _test_skip, "slow": _test_slow_player,
-		"duel": _test_duel, "slowduel": _test_slow_duel, "sphere": _test_sphere, "sealing": _test_sealing,
+		"duel": _test_duel, "slowduel": _test_slow_duel, "sphere": _test_sphere, "sealing": _test_sealing, "view": _test_view,
 	}
 	var chosen: Array = tests.keys().filter(func(test: String) -> bool: return only.has(test))
 	for test: String in tests.keys() if chosen.is_empty() else chosen:
@@ -112,9 +112,10 @@ func _enter_hall() -> void:
 
 # ---- The fight
 
-func _test_fight() -> void:
+## All of its phases. It takes so long that it's two tests, to run side by side.
+func _test_fight(places: Array) -> void:
 	print("  -- the fight")
-	for from: Vector2 in [Vector2(0, 11), Vector2(-7, 7), Vector2(9, 2), Vector2(5, -9)]:
+	for from: Vector2 in places:
 		await _open(true)
 		await _put_ball(_hall(from.x, from.y))
 		# What counts is how much it costs, not whether the bot's luck holds.
@@ -206,8 +207,10 @@ func _get_safe_place_from_sphere() -> Vector3:
 
 # ---- The duel
 
-func _test_duel(most_lost: int = 25) -> void:
+## `most_lost`: HP on average. Its rounds are different each time, and so is the bot's luck.
+func _test_duel(most_lost: int = 40) -> void:
 	print("  -- the duel")
+	var lost: int = 0
 	for from: Vector2 in [Vector2(0, 11), Vector2(-7, 7), Vector2(9, 2), Vector2(5, -9)]:
 		await _open(true)
 		await _start_duel(from)
@@ -219,8 +222,10 @@ func _test_duel(most_lost: int = 25) -> void:
 			WardenSphere.Move.find_key(_boss.get_sphere().move), _flat(_boss.to_local(_level.ball.global_position))]))
 		await _fight()
 		_check(_boss.state == Warden.State.DEFEATED and _bot.falls == 0, "bot wins from %s in %.0f s, %d fall(s)" % [from, _level.level_timer.elapsed_time - before, _bot.falls])
-		_check(_level.damage_taken - damage_before <= most_lost, "%d HP lost %s" % [_level.damage_taken - damage_before, damage])
+		lost += _level.damage_taken - damage_before
+		_check(_level.damage_taken - damage_before <= most_lost + 30, "%d HP lost %s" % [_level.damage_taken - damage_before, damage])
 		await _close()
+	_check(lost / 4.0 <= most_lost, "%.0f HP on average" % (lost / 4.0))
 
 
 func _test_slow_duel() -> void:
@@ -261,6 +266,7 @@ func _test_sphere() -> void:
 	for at: Vector2 in [Vector2(0, 0.5), Vector2(7, 3), Vector2(-7.5, 1), Vector2(3, -6), Vector2(10, 5), Vector2(13.8, 0), Vector2(-9.8, -9.8), Vector2(0, 13.6), Vector2(4.2, -14.2), Vector2(-4.2, -14.2), Vector2(0, -14.4), Vector2(-9.5, 9.5)]:
 		for slam: bool in [false, true]:
 			sphere.put(sphere.get_far_place(Vector3(at.x, 0.0, at.y)), 2)
+			sphere._plan = WardenSphere.ROUNDS[2][0]
 			sphere._attack_index = 2 if slam else 1
 			await _put_ball_quietly(_hall(at.x, at.y))
 			_level.max_health = 1000
@@ -293,6 +299,7 @@ func _test_sphere() -> void:
 			_level.max_health = 1000
 			_level.health = 1000
 			sphere.put(Vector3.ZERO, which)
+			sphere._plan = [WardenSphere.Attack.STORM, WardenSphere.Attack.CHARGE]
 			var before: int = _level.damage_taken
 			await _wait_until(func() -> bool: return sphere._attack_index > 0, 900)
 			if _level.damage_taken == before:
@@ -312,6 +319,7 @@ func _test_sphere() -> void:
 		var way: Vector3 = Vector3.BACK.rotated(Vector3.UP, deg_to_rad(degrees))
 		await _put_ball_quietly(_hall(way.x * 3.0, way.z * 3.0) + Vector3.UP * 5.0)
 		sphere.put(way * -3.0, 0)
+		sphere._plan = WardenSphere.ROUNDS[0][0]
 		sphere._way = way
 		sphere._attack_index = 1
 		sphere._enter(WardenSphere.Move.CHARGING)
@@ -322,6 +330,38 @@ func _test_sphere() -> void:
 		if sphere.is_wobbling() == is_gate or _touches_stage(sphere):
 			wrong.append("%d degrees, at %s" % [degrees, sphere.place])
 	_check(wrong.is_empty(), "it wobbles at the edge, and bounces off the gates %s" % [wrong])
+
+	# Straight back from the edge, and sooner than with a run-up.
+	await _put_ball_quietly(_hall(-9.0, 0.0))
+	_level.health = 100
+	sphere.put(Vector3.RIGHT * 6.0, 1)
+	sphere._plan = WardenSphere.ROUNDS[1][0]
+	sphere._way = Vector3.RIGHT
+	sphere._attack_index = 1
+	sphere._enter(WardenSphere.Move.CHARGING)
+	sphere._find_end()
+	await _wait_until(func() -> bool: return sphere.move == WardenSphere.Move.BOUNCING, 300)
+	_check(sphere.storm.get_count() > 0, "a charge throws embers to its sides")
+	var moves: Array[WardenSphere.Move] = []
+	var ticks: int = 0
+	while sphere.move != WardenSphere.Move.CHARGING and ticks < 300:
+		if not moves.has(sphere.move):
+			moves.append(sphere.move)
+		ticks += 1
+		await physics_frame
+	_check(not moves.has(WardenSphere.Move.PROWLING) and ticks > 60 and ticks < 110, "it rushes straight back from the edge (%.1f s)" % (ticks / 60.0))
+	var is_repeated: bool = false
+	for which: int in 3:
+		for _i in 8:
+			var plan: Array = sphere._plan
+			sphere.start_round(which)
+			is_repeated = is_repeated or sphere._plan == plan or sphere.get_attack() == WardenSphere.Attack.RUSH
+			plan = sphere.storm._plan
+			sphere.storm.start(which, Vector3.BACK)
+			is_repeated = is_repeated or sphere.storm._plan == plan
+	sphere.put_away()
+	_check(not is_repeated, "no round is the same twice in a row")
+	_level.health = 100
 
 	# Too gentle, then hard enough.
 	var tickled: Array[int] = [0]
@@ -350,7 +390,7 @@ func _test_sphere() -> void:
 	await _wait(80)
 	_check(_boss.phase == 3 and _boss.hits == 1 and sphere.move == WardenSphere.Move.RESTING and not _is_blocked(_hall(0.2, 18.0), _hall(0.2, 13.0)), "after a time over it waits, with its hits, and the gate is open")
 	await _put_ball_quietly(_hall(0.0, 11.0))
-	_check(await _wait_until(func() -> bool: return sphere.move == WardenSphere.Move.STORMING, 400), "and it goes on")
+	_check(await _wait_until(func() -> bool: return _has_begun(sphere), 400), "and it goes on")
 
 	# The end of it.
 	_level.tilt_controller.input_enabled = false
@@ -370,12 +410,18 @@ func _test_sphere() -> void:
 	await _close()
 
 
+## Its round begins with a storm, a charge or a leap.
+func _has_begun(sphere: WardenSphere) -> bool:
+	return sphere.move in [WardenSphere.Move.STORMING, WardenSphere.Move.AIMING, WardenSphere.Move.LEAPING]
+
+
 func _wobble_at(way: Vector3, which: int) -> void:
 	var sphere: WardenSphere = _boss.get_sphere()
 	await _put_ball_quietly(_hall(way.z * 8.0 - way.x * 4.0, 8.0))
 	sphere.put(way * 6.0, which)
 	sphere._way = way
-	sphere._attack_index = WardenSphere.ROUNDS[which].size() - 1
+	sphere._plan = WardenSphere.ROUNDS[which][0]
+	sphere._attack_index = sphere._plan.size() - 1
 	sphere._enter(WardenSphere.Move.CHARGING)
 	sphere._find_end()
 	_was_rolling_heard = _is_heard(sphere, WardenSphere.ROLL_SOUND)
@@ -399,6 +445,51 @@ func _touches_stage(sphere: WardenSphere) -> bool:
 
 
 ## The scene that leads to the duel: whole, and skipped at any moment.
+func _test_view() -> void:
+	print("  -- the view while many small things fly around")
+	await _open(true)
+	_level.max_health = 1000
+	_level.health = 1000
+	var eye: Node3D = _level.camera_rig.get_node("TiltPivot/Camera3D")
+	await _put_ball(_hall(0, 11))
+	await _until(Warden.State.STALKING)
+	await _wait(70)
+	var low: float = eye.position.y
+	# Where its rebirth would leave it.
+	_boss._body.position = Vector3.ZERO
+	_boss.phase = 2
+	_boss._enter(Warden.State.REBORN)
+	await _put_ball_quietly(_hall(0, 11))
+	await _until(Warden.State.CASTING)
+	await _wait(80)
+	var high: float = eye.position.y
+	_check(high > low + 2.5, "higher up while it calls the worlds (%.1f m, then %.1f m)" % [low, high])
+	_boss._worlds.stop()
+	_boss._enter(Warden.State.SPENT)
+	await _wait(130)
+	_check(absf(eye.position.y - low) < 0.3, "back down once it's out of breath (%.1f m)" % eye.position.y)
+	await _close()
+
+	await _open(true)
+	await _start_duel(Vector2(0, 11))
+	_level.max_health = 1000
+	_level.health = 1000
+	eye = _level.camera_rig.get_node("TiltPivot/Camera3D")
+	var sphere: WardenSphere = _boss.get_sphere()
+	sphere.put(Vector3.ZERO, 0)
+	sphere._plan = [WardenSphere.Attack.STORM, WardenSphere.Attack.CHARGE]
+	while sphere.move != WardenSphere.Move.STORMING:
+		await physics_frame
+	await _wait(80)
+	_check(absf(eye.position.y - high) < 0.3, "and up during a storm (%.1f m)" % eye.position.y)
+	sphere.storm.stop()
+	sphere.put(Vector3(-6, 0, 0), 0)
+	sphere._plan = [WardenSphere.Attack.CHARGE, WardenSphere.Attack.CHARGE]
+	await _wait(130)
+	_check(absf(eye.position.y - low) < 0.3, "down again for a charge (%.1f m)" % eye.position.y)
+	await _close()
+
+
 func _test_sealing() -> void:
 	print("  -- the scene before the duel")
 	for frames: int in [-1, 5, 110, 160, 240, 350, 460, 560]:
@@ -433,7 +524,7 @@ func _test_sealing() -> void:
 		while scene.dialogue.is_open:
 			scene.dialogue._on_button_pressed()
 			await create_timer(0.05).timeout
-		_check(await _wait_until(func() -> bool: return _boss.get_sphere().move == WardenSphere.Move.STORMING, 400) and not paused, "and the duel begins")
+		_check(await _wait_until(func() -> bool: return _has_begun(_boss.get_sphere()), 400) and not paused, "and the duel begins")
 		_check(not (_level.get_node("Stage/Rim8") as Node3D).visible or frames >= 0, "without the railing")
 		if power != null:
 			_check(broken[0] == 1 and not power.is_cursed, "and without the curse")

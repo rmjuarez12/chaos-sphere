@@ -130,6 +130,13 @@ const OFF_THRONE := Vector3(0.0, 0.0, 1.5)
 ## Where it sits.
 @export var throne := Vector3(0.0, 0.0, -25.6)
 
+@export_group("Camera")
+## How far up the view goes while many small things fly around: 0 = not at all, 1 = as steep
+## as CameraRig's view from above.
+@export_range(0.0, 1.0, 0.05) var high_view: float = 0.45
+## It stays up there this long after the last of them.
+@export_range(0.0, 5.0, 0.1, "suffix:s") var high_view_linger: float = 0.8
+
 @export_group("Rhythm")
 @export_range(0.1, 10.0, 0.1, "suffix:s") var rise_time: float = 3.0
 @export_range(0.1, 10.0, 0.1, "suffix:s") var leap_time: float = 1.3
@@ -316,6 +323,8 @@ var _is_ball_shut_in: bool = false
 ## The ball has been shut in with it since it was last put somewhere.
 var _is_fight_on: bool = false
 var _is_focused: bool = false
+var _is_view_high: bool = false
+var _high_view_left: float = 0.0
 var _ball_velocity := Vector3.ZERO
 var _level: Level
 var _legs: Array[CollisionShape3D] = []
@@ -483,7 +492,7 @@ func _physics_process(delta: float) -> void:
 	_run_waves(delta)
 	_run_aura(delta)
 	_worlds.advance(delta, not ball.freeze and _is_player_in_control())
-	_focus_camera()
+	_focus_camera(delta)
 	_fly_scraps(delta)
 	_ball_velocity = ball.linear_velocity
 
@@ -1893,13 +1902,26 @@ func _is_player_in_control() -> bool:
 	return _level == null or _level.state == Level.State.PLAYING
 
 
-## On the Warden, also while it falls.
-func _focus_camera() -> void:
+## On the Warden, also while it falls. From higher up for as long as many small things fly
+## around, so that the gaps between them can be seen.
+func _focus_camera(delta: float) -> void:
+	if _level == null or _level.camera_rig == null:
+		return
 	var wants_focus: bool = _is_ball_shut_in or state == State.FALLING
-	if _level == null or _level.camera_rig == null or wants_focus == _is_focused:
+	_high_view_left = high_view_linger if _is_hall_full() else maxf(_high_view_left - delta, 0.0)
+	var is_high: bool = wants_focus and _high_view_left > 0.0
+	if wants_focus == _is_focused and is_high == _is_view_high:
 		return
 	_is_focused = wants_focus
-	_level.camera_rig.focus_on(_body if wants_focus else null)
+	_is_view_high = is_high
+	_level.camera_rig.focus_on(_body if wants_focus else null, is_high, high_view)
+
+
+## Of things to dodge: while it calls the worlds, and while its Sphere throws them around.
+func _is_hall_full() -> bool:
+	if state == State.CASTING:
+		return true
+	return state == State.DUEL and (_sphere.move == WardenSphere.Move.STORMING or _sphere.storm.get_count() > 0)
 
 
 func _shake(distance: float, duration: float) -> void:
